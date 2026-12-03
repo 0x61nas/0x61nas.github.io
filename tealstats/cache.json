@@ -8,10 +8,10 @@
     "tz": "Africa/Cairo",
     "status_collection": "fm.teal.actor.status",
     "status_rkey": "self",
-    "record_count": 783,
+    "record_count": 788,
     "skipped": 0,
     "invalid_durations": 0,
-    "synced_at": "2026-12-03T11:55:32.828467206+02:00"
+    "synced_at": "2026-12-03T12:10:03.018284128+02:00"
   },
   "artists": {
     "art-0351ba48ea1ec1a307d891a0134dd45c": {
@@ -12565,6 +12565,46 @@
       "played": "2026-12-03T09:44:53.4Z",
       "client": "multi-scrobbler/0.19.2",
       "duration": 326
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n3qz45rmq52h",
+      "track": "trk-2043551674099e6592fa62aafde7b3ca",
+      "album": "alb-1e1c15e6fba5dcd24e8412dadce20a7f",
+      "played": "2026-12-03T09:50:18.237Z",
+      "client": "multi-scrobbler/0.19.2",
+      "duration": 233
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n3qzc6zgl22h",
+      "track": "trk-d91c8d2e78d3db273b4602ba73373abd",
+      "album": "alb-11ae380562036be2ccaa92b10fee68ef",
+      "played": "2026-12-03T09:56:26.703Z",
+      "client": "multi-scrobbler/0.19.2",
+      "duration": 181
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n3qzgufadl2d",
+      "track": "trk-74406a1ef4b7ef18299e1fc46c5d6d71",
+      "album": "alb-525a0a513285a52b611376e889f78205",
+      "played": "2026-12-03T09:59:20.539Z",
+      "client": "multi-scrobbler/0.19.2",
+      "duration": 157
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n3qzlr2ulm2a",
+      "track": "trk-ea34077d085d28c9e44eec8f7d2fe5b0",
+      "album": "alb-ea34077d085d28c9e44eec8f7d2fe5b0",
+      "played": "2026-12-03T10:01:56.99Z",
+      "client": "multi-scrobbler/0.19.2",
+      "duration": 163
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n3qzro6typ2m",
+      "track": "trk-150ddbfbead0257685f4a87ef1ab8431",
+      "album": "alb-f2b88b4118f0d838de209de5b5dd9e3b",
+      "played": "2026-12-03T10:04:40.395Z",
+      "client": "multi-scrobbler/0.19.2",
+      "duration": 199
     }
   ]
 }

@@ -1213,9 +1213,9 @@ func buildPage(plays []Play, m meta, topN, recentN int, fullLog bool, loc *time.
 	}
 	if page.Title == "" {
 		if m.Handle != "" {
-			page.Title = "Listening stats · @" + m.Handle
+			page.Title = m.Handle + "'s Listening stats"
 		} else {
-			page.Title = "teal.fm listening stats"
+			page.Title = "Anas's listening stats"
 		}
 	}
 	if page.Empty {
