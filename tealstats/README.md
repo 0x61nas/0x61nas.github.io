@@ -1,0 +1,261 @@
+# teal.fm listening stats
+
+A small Go program that reads an AT Protocol `fm.teal.feed.play` collection and
+writes a modern, self-contained HTML statistics page, plus a tiny live
+"now playing" widget.
+
+The page has no external CSS or fonts at load time. Album and track covers are
+downloaded once into a local artwork cache and referenced with relative URLs, so
+the page works from `file://` and from any static host. Light and dark mode
+follow `prefers-color-scheme`; the accent palette can optionally be derived from
+the latest month's most-played track artwork.
+
+All charts and tables are static HTML/CSS. The only JavaScript is the
+now-playing widget, which polls the repo's PDS once a second; pass
+`-live=false` for a page with no scripts at all.
+
+Every fetched structure is also written to a JSON data cache
+(`<output dir>/cache.json`), so a later `-offline` run can regenerate the page
+without contacting the AT Protocol collection at all. Artist, album, and track
+names link to Last.fm when a matching page exists; those existence checks are
+made lazily for names that are actually shown and are remembered in the cache.
+
+## Quick start
+
+```bash
+go run . -out index.html -tz Africa/Cairo
+```
+
+The defaults point at:
+
+```text
+at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play
+```
+
+Open `index.html` in a browser, or serve it:
+
+```bash
+python3 -m http.server 8000
+```
+
+## Nix
+
+```bash
+nix run . -- -out index.html -tz Africa/Cairo
+
+# Build the generator binary
+nix build
+./result/bin/tealstats -out index.html
+
+# Development shell
+nix develop
+```
+
+## Flags
+
+| Flag | Default | Description |
+| --- | --- | --- |
+| `-at` | — | AT-URI, e.g. `at://did:plc:.../fm.teal.feed.play` |
+| `-repo` | `did:plc:3bccblko4lpuzhhpootcbhqm` | Repo DID or handle |
+| `-collection` | `fm.teal.feed.play` | Collection NSID |
+| `-pds` | auto | PDS base URL; resolved from the DID document when empty |
+| `-out` | `index.html` | Output HTML file |
+| `-tz` | `Local` | IANA time zone for display and daily buckets |
+| `-title` | auto | Page title |
+| `-top` | `15` | Rows in the top artist/album/track lists |
+| `-recent` | `30` | Recent plays shown in the table |
+| `-full-log` | `false` | Include every play in a collapsible table |
+| `-max-records` | `0` | Maximum records to fetch; `0` means all |
+| `-cache` | `<output dir>/cache.json` | JSON data cache with plays, metadata, and Last.fm answers |
+| `-offline` | `false` | Generate from the JSON cache without fetching the AT collection |
+| `-live` | `true` | Include the live now-playing widget |
+| `-status-collection` | `fm.teal.actor.status` | Collection holding the now-playing record |
+| `-status-rkey` | `self` | Record key of the now-playing record |
+| `-artwork` | `true` | Fetch and cache album/track covers |
+| `-artwork-dir` | `<output dir>/artwork` | Artwork cache directory |
+| `-artwork-refresh` | `false` | Re-check covers that were previously marked missing |
+| `-dynamic-theme` | `true` | Derive theme colors from the latest month's top track artwork |
+| `-lastfm` | `true` | Link artist, album, and track names to Last.fm when they exist |
+| `-lastfm-api-key` | `$LASTFM_API_KEY` | Last.fm API key, optional (`$LASTFM_KEY` also works) |
+| `-lastfm-refresh` | `false` | Re-check every cached Last.fm link |
+| `-jellyfin-url` | `$JELLYFIN_URL` | Jellyfin base URL, used first when set with an API key |
+| `-jellyfin-api-key` | `$JELLYFIN_API_KEY` | Jellyfin API key (`$JELLYFIN_TOKEN` also works) |
+| `-audiodb-key` | `$THEAUDIODB_API_KEY` or `123` | TheAudioDB API key |
+| `-discogs-token` | `$DISCOGS_TOKEN` | Optional Discogs token; Discogs is skipped without it |
+| `-timeout` | `30s` | Per-request HTTP timeout |
+| `-quiet` | `false` | Suppress progress output |
+| `-version` | — | Print the version and exit |
+
+Examples:
+
+```bash
+# Explicit AT-URI and a larger recent table
+go run . -at at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play \
+  -recent 100 -full-log -tz Africa/Cairo
+
+# Use a specific PDS and write into a subdirectory
+go run . -pds https://porcini.us-east.host.bsky.network \
+  -out public/index.html
+```
+
+## What it fetches
+
+`pdsls.dev` is a viewer. The program reads the underlying records directly with
+`com.atproto.repo.listRecords` on the repo's PDS, following the cursor until the
+collection is exhausted. It resolves:
+
+- handles through the public AT Protocol identity endpoint,
+- DIDs through `plc.directory` (or `did:web`'s DID document),
+- the PDS from the DID document's `#atproto_pds` service.
+
+Records are deduplicated by URI, sorted by `playedTime`, and invalid records are
+skipped. HTTP 429/5xx responses are retried with backoff and `Retry-After`
+support.
+
+## JSON cache and offline generation
+
+Every online run writes a JSON data cache (default `<output dir>/cache.json`,
+override with `-cache`). It contains the repo/display metadata plus separate
+maps of unique artists, albums, and tracks. Each entity has a deterministic
+ID derived from its key, so the same item keeps the same ID across runs. Plays
+are compact records that reference a track ID and album ID together with the
+played time, client, and duration.
+
+Last.fm URLs, checked flags, and the artwork file name, provider, and source URL
+live once on the unique entity records rather than on every play. The artwork
+bytes themselves stay in the artwork cache.
+
+```bash
+# Fetch once and write index.html plus cache.json and artwork/
+go run . -out index.html -tz Africa/Cairo
+
+# Regenerate from the cache with no AT Protocol requests
+go run . -offline -cache cache.json -out index.html
+```
+
+Online runs also reuse the cache: freshly fetched plays inherit matching
+Last.fm links and artwork metadata from the cached records, so only new names
+and albums need to be resolved. In `-offline` mode the saved plays, time zone,
+repo identity, live status record settings, and cached artwork are reused.
+Artwork lookups and Last.fm checks are disabled: only covers already on disk
+and Last.fm answers already in the cache can appear. The page is still fully
+rebuilt, including the live widget, which keeps polling the PDS in the browser.
+
+## Live now-playing
+
+The page includes a small widget that reads the repo's
+`fm.teal.actor.status/self` record via
+`com.atproto.repo.getRecord` on the resolved PDS, once every second. It shows
+the current track, artists, release, and elapsed/duration progress. When the
+record's `expiry` has passed it falls back to “Nothing playing right now”, and
+it pauses polling while the tab is hidden.
+
+The live card uses an artwork URL from the status record when one is present;
+otherwise it falls back to the matching cover from the local artwork cache,
+matched by album and artist and then by track. If neither exists, it keeps the
+spinning record icon.
+
+The widget uses an absolute PDS URL embedded at generation time, so it works
+from `file://` as well. The PDS must send permissive CORS headers; the default
+host (`porcini.us-east.host.bsky.network`) does. Use `-live=false` to omit the
+widget and the script entirely, `-status-collection` / `-status-rkey` to point
+at a different record.
+
+## Artwork and dynamic theme
+
+Covers are resolved once per album (or once per track for releases grouped as
+singles) and stored under `<output dir>/artwork` by default. Files are named by
+a hash of the album key, with metadata in `artwork/.cache.json`. Later runs
+reuse anything already cached and make no lookup for it.
+
+The provider order is:
+
+1. Jellyfin, when both `-jellyfin-url` and `-jellyfin-api-key` are set;
+2. TheAudioDB (free key `123` works without registration);
+3. Discogs, when `-discogs-token` is set;
+4. iTunes;
+5. Deezer.
+
+Candidates are matched against the artist and album/track names before an image
+is accepted. Images that cannot be fetched or decoded are remembered as missing
+for seven days so repeated runs stay fast; `-artwork-refresh` forces those
+lookups again. Pass `-artwork=false` to skip artwork entirely and emit a page
+without any images.
+
+With `-dynamic-theme` (the default), the generator ranks tracks by plays in the
+latest month of data, reads the artwork of the most-played track, and derives
+the accent, background, surface, border, and chart colors from it. If that image
+is unavailable or cannot be decoded, it falls back down the ranking; if nothing
+works, the default teal palette is kept. Disable it with
+`-dynamic-theme=false`. The chosen track is named in the footer.
+
+Example with a local Jellyfin server:
+
+```bash
+JELLYFIN_URL=https://jellyfin.example.com \
+JELLYFIN_API_KEY=... \
+go run . -out index.html -tz Africa/Cairo
+```
+
+## Last.fm links
+
+With `-lastfm` (the default), artist names link to
+`https://www.last.fm/music/<artist>`, albums to
+`https://www.last.fm/music/<artist>/<album>`, and tracks to
+`https://www.last.fm/music/<artist>/<album>/<track>`. Tracks without a release
+use `_` in place of the album segment, and spaces become `+` in the path.
+
+Checks are lazy: only names that are actually rendered are tested, each unique
+URL is checked at most once, and the results are stored on the matching artist,
+album, and track records in the JSON data cache. Later runs, including
+`-offline`, reuse those answers. `-lastfm-refresh` re-checks cached URLs.
+
+Set `-lastfm-api-key` or `LASTFM_API_KEY` to use the official Last.fm API. The
+API rejects some keys with `Pro Required`, and the public pages sometimes answer
+automated requests with a challenge or rate-limit page; those responses are
+treated as unknown and are not cached, so re-running can fill in more links
+later. Without a key the program falls back to checking the public page. Use
+`-lastfm=false` to skip linking entirely.
+
+## Statistics
+
+The page includes:
+
+- total plays, listening time, unique artists/tracks/albums;
+- days tracked, active days, averages, replay rate, top-5 concentration;
+- top artists, albums, and tracks by plays, with listening time and share;
+- complete ranked tables for every artist, album, and track;
+- tracks played more than once on the same day, ranked by extra repeat plays;
+- a daily activity calendar heatmap;
+- weekday and 24-hour distributions;
+- monthly plays and listening time;
+- track-duration buckets;
+- submission-client share;
+- highlights such as busiest day, peak hour, longest streak, longest gap,
+  longest session, track/artist of the day, and longest/shortest track;
+- recent plays, plus an optional full play log.
+
+The page is generated with `html/template`, so record text is escaped.
+
+## Notes on the numbers
+
+- **Listening time** is the sum of the reported `duration` values, not measured
+  playback time.
+- Multi-artist records are credited to each artist; their duration is split
+  evenly between the credited artists.
+- Records with no release name are grouped as `Track name (single)`.
+- Records with no artist are grouped as `Unknown artist`.
+- Daily, weekday, hour, and month buckets use the time zone passed with `-tz`.
+- The daily heatmap levels are relative to the busiest day in the range.
+- **Repeat plays** count extra same-day plays after the first one, not total
+  plays. A track played twice on each of three days has 3 repeat plays.
+
+## Files
+
+- `main.go` — the complete program: CLI, fetching, aggregation, artwork,
+  cache, Last.fm links, and rendering
+- `template.html` — the HTML/CSS template, embedded into the binary
+- `flake.nix` — Nix package, app, dev shell, and formatter
+- `index.html` — generated output
+- `cache.json` — generated JSON data cache used by `-offline`
+- `artwork/` — generated cover cache and `.cache.json`

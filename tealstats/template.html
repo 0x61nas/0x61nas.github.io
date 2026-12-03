@@ -1,0 +1,1080 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="generator" content="tealstats">
+{{if .ThemeColorLight}}<meta name="theme-color" content="{{.ThemeColorLight}}" media="(prefers-color-scheme: light)">{{end}}
+{{if .ThemeColorDark}}<meta name="theme-color" content="{{.ThemeColorDark}}" media="(prefers-color-scheme: dark)">{{end}}
+<meta name="description" content="{{if .Live}}A self-contained dashboard of teal.fm listening plays, with a small live now-playing widget.{{else}}A self-contained, no-JavaScript dashboard of teal.fm listening plays.{{end}}">
+<title>{{.Title}}</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%2314b8a6'/%3E%3Cpath d='M26 20l20 12-20 12z' fill='%23052e2b'/%3E%3C/svg%3E">
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #f5f7f5;
+  --surface: #ffffff;
+  --surface-2: #eef2f0;
+  --surface-3: #e6ebe8;
+  --text: #101614;
+  --muted: #66736e;
+  --faint: #87948e;
+  --border: rgba(16, 22, 20, 0.10);
+  --border-strong: rgba(16, 22, 20, 0.16);
+  --accent: #0d9488;
+  --accent-2: #0891b2;
+  --accent-soft: rgba(13, 148, 136, 0.10);
+  --accent-ink: #04211e;
+  --shadow: 0 1px 2px rgba(16, 22, 20, 0.03), 0 18px 50px rgba(16, 22, 20, 0.05);
+  --radius: 1rem;
+  --seg-0: #0d9488;
+  --seg-1: #0891b2;
+  --seg-2: #3b82f6;
+  --seg-3: #8b5cf6;
+  --seg-4: #f59e0b;
+  --seg-5: #f43f5e;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #080c0b;
+    --surface: #101514;
+    --surface-2: #171e1c;
+    --surface-3: #1d2623;
+    --text: #edf5f2;
+    --muted: #96a49f;
+    --faint: #70807a;
+    --border: rgba(237, 245, 242, 0.10);
+    --border-strong: rgba(237, 245, 242, 0.17);
+    --accent: #2dd4bf;
+    --accent-2: #22d3ee;
+    --accent-soft: rgba(45, 212, 191, 0.12);
+    --accent-ink: #04211e;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.22), 0 22px 60px rgba(0, 0, 0, 0.28);
+  }
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(56rem 26rem at 50% -12%, var(--accent-soft), transparent 68%),
+    var(--bg);
+  color: var(--text);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: inherit; }
+a.lfm { text-decoration: none; }
+a.lfm:hover, a.lfm:focus-visible { color: var(--accent); text-decoration: underline; text-underline-offset: .18em; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.skip { position: absolute; left: 1rem; top: -4rem; z-index: 100; padding: .6rem .9rem; border-radius: .6rem; background: var(--text); color: var(--bg); }
+.skip:focus { top: 1rem; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: .65rem clamp(1rem, 4vw, 2rem);
+  border-bottom: 1px solid var(--border);
+  background: color-mix(in srgb, var(--bg) 78%, transparent);
+  backdrop-filter: blur(18px) saturate(1.2);
+}
+.brand { display: flex; align-items: center; gap: .55rem; font-weight: 800; letter-spacing: -.025em; white-space: nowrap; }
+.brand-mark { width: .6rem; height: .6rem; border-radius: 999px; background: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+.brand small { color: var(--muted); font-weight: 600; letter-spacing: .04em; }
+.nav { display: flex; gap: .15rem; overflow-x: auto; scrollbar-width: none; }
+.nav::-webkit-scrollbar { display: none; }
+.nav a { padding: .42rem .68rem; border-radius: 999px; color: var(--muted); font-size: .8rem; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.nav a:hover, .nav a:focus-visible { background: var(--surface-2); color: var(--text); }
+
+main { width: min(1120px, 100%); margin: 0 auto; padding: 1rem clamp(1rem, 4vw, 2rem) 3rem; }
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(240px, 360px);
+  gap: clamp(1.5rem, 4vw, 3rem);
+  align-items: center;
+  min-height: 24rem;
+  padding: clamp(1.5rem, 4vw, 3rem) 0 clamp(2.25rem, 5vw, 3.5rem);
+}
+.eyebrow { display: inline-flex; align-items: center; gap: .5rem; color: var(--muted); font-size: .7rem; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; }
+.eyebrow::before { content: ""; width: 1.25rem; height: 1px; background: var(--accent); }
+h1 { max-width: 13ch; margin: .45rem 0 .85rem; font-size: clamp(2.5rem, 6vw, 4.5rem); line-height: .95; letter-spacing: -.06em; text-wrap: balance; }
+h1 em { font-style: normal; color: var(--accent); }
+.hero-sub { max-width: 43rem; margin: 0; color: var(--muted); font-size: clamp(.97rem, 1.4vw, 1.06rem); }
+.hero-sub strong { color: var(--text); font-weight: 700; }
+.hero-meta { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: 1rem; }
+.pill { display: inline-flex; align-items: center; gap: .35rem; padding: .38rem .7rem; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--muted); font-size: .75rem; font-weight: 600; text-decoration: none; }
+.pill strong { color: var(--text); font-weight: 750; }
+a.pill:hover { border-color: var(--border-strong); color: var(--text); }
+
+.record-wrap { display: flex; justify-content: flex-end; align-items: center; min-width: 0; }
+.record { width: min(100%, 300px); margin: 0; }
+.record-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 1.2rem;
+  background:
+    linear-gradient(145deg, color-mix(in srgb, var(--accent) 18%, var(--surface-2)), var(--surface) 68%),
+    var(--surface-2);
+  box-shadow: var(--shadow);
+}
+.record-art::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08); pointer-events: none; }
+.record-art img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.record-art.has-art { background: var(--surface-2); }
+.record-fallback { display: grid; place-items: center; width: 100%; height: 100%; color: var(--accent); }
+.record-fallback svg { width: 28%; height: 28%; fill: currentColor; opacity: .8; }
+.record-label {
+  position: absolute;
+  top: .85rem;
+  left: .85rem;
+  z-index: 1;
+  padding: .36rem .58rem;
+  border: 1px solid rgba(255, 255, 255, .24);
+  border-radius: 999px;
+  background: rgba(5, 12, 10, .58);
+  color: #fff;
+  font-size: .62rem;
+  font-weight: 750;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  backdrop-filter: blur(10px);
+}
+.record-caption { display: grid; gap: .12rem; margin-top: .7rem; padding: 0 .1rem; }
+.record-name { font-size: .95rem; font-weight: 750; letter-spacing: -.02em; overflow-wrap: anywhere; }
+.record-artist { color: var(--muted); font-size: .78rem; overflow-wrap: anywhere; }
+.record-meta { color: var(--faint); font-size: .7rem; font-variant-numeric: tabular-nums; }
+
+section { scroll-margin-top: 4.5rem; margin-top: clamp(2rem, 4.5vw, 3.25rem); }
+.section-head { display: flex; align-items: end; justify-content: space-between; gap: .75rem; margin-bottom: .8rem; }
+.section-head h2 { margin: 0; font-size: clamp(1.35rem, 2.5vw, 1.95rem); letter-spacing: -.045em; }
+.section-head p { max-width: 64ch; margin: .35rem 0 0; color: var(--muted); }
+.section-head .note { color: var(--muted); font-size: .76rem; white-space: nowrap; }
+.grid { display: grid; gap: .75rem; }
+.grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.grid-auto { grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr)); }
+
+.card {
+  padding: clamp(.85rem, 1.8vw, 1.1rem);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.card-head { display: flex; align-items: baseline; justify-content: space-between; gap: .75rem; margin-bottom: .75rem; }
+.card-head h3 { margin: 0; font-size: .98rem; letter-spacing: -.025em; }
+.card-head span { color: var(--muted); font-size: .74rem; }
+
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: .55rem; }
+.kpi { position: relative; overflow: hidden; padding: .8rem .85rem; border: 1px solid var(--border); border-radius: .85rem; background: var(--surface); }
+.kpi::after { content: ""; position: absolute; inset: auto .85rem 0; height: 1px; background: var(--border); }
+.kpi.accent { background: linear-gradient(160deg, var(--accent-soft), var(--surface) 74%); border-color: color-mix(in srgb, var(--accent) 26%, var(--border)); }
+.kpi-label, .highlight-label { color: var(--muted); font-size: .66rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.kpi-value { margin-top: .28rem; font-size: clamp(1.4rem, 2.3vw, 1.95rem); font-weight: 800; line-height: 1.05; letter-spacing: -.05em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.kpi-value.small { font-size: clamp(.98rem, 1.7vw, 1.28rem); }
+.kpi-sub { margin-top: .3rem; color: var(--muted); font-size: .73rem; }
+
+.highlights { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: .55rem; }
+.highlight { padding: .8rem .85rem; border: 1px solid var(--border); border-radius: .85rem; background: var(--surface); }
+.highlight.accent { background: linear-gradient(160deg, var(--accent-soft), var(--surface) 74%); }
+.highlight-value { margin-top: .24rem; font-size: clamp(1.02rem, 1.9vw, 1.32rem); font-weight: 800; line-height: 1.16; letter-spacing: -.04em; overflow-wrap: anywhere; }
+.highlight-detail { margin-top: .3rem; color: var(--muted); font-size: .72rem; }
+
+.rank-list { display: grid; gap: .68rem; }
+.rank-row { display: grid; grid-template-columns: 1.55rem minmax(0, 1fr); gap: .5rem; align-items: start; }
+.rank-row.with-cover { grid-template-columns: 1.55rem 2.15rem minmax(0, 1fr); align-items: center; }
+.rank-cover, .cover { display: block; flex: none; overflow: hidden; border: 1px solid var(--border); border-radius: .5rem; background: var(--surface-2); }
+.rank-cover { width: 2.15rem; height: 2.15rem; }
+.rank-cover img, .cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.cover { width: 1.8rem; height: 1.8rem; border-radius: .38rem; }
+td.cover-cell, th.cover-cell { width: 2.5rem; padding-right: .2rem; padding-left: .2rem; }
+.rank { padding-top: .15rem; color: var(--faint); font-size: .72rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.rank-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+.rank-name { font-weight: 660; letter-spacing: -.015em; overflow-wrap: anywhere; }
+.rank-value { color: var(--muted); font-size: .73rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bar { height: .32rem; margin-top: .38rem; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+.bar > span { display: block; height: 100%; min-width: 2px; border-radius: inherit; background: var(--accent); }
+.rank-sub { margin-top: .28rem; color: var(--muted); font-size: .7rem; }
+.track-table-name { font-weight: 650; }
+.muted { color: var(--muted); }
+
+.repeat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 225px), 1fr)); gap: .55rem; }
+.repeat-card { display: grid; grid-template-columns: 2.75rem minmax(0, 1fr); gap: .65rem; align-items: center; min-width: 0; padding: .58rem; border: 1px solid var(--border); border-radius: .8rem; background: linear-gradient(135deg, color-mix(in srgb, var(--accent-soft) 58%, var(--surface)), var(--surface) 72%); }
+.repeat-art { position: relative; display: grid; place-items: center; width: 2.75rem; aspect-ratio: 1; overflow: hidden; border: 1px solid var(--border); border-radius: .6rem; background: var(--surface-2); color: var(--faint); font-size: .72rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.repeat-art img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.repeat-body { min-width: 0; }
+.repeat-name, .repeat-artist { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.repeat-name { font-size: .78rem; font-weight: 700; letter-spacing: -.015em; }
+.repeat-artist { color: var(--muted); font-size: .7rem; }
+.repeat-stats { display: flex; flex-wrap: wrap; gap: .15rem .5rem; margin-top: .25rem; color: var(--faint); font-size: .65rem; font-variant-numeric: tabular-nums; }
+.repeat-stats strong { color: var(--text); font-weight: 800; }
+.repeat-bar { height: .22rem; margin-top: .35rem; }
+
+details { margin-top: .8rem; padding-top: .65rem; border-top: 1px solid var(--border); }
+summary { display: flex; align-items: center; gap: .45rem; color: var(--accent); font-weight: 700; font-size: .8rem; cursor: pointer; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: "+"; display: inline-grid; place-items: center; width: 1.05rem; height: 1.05rem; border-radius: .3rem; background: var(--surface-2); color: var(--text); font-weight: 800; }
+details[open] summary::before { content: "−"; }
+.table-wrap { max-height: 60vh; margin-top: .65rem; border: 1px solid var(--border); border-radius: .75rem; overflow: auto; }
+table { width: 100%; border-collapse: collapse; font-size: .77rem; }
+th, td { padding: .45rem .6rem; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+th { position: sticky; top: 0; z-index: 1; background: var(--surface); color: var(--muted); font-size: .64rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+tbody tr:last-child td { border-bottom: 0; }
+tbody tr:hover td { background: color-mix(in srgb, var(--surface-2) 72%, transparent); }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+td.wrap { min-width: 11rem; white-space: normal; }
+
+.heat-card { overflow: hidden; }
+.heat-scroll { overflow-x: auto; padding: .25rem 0 .5rem; }
+.heat-layout { display: grid; grid-template-columns: auto 1fr; gap: .45rem; align-items: start; width: max-content; }
+.heat-weekdays { display: grid; grid-template-rows: repeat(7, 13px); gap: 3px; color: var(--muted); font-size: .59rem; }
+.heat-weekdays span { display: flex; align-items: center; height: 13px; }
+.heatmap { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, 13px); grid-auto-columns: 13px; gap: 3px; }
+.heat { width: 13px; height: 13px; border-radius: 3px; background: var(--surface-2); }
+.heat.empty { background: transparent; }
+.heat-0 { background: var(--surface-2); }
+.heat-1 { background: color-mix(in srgb, var(--accent) 28%, var(--surface-2)); }
+.heat-2 { background: color-mix(in srgb, var(--accent) 48%, var(--surface-2)); }
+.heat-3 { background: color-mix(in srgb, var(--accent) 72%, var(--surface-2)); }
+.heat-4 { background: var(--accent); }
+.heat:not(.empty):hover { outline: 2px solid var(--text); outline-offset: 1px; }
+.legend { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; margin-top: .85rem; color: var(--muted); font-size: .69rem; }
+.legend .heat { width: 11px; height: 11px; }
+.legend .spacer { width: .4rem; }
+
+.vchart { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); align-items: end; gap: .28rem; height: 155px; padding-top: .4rem; border-bottom: 1px solid var(--border); }
+.vbar { display: flex; flex-direction: column; align-items: center; gap: .3rem; height: 100%; min-width: 0; }
+.vbar-track { display: flex; flex: 1 1 auto; min-height: 0; align-items: flex-end; width: 100%; }
+.vbar-fill { width: 100%; min-height: 2px; border-radius: .3rem .3rem 0 0; background: var(--accent); }
+.vbar-label { color: var(--muted); font-size: .61rem; white-space: nowrap; }
+.vbar-value { color: var(--faint); font-size: .57rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.vchart.dense .vbar-value { display: none; }
+.vchart.dense .vbar-label { font-size: .54rem; }
+
+.stack { display: flex; height: 1.05rem; margin-bottom: .8rem; border: 1px solid var(--border); border-radius: 999px; overflow: hidden; background: var(--surface-2); }
+.stack span { display: block; height: 100%; min-width: 2px; }
+.seg-0 { background: var(--seg-0); } .seg-1 { background: var(--seg-1); } .seg-2 { background: var(--seg-2); }
+.seg-3 { background: var(--seg-3); } .seg-4 { background: var(--seg-4); } .seg-5 { background: var(--seg-5); }
+.client-list { display: grid; gap: .55rem; }
+.client-row { display: grid; grid-template-columns: .5rem minmax(0, 1fr) auto; gap: .55rem; align-items: center; font-size: .78rem; }
+.dot { width: .5rem; height: .5rem; border-radius: 999px; }
+.client-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.client-value { color: var(--muted); font-size: .72rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.month-list { display: grid; gap: .55rem; }
+.month-row { display: grid; grid-template-columns: 4.3rem minmax(0, 1fr) auto; gap: .6rem; align-items: center; font-size: .76rem; }
+.month-label { color: var(--muted); }
+.month-bar { height: .4rem; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+.month-bar span { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
+.month-value { color: var(--muted); font-size: .7rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.live-section { margin-top: .85rem; }
+.live-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: .85rem;
+  align-items: center;
+  overflow: hidden;
+  padding: clamp(.85rem, 1.8vw, 1.05rem);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.live-card::after { content: ""; position: absolute; inset: auto 1rem 0; height: 1px; background: var(--border); }
+.live-card.is-live { border-color: color-mix(in srgb, var(--accent) 38%, var(--border)); }
+.live-art { display: grid; place-items: center; width: clamp(2.75rem, 5vw, 3.35rem); aspect-ratio: 1; border-radius: .8rem; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--border); color: var(--accent); }
+.live-art svg { width: 44%; height: 44%; fill: currentColor; }
+.live-art img { display: block; width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
+.live-art img[hidden] { display: none; }
+.live-art.has-art svg { display: none; }
+.live-body { min-width: 0; }
+.live-top { display: flex; align-items: center; gap: .45rem; color: var(--muted); font-size: .66rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.live-dot { flex: none; width: .45rem; height: .45rem; border-radius: 999px; background: var(--muted); }
+.live-card.is-live .live-dot { background: var(--accent); animation: live-pulse 1.6s ease-in-out infinite; }
+.live-card.is-error .live-dot { background: var(--seg-4); }
+.live-since { margin-left: auto; color: var(--muted); font-size: .64rem; font-weight: 600; letter-spacing: .02em; text-transform: none; white-space: nowrap; }
+.live-track { margin-top: .26rem; font-size: clamp(1.05rem, 2.3vw, 1.42rem); font-weight: 800; line-height: 1.2; letter-spacing: -.035em; overflow-wrap: anywhere; }
+.live-artist { color: var(--text); font-size: .88rem; font-weight: 600; opacity: .86; overflow-wrap: anywhere; }
+.live-album { color: var(--muted); font-size: .78rem; overflow-wrap: anywhere; }
+.live-progress { margin-top: .55rem; }
+.live-progress[hidden] { display: none; }
+.live-progress-bar { height: .26rem; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+.live-progress-bar span { display: block; width: 0; height: 100%; border-radius: inherit; background: var(--accent); transition: width .95s linear; }
+.live-time { display: flex; justify-content: space-between; margin-top: .24rem; color: var(--muted); font-size: .66rem; font-variant-numeric: tabular-nums; }
+.live-link { align-self: start; color: var(--muted); font-size: .69rem; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.live-link:hover, .live-link:focus-visible { color: var(--accent); }
+@keyframes live-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 50%, transparent); }
+  50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 0%, transparent); }
+}
+
+.empty-state { padding: clamp(1.5rem, 4vw, 3rem); text-align: center; }
+.empty-state h1 { max-width: none; margin: 0 auto; font-size: clamp(2rem, 5vw, 3.3rem); }
+.empty-state p { max-width: 42rem; margin: 0 auto; color: var(--muted); }
+footer { margin-top: 3rem; padding: 1.5rem clamp(1rem, 4vw, 2rem); border-top: 1px solid var(--border); color: var(--muted); font-size: .74rem; }
+.footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1.5rem; width: min(1180px, 100%); margin: 0 auto; }
+footer a { color: var(--accent); text-decoration: none; }
+footer a:hover { text-decoration: underline; }
+.footer-notes { max-width: 52rem; }
+.footer-notes p { margin: .25rem 0; }
+
+@media (max-width: 900px) {
+  .hero { grid-template-columns: 1fr; min-height: 0; gap: 1.75rem; padding-top: 1.5rem; }
+  .record-wrap { justify-content: flex-start; order: -1; }
+  .record { width: min(100%, 280px); }
+  .record-caption { max-width: 280px; }
+  .grid-2 { grid-template-columns: 1fr; }
+}
+@media (max-width: 620px) {
+  .brand small { display: none; }
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .section-head { align-items: start; flex-direction: column; }
+  .section-head .note { white-space: normal; }
+  .rank-head { align-items: start; flex-direction: column; gap: .15rem; }
+  .rank-value { white-space: normal; }
+  .vchart { height: 140px; }
+  .live-card { grid-template-columns: auto minmax(0, 1fr); }
+  .live-link { grid-column: 2; }
+  .record { width: min(100%, 230px); }
+  .record-caption { max-width: 230px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; }
+  .live-card.is-live .live-dot { animation: none; }
+}
+@media print {
+  .topbar, .record-wrap, .nav { display: none; }
+  body { background: #fff; color: #111; }
+  .card, .kpi, .highlight { box-shadow: none; border-color: #ddd; break-inside: avoid; }
+  .table-wrap { max-height: none; overflow: visible; }
+  details:not([open]) > *:not(summary) { display: block !important; }
+  details > summary { display: none; }
+  a { text-decoration: none; }
+}
+</style>
+{{if .ThemeCSS}}<style id="artwork-theme">{{.ThemeCSS}}</style>{{end}}
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="brand"><span class="brand-mark" aria-hidden="true"></span><span>teal.fm</span><small>stats</small></div>
+  <nav class="nav" aria-label="Sections">
+    {{if .Live}}<a href="#now-playing">Live</a>{{end}}
+    <a href="#overview">Overview</a>
+    <a href="#charts">Charts</a>
+    <a href="#repeat">On repeat</a>
+    <a href="#patterns">Patterns</a>
+    <a href="#recent">Recent</a>
+  </nav>
+</header>
+
+<main id="main">
+  <section class="hero" aria-labelledby="hero-title">
+    <div>
+      <div class="eyebrow">{{.Collection}}</div>
+      {{if .Empty}}
+      <h1 id="hero-title">No plays <em>yet.</em></h1>
+      <p class="hero-sub">The collection is empty, or no records could be read.</p>
+      {{else}}
+      <h1 id="hero-title"><em>{{dur .Overview.TotalTime}}</em> of listening.</h1>
+      <p class="hero-sub">
+        {{if .Handle}}<strong>@{{.Handle}}</strong> · {{end}}{{num .Overview.Plays}} plays across {{num .Overview.UniqueArtists}} artists, {{num .Overview.UniqueTracks}} tracks, and {{num .Overview.UniqueAlbums}} albums.
+      </p>
+      <div class="hero-meta">
+        <span class="pill"><strong>{{num .Overview.DaysTracked}}</strong> days</span>
+        <span class="pill"><strong>{{num .Overview.ActiveDays}}</strong> active</span>
+        <span class="pill">{{date .Overview.FirstPlay}} – {{date .Overview.LastPlay}}</span>
+        <a class="pill" href="https://pdsls.dev/{{.ATURI}}" target="_blank" rel="noopener noreferrer">View source on pdsls ↗</a>
+      </div>
+      {{end}}
+    </div>
+    <div class="record-wrap">
+      {{if .TopTracks}}{{with index .TopTracks 0}}{{$t := .}}
+      <figure class="record">
+        <div class="record-art{{if $t.Artwork}} has-art{{end}}">
+          {{if $t.Artwork}}<img src="{{$t.Artwork}}" alt="" width="640" height="640">{{else}}<span class="record-fallback" aria-hidden="true"><svg viewBox="0 0 24 24" role="presentation"><path d="M9 6.5l9.5 5.5L9 17.5v-11z"></path></svg></span>{{end}}
+          <span class="record-label">Most played</span>
+        </div>
+        <figcaption class="record-caption">
+          <span class="record-name">{{with lastfmTrack $t.Artist $t.Release $t.Name}}<a class="lfm" href="{{.}}" target="_blank" rel="noopener noreferrer">{{$t.Name}}</a>{{else}}{{$t.Name}}{{end}}</span>
+          <span class="record-artist">{{with lastfmArtist $t.Artist}}<a class="lfm" href="{{.}}" target="_blank" rel="noopener noreferrer">{{$t.Artist}}</a>{{else}}{{$t.Artist}}{{end}}</span>
+          <span class="record-meta">{{num $t.Plays}} plays · {{dur $t.Time}}</span>
+        </figcaption>
+      </figure>
+      {{end}}{{end}}
+    </div>
+  </section>
+
+  {{if .Live}}
+  <section class="live-section" id="now-playing" aria-labelledby="now-playing-title">
+    <h2 id="now-playing-title" class="visually-hidden">Now playing</h2>
+    <div class="live-card" id="live-card" data-endpoint="{{.PDS}}{{.LiveStatusURL}}" aria-live="polite" aria-atomic="true">
+      <div class="live-art" id="live-art" aria-hidden="true">
+        <img id="live-art-img" alt="" width="112" height="112" hidden>
+        <svg viewBox="0 0 24 24" role="presentation"><path d="M9 6.5l9.5 5.5L9 17.5v-11z"></path></svg>
+      </div>
+      <div class="live-body">
+        <div class="live-top">
+          <span class="live-dot" aria-hidden="true"></span>
+          <span id="live-state">Checking live status…</span>
+          <span class="live-since" id="live-since"></span>
+        </div>
+        <div class="live-track" id="live-track">Loading…</div>
+        <div class="live-artist" id="live-artist"></div>
+        <div class="live-album" id="live-album"></div>
+        <div class="live-progress" id="live-progress" hidden>
+          <div class="live-progress-bar" aria-hidden="true"><span id="live-progress-fill"></span></div>
+          <div class="live-time"><span id="live-elapsed">0:00</span><span id="live-duration">0:00</span></div>
+        </div>
+      </div>
+      <a class="live-link" href="https://pdsls.dev/{{.StatusATURI}}" target="_blank" rel="noopener noreferrer">pdsls ↗</a>
+    </div>
+  </section>
+  {{end}}
+
+  {{if .Empty}}
+  <section class="card empty-state">
+    <h2>Nothing to chart</h2>
+    <p>No <code>{{.Collection}}</code> records were returned for <code>{{.DID}}</code>. Check the collection name, the repo, or the PDS and try again.</p>
+  </section>
+  {{else}}
+  <section id="overview" aria-labelledby="overview-title">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">Overview</div>
+        <h2 id="overview-title">The numbers</h2>
+        <p>Everything is generated from the records themselves. Listening time is the sum of reported track durations.</p>
+      </div>
+    </div>
+    <div class="kpis">
+      {{range .KPIs}}
+      <div class="kpi{{if .Accent}} accent{{end}}">
+        <div class="kpi-label">{{.Label}}</div>
+        <div class="kpi-value{{if .Small}} small{{end}}">{{.Value}}</div>
+        <div class="kpi-sub">{{.Sub}}</div>
+      </div>
+      {{end}}
+    </div>
+  </section>
+
+  <section aria-labelledby="highlights-title">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">Highlights</div>
+        <h2 id="highlights-title">Worth noting</h2>
+      </div>
+    </div>
+    <div class="highlights">
+      {{range .Highlights}}
+      <div class="highlight{{if .Accent}} accent{{end}}">
+        <div class="highlight-label">{{.Label}}</div>
+        <div class="highlight-value">{{.Value}}</div>
+        <div class="highlight-detail">{{.Detail}}</div>
+      </div>
+      {{end}}
+    </div>
+  </section>
+  <section id="charts" aria-labelledby="charts-title">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">Charts</div>
+        <h2 id="charts-title">Top of the stack</h2>
+        <p>Ranked by number of plays. Each bar is scaled to the leader in its list.</p>
+      </div>
+      <span class="note">Top {{len .TopArtists}} artists · {{len .TopAlbums}} albums · {{len .TopTracks}} tracks</span>
+    </div>
+    <div class="grid grid-2">
+      <div class="card">
+        <div class="card-head"><h3>Top artists</h3><span>plays · time</span></div>
+        <div class="rank-list">
+          {{range $i, $a := .TopArtists}}
+          <div class="rank-row">
+            <div class="rank">{{add $i 1}}</div>
+            <div>
+              <div class="rank-head">
+                <span class="rank-name">{{with lastfmArtist $a.Name}}<a class="lfm" href="{{.}}" target="_blank" rel="noopener noreferrer">{{$a.Name}}</a>{{else}}{{$a.Name}}{{end}}</span>
+                <span class="rank-value">{{num $a.Plays}} plays · {{dur $a.Time}}</span>
+              </div>
+              <div class="bar" aria-hidden="true"><span style="{{w $a.Bar}}"></span></div>
+              <div class="rank-sub">{{num $a.Tracks}} tracks · {{num $a.Albums}} albums · {{pct $a.Share}} of credited plays</div>
+            </div>
+          </div>
+          {{end}}
+        </div>
+        <details>
+          <summary>All {{len .AllArtists}} artists</summary>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th class="num">#</th><th>Artist</th><th class="num">Plays</th><th class="num">Time</th><th class="num">Tracks</th><th class="num">Albums</th><th class="num">Share</th></tr></thead>
+              <tbody>
+                {{range $i, $a := .AllArtists}}
+                <tr><td class="num">{{add $i 1}}</td><td class="wrap">{{with lastfmArtist $a.Name}}<a class="lfm" href="{{.}}" target="_blank" rel="noopener noreferrer">{{$a.Name}}</a>{{else}}{{$a.Name}}{{end}}</td><td class="num">{{num $a.Plays}}</td><td class="num">{{dur $a.Time}}</td><td class="num">{{num $a.Tracks}}</td><td class="num">{{num $a.Albums}}</td><td class="num">{{pct $a.Share}}</td></tr>
+                {{end}}
+              </tbody>
+            </table>
+          </div>
+        </details>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h3>Top albums</h3><span>plays · time</span></div>
+        <div class="rank-list">
+          {{range $i, $a := .TopAlbums}}
+          <div class="rank-row{{if $a.Artwork}} with-cover{{end}}">
+            <div class="rank">{{add $i 1}}</div>
+            {{if $a.Artwork}}<div class="rank-cover"><img src="{{$a.Artwork}}" alt="" loading="lazy" width="38" height="38"></div>{{end}}
+            <div>
+              <div class="rank-head">
+                <span class="rank-name">{{with lastfmAlbum $a.Artist $a.Release}}<a class="lfm" href="{{.}}" target="_blank" rel="noopener noreferrer">{{$a.Name}}</a>{{else}}{{$a.Name}}{{end}}</span>
+                <span class="rank-value">{{num $a.Plays}} plays · {{dur $a.Time}}</span>
+              </div>
+              <div class="bar" aria-hidden="true"><span style="{{w $a.Bar}}"></span></div>
+              <div class="rank-sub">{{with lastfmArtist $a.Artist}}<a class="lfm" href="{{.}}" target="_blank" rel="noopener noreferrer">{{$a.Artist}}</a>{{else}}{{$a.Artist}}{{end}} · {{num $a.Tracks}} tracks · {{pct $a.Share}} of plays</div>
+            </div>
+          </div>
+          {{end}}
+        </div>
+        <details>
+          <summary>All {{len .AllAlbums}} albums</summary>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th class="num">#</th>{{if $.ArtworkEnabled}}<th class="cover-cell" aria-label="Cover"></th>{{end}}<th>Album</th><th>Artist</th><th class="num">Plays</th><th class="num">Time</th><th class="num">Tracks</th><th class="num">Share</th></tr></thead>
+              <tbody>
+                {{range $i, $a := .AllAlbums}}
+                <tr><td class="num">{{add $i 1}}</td>{{if $.ArtworkEnabled}}<td class="cover-cell">{{if $a.Artwork}}<span class="cover"><img src="{{$a.Artwork}}" alt="" loading="lazy" width="30" height="30"></span>{{end}}</td>{{end}}<td class="wrap">{{with lastfmAlbum $a.Artist $a.Release}}<a class="lfm" href="{{.}}" target="_blank" rel="noopener noreferrer">{{$a.Name}}</a>{{else}}{{$a.Name}}{{end}}</td><td class="wrap">{{with lastfmArtist $a.Artist}}<a class="lfm" href="{{.}}" target="_blank" rel="noopener noreferrer">{{$a.Artist}}</a>{{else}}{{$a.Artist}}{{end}}</td><td class="num">{{num $a.Plays}}</td><td class="num">{{dur $a.Time}}</td><td class="num">{{num $a.Tracks}}</td><td class="num">{{pct $a.Share}}</td></tr>
+                {{end}}
+              </tbody>
+            </table>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top: 1rem;">
+      <div class="card-head"><h3>Top tracks</h3><span>plays · time · first / last heard</span></div>
+      <div class="rank-list">
+        {{range $i, $t := .TopTracks}}
+        <div class="rank-row{{if $t.Artwork}} with-cover{{end}}">
+          <div class="rank">{{add $i 1}}</div>
+          {{if $t.Artwork}}<div class="rank-cover"><img src="{{$t.Artwork}}" alt="" loading="lazy" width="38" height="38"></div>{{end}}
+          <div>
+            <div class="rank-head">
+              <span class="rank-name">{{with lastfmTrack $t.Artist $t.Release $t.Name}}<a class="lfm" href="{{.}}" target="_blank" rel="noopener noreferrer">{{$t.Name}}</a>{{else}}{{$t.Name}}{{end}}</span>
+              <span class="rank-value">{{num $t.Plays}} plays · {{dur $t.Time}}</span>
+            </div>
+            <div class="bar" aria-hidden="true"><span style="{{w $t.Bar}}"></span></div>
+            <div class="rank-sub">{{with lastfmArtist $t.Artist}}<a class="lfm" href="{{.}}" target="_blank" rel="noopener noreferrer">{{$t.Artist}}</a>{{else}}{{$t.Artist}}{{end}} · {{with lastfmAlbum $t.Artist $t.Release}}<a class="lfm" href="{{.}}" target="_blank" rel="noopener noreferrer">{{$t.Album}}</a>{{else}}{{$t.Album}}{{end}} · {{pct $t.Share}} of plays</div>
+          </div>
+        </div>
+        {{end}}
+      </div>
+      <details>
+        <summary>All {{len .AllTracks}} tracks</summary>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th class="num">#</th>{{if $.ArtworkEnabled}}<th class="cover-cell" aria-label="Cover"></th>{{end}}<th>Track</th><th>Artist</th><th>Album</th><th class="num">Plays</th><th class="num">Time</th><th>First</th><th>Last</th></tr></thead>
+            <tbody>
+              {{range $i, $t := .AllTracks}}
+              <tr><td class="num">{{add $i 1}}</td>{{if $.ArtworkEnabled}}<td class="cover-cell">{{if $t.Artwork}}<span class="cover"><img src="{{$t.Artwork}}" alt="" loading="lazy" width="30" height="30"></span>{{end}}</td>{{end}}<td class="wrap track-table-name">{{with lastfmTrack $t.Artist $t.Release $t.Name}}<a class="lfm" href="{{.}}" target="_blank" rel="noopener noreferrer">{{$t.Name}}</a>{{else}}{{$t.Name}}{{end}}</td><td class="wrap">{{with lastfmArtist $t.Artist}}<a class="lfm" href="{{.}}" target="_blank" rel="noopener noreferrer">{{$t.Artist}}</a>{{else}}{{$t.Artist}}{{end}}</td><td class="wrap">{{with lastfmAlbum $t.Artist $t.Release}}<a class="lfm" href="{{.}}" target="_blank" rel="noopener noreferrer">{{$t.Album}}</a>{{else}}{{$t.Album}}{{end}}</td><td class="num">{{num $t.Plays}}</td><td class="num">{{dur $t.Time}}</td><td>{{day $t.First}}</td><td>{{day $t.Last}}</td></tr>
+              {{end}}
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <section id="repeat" aria-labelledby="repeat-title">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">Repeat listens</div>
+        <h2 id="repeat-title">Traks on repeat</h2>
+        <p>Same track, same day, more than once. Ranked by the extra plays beyond the first listen.</p>
+      </div>
+      <span class="note">{{len .AllRepeats}} tracks · {{num .RepeatPlays}} extra plays</span>
+    </div>
+    <div class="card">
+      {{if .Repeats}}
+      <div class="repeat-grid">
+        {{range $i, $r := .Repeats}}
+        <div class="repeat-card">
+          <div class="repeat-art">
+            {{if $r.Artwork}}<img src="{{$r.Artwork}}" alt="" loading="lazy" width="80" height="80">{{else}}{{add $i 1}}{{end}}
+          </div>
+          <div class="repeat-body">
+            <div class="repeat-name">{{with lastfmTrack $r.Artist $r.Release $r.Name}}<a class="lfm" href="{{.}}" target="_blank" rel="noopener noreferrer">{{$r.Name}}</a>{{else}}{{$r.Name}}{{end}}</div>
+            <div class="repeat-artist">{{with lastfmArtist $r.Artist}}<a class="lfm" href="{{.}}" target="_blank" rel="noopener noreferrer">{{$r.Artist}}</a>{{else}}{{$r.Artist}}{{end}}</div>
+            <div class="repeat-stats"><span><strong>{{num $r.RepeatPlays}}</strong> extra</span><span>×{{num $r.BestDayPlays}} best day</span><span>{{num $r.RepeatDays}} repeat days</span></div>
+            <div class="bar repeat-bar" aria-hidden="true"><span style="{{w $r.Bar}}"></span></div>
+          </div>
+        </div>
+        {{end}}
+      </div>
+      {{else}}
+      <p class="muted">No track was played more than once on a single day.</p>
+      {{end}}
+      {{if .AllRepeats}}
+      <details>
+        <summary>All {{len .AllRepeats}} repeated tracks</summary>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th class="num">#</th>{{if $.ArtworkEnabled}}<th class="cover-cell" aria-label="Cover"></th>{{end}}<th>Track</th><th>Artist</th><th>Album</th><th class="num">Plays</th><th class="num">Extra</th><th class="num">Repeat days</th><th>Best day</th><th class="num">Time</th><th>First</th><th>Last</th></tr></thead>
+            <tbody>
+              {{range $i, $r := .AllRepeats}}
+              <tr><td class="num">{{add $i 1}}</td>{{if $.ArtworkEnabled}}<td class="cover-cell">{{if $r.Artwork}}<span class="cover"><img src="{{$r.Artwork}}" alt="" loading="lazy" width="30" height="30"></span>{{end}}</td>{{end}}<td class="wrap track-table-name">{{with lastfmTrack $r.Artist $r.Release $r.Name}}<a class="lfm" href="{{.}}" target="_blank" rel="noopener noreferrer">{{$r.Name}}</a>{{else}}{{$r.Name}}{{end}}</td><td class="wrap">{{with lastfmArtist $r.Artist}}<a class="lfm" href="{{.}}" target="_blank" rel="noopener noreferrer">{{$r.Artist}}</a>{{else}}{{$r.Artist}}{{end}}</td><td class="wrap">{{with lastfmAlbum $r.Artist $r.Release}}<a class="lfm" href="{{.}}" target="_blank" rel="noopener noreferrer">{{$r.Album}}</a>{{else}}{{$r.Album}}{{end}}</td><td class="num">{{num $r.Plays}}</td><td class="num">{{num $r.RepeatPlays}}</td><td class="num">{{num $r.RepeatDays}}</td><td>{{day $r.BestDay}} · ×{{num $r.BestDayPlays}}</td><td class="num">{{dur $r.Time}}</td><td>{{day $r.First}}</td><td>{{day $r.Last}}</td></tr>
+              {{end}}
+            </tbody>
+          </table>
+        </div>
+      </details>
+      {{end}}
+    </div>
+  </section>
+
+  <section id="patterns" aria-labelledby="patterns-title">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">Patterns</div>
+        <h2 id="patterns-title">When the music happens</h2>
+        <p>Daily activity, weekday and hour-of-day rhythms, releases over time, and the shape of the listening.</p>
+      </div>
+      <span class="note">{{num .Overview.Plays}} plays · {{num .Overview.DaysTracked}} days</span>
+    </div>
+
+    <div class="card heat-card">
+      <div class="card-head"><h3>Daily activity</h3><span>{{date .Overview.FirstPlay}} – {{date .Overview.LastPlay}} · {{.TZLabel}}</span></div>
+      <div class="heat-scroll">
+        <div class="heat-layout">
+          <div class="heat-weekdays" aria-hidden="true"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+          <div class="heatmap" style="--weeks: {{.HeatWeeks}};">
+            {{range .HeatCells}}
+              {{if .Empty}}<div class="heat empty" aria-hidden="true"></div>{{else}}<div class="heat heat-{{.Level}}" role="img" title="{{.Title}}" aria-label="{{.Title}}"></div>{{end}}
+            {{end}}
+          </div>
+        </div>
+      </div>
+      <div class="legend" aria-hidden="true">
+        <span>Less</span><span class="heat heat-0"></span><span class="heat heat-1"></span><span class="heat heat-2"></span><span class="heat heat-3"></span><span class="heat heat-4"></span><span>More</span>
+        <span class="spacer"></span>
+        <span>Hover a square for the exact count.</span>
+      </div>
+      <details>
+        <summary>Daily breakdown</summary>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Date</th><th class="num">Plays</th><th class="num">Time</th><th class="num">Artists</th><th class="num">Tracks</th><th class="num">New artists</th><th class="num">New tracks</th><th>First</th><th>Last</th></tr></thead>
+            <tbody>
+              {{range .Days}}
+              <tr><td>{{day .Date}}</td><td class="num">{{num .Plays}}</td><td class="num">{{dur .Time}}</td><td class="num">{{num .Artists}}</td><td class="num">{{num .Tracks}}</td><td class="num">{{num .NewArtists}}</td><td class="num">{{num .NewTracks}}</td><td>{{timeofday .First}}</td><td>{{timeofday .Last}}</td></tr>
+              {{end}}
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </div>
+
+    <div class="grid grid-2" style="margin-top: 1rem;">
+      <div class="card">
+        <div class="card-head"><h3>Weekday rhythm</h3><span>plays by day of week</span></div>
+        <div class="vchart" style="--n: {{len .Weekdays}};">
+          {{range .Weekdays}}
+          <div class="vbar" title="{{.Title}}">
+            <div class="vbar-track" aria-hidden="true"><div class="vbar-fill" style="{{h .Bar}}"></div></div>
+            <span class="vbar-label">{{.Label}}</span>
+            <span class="vbar-value">{{num .Plays}}</span>
+          </div>
+          {{end}}
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h3>Track length</h3><span>plays by duration bucket</span></div>
+        <div class="rank-list">
+          {{range .Durations}}
+          <div class="rank-row">
+            <div class="rank"></div>
+            <div>
+              <div class="rank-head"><span class="rank-name">{{.Label}}</span><span class="rank-value">{{num .Plays}} plays · {{dur .Time}}</span></div>
+              <div class="bar" aria-hidden="true"><span style="{{w .Bar}}"></span></div>
+              <div class="rank-sub">{{pct .Share}} of valid durations</div>
+            </div>
+          </div>
+          {{end}}
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top: 1rem;">
+      <div class="card-head"><h3>Hour of day</h3><span>{{.TZLabel}}</span></div>
+      <div class="vchart dense" style="--n: {{len .Hours}};">
+        {{range .Hours}}
+        <div class="vbar" title="{{.Title}}">
+          <div class="vbar-track" aria-hidden="true"><div class="vbar-fill" style="{{h .Bar}}"></div></div>
+          <span class="vbar-label">{{if .ShowLabel}}{{.Label}}{{end}}</span>
+          <span class="vbar-value">{{num .Plays}}</span>
+        </div>
+        {{end}}
+      </div>
+    </div>
+
+    <div class="grid grid-2" style="margin-top: 1rem;">
+      <div class="card">
+        <div class="card-head"><h3>Releases over time</h3><span>plays per month</span></div>
+        {{if .Months}}
+        <div class="month-list">
+          {{range .Months}}
+          <div class="month-row" title="{{.Title}}">
+            <span class="month-label">{{.Label}}</span>
+            <div class="month-bar" aria-hidden="true"><span style="{{w .Bar}}"></span></div>
+            <span class="month-value">{{num .Plays}} plays · {{dur .Time}}</span>
+          </div>
+          {{end}}
+        </div>
+        {{else}}
+        <p class="muted">No monthly data.</p>
+        {{end}}
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h3>Submission clients</h3><span>where the plays came from</span></div>
+        <div class="stack" role="img" aria-label="Share of plays by submission client">
+          {{range $i, $c := .ClientSegments}}<span class="seg-{{$c.Color}}" style="{{w $c.Share}}" title="{{$c.Name}}: {{num $c.Plays}} plays"></span>{{end}}
+        </div>
+        <div class="client-list">
+          {{range .Clients}}
+          <div class="client-row">
+            <span class="dot seg-{{.Color}}" aria-hidden="true"></span>
+            <span class="client-name" title="{{.Name}}">{{.Name}}</span>
+            <span class="client-value">{{num .Plays}} plays · {{dur .Time}} · {{pct .Share}}</span>
+          </div>
+          {{end}}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="recent" aria-labelledby="recent-title">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">Recent</div>
+        <h2 id="recent-title">The latest plays</h2>
+        <p>The most recent {{len .Recent}} records, newest first, in {{.TZLabel}}.</p>
+      </div>
+      <span class="note">{{num .RecordCount}} records total</span>
+    </div>
+    <div class="card">
+      <div class="table-wrap" style="margin-top: 0;">
+        <table>
+          <thead><tr><th>When</th>{{if .ArtworkEnabled}}<th class="cover-cell" aria-label="Cover"></th>{{end}}<th>Track</th><th>Artist</th><th>Album</th><th class="num">Length</th></tr></thead>
+          <tbody>
+            {{range $row := .Recent}}
+            <tr><td>{{datetime $row.Played}}</td>{{if $.ArtworkEnabled}}<td class="cover-cell">{{if $row.Artwork}}<span class="cover"><img src="{{$row.Artwork}}" alt="" loading="lazy" width="30" height="30"></span>{{end}}</td>{{end}}<td class="wrap track-table-name">{{with lastfmTrack $row.Artist $row.Release $row.Track}}<a class="lfm" href="{{.}}" target="_blank" rel="noopener noreferrer">{{$row.Track}}</a>{{else}}{{$row.Track}}{{end}}</td><td class="wrap">{{with lastfmArtist $row.Artist}}<a class="lfm" href="{{.}}" target="_blank" rel="noopener noreferrer">{{$row.Artist}}</a>{{else}}{{$row.Artist}}{{end}}</td><td class="wrap">{{with lastfmAlbum $row.Artist $row.Release}}<a class="lfm" href="{{.}}" target="_blank" rel="noopener noreferrer">{{$row.Album}}</a>{{else}}{{$row.Album}}{{end}}</td><td class="num">{{trackdur $row.Duration}}</td></tr>
+            {{end}}
+          </tbody>
+        </table>
+      </div>
+      {{if .HasFullLog}}
+      <details>
+        <summary>Full play log ({{len .FullLog}} records)</summary>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>When</th>{{if $.ArtworkEnabled}}<th class="cover-cell" aria-label="Cover"></th>{{end}}<th>Track</th><th>Artist</th><th>Album</th><th class="num">Length</th><th>Client</th></tr></thead>
+            <tbody>
+              {{range $row := .FullLog}}
+              <tr><td>{{datetime $row.Played}}</td>{{if $.ArtworkEnabled}}<td class="cover-cell">{{if $row.Artwork}}<span class="cover"><img src="{{$row.Artwork}}" alt="" loading="lazy" width="30" height="30"></span>{{end}}</td>{{end}}<td class="wrap track-table-name">{{with lastfmTrack $row.Artist $row.Release $row.Track}}<a class="lfm" href="{{.}}" target="_blank" rel="noopener noreferrer">{{$row.Track}}</a>{{else}}{{$row.Track}}{{end}}</td><td class="wrap">{{with lastfmArtist $row.Artist}}<a class="lfm" href="{{.}}" target="_blank" rel="noopener noreferrer">{{$row.Artist}}</a>{{else}}{{$row.Artist}}{{end}}</td><td class="wrap">{{with lastfmAlbum $row.Artist $row.Release}}<a class="lfm" href="{{.}}" target="_blank" rel="noopener noreferrer">{{$row.Album}}</a>{{else}}{{$row.Album}}{{end}}</td><td class="num">{{trackdur $row.Duration}}</td><td class="wrap">{{$row.Client}}</td></tr>
+              {{end}}
+            </tbody>
+          </table>
+        </div>
+      </details>
+      {{end}}
+    </div>
+  </section>
+  {{end}}
+</main>
+
+<footer>
+  <div class="footer-inner">
+    <div>
+      <p><strong>teal.fm listening stats</strong></p>
+      <p>Generated by <code>tealstats</code> · {{datetime .GeneratedAt}} · {{.TZLabel}}</p>
+      <p>Source: <a href="https://pdsls.dev/{{.ATURI}}" target="_blank" rel="noopener noreferrer">{{.ATURI}}</a></p>
+    </div>
+    <div class="footer-notes">
+      <p>{{num .RecordCount}} records read · {{num .Skipped}} skipped · {{num .InvalidDurations}} invalid durations.</p>
+      {{if .ArtworkEnabled}}<p>Covers: {{num .ArtworkCount}} cached{{if .ArtworkDirLabel}} in <code>{{.ArtworkDirLabel}}</code>{{end}} · {{num .ArtworkCached}} reused · {{num .ArtworkFetched}} fetched · {{num .ArtworkMissing}} missing{{if .ArtworkSources}} · sources: {{range $i, $s := .ArtworkSources}}{{if $i}}, {{end}}{{$s}}{{end}}{{end}}.</p>{{end}}
+      {{if .LastFMEnabled}}<p>Last.fm links: {{num .LastFMLinkCount}} shown{{if .LastFMVerified}} · {{num .LastFMVerified}} newly verified{{end}}{{if .LastFMCached}} · {{num .LastFMCached}} checks answered from cache{{end}}{{if .LastFMMissing}} · {{num .LastFMMissing}} confirmed missing{{end}}{{if .LastFMUnknown}} · {{num .LastFMUnknown}} unchecked{{end}}{{if .LastFMCacheLabel}} · cache in <code>{{.LastFMCacheLabel}}</code>{{end}}.</p>{{end}}
+      {{if .ThemeFrom}}<p>Theme colors derived from the artwork of “{{.ThemeFrom}}”, the most-played track in the latest month of data.</p>{{end}}
+      <p>Multi-artist plays are credited to each artist; listening time is split evenly. Missing releases are grouped as “Track (single)”.</p>
+      <p>{{if .Live}}The only script on the page is the small now-playing widget, which polls the PDS once a second. {{end}}No tracking, no third-party assets. Open it from disk or host it anywhere.</p>
+    </div>
+  </div>
+</footer>
+{{if .Live}}
+{{if .LiveArtworkJSON}}<script type="application/json" id="live-artwork">{{.LiveArtworkJSON}}</script>
+{{end}}<script>
+(() => {
+  const card = document.getElementById('live-card');
+  if (!card) return;
+  const endpoint = card.dataset.endpoint;
+  if (!endpoint) return;
+
+  const el = {
+    state: document.getElementById('live-state'),
+    since: document.getElementById('live-since'),
+    track: document.getElementById('live-track'),
+    artist: document.getElementById('live-artist'),
+    album: document.getElementById('live-album'),
+    art: document.getElementById('live-art'),
+    artImg: document.getElementById('live-art-img'),
+    progress: document.getElementById('live-progress'),
+    fill: document.getElementById('live-progress-fill'),
+    elapsed: document.getElementById('live-elapsed'),
+    duration: document.getElementById('live-duration'),
+  };
+
+  let artwork = {};
+  const artworkData = document.getElementById('live-artwork');
+  if (artworkData) {
+    try {
+      artwork = JSON.parse(artworkData.textContent || '{}') || {};
+    } catch (_) {
+      artwork = {};
+    }
+  }
+
+  const clean = (value) => String(value == null ? '' : value).trim().replace(/\s+/g, ' ');
+  const norm = (value) => clean(value).toLowerCase();
+  const artKey = (name, credit) => norm(name) + '\u0000' + norm(credit);
+  const joinArtists = (names) => {
+    if (!names.length) return 'Unknown artist';
+    if (names.length === 1) return names[0];
+    if (names.length === 2) return names[0] + ' & ' + names[1];
+    return names.slice(0, -1).join(', ') + ' & ' + names[names.length - 1];
+  };
+
+  // Look up cached artwork by the same keys the generator used. If the artist
+  // credit differs, accept a unique album-name match rather than the wrong art.
+  const cachedArtwork = (track, album, credit) => {
+    const trackHit = artwork[artKey(track, credit)];
+    if (trackHit) return trackHit;
+    const albumHit = artwork[artKey(album, credit)];
+    if (albumHit) return albumHit;
+    const wanted = norm(album);
+    if (!wanted) return '';
+    let found = '';
+    for (const key in artwork) {
+      const sep = key.indexOf('\u0000');
+      if (sep < 0 || key.slice(0, sep) !== wanted) continue;
+      if (found && found !== artwork[key]) return '';
+      found = artwork[key];
+    }
+    return found;
+  };
+
+  const firstURL = (...values) => {
+    for (const value of values) {
+      if (typeof value === 'string' && value.trim()) return value.trim();
+      if (value && typeof value === 'object' && typeof value.url === 'string' && value.url.trim()) {
+        return value.url.trim();
+      }
+    }
+    return '';
+  };
+
+  const clearArt = () => {
+    if (!el.art || !el.artImg) return;
+    el.artImg.onerror = null;
+    el.artImg.hidden = true;
+    el.artImg.removeAttribute('src');
+    el.art.classList.remove('has-art');
+  };
+
+  const setArt = (primary, fallback) => {
+    if (!el.art || !el.artImg) return;
+    if (!primary) {
+      if (fallback) setArt(fallback, '');
+      else clearArt();
+      return;
+    }
+    el.artImg.onerror = null;
+    el.artImg.hidden = false;
+    el.artImg.src = primary;
+    el.art.classList.add('has-art');
+    el.artImg.onerror = () => {
+      el.artImg.onerror = null;
+      if (fallback && fallback !== primary) setArt(fallback, '');
+      else clearArt();
+    };
+  };
+
+  const POLL_MS = 1000;
+  let current = null;
+  let timer = null;
+  let inFlight = false;
+  let failures = 0;
+
+  const fmt = (seconds) => {
+    const total = Math.max(0, Math.round(seconds));
+    const m = Math.floor(total / 60);
+    return m + ':' + String(total % 60).padStart(2, '0');
+  };
+
+  const setClass = (name) => {
+    card.classList.remove('is-live', 'is-idle', 'is-error');
+    if (name) card.classList.add(name);
+  };
+
+  const paintProgress = () => {
+    if (!current || !(current.duration > 0)) {
+      el.progress.hidden = true;
+      return;
+    }
+    const elapsed = Math.min(current.duration, Math.max(0, (Date.now() - current.played) / 1000));
+    el.progress.hidden = false;
+    el.fill.style.width = ((elapsed / current.duration) * 100).toFixed(2) + '%';
+    el.elapsed.textContent = fmt(elapsed);
+    el.duration.textContent = fmt(current.duration);
+  };
+
+  const showIdle = (message) => {
+    current = null;
+    setClass('is-idle');
+    el.state.textContent = message || 'Not playing';
+    el.since.textContent = '';
+    el.track.textContent = 'Nothing playing right now';
+    el.artist.textContent = '';
+    el.album.textContent = '';
+    el.progress.hidden = true;
+    clearArt();
+  };
+
+  const showError = (message) => {
+    setClass('is-error');
+    el.state.textContent = message || 'Live status unavailable';
+    if (!current) {
+      el.since.textContent = '';
+      el.track.textContent = 'Live status offline';
+      el.artist.textContent = 'Retrying every second…';
+      el.album.textContent = '';
+      el.progress.hidden = true;
+      clearArt();
+    }
+  };
+
+  const showPlaying = (value) => {
+    const item = value && value.item;
+    if (!item) {
+      showIdle();
+      return;
+    }
+
+    const now = Date.now();
+    const played = Date.parse(item.playedTime || '') || now;
+    const duration = Number(item.duration) || 0;
+    const expiry = Date.parse(value.expiry || '') || played + duration * 1000;
+
+    if (expiry && now > expiry + 1500) {
+      showIdle('Not playing');
+      return;
+    }
+
+    const artists = (item.artists || [])
+      .map((a) => (typeof a === 'string' ? a : a && a.artistName))
+      .map(clean)
+      .filter(Boolean);
+    const trackName = clean(item.trackName) || 'Unknown track';
+    const albumName = clean(item.releaseName);
+    const credit = joinArtists(artists);
+    const cached = cachedArtwork(trackName, albumName || trackName + ' (single)', credit);
+    const remote = firstURL(
+      item.artworkUrl,
+      item.artworkURL,
+      item.artwork,
+      item.imageUrl,
+      item.imageURL,
+      item.image,
+      item.coverUrl,
+      item.coverURL,
+      item.cover,
+      item.releaseArtworkUrl,
+      item.releaseArtwork,
+      value && value.artworkUrl,
+      value && value.artwork,
+    );
+
+    current = { played, duration };
+    setClass('is-live');
+    el.state.textContent = 'Now playing';
+    el.since.textContent = 'since ' + new Date(played).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    el.track.textContent = trackName;
+    el.artist.textContent = artists.join(', ') || 'Unknown artist';
+    el.album.textContent = albumName;
+    setArt(remote || cached, remote ? cached : '');
+    paintProgress();
+  };
+
+  const poll = async () => {
+    if (inFlight || document.hidden) return;
+    inFlight = true;
+    try {
+      const res = await fetch(endpoint, { cache: 'no-store', headers: { Accept: 'application/json' } });
+      if (!res.ok) {
+        if (res.status === 400 || res.status === 404) {
+          showIdle();
+          return;
+        }
+        throw new Error('HTTP ' + res.status);
+      }
+      const data = await res.json();
+      failures = 0;
+      showPlaying(data.value);
+    } catch (err) {
+      failures += 1;
+      showError(failures > 3 ? 'Live status unavailable' : 'Reconnecting…');
+    } finally {
+      inFlight = false;
+    }
+  };
+
+  const start = () => {
+    if (timer !== null) return;
+    poll();
+    timer = setInterval(poll, POLL_MS);
+  };
+
+  const stop = () => {
+    if (timer === null) return;
+    clearInterval(timer);
+    timer = null;
+  };
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stop();
+    else start();
+  });
+
+  setInterval(() => {
+    if (current && !document.hidden) paintProgress();
+  }, POLL_MS);
+
+  start();
+})();
+</script>
+{{end}}
+</body>
+</html>
