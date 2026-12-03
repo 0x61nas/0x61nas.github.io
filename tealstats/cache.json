@@ -8,10 +8,10 @@
     "tz": "Africa/Cairo",
     "status_collection": "fm.teal.actor.status",
     "status_rkey": "self",
-    "record_count": 790,
+    "record_count": 793,
     "skipped": 0,
     "invalid_durations": 0,
-    "synced_at": "2026-12-03T14:46:33.84128733+02:00"
+    "synced_at": "2026-12-03T14:56:22.259185719+02:00"
   },
   "artists": {
     "art-0351ba48ea1ec1a307d891a0134dd45c": {
@@ -12621,6 +12621,30 @@
       "played": "2026-12-03T12:42:19.674Z",
       "client": "multi-scrobbler/0.19.2",
       "duration": 160
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n3rcqz7zum2d",
+      "track": "trk-55a7d0973c26e56fec4fa7d4de390b20",
+      "album": "alb-e95240f31d4df9d0583c9189d5c6b613",
+      "played": "2026-12-03T12:45:06.876Z",
+      "client": "multi-scrobbler/0.19.2",
+      "duration": 223
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n3rcxnkz7s2w",
+      "track": "trk-2ae92fc0b7e6d760e13b66904d02eb33",
+      "album": "alb-7cac2fef7e012592420220be4b9a507b",
+      "played": "2026-12-03T12:48:41.398Z",
+      "client": "multi-scrobbler/0.19.2",
+      "duration": 223
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n3rd65rm6c2a",
+      "track": "trk-c5a8cb4098bd8e1f15f63759083c9763",
+      "album": "alb-a4c4bf48f4965bfbe91d079fa4a04120",
+      "played": "2026-12-03T12:52:34.02Z",
+      "client": "multi-scrobbler/0.19.2",
+      "duration": 209
     }
   ]
 }
