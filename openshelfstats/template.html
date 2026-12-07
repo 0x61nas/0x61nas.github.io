@@ -1,0 +1,850 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{.Title}}</title>
+<meta name="description" content="A personal OpenShelf watch log: movies, shows, episodes, ratings, lists, and a bit of trivia.">
+<meta name="color-scheme" content="dark">
+<style>
+  :root {
+    --bg0: #1d2021;
+    --bg: #282828;
+    --bg1: #32302f;
+    --bg2: #3c3836;
+    --bg3: #504945;
+    --bg4: #665c54;
+    --fg: #ebdbb2;
+    --fg1: #d5c4a1;
+    --muted: #a89984;
+    --faint: #928374;
+    --red: #fb4934;
+    --green: #b8bb26;
+    --yellow: #fabd2f;
+    --blue: #83a598;
+    --purple: #d3869b;
+    --aqua: #8ec07c;
+    --orange: #fe8019;
+    --accent: #fabd2f;
+    --accent2: #83a598;
+    --accent-soft: #fabd2f24;
+    --accent-line: #fabd2f66;
+    --sans: "IBM Plex Sans", "Avenir Next", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    --mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg0);
+    color: var(--fg);
+    font: 15.5px/1.6 var(--sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  a { color: inherit; text-decoration: none; }
+  a:hover { color: var(--accent); }
+  img { display: block; max-width: 100%; }
+  code, .mono { font-family: var(--mono); }
+  .wrap { width: min(1080px, calc(100% - 40px)); margin: 0 auto; }
+
+  /* ---- top bar ---- */
+  .site-head {
+    border-bottom: 1px solid var(--bg2);
+    background: var(--bg0);
+    position: sticky; top: 0; z-index: 30;
+  }
+  .site-head .wrap {
+    display: flex; align-items: center; gap: 22px;
+    min-height: 54px;
+  }
+  .brand {
+    display: flex; align-items: baseline; gap: 7px;
+    font-family: var(--mono); font-size: 14px; font-weight: 600;
+    letter-spacing: -.02em;
+  }
+  .brand .slash { color: var(--accent); }
+  .brand .sub { color: var(--faint); font-weight: 400; }
+  .site-nav { margin-left: auto; display: flex; align-items: center; gap: 20px; font-family: var(--mono); font-size: 11px; }
+  .site-nav a { color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+  .site-nav a:hover { color: var(--fg); }
+  .live { display: inline-flex; align-items: center; gap: 7px; color: var(--faint); font-family: var(--mono); font-size: 10.5px; white-space: nowrap; }
+  .live .dot { width: 6px; height: 6px; background: var(--faint); }
+  .live .dot[data-state="ok"] { background: var(--green); }
+  .live .dot[data-state="off"] { background: var(--red); }
+
+  /* ---- hero ---- */
+  .hero {
+    display: grid; grid-template-columns: 1fr auto; gap: 30px; align-items: end;
+    padding: 54px 0 34px;
+  }
+  .hero-id { display: flex; align-items: center; gap: 18px; min-width: 0; }
+  .avatar {
+    width: 76px; height: 76px; flex: 0 0 auto;
+    border: 1px solid var(--bg3); border-radius: 4px;
+    object-fit: cover; background: var(--bg);
+    display: grid; place-items: center;
+    font-family: var(--serif); font-size: 32px; color: var(--accent);
+  }
+  .hero h1 {
+    margin: 0; font-family: var(--serif); font-weight: 600;
+    font-size: clamp(34px, 5vw, 52px); line-height: 1.02; letter-spacing: -.035em;
+  }
+  .hero .handle { margin-top: 7px; font-family: var(--mono); font-size: 12px; color: var(--muted); }
+  .hero .handle a { border-bottom: 1px solid var(--bg3); }
+  .hero .handle a:hover { border-color: var(--accent); }
+  .hero-meta { text-align: right; font-family: var(--mono); font-size: 11px; line-height: 1.9; color: var(--faint); }
+  .hero-meta strong { color: var(--fg1); font-weight: 500; }
+
+  /* ---- stats strip ---- */
+  .stats {
+    display: grid; grid-template-columns: repeat(6, 1fr);
+    border-top: 1px solid var(--bg2); border-bottom: 1px solid var(--bg2);
+    margin-bottom: 54px;
+  }
+  .stat { padding: 16px 16px 15px; border-right: 1px solid var(--bg2); min-width: 0; }
+  .stat:last-child { border-right: 0; }
+  .stat .k { font-family: var(--mono); font-size: 9.5px; text-transform: uppercase; letter-spacing: .12em; color: var(--faint); }
+  .stat .v { font-family: var(--mono); font-size: 27px; line-height: 1.2; letter-spacing: -.04em; margin-top: 3px; color: var(--fg); }
+  .stat .s { font-size: 11px; color: var(--faint); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* ---- sections ---- */
+  .block { margin: 0 0 58px; }
+  .block-head {
+    display: flex; align-items: baseline; gap: 12px;
+    border-top: 1px solid var(--bg2); padding-top: 18px; margin-bottom: 18px;
+  }
+  .block-head .kicker { font-family: var(--mono); font-size: 10px; color: var(--accent); letter-spacing: .08em; }
+  .block-head h2 { margin: 0; font-family: var(--serif); font-weight: 600; font-size: 27px; letter-spacing: -.025em; }
+  .block-head p { margin: 0 0 0 auto; font-size: 12px; color: var(--faint); text-align: right; max-width: 46ch; }
+
+  .panel { background: var(--bg); border: 1px solid var(--bg2); border-radius: 3px; padding: 16px 18px 15px; }
+  .panel h3 {
+    margin: 0 0 13px; font-family: var(--mono); font-size: 10px;
+    text-transform: uppercase; letter-spacing: .12em; color: var(--muted); font-weight: 500;
+  }
+  .panel h3 span { float: right; color: var(--faint); text-transform: none; letter-spacing: 0; }
+  .grid { display: grid; gap: 12px; }
+  .activity-grid { display: grid; grid-template-columns: 1.35fr 1fr 1fr; gap: 12px; }
+  .activity-grid .wide { grid-column: 1 / -1; }
+  .activity-grid .year { grid-column: 1 / -1; }
+
+  /* ---- charts ---- */
+  .chart { width: 100%; }
+  .bars {
+    display: flex; align-items: flex-end; gap: 3px; height: 150px;
+    border-bottom: 1px solid var(--bg3);
+    background: repeating-linear-gradient(to top, transparent 0 36px, rgb(60 56 54 / .55) 37px);
+  }
+  .bars.small { height: 96px; gap: 4px; }
+  .bar { flex: 1 1 0; height: 100%; display: flex; align-items: flex-end; min-width: 1px; }
+  .bar .fill {
+    width: 100%; min-height: 2px; background: var(--accent);
+    border-radius: 1px 1px 0 0; opacity: .9;
+  }
+  .bar:nth-child(4n+2) .fill { background: var(--accent2); }
+  .bar:hover .fill { opacity: 1; background: var(--fg); }
+  .labels { display: flex; gap: 3px; margin-top: 6px; }
+  .labels.small { gap: 4px; }
+  .labels span {
+    flex: 1 1 0; min-width: 0; text-align: center; color: var(--faint);
+    font-family: var(--mono); font-size: 9px; line-height: 1.1;
+    white-space: nowrap; overflow: hidden;
+  }
+
+  /* ---- daily heatmap ---- */
+  .heat-panel { --heat-cell: 12px; --heat-gap: 3px; overflow: hidden; }
+  .year-activity { display: grid; grid-template-columns: minmax(0, 1fr) 96px; gap: 18px; align-items: start; }
+  .heat-layout { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; align-items: start; }
+  .heat-weekdays { display: grid; grid-template-rows: repeat(7, var(--heat-cell)); gap: var(--heat-gap); color: var(--faint); font-family: var(--mono); font-size: 8.5px; }
+  .heat-weekdays span { display: flex; align-items: center; height: var(--heat-cell); }
+  .heatmap { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, var(--heat-cell)); grid-auto-columns: var(--heat-cell); gap: var(--heat-gap); }
+  .heatmap[hidden] { display: none; }
+  .heat { width: var(--heat-cell); height: var(--heat-cell); border-radius: 2px; background: var(--bg2); }
+  .heat.empty { background: transparent; }
+  .heat-0 { background: var(--bg2); }
+  .heat-1 { background: color-mix(in srgb, var(--accent) 24%, var(--bg2)); }
+  .heat-2 { background: color-mix(in srgb, var(--accent) 46%, var(--bg2)); }
+  .heat-3 { background: color-mix(in srgb, var(--accent) 70%, var(--bg2)); }
+  .heat-4 { background: var(--accent); }
+  .heat:not(.empty):hover { outline: 1px solid var(--fg); outline-offset: 1px; }
+  .year-list { display: flex; flex-direction: column; gap: 1px; border-left: 1px solid var(--bg2); padding-left: 10px; }
+  .year-btn {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 6px; width: 100%;
+    padding: 3px 0; border: 0; background: none; cursor: pointer;
+    color: var(--muted); font-family: var(--mono); font-size: 11px; text-align: left;
+  }
+  .year-btn small { color: var(--faint); font-size: 9px; }
+  .year-btn:hover { color: var(--fg); }
+  .year-btn.is-active { color: var(--accent); }
+  .year-btn.is-active small { color: var(--accent); opacity: .8; }
+  .heat-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 10px; color: var(--faint); font-family: var(--mono); font-size: 9px; }
+  .heat-legend .heat { width: 10px; height: 10px; }
+  .heat-legend .spacer { flex: 1; }
+  .daylog { border-top: 1px solid var(--bg2); margin-top: 12px; }
+  .daylog summary { cursor: pointer; list-style: none; padding: 10px 0 0; font-family: var(--mono); font-size: 9.5px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+  .daylog summary::-webkit-details-marker { display: none; }
+  .daylog summary::before { content: "+ "; color: var(--accent); }
+  .daylog[open] summary::before { content: "− "; }
+
+  .hbars { display: grid; gap: 8px; }
+  .hbar { display: grid; grid-template-columns: 108px 1fr 42px; gap: 10px; align-items: center; font-size: 12px; }
+  .hbar .lbl { color: var(--fg1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hbar .track { height: 7px; background: var(--bg1); border: 1px solid var(--bg2); overflow: hidden; }
+  .hbar .fill { height: 100%; background: var(--accent); opacity: .85; }
+  .hbar .val { text-align: right; color: var(--faint); font-family: var(--mono); font-size: 11px; }
+
+  /* ---- poster cards ---- */
+  .posters { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 18px 14px; }
+  .pcard { min-width: 0; }
+  .pcard .fr {
+    position: relative; aspect-ratio: 2 / 3; overflow: hidden;
+    border: 1px solid var(--bg3); border-radius: 2px; background: var(--bg1);
+  }
+  .pcard .fr img { width: 100%; height: 100%; object-fit: cover; }
+  .pcard:hover .fr { border-color: var(--accent); }
+  .pcard:hover .fr img { filter: brightness(1.06); }
+  .pcard .ph {
+    position: absolute; inset: 0; display: grid; place-items: center;
+    font-family: var(--serif); font-size: 40px; color: var(--bg4);
+  }
+  .pcard .rank {
+    position: absolute; left: 0; bottom: 0;
+    font-family: var(--mono); font-size: 10px; line-height: 1;
+    padding: 4px 5px; background: var(--bg0); color: var(--accent);
+  }
+  .pcard .stars {
+    position: absolute; right: 0; bottom: 0;
+    font-family: var(--mono); font-size: 10px; line-height: 1;
+    padding: 4px 5px; background: var(--bg0); color: var(--accent);
+  }
+  .pcard .t { margin-top: 7px; font-size: 13px; font-weight: 600; line-height: 1.3; color: var(--fg); }
+  .pcard .m { margin-top: 2px; font-size: 11px; line-height: 1.4; color: var(--faint); }
+
+  /* ---- recent ---- */
+  .recent { display: grid; grid-template-columns: 1fr 1fr; gap: 0 30px; }
+  .witem {
+    display: flex; gap: 12px; align-items: center;
+    padding: 9px 0; border-bottom: 1px solid var(--bg2); min-width: 0;
+  }
+  .witem:hover .t { color: var(--accent); }
+  .witem .thumb {
+    width: 42px; height: 62px; flex: 0 0 auto; overflow: hidden;
+    border: 1px solid var(--bg3); background: var(--bg1);
+    display: grid; place-items: center; font-family: var(--serif); color: var(--bg4);
+  }
+  .witem .thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .witem .body { min-width: 0; flex: 1; }
+  .witem .t { font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .witem .s { font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+  .witem .d { margin-top: 5px; font-family: var(--mono); font-size: 10px; color: var(--faint); display: flex; gap: 9px; flex-wrap: wrap; }
+  .witem .d .ep { color: var(--accent); }
+  .witem .d .score { color: var(--accent2); }
+
+  /* ---- ratings ---- */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: start; }
+  .rated {
+    display: grid; gap: 0; max-height: 560px; overflow-y: auto; padding-right: 8px;
+    scrollbar-width: thin; scrollbar-color: var(--bg3) transparent;
+  }
+  .rated::-webkit-scrollbar { width: 6px; }
+  .rated::-webkit-scrollbar-thumb { background: var(--bg3); border-radius: 3px; }
+  .rated::-webkit-scrollbar-thumb:hover { background: var(--bg4); }
+  .rated::-webkit-scrollbar-track { background: transparent; }
+  .rrow {
+    display: grid; grid-template-columns: 36px 1fr auto; gap: 11px; align-items: center;
+    padding: 7px 0; border-bottom: 1px solid var(--bg2); min-width: 0;
+  }
+  .rrow:hover .t { color: var(--accent); }
+  .rrow .thumb {
+    width: 36px; height: 52px; overflow: hidden; border: 1px solid var(--bg3);
+    background: var(--bg1); display: grid; place-items: center;
+    font-family: var(--serif); color: var(--bg4);
+  }
+  .rrow .thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .rrow .t { font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rrow .s { font-size: 10.5px; color: var(--faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rrow .score { font-family: var(--mono); font-size: 16px; color: var(--accent); white-space: nowrap; }
+  .rrow .score small { color: var(--faint); font-size: 9px; font-weight: 400; }
+
+  /* ---- lists ---- */
+  .list-stack { display: grid; gap: 20px; }
+  .listcard { border-left: 2px solid var(--accent); background: var(--bg); padding: 16px 18px 18px; }
+  .listcard .lc-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .listcard h3 { margin: 0; font-family: var(--serif); font-size: 22px; font-weight: 600; letter-spacing: -.02em; }
+  .listcard .default { font-family: var(--mono); font-size: 9px; text-transform: uppercase; letter-spacing: .1em; color: var(--accent); border: 1px solid var(--accent-line); padding: 1px 5px; }
+  .listcard .count { margin-left: auto; font-family: var(--mono); font-size: 10px; color: var(--faint); }
+  .listcard .desc { margin: 3px 0 0; color: var(--muted); font-size: 12.5px; }
+  .list-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 4px 24px; margin-top: 14px; }
+  .listitem { display: flex; align-items: center; gap: 10px; padding: 5px 0; border-bottom: 1px solid var(--bg2); min-width: 0; }
+  .listitem:hover .lt { color: var(--accent); }
+  .listitem .lt-thumb {
+    width: 30px; height: 44px; flex: 0 0 auto; overflow: hidden;
+    border: 1px solid var(--bg3); background: var(--bg1);
+    display: grid; place-items: center; font-family: var(--serif); font-size: 14px; color: var(--bg4);
+  }
+  .listitem .lt-thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .listitem .lt { font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .listitem .ls { font-family: var(--mono); font-size: 9.5px; color: var(--faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .list-empty { margin: 14px 0 0; color: var(--faint); font-size: 12px; font-style: italic; }
+  .list-more { margin: 10px 0 0; color: var(--faint); font-family: var(--mono); font-size: 10px; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 12px; }
+  .chip { font-family: var(--mono); font-size: 11px; color: var(--muted); border-bottom: 1px solid var(--bg3); padding-bottom: 2px; }
+  .chip:hover { color: var(--accent); border-color: var(--accent); }
+
+  /* ---- log ---- */
+  details.log { border-top: 1px solid var(--bg2); border-bottom: 1px solid var(--bg2); }
+  details.log summary {
+    cursor: pointer; list-style: none; padding: 14px 0;
+    font-family: var(--mono); font-size: 10px; text-transform: uppercase;
+    letter-spacing: .1em; color: var(--muted);
+  }
+  details.log summary::-webkit-details-marker { display: none; }
+  details.log summary::before { content: "+ "; color: var(--accent); }
+  details.log[open] summary::before { content: "− "; }
+  .tablewrap { overflow-x: auto; padding-bottom: 14px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th, td { text-align: left; padding: 6px 10px 6px 0; border-bottom: 1px solid var(--bg2); white-space: nowrap; }
+  th { font-family: var(--mono); font-size: 9px; text-transform: uppercase; letter-spacing: .1em; color: var(--faint); font-weight: 500; }
+  td { color: var(--fg1); }
+  td.wrap { white-space: normal; min-width: 220px; color: var(--muted); }
+  tbody tr:hover td { color: var(--fg); }
+
+  .empty { padding: 64px 0; border-top: 1px solid var(--bg2); border-bottom: 1px solid var(--bg2); }
+  .empty strong { display: block; font-family: var(--serif); font-size: 24px; font-weight: 600; margin-bottom: 5px; }
+  .empty p { margin: 0; color: var(--muted); font-size: 13px; }
+  .empty code { color: var(--accent); }
+
+  /* ---- footer ---- */
+  footer { margin-top: 64px; border-top: 1px solid var(--bg2); padding: 26px 0 46px; }
+  footer .cols { display: grid; grid-template-columns: 1.2fr 1.4fr 1.2fr; gap: 30px; }
+  footer h4 { margin: 0 0 6px; font-family: var(--mono); font-size: 9px; text-transform: uppercase; letter-spacing: .12em; color: var(--faint); font-weight: 500; }
+  footer p { margin: 1px 0; font-size: 11px; color: var(--muted); }
+  footer .fine { margin-top: 26px; font-family: var(--mono); font-size: 9.5px; color: var(--bg4); }
+  footer a { border-bottom: 1px solid var(--bg3); }
+  footer a:hover { border-color: var(--accent); }
+
+  @media (max-width: 900px) {
+    .stats { grid-template-columns: repeat(3, 1fr); }
+    .stat:nth-child(3) { border-right: 0; }
+    .stat:nth-child(-n+3) { border-bottom: 1px solid var(--bg2); }
+    .activity-grid { grid-template-columns: 1fr 1fr; }
+    .activity-grid .wide { grid-column: 1 / -1; }
+    .two-col { grid-template-columns: 1fr; gap: 24px; }
+    .heat-panel { --heat-cell: 9px; --heat-gap: 2px; }
+  }
+  @media (max-width: 720px) {
+    .wrap { width: calc(100% - 28px); }
+    .site-nav .hide-sm { display: none; }
+    .hero { grid-template-columns: 1fr; gap: 18px; padding-top: 36px; }
+    .hero-meta { text-align: left; }
+    .avatar { width: 60px; height: 60px; font-size: 26px; }
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .stat:nth-child(3) { border-right: 1px solid var(--bg2); }
+    .stat:nth-child(even) { border-right: 0; }
+    .stat:nth-child(-n+4) { border-bottom: 1px solid var(--bg2); }
+    .activity-grid { grid-template-columns: 1fr; }
+    .activity-grid .wide, .activity-grid .year { grid-column: auto; }
+    .block-head { flex-wrap: wrap; }
+    .block-head p { margin-left: 0; text-align: left; }
+    .recent { grid-template-columns: 1fr; }
+    .posters { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 14px 10px; }
+    footer .cols { grid-template-columns: 1fr 1fr; }
+    .heat-panel { --heat-cell: 6px; --heat-gap: 1px; }
+    .heat-weekdays { font-size: 7px; }
+    .year-activity { grid-template-columns: 1fr; gap: 10px; }
+    .year-list {
+      flex-direction: row; flex-wrap: wrap; order: -1; gap: 2px 14px;
+      border-left: 0; padding: 0 0 8px; border-bottom: 1px solid var(--bg2);
+    }
+    .year-btn { width: auto; gap: 5px; }
+  }
+  @media (max-width: 420px) {
+    .heat-panel { --heat-cell: 4px; --heat-gap: 1px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+  }
+</style>
+</head>
+<body data-pds="{{.PDS}}" data-did="{{.DID}}" style="--accent: {{.Theme.Accent}}; --accent2: {{.Theme.Accent2}}; --accent-soft: {{.Theme.Soft}}; --accent-line: {{.Theme.Line}};">
+
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="#top"><span>openshelf</span><span class="slash">/</span><span class="sub">stats</span></a>
+    <nav class="site-nav">
+      <a class="hide-sm" href="#activity">activity</a>
+      <a class="hide-sm" href="#top">top</a>
+      <a class="hide-sm" href="#ratings">ratings</a>
+      <a class="hide-sm" href="#library">library</a>
+      <a class="hide-sm" href="#log">log</a>
+      <span class="live"><span class="dot" id="live-dot"></span><span id="live-text">checking…</span></span>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap" id="top">
+
+  <section class="hero">
+    <div class="hero-id">
+      {{if .AvatarURL}}
+      <img class="avatar" src="{{.AvatarURL}}" alt="{{.DisplayName}}">
+      {{else}}
+      <div class="avatar" aria-hidden="true">{{.Initial}}</div>
+      {{end}}
+      <div style="min-width:0">
+        <h1>{{.DisplayName}}</h1>
+        <div class="handle">
+          {{if .Handle}}<a href="https://bsky.app/profile/{{.Handle}}" target="_blank" rel="noopener">@{{.Handle}}</a>{{else}}{{.DID}}{{end}}
+          <span style="color:var(--bg4)"> · </span>OpenShelf
+        </div>
+      </div>
+    </div>
+    <div class="hero-meta">
+      {{if not .FirstWatch.IsZero}}first watch <strong>{{date .FirstWatch}}</strong><br>latest <strong>{{date .LastWatch}}</strong><br>{{end}}
+      {{num .DaysWatched}} active days · {{.TZLabel}}
+    </div>
+  </section>
+
+  {{if .Empty}}
+  <div class="empty">
+    <strong>No watch records yet.</strong>
+    <p>This repo has no movie or episode watches in the cache. Run <code>openshelfstats</code> without <code>-offline</code> to fetch records.</p>
+  </div>
+  {{else}}
+
+  <div class="stats">
+    <div class="stat"><div class="k">Movies</div><div class="v">{{num .MovieRecords}}</div><div class="s">{{num .UniqueMovies}} unique</div></div>
+    <div class="stat"><div class="k">Episodes</div><div class="v">{{num .EpisodeRecords}}</div><div class="s">{{num .UniqueShows}} shows · {{num .UniqueSeasons}} seasons</div></div>
+    <div class="stat"><div class="k">Watch time</div><div class="v">{{hours .TotalMinutes}}</div><div class="s">{{dur .MovieMinutes}} film · {{dur .EpisodeMinutes}} tv</div></div>
+    <div class="stat"><div class="k">Ratings</div><div class="v">{{if .RatingCount}}{{printf "%.1f" .AvgRating}}{{else}}—{{end}}</div><div class="s">{{num .RatingCount}} scored · avg /10</div></div>
+    <div class="stat"><div class="k">Active days</div><div class="v">{{num .DaysWatched}}</div><div class="s">{{num .ReWatches}} re-watches</div></div>
+    <div class="stat"><div class="k">Lists</div><div class="v">{{num .ListCount}}</div><div class="s">{{num .FollowCount}} following</div></div>
+  </div>
+
+  <section class="block" id="activity">
+    <div class="block-head">
+      <span class="kicker">01</span>
+      <h2>Activity</h2>
+      <p>When the watching happens. Every day on record, then months, weekdays, hours, and years.</p>
+    </div>
+    <div class="activity-grid">
+      {{if .HeatYears}}
+      <div class="panel wide heat-panel">
+        <h3>Daily activity <span>{{date .FirstWatch}} – {{date .LastWatch}} · {{.TZLabel}}</span></h3>
+        <div class="year-activity">
+          <div class="heat-layout">
+            <div class="heat-weekdays" aria-hidden="true"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+            <div class="heat-maps">
+              {{range .HeatYears}}
+              <div class="heatmap year-map" data-year="{{.Year}}"{{if not .Default}} hidden{{end}}>
+                {{range .Cells}}{{if .Empty}}<div class="heat empty" aria-hidden="true"></div>{{else}}<div class="heat heat-{{.Level}}" title="{{.Title}}" aria-label="{{.Title}}"></div>{{end}}{{end}}
+              </div>
+              {{end}}
+            </div>
+          </div>
+          <nav class="year-list" aria-label="Activity year">
+            {{range .HeatYears}}
+            <button type="button" class="year-btn{{if .Default}} is-active{{end}}" data-year="{{.Year}}" aria-pressed="{{if .Default}}true{{else}}false{{end}}" title="{{num .Active}} active days">
+              <span>{{.Year}}</span><small>{{num .Watches}}</small>
+            </button>
+            {{end}}
+          </nav>
+        </div>
+        <div class="heat-legend" aria-hidden="true">
+          <span>Less</span><span class="heat heat-0"></span><span class="heat heat-1"></span><span class="heat heat-2"></span><span class="heat heat-3"></span><span class="heat heat-4"></span><span>More</span>
+          <span class="spacer"></span>
+          <span>Hover a square for the exact count.</span>
+        </div>
+        {{if .Days}}
+        <details class="daylog">
+          <summary>Daily breakdown · {{num (len .Days)}} active days</summary>
+          <div class="tablewrap">
+            <table>
+              <thead><tr><th>Date</th><th>Films</th><th>Episodes</th><th>Total</th><th>Watch time</th></tr></thead>
+              <tbody>
+                {{range .Days}}
+                <tr><td>{{date .Date}}</td><td>{{num .Movies}}</td><td>{{num .Episodes}}</td><td>{{num .Total}}</td><td>{{dur .Minutes}}</td></tr>
+                {{end}}
+              </tbody>
+            </table>
+          </div>
+        </details>
+        {{end}}
+      </div>
+      {{end}}
+      <div class="panel wide">
+        <h3>Last 24 months <span>{{num .MovieRecords}} films + {{num .EpisodeRecords}} episodes</span></h3>
+        <div class="chart">
+          <div class="bars">
+            {{range .Months}}<div class="bar" title="{{.Title}}"><div class="fill" style="{{h .Height}}"></div></div>{{end}}
+          </div>
+          <div class="labels">
+            {{range .Months}}<span>{{if .ShowLabel}}{{.Label}}{{end}}</span>{{end}}
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>Weekday</h3>
+        <div class="chart">
+          <div class="bars small">
+            {{range .Weekdays}}<div class="bar" title="{{.Title}}"><div class="fill" style="{{h .Height}}"></div></div>{{end}}
+          </div>
+          <div class="labels small">
+            {{range .Weekdays}}<span>{{.Label}}</span>{{end}}
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>Hour of day</h3>
+        <div class="chart">
+          <div class="bars small">
+            {{range .Hours}}<div class="bar" title="{{.Title}}"><div class="fill" style="{{h .Height}}"></div></div>{{end}}
+          </div>
+          <div class="labels small">
+            {{range .Hours}}<span>{{if .ShowLabel}}{{.Label}}{{end}}</span>{{end}}
+          </div>
+        </div>
+      </div>
+      {{if .Years}}
+      <div class="panel year">
+        <h3>By year</h3>
+        <div class="chart">
+          <div class="bars small">
+            {{range .Years}}<div class="bar" title="{{.Title}}"><div class="fill" style="{{h .Height}}"></div></div>{{end}}
+          </div>
+          <div class="labels small">
+            {{range .Years}}<span>{{.Label}}</span>{{end}}
+          </div>
+        </div>
+      </div>
+      {{end}}
+    </div>
+  </section>
+
+  {{if .Recent}}
+  <section class="block" id="recent">
+    <div class="block-head">
+      <span class="kicker">02</span>
+      <h2>Recently watched</h2>
+      <p>The last {{num (len .Recent)}} things, newest first. Ratings are shown where they exist.</p>
+    </div>
+    <div class="recent">
+      {{range .Recent}}
+      <a class="witem" href="{{.URL}}" target="_blank" rel="noopener">
+        <div class="thumb">{{if .Poster}}<img loading="lazy" src="{{.Poster}}" alt="">{{else}}{{.Initial}}{{end}}</div>
+        <div class="body">
+          <div class="t">{{.Title}}</div>
+          <div class="s">{{.Subtitle}}</div>
+          <div class="d">
+            <span class="ep">{{.Badge}}</span>
+            <span>{{date .When}}</span>
+            {{if .Rating}}<span class="score">{{.Rating}}/10</span>{{end}}
+          </div>
+        </div>
+      </a>
+      {{end}}
+    </div>
+  </section>
+  {{end}}
+
+  <section class="block" id="top">
+    <div class="block-head">
+      <span class="kicker">03</span>
+      <h2>Top shelf</h2>
+      <p>Most-watched shows and the films that kept coming back.</p>
+    </div>
+    {{if .TopShows}}
+    <div class="panel" style="margin-bottom:14px;">
+      <h3>Shows <span>by episodes logged</span></h3>
+      <div class="posters">
+        {{range $i, $show := .TopShows}}
+        <a class="pcard" href="{{$show.URL}}" target="_blank" rel="noopener">
+          <div class="fr">
+            <span class="ph">{{$show.Initial}}</span>
+            {{if $show.Poster}}<img loading="lazy" src="{{$show.Poster}}" alt="{{$show.Name}} poster">{{end}}
+            <span class="rank">{{num $show.Episodes}} ep</span>
+          </div>
+          <div class="t">{{$show.Name}}</div>
+          <div class="m">{{num $show.Seasons}} season{{if ne $show.Seasons 1}}s{{end}}{{if $show.Hours}} · {{$show.Hours}}{{end}}{{if $show.Vote}} · {{printf "%.1f" $show.Vote}}{{end}}</div>
+        </a>
+        {{end}}
+      </div>
+    </div>
+    {{end}}
+    {{if .TopMovies}}
+    <div class="panel">
+      <h3>Films <span>most logged, then highest rated</span></h3>
+      <div class="posters">
+        {{range .TopMovies}}
+        <a class="pcard" href="{{.URL}}" target="_blank" rel="noopener">
+          <div class="fr">
+            <span class="ph">{{.Initial}}</span>
+            {{if .Poster}}<img loading="lazy" src="{{.Poster}}" alt="{{.Title}} poster">{{end}}
+            {{if gt .Watches 1}}<span class="rank">{{.Watches}}×</span>{{end}}
+            {{if .Rating}}<span class="stars">{{.Rating}}/10</span>{{end}}
+          </div>
+          <div class="t">{{.Title}}</div>
+          <div class="m">{{if .Year}}{{.Year}}{{end}}{{if .Runtime}} · {{.Runtime}}{{end}}{{if .Genres}} · {{.Genres}}{{end}}</div>
+        </a>
+        {{end}}
+      </div>
+    </div>
+    {{end}}
+  </section>
+
+  <section class="block" id="ratings">
+    <div class="block-head">
+      <span class="kicker">04</span>
+      <h2>Ratings & genres</h2>
+      <p>{{num .RatingCount}} scores, {{num .MovieRecords}} film logs, {{num .EpisodeRecords}} episode logs.</p>
+    </div>
+    <div class="two-col">
+      <div>
+        {{if .TopRated}}
+        <div class="rated">
+          {{range .TopRated}}
+          <a class="rrow" href="{{.URL}}" target="_blank" rel="noopener">
+            <div class="thumb">{{if .Poster}}<img loading="lazy" src="{{.Poster}}" alt="">{{else}}{{.Initial}}{{end}}</div>
+            <div style="min-width:0">
+              <div class="t">{{.Title}}</div>
+              <div class="s">{{.Kind}}{{if .Subtitle}} · {{.Subtitle}}{{end}} · {{date .When}}</div>
+            </div>
+            <div class="score">{{.Rating}}<small>/10</small></div>
+          </a>
+          {{end}}
+        </div>
+        {{end}}
+      </div>
+      <div>
+        <div class="panel" style="margin-bottom:12px;">
+          <h3>Distribution</h3>
+          <div class="hbars">
+            {{range .Ratings}}
+            <div class="hbar">
+              <span class="lbl">{{.Rating}} / 10</span>
+              <div class="track"><div class="fill" style="{{w .Width}}"></div></div>
+              <span class="val">{{num .Count}}</span>
+            </div>
+            {{end}}
+          </div>
+        </div>
+        {{if .GenreChart}}
+        <div class="panel" style="margin-bottom:12px;">
+          <h3>Top genres <span>by watch count</span></h3>
+          <div class="chart">
+            <div class="bars small">
+              {{range .GenreChart}}<div class="bar" title="{{.Title}}"><div class="fill" style="{{h .Height}}"></div></div>{{end}}
+            </div>
+            <div class="labels small">
+              {{range .GenreChart}}<span>{{.Label}}</span>{{end}}
+            </div>
+          </div>
+        </div>
+        {{end}}
+        {{if .Genres}}
+        <div class="panel">
+          <h3>Genres watched</h3>
+          <div class="hbars">
+            {{range .Genres}}
+            <div class="hbar">
+              <span class="lbl">{{.Name}}</span>
+              <div class="track"><div class="fill" style="{{w .Width}}"></div></div>
+              <span class="val">{{num .Count}}</span>
+            </div>
+            {{end}}
+          </div>
+        </div>
+        {{end}}
+      </div>
+    </div>
+  </section>
+
+  {{if or .Lists .Follows}}
+  <section class="block" id="library">
+    <div class="block-head">
+      <span class="kicker">05</span>
+      <h2>Library</h2>
+      <p>Lists keep the queue; follows keep the company.</p>
+    </div>
+    {{if .Lists}}
+    <div class="list-stack">
+      {{range .Lists}}
+      <div class="listcard">
+        <div class="lc-head">
+          <h3>{{.Name}}</h3>
+          {{if .IsDefault}}<span class="default">default</span>{{end}}
+          <span class="count">{{len .Items}}{{if .More}} + {{.More}}{{end}} item{{if ne (len .Items) 1}}s{{end}}</span>
+        </div>
+        {{if .Description}}<p class="desc">{{.Description}}</p>{{end}}
+        {{if .Items}}
+        <div class="list-items">
+          {{range .Items}}
+          <a class="listitem" href="{{.URL}}" target="_blank" rel="noopener">
+            <div class="lt-thumb">{{if .Poster}}<img loading="lazy" src="{{.Poster}}" alt="">{{else}}{{.Initial}}{{end}}</div>
+            <div style="min-width:0">
+              <div class="lt">{{.Title}}</div>
+              <div class="ls">{{.Kind}}{{if .Subtitle}} · {{.Subtitle}}{{end}}</div>
+            </div>
+          </a>
+          {{end}}
+        </div>
+        {{if .More}}<p class="list-more">+ {{.More}} more not shown</p>{{end}}
+        {{else}}
+        <p class="list-empty">Nothing in this list yet.</p>
+        {{end}}
+      </div>
+      {{end}}
+    </div>
+    {{end}}
+    {{if .Follows}}
+    <div class="chips">
+      {{range .Follows}}
+      <a class="chip" href="{{if .Handle}}https://bsky.app/profile/{{.Handle}}{{else}}https://bsky.app/profile/{{.DID}}{{end}}" target="_blank" rel="noopener">@{{if .Handle}}{{.Handle}}{{else}}{{.DID}}{{end}}</a>
+      {{end}}
+    </div>
+    {{end}}
+  </section>
+  {{end}}
+
+  {{if .Log}}
+  <section class="block" id="log">
+    <details class="log">
+      <summary>Full watch log · {{num (len .Log)}} records</summary>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Date</th><th>Type</th><th>Title</th><th>Detail</th><th>Rating</th></tr></thead>
+          <tbody>
+            {{range .Log}}
+            <tr>
+              <td>{{datetime .When}}</td>
+              <td>{{.Badge}}</td>
+              <td><a href="{{.URL}}" target="_blank" rel="noopener">{{.Title}}</a></td>
+              <td class="wrap">{{.Subtitle}}</td>
+              <td>{{if .Rating}}{{.Rating}}/10{{else}}—{{end}}</td>
+            </tr>
+            {{end}}
+          </tbody>
+        </table>
+      </div>
+    </details>
+  </section>
+  {{end}}
+
+  {{end}}
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <div>
+        <h4>Generated</h4>
+        <p>{{datetime .GeneratedAt}}</p>
+        <p>{{.TZLabel}}</p>
+        <p>{{.AppName}} {{.AppVersion}}</p>
+      </div>
+      <div>
+        <h4>Repo</h4>
+        <p>{{if .Handle}}@{{.Handle}}{{else}}{{.DID}}{{end}}</p>
+        {{if .DID}}<p class="mono" style="word-break:break-all">{{.DID}}</p>{{end}}
+        <p class="mono" style="word-break:break-all">{{.PDS}}</p>
+      </div>
+      <div>
+        <h4>Data</h4>
+        <p>synced {{datetime .SyncedAt}}</p>
+        {{range $name, $count := .Collections}}<p><span class="mono">{{$name}}</span> · {{num $count}}</p>{{end}}
+      </div>
+    </div>
+    <p class="fine">
+      {{if .Skipped}}{{num .Skipped}} records skipped · {{end}}{{if .Estimated}}{{num .Estimated}} timestamps estimated · {{end}}metadata &amp; artwork from TMDB · <a href="https://opnshelf.xyz" target="_blank" rel="noopener">opnshelf.xyz</a> · <a href="https://bsky.app/profile/{{if .Handle}}{{.Handle}}{{else}}{{.DID}}{{end}}" target="_blank" rel="noopener">bluesky</a>
+    </p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+  var pds = document.body.dataset.pds;
+  var did = document.body.dataset.did;
+  var dot = document.getElementById("live-dot");
+  var text = document.getElementById("live-text");
+  if (!pds || !did || !dot || !text) return;
+
+  function pad(n) { return ("0" + n).slice(-2); }
+  function ago(iso) {
+    var then = new Date(iso).getTime();
+    if (isNaN(then)) return "recently";
+    var seconds = Math.max(0, Math.round((Date.now() - then) / 1000));
+    if (seconds < 60) return seconds + "s ago";
+    var minutes = Math.round(seconds / 60);
+    if (minutes < 60) return minutes + "m ago";
+    var hours = Math.round(minutes / 60);
+    if (hours < 24) return hours + "h ago";
+    var days = Math.round(hours / 24);
+    if (days < 45) return days + "d ago";
+    return new Date(iso).toLocaleDateString();
+  }
+
+  function latest(collection) {
+    var url = pds + "/xrpc/com.atproto.repo.listRecords?repo=" + encodeURIComponent(did) +
+      "&collection=" + encodeURIComponent(collection) + "&limit=50";
+    return fetch(url, { headers: { Accept: "application/json" } }).then(function (res) {
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return res.json();
+    }).then(function (json) {
+      return (json.records || []).map(function (r) { return r.value; }).filter(function (v) {
+        return v && v.watchedAt;
+      });
+    });
+  }
+
+  function tick() {
+    Promise.all([latest("xyz.opnshelf.episode"), latest("xyz.opnshelf.movie")]).then(function (groups) {
+      var values = groups[0].concat(groups[1]);
+      if (!values.length) {
+        dot.dataset.state = "ok";
+        text.textContent = "no watches yet";
+        return;
+      }
+      values.sort(function (a, b) { return new Date(b.watchedAt) - new Date(a.watchedAt); });
+      var v = values[0];
+      var label = v.showId
+        ? "S" + pad(v.seasonNumber || 0) + "E" + pad(v.episodeNumber || 0)
+        : "movie";
+      dot.dataset.state = "ok";
+      text.textContent = "latest " + label + " · " + ago(v.watchedAt);
+    }).catch(function () {
+      dot.dataset.state = "off";
+      text.textContent = "live check unavailable";
+    });
+  }
+
+  tick();
+  setInterval(tick, 60000);
+})();
+
+(function () {
+  "use strict";
+  var buttons = Array.prototype.slice.call(document.querySelectorAll(".year-btn"));
+  var maps = Array.prototype.slice.call(document.querySelectorAll(".year-map"));
+  if (!buttons.length || !maps.length) return;
+
+  buttons.forEach(function (button) {
+    button.addEventListener("click", function () {
+      var year = button.getAttribute("data-year");
+      buttons.forEach(function (other) {
+        var active = other === button;
+        other.classList.toggle("is-active", active);
+        other.setAttribute("aria-pressed", active ? "true" : "false");
+      });
+      maps.forEach(function (map) {
+        map.hidden = map.getAttribute("data-year") !== year;
+      });
+    });
+  });
+})();
+</script>
+</body>
+</html>
