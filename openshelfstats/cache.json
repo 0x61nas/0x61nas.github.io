@@ -5,14 +5,14 @@
     "did": "did:plc:3bccblko4lpuzhhpootcbhqm",
     "pds": "https://porcini.us-east.host.bsky.network",
     "tz": "Africa/Cairo",
-    "synced_at": "2026-12-07T12:19:38.086557204+02:00",
+    "synced_at": "2026-12-07T18:44:35.264948581+02:00",
     "skipped": 0,
     "estimated_watched_at": 0,
     "collections": {
-      "xyz.opnshelf.episode": 1231,
+      "xyz.opnshelf.episode": 1232,
       "xyz.opnshelf.follow": 1,
       "xyz.opnshelf.list": 2,
-      "xyz.opnshelf.list.item": 5,
+      "xyz.opnshelf.list.item": 7,
       "xyz.opnshelf.movie": 100,
       "xyz.opnshelf.profile": 1,
       "xyz.opnshelf.rating": 234
@@ -11838,6 +11838,15 @@
       "episode": 2,
       "watched": "2026-12-06T09:35:00Z",
       "created": "2026-12-06T13:38:37.07Z"
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/xyz.opnshelf.episode/3n43jniqdwl24",
+      "show_id": "288673",
+      "source": "tmdb",
+      "season": 1,
+      "episode": 1,
+      "watched": "2026-12-07T14:18:38.597Z",
+      "created": "2026-12-07T14:18:38.597Z"
     }
   ],
   "ratings": [
@@ -13766,6 +13775,20 @@
       "media_id": "1339713",
       "media_type": "movie",
       "created": "2026-12-07T09:27:28.38Z"
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/xyz.opnshelf.list.item/3n435vledu324",
+      "list_rkey": "3n3ykf4ci7x23",
+      "media_id": "569094",
+      "media_type": "movie",
+      "created": "2026-12-07T10:48:24.883Z"
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/xyz.opnshelf.list.item/3n435yvfvm324",
+      "list_rkey": "3n3ykf4ci7x23",
+      "media_id": "1064213",
+      "media_type": "movie",
+      "created": "2026-12-07T10:50:16.085Z"
     }
   ],
   "movie_meta": {
