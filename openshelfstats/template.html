@@ -156,12 +156,17 @@
   /* ---- daily heatmap ---- */
   .heat-panel { --heat-cell: 12px; --heat-gap: 3px; overflow: hidden; }
   .year-activity { display: grid; grid-template-columns: minmax(0, 1fr) 96px; gap: 18px; align-items: start; }
-  .heat-layout { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; align-items: start; }
+  .heat-layout { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; align-items: start; min-width: 0; }
   .heat-weekdays { display: grid; grid-template-rows: repeat(7, var(--heat-cell)); gap: var(--heat-gap); color: var(--faint); font-family: var(--mono); font-size: 8.5px; }
   .heat-weekdays span { display: flex; align-items: center; height: var(--heat-cell); }
-  .heatmap { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, var(--heat-cell)); grid-auto-columns: var(--heat-cell); gap: var(--heat-gap); }
+  .heat-maps { min-width: 0; }
+  .heatmap { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, var(--heat-cell)); grid-auto-columns: minmax(0, var(--heat-cell)); gap: var(--heat-gap); width: 100%; }
+  @media (min-width: 1000px) {
+    .heatmap { grid-auto-columns: minmax(0, 1fr); }
+  }
   .heatmap[hidden] { display: none; }
   .heat { width: var(--heat-cell); height: var(--heat-cell); border-radius: 2px; background: var(--bg2); }
+  .heatmap .heat { width: 100%; }
   .heat.empty { background: transparent; }
   .heat-0 { background: var(--bg2); }
   .heat-1 { background: color-mix(in srgb, var(--accent) 24%, var(--bg2)); }
@@ -312,10 +317,10 @@
   td.wrap { white-space: normal; min-width: 220px; color: var(--muted); }
   tbody tr:hover td { color: var(--fg); }
 
-  .empty { padding: 64px 0; border-top: 1px solid var(--bg2); border-bottom: 1px solid var(--bg2); }
-  .empty strong { display: block; font-family: var(--serif); font-size: 24px; font-weight: 600; margin-bottom: 5px; }
-  .empty p { margin: 0; color: var(--muted); font-size: 13px; }
-  .empty code { color: var(--accent); }
+  .empty-state { padding: 64px 0; border-top: 1px solid var(--bg2); border-bottom: 1px solid var(--bg2); }
+  .empty-state strong { display: block; font-family: var(--serif); font-size: 24px; font-weight: 600; margin-bottom: 5px; }
+  .empty-state p { margin: 0; color: var(--muted); font-size: 13px; }
+  .empty-state code { color: var(--accent); }
 
   /* ---- footer ---- */
   footer { margin-top: 64px; border-top: 1px solid var(--bg2); padding: 26px 0 46px; }
@@ -409,7 +414,7 @@
   </section>
 
   {{if .Empty}}
-  <div class="empty">
+  <div class="empty-state">
     <strong>No watch records yet.</strong>
     <p>This repo has no movie or episode watches in the cache. Run <code>openshelfstats</code> without <code>-offline</code> to fetch records.</p>
   </div>
