@@ -1,5 +1,5 @@
 {
-  description = "Generate a static OpenShelf watch-stats page from AT Protocol collections, with TMDB metadata, cached posters, and an offline JSON cache";
+  description = "Generate a static OpnShelf watch-stats page from AT Protocol collections, with TMDB metadata, cached posters, and an offline JSON cache";
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
@@ -29,7 +29,7 @@
             "-w"
           ];
           meta = with pkgs.lib; {
-            description = "Generate a static OpenShelf watch-stats page with cached posters and offline data";
+            description = "Generate a static Opnshelf watch-stats page with cached posters and offline data";
             mainProgram = "openshelfstats";
             platforms = platforms.unix;
           };
@@ -45,7 +45,7 @@
           type = "app";
           program = "${self.packages.${system}.default}/bin/openshelfstats";
           meta = {
-            description = "Generate the OpenShelf watch-stats page";
+            description = "Generate the Opnshelf watch-stats page";
           };
         };
       });

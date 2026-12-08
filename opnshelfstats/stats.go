@@ -274,13 +274,13 @@ func buildPage(cache dataCache, opts pageOptions) PageData {
 		page.DisplayName = page.Handle
 	}
 	if page.DisplayName == "" {
-		page.DisplayName = "OpenShelf"
+		page.DisplayName = "Opnshelf"
 	}
 	page.Initial = initialOf(page.DisplayName)
 	if strings.TrimSpace(opts.Title) != "" {
 		page.Title = opts.Title
 	} else {
-		page.Title = page.DisplayName + " · OpenShelf stats"
+		page.Title = page.DisplayName + " · Opnshelf stats"
 	}
 
 	page.MovieRecords = len(cache.Movies)

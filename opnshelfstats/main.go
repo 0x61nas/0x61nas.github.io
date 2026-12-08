@@ -27,7 +27,7 @@ import (
 var templateFS embed.FS
 
 const (
-	appName            = "openshelfstats"
+	appName            = "opnshelfstats"
 	appVersion         = "0.1.0"
 	defaultRepo        = "did:plc:3bccblko4lpuzhhpootcbhqm"
 	defaultAPI         = "https://api.opnshelf.xyz"
