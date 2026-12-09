@@ -8,10 +8,10 @@
     "tz": "Africa/Cairo",
     "status_collection": "fm.teal.actor.status",
     "status_rkey": "self",
-    "record_count": 836,
+    "record_count": 963,
     "skipped": 0,
     "invalid_durations": 0,
-    "synced_at": "2026-12-04T11:57:21.075701222+02:00"
+    "synced_at": "2026-12-09T11:16:19.161998396+02:00"
   },
   "artists": {
     "art-0351ba48ea1ec1a307d891a0134dd45c": {
@@ -5501,6 +5501,34 @@
         "art-8d3e0bf685d077784de23e1c217de5c5"
       ],
       "lastFM": "https://www.last.fm/music/MARINA/PRINCESS+OF+POWER/EVERYBODY+KNOWS+I%27M+SAD",
+      "lastFMChecked": true
+    },
+    "trk-cb6c6a18835bd7ebf50c82dfa3e270fd": {
+      "id": "trk-cb6c6a18835bd7ebf50c82dfa3e270fd",
+      "key": "no easy way out\u0000beast in black",
+      "name": "No Easy Way Out",
+      "artistCredit": "Beast In Black",
+      "artistName": "Beast In Black",
+      "release": "From Hell With Love",
+      "album": "alb-9404fa59401e59cfc6fdb04cfd0d65f5",
+      "artists": [
+        "art-d0c4eb3d319d8e3791f675484280736b"
+      ],
+      "lastFM": "https://www.last.fm/music/Beast+In+Black/From+Hell+With+Love/No+Easy+Way+Out",
+      "lastFMChecked": true
+    },
+    "trk-cbfcfc6bfd14c7d6a32799a36fda84d2": {
+      "id": "trk-cbfcfc6bfd14c7d6a32799a36fda84d2",
+      "key": "go to hell\u0000beast in black",
+      "name": "Go to Hell",
+      "artistCredit": "Beast In Black",
+      "artistName": "Beast In Black",
+      "release": "Berserker",
+      "album": "alb-2eb83c83b53d85afb9c110ffd61ad687",
+      "artists": [
+        "art-d0c4eb3d319d8e3791f675484280736b"
+      ],
+      "lastFM": "https://www.last.fm/music/Beast+In+Black/Berserker/Go+to+Hell",
       "lastFMChecked": true
     },
     "trk-cc879c1c0ff256605197484e7b59dea1": {
@@ -12989,6 +13017,1022 @@
       "played": "2026-12-04T07:48:52.749Z",
       "client": "multi-scrobbler/0.21.4",
       "duration": 286
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n3uithgxzj2o",
+      "track": "trk-6f76f5c92c4ab8cb1b8fe702aba81fb2",
+      "album": "alb-99426be21463073612b929fc824d2412",
+      "played": "2026-12-04T19:12:04.238Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 200
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n3uizxwwaz2h",
+      "track": "trk-6219ce746e7393cf02b63a38ec571f0f",
+      "album": "alb-99426be21463073612b929fc824d2412",
+      "played": "2026-12-04T19:15:24.581Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 219
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n3ujfxzqpk2w",
+      "track": "trk-630af19c94aa989238d2af66beb3dcab",
+      "album": "alb-4b8b49555a3fbf93aae095c59dd933fb",
+      "played": "2026-12-04T19:19:03.655Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 441
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n3ujjygf5o2z",
+      "track": "trk-c8e37ec02debd069b9ec2452722e7723",
+      "album": "alb-c8e37ec02debd069b9ec2452722e7723",
+      "played": "2026-12-04T19:25:46.252Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 142
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n3ujrhnwza2h",
+      "track": "trk-49fe448686ca1a050cd1ab43fb16c34d",
+      "album": "alb-909841e4f885c23c2680c8c64ae2a11c",
+      "played": "2026-12-04T19:28:00.807Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 250
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n3ujzrkn2z2a",
+      "track": "trk-b8174a623a19bb29bfd38ff1bab91829",
+      "album": "alb-2eb83c83b53d85afb9c110ffd61ad687",
+      "played": "2026-12-04T19:32:41.308Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 214
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n3ukaqze2z2o",
+      "track": "trk-2043551674099e6592fa62aafde7b3ca",
+      "album": "alb-1e1c15e6fba5dcd24e8412dadce20a7f",
+      "played": "2026-12-04T19:36:51.528Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 233
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n3vy33hgxd2z",
+      "track": "trk-73c3bd8947348add34f9a9e717d3c923",
+      "album": "alb-eeb2e2b9fa49cd330212b7ae84c548d7",
+      "played": "2026-12-05T09:17:18.64Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 222
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n3vy7qt64t2z",
+      "track": "trk-74406a1ef4b7ef18299e1fc46c5d6d71",
+      "album": "alb-525a0a513285a52b611376e889f78205",
+      "played": "2026-12-05T09:20:46.569Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 157
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n3vyftymrr2h",
+      "track": "trk-74406a1ef4b7ef18299e1fc46c5d6d71",
+      "album": "alb-525a0a513285a52b611376e889f78205",
+      "played": "2026-12-05T09:24:14.147Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 157
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n3vykorf2s2h",
+      "track": "trk-ce2b564a03e3aba415b4ff0390b297e1",
+      "album": "alb-ce2b564a03e3aba415b4ff0390b297e1",
+      "played": "2026-12-05T09:26:48.262Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 163
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n3vytc374v2h",
+      "track": "trk-9bc86e2f8e2ae91369fa20ad7230fa6b",
+      "album": "alb-69049c08b117a9b010ac2f296baec565",
+      "played": "2026-12-05T09:29:29.99Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 290
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n3vyz7jbff2y",
+      "track": "trk-e8d391492b96f2befbe985333c5b60a1",
+      "album": "alb-e8d391492b96f2befbe985333c5b60a1",
+      "played": "2026-12-05T09:34:19.516Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 198
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n3vz7m7yde2m",
+      "track": "trk-e8d391492b96f2befbe985333c5b60a1",
+      "album": "alb-e8d391492b96f2befbe985333c5b60a1",
+      "played": "2026-12-05T09:37:57.672Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 198
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n3vzeffsms2a",
+      "track": "trk-017cf8f8f20c6be4f139df03d662c1dc",
+      "album": "alb-017cf8f8f20c6be4f139df03d662c1dc",
+      "played": "2026-12-05T09:41:12.595Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 160
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n3vzkzf4zt2a",
+      "track": "trk-e8d391492b96f2befbe985333c5b60a1",
+      "album": "alb-e8d391492b96f2befbe985333c5b60a1",
+      "played": "2026-12-05T09:44:23.026Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 198
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n3vzpqnbw52z",
+      "track": "trk-017cf8f8f20c6be4f139df03d662c1dc",
+      "album": "alb-017cf8f8f20c6be4f139df03d662c1dc",
+      "played": "2026-12-05T09:47:34.851Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 160
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n3vzwzxfeb2q",
+      "track": "trk-a6eb3f2f9d7e18edb9d5653e95826a8e",
+      "album": "alb-a6eb3f2f9d7e18edb9d5653e95826a8e",
+      "played": "2026-12-05T09:50:14.045Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 243
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n3w22eyzbc2d",
+      "track": "trk-faff2639ee7e58d5f712bd65aee1632c",
+      "album": "alb-faff2639ee7e58d5f712bd65aee1632c",
+      "played": "2026-12-05T09:54:17.726Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 113
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n3w2bzrnrd2p",
+      "track": "trk-2b8f2afcdb7ca531be783a98d2a248c5",
+      "album": "alb-ba711f81bdf324aa72b2ef4c543aa56a",
+      "played": "2026-12-05T09:56:09.639Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 256
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n3w2irzogv2q",
+      "track": "trk-51d3a3093a93258809ab7b12d9de7936",
+      "album": "alb-51d3a3093a93258809ab7b12d9de7936",
+      "played": "2026-12-05T10:00:26.433Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 228
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n3w2p4ikgy2o",
+      "track": "trk-31374cc95b919d24d4ec875a27b6d6d5",
+      "album": "alb-f2b88b4118f0d838de209de5b5dd9e3b",
+      "played": "2026-12-05T10:04:15.197Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 211
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n3w2viubtt2y",
+      "track": "trk-fdae8016cd65894f0c0029ec785931cf",
+      "album": "alb-99426be21463073612b929fc824d2412",
+      "played": "2026-12-05T10:07:45.732Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 214
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n3w36hluv52z",
+      "track": "trk-a69110ba673e8836d2abd94a491e0e78",
+      "album": "alb-80b9b624c24959a3b39dec66e464f53c",
+      "played": "2026-12-05T10:11:20.291Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 302
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n3w3jsomu32p",
+      "track": "trk-600b81edd12a15f75b4771f99718d593",
+      "album": "alb-7c26e32b20c202f0d9ccf4e7ea2442c6",
+      "played": "2026-12-05T10:16:21.831Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 380
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n3w3pzeo4t2q",
+      "track": "trk-8c1d04104609d31d005a8c45f31eee7b",
+      "album": "alb-eeb2e2b9fa49cd330212b7ae84c548d7",
+      "played": "2026-12-05T10:22:41.371Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 210
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n3w3wz6oc62z",
+      "track": "trk-db8468308b02d6606bc53a9dbb7645d8",
+      "album": "alb-496c74610a3effdc32504154259cf1e5",
+      "played": "2026-12-05T10:26:10.319Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 234
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n3w4cjo4ok2d",
+      "track": "trk-600b81edd12a15f75b4771f99718d593",
+      "album": "alb-7c26e32b20c202f0d9ccf4e7ea2442c6",
+      "played": "2026-12-05T10:30:15.203Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 380
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n3w4iqnry22a",
+      "track": "trk-8c1d04104609d31d005a8c45f31eee7b",
+      "album": "alb-eeb2e2b9fa49cd330212b7ae84c548d7",
+      "played": "2026-12-05T10:36:30.705Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 210
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n3w4pqi2da23",
+      "track": "trk-db8468308b02d6606bc53a9dbb7645d8",
+      "album": "alb-496c74610a3effdc32504154259cf1e5",
+      "played": "2026-12-05T10:40:00.713Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 234
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n3w4vvk5pe23",
+      "track": "trk-203724041565e1f7d92217e286635b71",
+      "album": "alb-58a37b561b1e3538b86dd8a142b576b3",
+      "played": "2026-12-05T10:43:54.406Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 207
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n3w55mabpq2m",
+      "track": "trk-371a16f105eec0fc01a23b6ec0d28fad",
+      "album": "alb-371a16f105eec0fc01a23b6ec0d28fad",
+      "played": "2026-12-05T10:47:21.977Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 257
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n3w5c5rgb72o",
+      "track": "trk-8d61e3069c34e3cc459050b6d5cf62db",
+      "album": "alb-6a54a88585d621b194202fcdaf4bc7bb",
+      "played": "2026-12-05T10:51:39.266Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 154
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n3w5fspu5h23",
+      "track": "trk-f94c1bbb956d9af86b71bedb2fb3b538",
+      "album": "alb-d64ac97b66c0fb35e7c28c924e2c752b",
+      "played": "2026-12-05T10:54:13.454Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 194
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n3w5kzau7p25",
+      "track": "trk-5b3b20637b4a3d8f471f7ecf8d5247a7",
+      "album": "alb-5b3b20637b4a3d8f471f7ecf8d5247a7",
+      "played": "2026-12-05T10:56:14.287Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 180
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n3w5sclksr2a",
+      "track": "trk-267ded5315e4c3ed668598786e160dda",
+      "album": "alb-5c2d47d21a7e46ad708d5aeb4ffdb119",
+      "played": "2026-12-05T10:59:09.54Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 245
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n3w5zlw5he25",
+      "track": "trk-3feff3f993045a6230ef0ecda2288036",
+      "album": "alb-7cac2fef7e012592420220be4b9a507b",
+      "played": "2026-12-05T11:03:14.812Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 245
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n3w6b4vytr2w",
+      "track": "trk-bf3229cdfd4c263711637bd07395c093",
+      "album": "alb-bf3229cdfd4c263711637bd07395c093",
+      "played": "2026-12-05T11:07:19.051Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 253
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n3w6l27rsy2d",
+      "track": "trk-7ba92a9bb4b454b87f738e05dcc79a64",
+      "album": "alb-baf81f4380abaaed79700999d1cd0166",
+      "played": "2026-12-05T11:11:32.334Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 333
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n3w6sjpa7n2w",
+      "track": "trk-f1e037010ec2857cd28ded9235696cf7",
+      "album": "alb-f1e037010ec2857cd28ded9235696cf7",
+      "played": "2026-12-05T11:17:05.079Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 250
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n3w6ybga5h2w",
+      "track": "trk-fe55330ecbfd3a943733a09ed7117022",
+      "album": "alb-55b807dfd21d4ce7e1e9c7bb27991c54",
+      "played": "2026-12-05T11:21:15.314Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 193
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n3w77y3pxu2h",
+      "track": "trk-50cb9fb8cf8bcb59e9803a83126e5904",
+      "album": "alb-50cb9fb8cf8bcb59e9803a83126e5904",
+      "played": "2026-12-05T11:24:28.214Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 259
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n3w7l3kysm25",
+      "track": "trk-cf1be369e5dbee727194bc4d96e98640",
+      "album": "alb-69049c08b117a9b010ac2f296baec565",
+      "played": "2026-12-05T11:28:47.071Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 293
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n3w7ujbxwy2m",
+      "track": "trk-b8a7209e0f3f9aad05f2f90e67e024bd",
+      "album": "alb-4b8b49555a3fbf93aae095c59dd933fb",
+      "played": "2026-12-05T11:36:10.148Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 246
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n3yoxxum362q",
+      "track": "trk-7616ba96868698417bf7ff4e47d7c482",
+      "album": "alb-fffa19c486a1f3f18ad3bb595ebd38dc",
+      "played": "2026-12-06T11:10:54.934Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 314
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n44egczorr2h",
+      "track": "trk-0dc0ba8496df21a89c02ccbc753d2fc5",
+      "album": "alb-c966339fae9a45f8d6ed337390332ed8",
+      "played": "2026-12-07T22:14:30.015Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 200
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n44elqva4e2o",
+      "track": "trk-cbfcfc6bfd14c7d6a32799a36fda84d2",
+      "album": "alb-2eb83c83b53d85afb9c110ffd61ad687",
+      "played": "2026-12-07T22:17:47.453Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 182
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n44erpy2oq2p",
+      "track": "trk-cbfcfc6bfd14c7d6a32799a36fda84d2",
+      "album": "alb-2eb83c83b53d85afb9c110ffd61ad687",
+      "played": "2026-12-07T22:21:18.619Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 182
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n44f4wxmrg2a",
+      "track": "trk-cbfcfc6bfd14c7d6a32799a36fda84d2",
+      "album": "alb-2eb83c83b53d85afb9c110ffd61ad687",
+      "played": "2026-12-07T22:27:28.291Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 182
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n44ffo4zjg2h",
+      "track": "trk-cbfcfc6bfd14c7d6a32799a36fda84d2",
+      "album": "alb-2eb83c83b53d85afb9c110ffd61ad687",
+      "played": "2026-12-07T22:30:55.323Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 182
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n45bcyuist2a",
+      "track": "trk-55a7d0973c26e56fec4fa7d4de390b20",
+      "album": "alb-e95240f31d4df9d0583c9189d5c6b613",
+      "played": "2026-12-08T06:51:12.186Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 223
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n45bj7umvy2d",
+      "track": "trk-ad44108d1ee4271311be68a8a9f9d574",
+      "album": "alb-1e1c15e6fba5dcd24e8412dadce20a7f",
+      "played": "2026-12-08T06:54:54.663Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 208
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n45br2f3pk2p",
+      "track": "trk-c44b49e9bfead3eae1c94136df73676a",
+      "album": "alb-bf3229cdfd4c263711637bd07395c093",
+      "played": "2026-12-08T06:58:22.116Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 264
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n45by2bqss2d",
+      "track": "trk-f647b83b59cc1f9c223aaea4b8bf41f8",
+      "album": "alb-5b79c60db6ff9e44518dcbccce7d6865",
+      "played": "2026-12-08T07:02:45.977Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 234
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n45c7dm3ts2a",
+      "track": "trk-683e94b2a8426c95494daf458d541e0c",
+      "album": "alb-8c0aeddbf9df6b9cd0abc4b802f134b2",
+      "played": "2026-12-08T07:06:40.729Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 245
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n45cf57i7p2d",
+      "track": "trk-152255aaceed89f582d7f20acde93251",
+      "album": "alb-152255aaceed89f582d7f20acde93251",
+      "played": "2026-12-08T07:10:44.947Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 196
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n45cm6vz7d23",
+      "track": "trk-c43a42c83857cde763e8109846ba8980",
+      "album": "alb-69049c08b117a9b010ac2f296baec565",
+      "played": "2026-12-08T07:14:00.432Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 234
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n45cueuz4q2q",
+      "track": "trk-81d5ecef2d96c39a87cbb4e3694a6cf5",
+      "album": "alb-7c26e32b20c202f0d9ccf4e7ea2442c6",
+      "played": "2026-12-08T07:17:55.14Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 275
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n45d2yvcbw2p",
+      "track": "trk-fa7c4c2bfce34df49f4deaef18d648ca",
+      "album": "alb-6f8d1ac30a6faf0baea4591354711d54",
+      "played": "2026-12-08T07:22:30.14Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 222
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n45dcr5nbq2o",
+      "track": "trk-0f90c9e6dfd6c0e4448fe733ab21f9da",
+      "album": "alb-0b9e8145e3a911bea42233e8d3ca7d25",
+      "played": "2026-12-08T07:26:12.75Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 261
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n45dgnrqcn2h",
+      "track": "trk-e87b4505e6831d48397c7f3bd2c29ead",
+      "album": "alb-4986aa5745bb3a4e92ade9d5a26d101b",
+      "played": "2026-12-08T07:30:33.098Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 175
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n45dpy4rvj2z",
+      "track": "trk-3e9c4c2a0db4792bcd4f149ce0a2f4aa",
+      "album": "alb-146d7a460161633baa1a6145aa8cef08",
+      "played": "2026-12-08T07:33:28.501Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 269
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n45dviaqib2z",
+      "track": "trk-e87b4505e6831d48397c7f3bd2c29ead",
+      "album": "alb-4986aa5745bb3a4e92ade9d5a26d101b",
+      "played": "2026-12-08T07:38:18.008Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 175
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n45e3hpthd2o",
+      "track": "trk-3e9c4c2a0db4792bcd4f149ce0a2f4aa",
+      "album": "alb-146d7a460161633baa1a6145aa8cef08",
+      "played": "2026-12-08T07:41:02.172Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 269
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n45ef3jtfk2w",
+      "track": "trk-5982261a411baa884e5b12987062dbd7",
+      "album": "alb-9c9a0926c9d26aa800d7618c7ca11659",
+      "played": "2026-12-08T07:45:31.616Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 254
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n45ekutdmw2y",
+      "track": "trk-e87b4505e6831d48397c7f3bd2c29ead",
+      "album": "alb-4986aa5745bb3a4e92ade9d5a26d101b",
+      "played": "2026-12-08T07:50:05.479Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 175
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n45ettlmkx2a",
+      "track": "trk-3e9c4c2a0db4792bcd4f149ce0a2f4aa",
+      "album": "alb-146d7a460161633baa1a6145aa8cef08",
+      "played": "2026-12-08T07:52:58.65Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 269
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n45h7tgakw2o",
+      "track": "trk-e87b4505e6831d48397c7f3bd2c29ead",
+      "album": "alb-4986aa5745bb3a4e92ade9d5a26d101b",
+      "played": "2026-12-08T08:37:39.494Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 175
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n45hhtdlyo2h",
+      "track": "trk-3e9c4c2a0db4792bcd4f149ce0a2f4aa",
+      "album": "alb-146d7a460161633baa1a6145aa8cef08",
+      "played": "2026-12-08T08:40:30.122Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 269
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n45hnum3mf2o",
+      "track": "trk-fd783a682465d8cbc9098bc3228b8183",
+      "album": "alb-89cd761f2f11b1ca2da2fd31f37dff83",
+      "played": "2026-12-08T08:45:09.55Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 197
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n45htmxzyt2m",
+      "track": "trk-b1f5cabc2d6e83e7ccc15c599f390761",
+      "album": "alb-b1f5cabc2d6e83e7ccc15c599f390761",
+      "played": "2026-12-08T08:48:20.35Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 195
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n45hyvfy2g2q",
+      "track": "trk-676584272a4083dc3ce4fd2b3d294db2",
+      "album": "alb-82e769527e983a61d530c82b95a8223c",
+      "played": "2026-12-08T08:51:34.786Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 176
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n45i7rfnlg2q",
+      "track": "trk-68eb5595c16954a54e1b905d2a535407",
+      "album": "alb-146d7a460161633baa1a6145aa8cef08",
+      "played": "2026-12-08T08:54:31.143Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 231
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n45ifmwem623",
+      "track": "trk-ecf6ba8492e11d22fb2a55a30910ff0f",
+      "album": "alb-e95240f31d4df9d0583c9189d5c6b613",
+      "played": "2026-12-08T08:58:21.723Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 196
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n45inhh2bt2d",
+      "track": "trk-2e72ea94c8adc5b2309046234d05512f",
+      "album": "alb-3b1b21f614c6c9b2d2cbbb4c1a890513",
+      "played": "2026-12-08T09:01:38.174Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 217
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n45ivljjzw2m",
+      "track": "trk-8c0aeddbf9df6b9cd0abc4b802f134b2",
+      "album": "alb-8c0aeddbf9df6b9cd0abc4b802f134b2",
+      "played": "2026-12-08T09:06:02.049Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 271
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n45j52lffq2o",
+      "track": "trk-fd33ff9244ea63401b10a05044c9b41d",
+      "album": "alb-346db3bc91e7601e2334f55c7b3eb5fc",
+      "played": "2026-12-08T09:10:32.862Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 249
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n45jq7q4at2p",
+      "track": "trk-1a0048b565c6dd1283f1c0fa09ff8fd2",
+      "album": "alb-2eb83c83b53d85afb9c110ffd61ad687",
+      "played": "2026-12-08T09:19:53.39Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 335
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n45jy45jen2d",
+      "track": "trk-60c569f29e1b19f3346732fa05fc99a0",
+      "album": "alb-69049c08b117a9b010ac2f296baec565",
+      "played": "2026-12-08T09:25:28.7Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 263
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n45k75tx622w",
+      "track": "trk-aeee49122962b0384ec45504b0125ff4",
+      "album": "alb-346db3bc91e7601e2334f55c7b3eb5fc",
+      "played": "2026-12-08T09:29:51.595Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 238
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n45kf3cv2h25",
+      "track": "trk-afb25f36b9a2c8c195a2914725b9ea77",
+      "album": "alb-afb25f36b9a2c8c195a2914725b9ea77",
+      "played": "2026-12-08T09:33:48.801Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 198
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n45kkdh4f52a",
+      "track": "trk-8249d24cf68418e40a05c4711b2fe1a3",
+      "album": "alb-8c0aeddbf9df6b9cd0abc4b802f134b2",
+      "played": "2026-12-08T09:37:06.75Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 177
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n45kq6xlkd2o",
+      "track": "trk-1b10970fed66b2b793dc9d85d94ae5fb",
+      "album": "alb-146d7a460161633baa1a6145aa8cef08",
+      "played": "2026-12-08T09:40:04.558Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 197
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n45kxicylg2o",
+      "track": "trk-e84f5e814c147785a48aaecfbc2094f8",
+      "album": "alb-7c26e32b20c202f0d9ccf4e7ea2442c6",
+      "played": "2026-12-08T09:43:20.028Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 246
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n45l2tpc3h2z",
+      "track": "trk-419a4189e2e5eb0439fab4eadf858f3d",
+      "album": "alb-419a4189e2e5eb0439fab4eadf858f3d",
+      "played": "2026-12-08T09:47:26.332Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 149
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n45lccqxgq2h",
+      "track": "trk-2036212898f90530dd6310600e11dd95",
+      "album": "alb-2036212898f90530dd6310600e11dd95",
+      "played": "2026-12-08T09:49:54.505Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 213
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n45lguc6zx2q",
+      "track": "trk-0c6c0c5fbad1f884672d2c106de739de",
+      "album": "alb-0c6c0c5fbad1f884672d2c106de739de",
+      "played": "2026-12-08T09:53:27.016Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 153
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n45lljnmir2d",
+      "track": "trk-9435c79824722c496362370633b6cdd5",
+      "album": "alb-9435c79824722c496362370633b6cdd5",
+      "played": "2026-12-08T09:56:00.167Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 156
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n45ltneysa2p",
+      "track": "trk-ad9e7c3904cd3a648a0489278a6dfcc9",
+      "album": "alb-346db3bc91e7601e2334f55c7b3eb5fc",
+      "played": "2026-12-08T09:58:36.338Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 273
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n45m2brljn2q",
+      "track": "trk-7be7264a61cd444c30ae69b51a5f11c5",
+      "album": "alb-46d0e6b3a1b661cd3d7f7589f1d5890e",
+      "played": "2026-12-08T10:03:08.704Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 225
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n45pmbblia25",
+      "track": "trk-375d9bf8ebb78fdffc648d9b6e73a7b4",
+      "album": "alb-3b1b21f614c6c9b2d2cbbb4c1a890513",
+      "played": "2026-12-08T11:06:09.507Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 266
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n45psnxfvq23",
+      "track": "trk-96ed4bcfd598b8b71075c88605718dec",
+      "album": "alb-99426be21463073612b929fc824d2412",
+      "played": "2026-12-08T11:10:35.878Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 217
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n45pxqok6j2o",
+      "track": "trk-be59b3ef9a440abb9d85b55857b382bc",
+      "album": "alb-4f69223c404aebc729bf0c1b75fa90b8",
+      "played": "2026-12-08T11:14:11.935Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 171
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n45q4jukqk2a",
+      "track": "trk-d740e90d7a3d11e654258ea7dd32fba1",
+      "album": "alb-146d7a460161633baa1a6145aa8cef08",
+      "played": "2026-12-08T11:17:02.693Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 160
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n45qc7p34u2a",
+      "track": "trk-bcfa6584f7a0a582b6b64327abf5a7bb",
+      "album": "alb-54727ef351cb00f0f8ad385fa797942b",
+      "played": "2026-12-08T11:19:42.948Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 191
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n45qhviy6t2m",
+      "track": "trk-11f14598b441c10ca542874aafeefb00",
+      "album": "alb-146d7a460161633baa1a6145aa8cef08",
+      "played": "2026-12-08T11:22:54.403Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 191
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n45qq7becm2o",
+      "track": "trk-d9e3dbb2ba534872e0765ae102161cfa",
+      "album": "alb-1831ab276638c377dbd2fb78dae92437",
+      "played": "2026-12-08T11:26:04.858Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 194
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n45qvbyh7w25",
+      "track": "trk-52ba1bd3452a6b576f1aa4b4436f7bb4",
+      "album": "alb-52ba1bd3452a6b576f1aa4b4436f7bb4",
+      "played": "2026-12-08T11:30:42.477Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 173
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n45r4lexlq2q",
+      "track": "trk-cb6c6a18835bd7ebf50c82dfa3e270fd",
+      "album": "alb-9404fa59401e59cfc6fdb04cfd0d65f5",
+      "played": "2026-12-08T11:33:34.268Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 245
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n45rbvqbtu25",
+      "track": "trk-57f88d7003cd6840022a2cb693ab0070",
+      "album": "alb-99426be21463073612b929fc824d2412",
+      "played": "2026-12-08T11:37:39.597Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 176
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n45rhsu4zj23",
+      "track": "trk-16139ce26e18f89cf2acbd7ee3acc0f7",
+      "album": "alb-afddceadb486892284aec6cbf0575da4",
+      "played": "2026-12-08T11:40:36.061Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 198
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n45rnzufdq2a",
+      "track": "trk-69b3858d54a9266f8deea25719de62a1",
+      "album": "alb-f1e037010ec2857cd28ded9235696cf7",
+      "played": "2026-12-08T11:43:54.571Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 210
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n45ryaq2z52y",
+      "track": "trk-6ebbcab98f919574663395f4a864b6fe",
+      "album": "alb-7c26e32b20c202f0d9ccf4e7ea2442c6",
+      "played": "2026-12-08T11:47:23.617Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 343
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n45s62e2fw2a",
+      "track": "trk-641f0d6fa57afbef3efb2a8310806c16",
+      "album": "alb-eeb2e2b9fa49cd330212b7ae84c548d7",
+      "played": "2026-12-08T11:53:06.527Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 194
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n45seopddh2y",
+      "track": "trk-0718ea6dc05c647bcdb02933fd89357f",
+      "album": "alb-ba711f81bdf324aa72b2ef4c543aa56a",
+      "played": "2026-12-08T11:56:21.061Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 224
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n45sjvb2tu2m",
+      "track": "trk-d15a2a551693b8461dc9f813675513e5",
+      "album": "alb-d15a2a551693b8461dc9f813675513e5",
+      "played": "2026-12-08T12:00:04.673Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 173
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n45sow3bt62o",
+      "track": "trk-534f6b81dc2397dadfab607d9e709c43",
+      "album": "alb-534f6b81dc2397dadfab607d9e709c43",
+      "played": "2026-12-08T12:02:57.974Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 169
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n45stwz4zd2q",
+      "track": "trk-54f8f7ba3f12d6ca82c47e315a430a17",
+      "album": "alb-58a37b561b1e3538b86dd8a142b576b3",
+      "played": "2026-12-08T12:05:47.123Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 170
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n45t25yplj25",
+      "track": "trk-b6d58dcbfd8187898012f93b67b07908",
+      "album": "alb-9404fa59401e59cfc6fdb04cfd0d65f5",
+      "played": "2026-12-08T12:08:36.48Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 209
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n45t74vrtg2m",
+      "track": "trk-b278eda04b56ac6977abb021658b50f4",
+      "album": "alb-82e769527e983a61d530c82b95a8223c",
+      "played": "2026-12-08T12:12:05.359Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 167
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n45tgtacm72q",
+      "track": "trk-c4e15955c019348bbc235a38e7db4662",
+      "album": "alb-ba711f81bdf324aa72b2ef4c543aa56a",
+      "played": "2026-12-08T12:14:51.76Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 258
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n45tqivqzd23",
+      "track": "trk-a2e882d60f7b28831667f30236c01b0d",
+      "album": "alb-71a1748bbdfbffb0e70cb9cf40741748",
+      "played": "2026-12-08T12:19:09.828Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 326
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n45tuqvzdo2o",
+      "track": "trk-e1385233d75cf7dd2645775d864ec12e",
+      "album": "alb-1549c9b9a09cc4d65ed76617194933e3",
+      "played": "2026-12-08T12:24:35.175Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 189
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n45u445qzm2y",
+      "track": "trk-51d3a3093a93258809ab7b12d9de7936",
+      "album": "alb-2599b39a098bef86ca3eef7cb8cfdedb",
+      "played": "2026-12-08T12:27:44.285Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 201
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n45udjchvh2y",
+      "track": "trk-54fb73a5e43aa6793fc2b19cade826c1",
+      "album": "alb-27376eebb940e80086d2d68926006dad",
+      "played": "2026-12-08T12:31:04.78Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 245
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n45ukw4esp2m",
+      "track": "trk-9764642163050cf566890b7275a73f7c",
+      "album": "alb-e94a8f4f8ddac4dc8d0357d07d9d7986",
+      "played": "2026-12-08T12:35:11.75Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 250
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n45upr7fig2w",
+      "track": "trk-73d3aa006f6ba98f673522913aef7e0a",
+      "album": "alb-d9677dba9ffd925bef281c0e66d7aa64",
+      "played": "2026-12-08T12:39:20.117Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 164
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n45uxabnak25",
+      "track": "trk-7d40089458207778e9c307991676c2e3",
+      "album": "alb-b8232726e7ff4013fe91dd3a25644973",
+      "played": "2026-12-08T12:42:03.416Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 177
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n45vfvwec32d",
+      "track": "trk-7550758a01f57040d798c7b1da72142d",
+      "album": "alb-9404fa59401e59cfc6fdb04cfd0d65f5",
+      "played": "2026-12-08T12:50:17.374Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 255
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n45vobmixv2p",
+      "track": "trk-5f62c4ac8dc7617178ba7c41b4663288",
+      "album": "alb-a4c4bf48f4965bfbe91d079fa4a04120",
+      "played": "2026-12-08T12:54:26.087Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 210
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n45wmywfab23",
+      "track": "trk-8148da0ca164124065f4d6b6530938b7",
+      "album": "alb-346db3bc91e7601e2334f55c7b3eb5fc",
+      "played": "2026-12-08T13:08:34.294Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 248
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n45wwgwy6z23",
+      "track": "trk-5472d61d563e3b45bf1dcd27bb1286c2",
+      "album": "alb-eeb2e2b9fa49cd330212b7ae84c548d7",
+      "played": "2026-12-08T13:17:39.087Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 236
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n45x6hadfy2o",
+      "track": "trk-62891eaeaab602a37a5caf28270be79c",
+      "album": "alb-62891eaeaab602a37a5caf28270be79c",
+      "played": "2026-12-08T13:21:34.71Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 269
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n45xeglxpj2d",
+      "track": "trk-51d3a3093a93258809ab7b12d9de7936",
+      "album": "alb-496c74610a3effdc32504154259cf1e5",
+      "played": "2026-12-08T13:26:03.055Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 201
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n45xmscjty2o",
+      "track": "trk-2465a309637cd8fef2c617b01f4e0f1a",
+      "album": "alb-8c0aeddbf9df6b9cd0abc4b802f134b2",
+      "played": "2026-12-08T13:29:23.501Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 247
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n45xrt5iqz2q",
+      "track": "trk-8e30831c2198f8c7b78898e5b635824a",
+      "album": "alb-146d7a460161633baa1a6145aa8cef08",
+      "played": "2026-12-08T13:34:04.512Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 170
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n45xywrox32p",
+      "track": "trk-99c3c12630d760bf5dc4accb25648e00",
+      "album": "alb-224fd8339bcb60ef49f7e49fe193a9e1",
+      "played": "2026-12-08T13:36:54.24Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 238
     }
   ]
 }
