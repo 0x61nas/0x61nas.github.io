@@ -5,14 +5,14 @@
     "did": "did:plc:3bccblko4lpuzhhpootcbhqm",
     "pds": "https://porcini.us-east.host.bsky.network",
     "tz": "Africa/Cairo",
-    "synced_at": "2026-12-08T14:44:46.938973724+02:00",
+    "synced_at": "2026-12-09T09:28:29.843730743+02:00",
     "skipped": 0,
     "estimated_watched_at": 0,
     "collections": {
       "xyz.opnshelf.episode": 1232,
       "xyz.opnshelf.follow": 1,
       "xyz.opnshelf.list": 2,
-      "xyz.opnshelf.list.item": 7,
+      "xyz.opnshelf.list.item": 19,
       "xyz.opnshelf.movie": 100,
       "xyz.opnshelf.profile": 1,
       "xyz.opnshelf.rating": 234
@@ -58,6 +58,13 @@
     }
   ],
   "movies": [
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/xyz.opnshelf.movie/3n47t3vuhds2p",
+      "movie_id": "656690",
+      "source": "tmdb",
+      "watched": "2021-10-09T07:17:00Z",
+      "created": "2026-12-09T07:18:24.755Z"
+    },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/xyz.opnshelf.movie/f853f00a2b42f4b17fb6c7e959d51db9",
       "movie_id": "284054",
@@ -484,13 +491,6 @@
       "source": "tmdb",
       "watched": "2024-08-19T01:49:00Z",
       "created": "2026-12-06T15:57:56.59Z"
-    },
-    {
-      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/xyz.opnshelf.movie/cd0db651e4e66ccd1255528f531a1fef",
-      "movie_id": "10674",
-      "source": "tmdb",
-      "watched": "2024-08-19T01:51:00Z",
-      "created": "2026-12-06T15:58:03.299Z"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/xyz.opnshelf.movie/bceb50df08e8238b60f35454e4664fd1",
@@ -13789,6 +13789,90 @@
       "media_id": "1064213",
       "media_type": "movie",
       "created": "2026-12-07T10:50:16.085Z"
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/xyz.opnshelf.list.item/3n47t47xrzk2p",
+      "list_rkey": "3n3ykf4ci7x23",
+      "media_id": "656690",
+      "media_type": "movie",
+      "created": "2026-12-09T07:18:35.35Z"
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/xyz.opnshelf.list.item/3n47t54cpj22p",
+      "list_rkey": "3n3ykf465kh23",
+      "media_id": "911916",
+      "media_type": "movie",
+      "created": "2026-12-09T07:19:05.068Z"
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/xyz.opnshelf.list.item/3n47t6256i22p",
+      "list_rkey": "3n3ykf465kh23",
+      "media_id": "1100988",
+      "media_type": "movie",
+      "created": "2026-12-09T07:19:36.344Z"
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/xyz.opnshelf.list.item/3n47t74niek2p",
+      "list_rkey": "3n3ykf465kh23",
+      "media_id": "1595124",
+      "media_type": "movie",
+      "created": "2026-12-09T07:20:12.53Z"
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/xyz.opnshelf.list.item/3n47t7un3ts2p",
+      "list_rkey": "3n3ykf465kh23",
+      "media_id": "299534",
+      "media_type": "movie",
+      "created": "2026-12-09T07:20:37.683Z"
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/xyz.opnshelf.list.item/3n47tatxvos2p",
+      "list_rkey": "3n3ykf465kh23",
+      "media_id": "1434",
+      "media_type": "show",
+      "created": "2026-12-09T07:21:10.543Z"
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/xyz.opnshelf.list.item/3n47tbbdn6s2p",
+      "list_rkey": "3n3ykf465kh23",
+      "media_id": "687163",
+      "media_type": "movie",
+      "created": "2026-12-09T07:21:24.559Z"
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/xyz.opnshelf.list.item/3n47tdbd4ps2p",
+      "list_rkey": "3n3ykf465kh23",
+      "media_id": "1300968",
+      "media_type": "movie",
+      "created": "2026-12-09T07:22:31.652Z"
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/xyz.opnshelf.list.item/3n47tdtffm22p",
+      "list_rkey": "3n3ykf465kh23",
+      "media_id": "1765072",
+      "media_type": "movie",
+      "created": "2026-12-09T07:22:50.6Z"
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/xyz.opnshelf.list.item/3n47tfhcxjk2p",
+      "list_rkey": "3n3ykf4ci7x23",
+      "media_id": "61223",
+      "media_type": "show",
+      "created": "2026-12-09T07:23:45.047Z"
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/xyz.opnshelf.list.item/3n47thwon2k2p",
+      "list_rkey": "3n3ykf4ci7x23",
+      "media_id": "42509",
+      "media_type": "show",
+      "created": "2026-12-09T07:25:08.266Z"
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/xyz.opnshelf.list.item/3n47tj3b72s2p",
+      "list_rkey": "3n3ykf465kh23",
+      "media_id": "138190",
+      "media_type": "show",
+      "created": "2026-12-09T07:25:46.623Z"
     }
   ],
   "movie_meta": {
@@ -14013,6 +14097,26 @@
       "poster_source_url": "https://image.tmdb.org/t/p/w500/SNEoUInCa5fAgwuEBMIMBGvkkh.jpg",
       "poster_checked_at": "2026-12-07T10:29:41.07504408+02:00"
     },
+    "1100988": {
+      "id": "1100988",
+      "title": "28 Years Later",
+      "original_title": "28 Years Later",
+      "release_date": "2025-06-18",
+      "runtime": 115,
+      "genres": [
+        "Horror",
+        "Thriller",
+        "Science Fiction"
+      ],
+      "poster_path": "/n5FygjEppOvac6yEaowi26nTyw3.jpg",
+      "backdrop_path": "/2rIPm9RsSwlr3Zpf9uYY266pH1Q.jpg",
+      "vote_average": 6.595,
+      "overview": "Twenty-eight years after the Rage virus outbreak, a heavily-defended island survives connected to the mainland by a single causeway. When one of the group leaves the island into the dark heart of the mainland, he discovers secrets, wonders, and horrors that have mutated not only the infected but other survivors as well.",
+      "meta_checked_at": "2026-12-09T09:28:30.226774209+02:00",
+      "poster_file": "8fd1142487e2acd8ca37.jpg",
+      "poster_source_url": "https://image.tmdb.org/t/p/w500/n5FygjEppOvac6yEaowi26nTyw3.jpg",
+      "poster_checked_at": "2026-12-09T09:28:30.560957654+02:00"
+    },
     "129": {
       "id": "129",
       "title": "Spirited Away",
@@ -14056,6 +14160,26 @@
       "poster_file": "28296ec93589534b1204.jpg",
       "poster_source_url": "https://image.tmdb.org/t/p/w500/xlyJw6WmfLn378oz0ZmI0SYFoGb.jpg",
       "poster_checked_at": "2026-12-07T10:29:41.07506685+02:00"
+    },
+    "1300968": {
+      "id": "1300968",
+      "title": "The Hunger Games: Sunrise on the Reaping",
+      "original_title": "The Hunger Games: Sunrise on the Reaping",
+      "release_date": "2026-11-18",
+      "runtime": 159,
+      "genres": [
+        "Science Fiction",
+        "Action",
+        "Adventure"
+      ],
+      "poster_path": "/5ffVOGY3x3Sn3jovzvycJeizpks.jpg",
+      "backdrop_path": "/aqFZcr2dxSZ2UwWSo1WC6C0rwDf.jpg",
+      "vote_average": 7.62,
+      "overview": "Return to the world of Panem 24 years before Katniss Everdeen volunteers in her sister's place, commencing on the morning of the reaping of the 50th Hunger Games, also known as the Second Quarter Quell.",
+      "meta_checked_at": "2026-12-09T09:28:30.69487674+02:00",
+      "poster_file": "21de79aa6f40e504cfaa.jpg",
+      "poster_source_url": "https://image.tmdb.org/t/p/w500/5ffVOGY3x3Sn3jovzvycJeizpks.jpg",
+      "poster_checked_at": "2026-12-09T09:28:30.777501577+02:00"
     },
     "131631": {
       "id": "131631",
@@ -14198,6 +14322,28 @@
       "poster_source_url": "https://image.tmdb.org/t/p/w500/yQvGrMoipbRoddT0ZR8tPoR7NfX.jpg",
       "poster_checked_at": "2026-12-07T10:29:41.075130838+02:00"
     },
+    "1595124": {
+      "id": "1595124",
+      "title": "Steps",
+      "original_title": "Steps",
+      "release_date": "2026-11-20",
+      "runtime": 107,
+      "genres": [
+        "Animation",
+        "Family",
+        "Comedy",
+        "Adventure",
+        "Fantasy"
+      ],
+      "poster_path": "/jtfCcWZ3ZyKdgi0u7JVOxEOSSJP.jpg",
+      "backdrop_path": "/g1bEboMx1a8JCg1jXeDCh24RtgW.jpg",
+      "vote_average": 7.329,
+      "overview": "After being blamed for disrupting the Royal Ball with a stolen magic wand, a misunderstood stepsister accidentally turns her sister into a frog and must team up with Cinderella and an unlikely ally to save the kingdom and rewrite their fairytale ending.",
+      "meta_checked_at": "2026-12-09T09:28:30.917421503+02:00",
+      "poster_file": "2cc37b13c28a7f9ef86b.jpg",
+      "poster_source_url": "https://image.tmdb.org/t/p/w500/jtfCcWZ3ZyKdgi0u7JVOxEOSSJP.jpg",
+      "poster_checked_at": "2026-12-09T09:28:31.005280262+02:00"
+    },
     "166428": {
       "id": "166428",
       "title": "How to Train Your Dragon: The Hidden World",
@@ -14217,6 +14363,24 @@
       "poster_file": "92587c5a56c16f24e2fe.jpg",
       "poster_source_url": "https://image.tmdb.org/t/p/w500/xvx4Yhf0DVH8G4LzNISpMfFBDy2.jpg",
       "poster_checked_at": "2026-12-07T10:29:41.075144006+02:00"
+    },
+    "1765072": {
+      "id": "1765072",
+      "title": "You Can See Everything",
+      "original_title": "You Can See Everything",
+      "release_date": "2026-10-16",
+      "runtime": 175,
+      "genres": [
+        "Documentary"
+      ],
+      "poster_path": "/1CfIdJEAm3m1bgZ0jgjmZRxiCi5.jpg",
+      "backdrop_path": "/fnIcdPVaO4JAzfLhv8OVEqFK6a7.jpg",
+      "vote_average": 8.321,
+      "overview": "Thirty-four days before she's sent to prison, notorious Silicon Valley founder Elizabeth Holmes invites a skeptical film crew to document her every move. What begins as an intimate portrait of an enigmatic felon becomes a mind-bending three-year journey into the abyss.",
+      "meta_checked_at": "2026-12-09T09:28:31.120634833+02:00",
+      "poster_file": "dceae56b9e9a52c61d44.jpg",
+      "poster_source_url": "https://image.tmdb.org/t/p/w500/1CfIdJEAm3m1bgZ0jgjmZRxiCi5.jpg",
+      "poster_checked_at": "2026-12-09T09:28:31.194560846+02:00"
     },
     "177572": {
       "id": "177572",
@@ -14621,6 +14785,26 @@
       "poster_file": "615f3416ef99c29f4c8e.jpg",
       "poster_source_url": "https://image.tmdb.org/t/p/w500/3E53WEZJqP6aM84D8CckXx4pIHw.jpg",
       "poster_checked_at": "2026-12-07T10:29:41.07536046+02:00"
+    },
+    "299534": {
+      "id": "299534",
+      "title": "Avengers: Endgame",
+      "original_title": "Avengers: Endgame",
+      "release_date": "2019-04-24",
+      "runtime": 181,
+      "genres": [
+        "Adventure",
+        "Science Fiction",
+        "Action"
+      ],
+      "poster_path": "/jtDv3lCnST0fZRvdYFwR5CVwK2x.jpg",
+      "backdrop_path": "/7RyHsO4yDXtBv1zUU3mTpHeQ0d5.jpg",
+      "vote_average": 8.247,
+      "overview": "After the devastating events of Avengers: Infinity War, the universe is in ruins due to the efforts of the Mad Titan, Thanos. With the help of remaining allies, the Avengers must assemble once more in order to undo Thanos' actions and restore order to the universe once and for all, no matter what consequences may be in store.",
+      "meta_checked_at": "2026-12-09T09:28:31.335402655+02:00",
+      "poster_file": "1a7ecfe8c4745aa8e9fd.jpg",
+      "poster_source_url": "https://image.tmdb.org/t/p/w500/jtDv3lCnST0fZRvdYFwR5CVwK2x.jpg",
+      "poster_checked_at": "2026-12-09T09:28:31.42596226+02:00"
     },
     "315162": {
       "id": "315162",
@@ -15217,6 +15401,25 @@
       "poster_source_url": "https://image.tmdb.org/t/p/w500/1g0dhYtq4irTY1GPXvft6k4YLjm.jpg",
       "poster_checked_at": "2026-12-07T10:29:41.075645571+02:00"
     },
+    "656690": {
+      "id": "656690",
+      "title": "The Social Dilemma",
+      "original_title": "The Social Dilemma",
+      "release_date": "2020-01-26",
+      "runtime": 95,
+      "genres": [
+        "Documentary",
+        "Drama"
+      ],
+      "poster_path": "/jcaM6V2tCtu6iMHDsGLBUbaYgYp.jpg",
+      "backdrop_path": "/iYqoT9VBGdGTuLl3cjfbG7ZXDkP.jpg",
+      "vote_average": 7.454,
+      "overview": "This documentary-drama hybrid explores the dangerous human impact of social networking, with tech experts sounding the alarm on their own creations.",
+      "meta_checked_at": "2026-12-09T09:28:31.543338+02:00",
+      "poster_file": "171c2265923b7451f726.jpg",
+      "poster_source_url": "https://image.tmdb.org/t/p/w500/jcaM6V2tCtu6iMHDsGLBUbaYgYp.jpg",
+      "poster_checked_at": "2026-12-09T09:28:31.607217298+02:00"
+    },
     "662638": {
       "id": "662638",
       "title": "Detective Conan: The Scarlet Bullet",
@@ -15239,6 +15442,25 @@
       "poster_file": "ec2970128c3569317aa6.jpg",
       "poster_source_url": "https://image.tmdb.org/t/p/w500/wowJzvF1KqEFSZoArkgngRy1r4L.jpg",
       "poster_checked_at": "2026-12-07T10:29:41.075654923+02:00"
+    },
+    "687163": {
+      "id": "687163",
+      "title": "Project Hail Mary",
+      "original_title": "Project Hail Mary",
+      "release_date": "2026-03-15",
+      "runtime": 157,
+      "genres": [
+        "Science Fiction",
+        "Adventure"
+      ],
+      "poster_path": "/iOb2fjXLbpJgyQXe46n1WtGCnaa.jpg",
+      "backdrop_path": "/2I1OFQJ0L9T0dpU6FobKFWV2PxX.jpg",
+      "vote_average": 8.607,
+      "overview": "Science teacher Ryland Grace wakes up on a spaceship light years from home with no recollection of who he is or how he got there. As his memory returns, he begins to uncover his mission: solve the riddle of the mysterious substance causing the sun to die out. He must call on his scientific knowledge and unorthodox ideas to save everything on Earth from extinction.",
+      "meta_checked_at": "2026-12-09T09:28:31.739903687+02:00",
+      "poster_file": "f9cc276cafa29c5ad307.jpg",
+      "poster_source_url": "https://image.tmdb.org/t/p/w500/iOb2fjXLbpJgyQXe46n1WtGCnaa.jpg",
+      "poster_checked_at": "2026-12-09T09:28:31.814429109+02:00"
     },
     "68721": {
       "id": "68721",
@@ -15563,6 +15785,25 @@
       "poster_source_url": "https://image.tmdb.org/t/p/w500/uYa06GxHsCsELx9vOQ11vsT0Aa6.jpg",
       "poster_checked_at": "2026-12-07T10:29:41.075811349+02:00"
     },
+    "911916": {
+      "id": "911916",
+      "title": "Spider-Man: Beyond the Spider-Verse",
+      "original_title": "Spider-Man: Beyond the Spider-Verse",
+      "release_date": "2027-06-16",
+      "genres": [
+        "Animation",
+        "Action",
+        "Adventure",
+        "Science Fiction"
+      ],
+      "poster_path": "/p5vmsLS98qZXWzsHt18O1nDFWxQ.jpg",
+      "backdrop_path": "/6yZgfrPJGhXEHD2jH7hzmRt9KpQ.jpg",
+      "overview": "Hunted by Miguel O'Hara's Spider Society and uncertain whether he can trust the friends who once stood beside him, Miles finds himself trapped in a universe where he comes face-to-face with the Prowler - an alternate version of himself who never became Spider-Man. With his father's life at stake, Miles has to find his way home and fight to change a future he refuses to believe is already written.",
+      "meta_checked_at": "2026-12-09T09:28:31.959634358+02:00",
+      "poster_file": "2844bd63d5b5b61d47c4.jpg",
+      "poster_source_url": "https://image.tmdb.org/t/p/w500/p5vmsLS98qZXWzsHt18O1nDFWxQ.jpg",
+      "poster_checked_at": "2026-12-09T09:28:32.0455776+02:00"
+    },
     "916192": {
       "id": "916192",
       "title": "The Tunnel to Summer, the Exit of Goodbyes",
@@ -15804,6 +16045,27 @@
       "poster_source_url": "https://image.tmdb.org/t/p/w500/zCHmmoqtLsIsou866osiWtIWmoA.jpg",
       "poster_checked_at": "2026-12-07T10:29:41.075940092+02:00"
     },
+    "138190": {
+      "id": "138190",
+      "name": "The Orbital Children",
+      "original_name": "地球外少年少女",
+      "first_air_date": "2022-01-28",
+      "genres": [
+        "Animation",
+        "Action \u0026 Adventure",
+        "Sci-Fi \u0026 Fantasy"
+      ],
+      "poster_path": "/6rOkpAOflfJs7AVAkp52QcusQzQ.jpg",
+      "backdrop_path": "/a69AAQO2cHTYiR50Z8SmHwIF8rD.jpg",
+      "vote_average": 7.227,
+      "overview": "In 2045, two children born on the moon and three kids from Earth try to survive after an accident on their space station leaves them stranded.",
+      "number_of_seasons": 1,
+      "number_of_episodes": 6,
+      "meta_checked_at": "2026-12-09T09:28:32.159838674+02:00",
+      "poster_file": "70f345e1ace6aec28add.jpg",
+      "poster_source_url": "https://image.tmdb.org/t/p/w500/6rOkpAOflfJs7AVAkp52QcusQzQ.jpg",
+      "poster_checked_at": "2026-12-09T09:28:32.237963221+02:00"
+    },
     "1396": {
       "id": "1396",
       "name": "Breaking Bad",
@@ -15864,6 +16126,26 @@
       "poster_file": "f907aa284689462ac924.jpg",
       "poster_source_url": "https://image.tmdb.org/t/p/w500/8oCqMlKKomCArVtyOjRzMN6g40Z.jpg",
       "poster_checked_at": "2026-12-07T10:29:41.075968799+02:00"
+    },
+    "1434": {
+      "id": "1434",
+      "name": "Family Guy",
+      "original_name": "Family Guy",
+      "first_air_date": "1999-01-31",
+      "genres": [
+        "Animation",
+        "Comedy"
+      ],
+      "poster_path": "/3PFsEuAiyLkWsP4GG6dIV37Q6gu.jpg",
+      "backdrop_path": "/jbTqU6BJMufoMnPSlO4ThrcXs3Y.jpg",
+      "vote_average": 7.419,
+      "overview": "Sick, twisted, politically incorrect and Freakin' Sweet animated series featuring the adventures of the dysfunctional Griffin family. Bumbling Peter and long-suffering Lois have three kids. Stewie (a brilliant but sadistic baby bent on killing his mother and taking over the world), Meg (the oldest, and is the most unpopular girl in town) and Chris (the middle kid, he's not very bright but has a passion for movies). The final member of the family is Brian - a talking dog and much more than a pet, he keeps Stewie in check whilst sipping Martinis and sorting through his own life issues.",
+      "number_of_seasons": 24,
+      "number_of_episodes": 456,
+      "meta_checked_at": "2026-12-09T09:28:32.357734426+02:00",
+      "poster_file": "0c061de71fbbee2bfd3d.jpg",
+      "poster_source_url": "https://image.tmdb.org/t/p/w500/3PFsEuAiyLkWsP4GG6dIV37Q6gu.jpg",
+      "poster_checked_at": "2026-12-09T09:28:32.429444577+02:00"
     },
     "154743": {
       "id": "154743",
