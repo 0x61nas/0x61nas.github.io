@@ -193,6 +193,7 @@ func run() error {
 		tzFlag       = flag.String("tz", "Local", "IANA time zone for display and daily buckets")
 		titleFlag    = flag.String("title", "", "page title")
 		topFlag      = flag.Int("top", 15, "number of rows in top lists")
+		artistsFlag  = flag.Int("artists", 10, "number of most-watched artists to show")
 		recentFlag   = flag.Int("recent", 30, "number of recent watches to show")
 		fullLogFlag  = flag.Bool("full-log", false, "include every watch in a collapsible table")
 		maxFlag      = flag.Int("max-records", 0, "maximum records to fetch per collection (0 = all)")
@@ -216,6 +217,9 @@ func run() error {
 	}
 	if *topFlag < 1 {
 		return fmt.Errorf("-top must be at least 1")
+	}
+	if *artistsFlag < 1 {
+		return fmt.Errorf("-artists must be at least 1")
 	}
 	if *recentFlag < 0 {
 		return fmt.Errorf("-recent must be zero or greater")
@@ -330,6 +334,7 @@ func run() error {
 	zoneName, offset := now.In(loc).Zone()
 	page := buildPage(cache, pageOptions{
 		Top:        *topFlag,
+		ArtistTop:  *artistsFlag,
 		Recent:     *recentFlag,
 		FullLog:    *fullLogFlag,
 		Loc:        loc,
@@ -338,6 +343,8 @@ func run() error {
 		TZLabel:    fmt.Sprintf("%s (UTC%s)", zoneName, formatOffset(offset)),
 		ArtEnabled: *artworkFlag || *offlineFlag,
 	})
+
+	attachArtistPhotos(ctx, hc, &page, cache.Meta.ArtPrefix, artDir, !*offlineFlag && *artworkFlag)
 
 	if *dynamicTheme && !page.Empty {
 		applyTheme(&page, artDir)

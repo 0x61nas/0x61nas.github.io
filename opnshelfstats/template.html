@@ -227,6 +227,27 @@
   .pcard .t { margin-top: 7px; font-size: 13px; font-weight: 600; line-height: 1.3; color: var(--fg); }
   .pcard .m { margin-top: 2px; font-size: 11px; line-height: 1.4; color: var(--faint); }
 
+  /* ---- artists ---- */
+  .artists { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+  .artist {
+    position: relative; display: flex; flex-direction: column; align-items: center;
+    gap: 7px; padding: 18px 10px 13px; text-align: center; min-width: 0;
+    background: var(--bg1); border: 1px solid var(--bg2); border-radius: 3px;
+  }
+  .artist:hover { border-color: var(--accent-line); }
+  .artist .face {
+    width: 64px; height: 64px; border-radius: 50%; overflow: hidden;
+    border: 1px solid var(--bg3); background: var(--bg2);
+    display: grid; place-items: center;
+    font-family: var(--serif); font-size: 24px; color: var(--bg4);
+  }
+  .artist .face img { width: 100%; height: 100%; object-fit: cover; }
+  .artist .name { font-size: 12.5px; font-weight: 600; line-height: 1.25; }
+  .artist:hover .name { color: var(--accent); }
+  .artist .meta { font-family: var(--mono); font-size: 9px; color: var(--faint); line-height: 1.5; }
+  .artist .rank { position: absolute; top: 8px; left: 9px; font-family: var(--mono); font-size: 9px; color: var(--accent); }
+  .artist .works { position: absolute; top: 8px; right: 9px; font-family: var(--mono); font-size: 9px; color: var(--faint); }
+
   /* ---- recent ---- */
   .recent { display: grid; grid-template-columns: 1fr 1fr; gap: 0 30px; }
   .witem {
@@ -339,6 +360,7 @@
     .activity-grid .wide { grid-column: 1 / -1; }
     .two-col { grid-template-columns: 1fr; gap: 24px; }
     .heat-panel { --heat-cell: 9px; --heat-gap: 2px; }
+    .artists { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   }
   @media (max-width: 720px) {
     .wrap { width: calc(100% - 28px); }
@@ -356,6 +378,7 @@
     .block-head p { margin-left: 0; text-align: left; }
     .recent { grid-template-columns: 1fr; }
     .posters { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 14px 10px; }
+    .artists { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     footer .cols { grid-template-columns: 1fr 1fr; }
     .heat-panel { --heat-cell: 6px; --heat-gap: 1px; }
     .heat-weekdays { font-size: 7px; }
@@ -382,6 +405,7 @@
     <nav class="site-nav">
       <a class="hide-sm" href="#activity">activity</a>
       <a class="hide-sm" href="#top">top</a>
+      <a class="hide-sm" href="#artists">artists</a>
       <a class="hide-sm" href="#ratings">ratings</a>
       <a class="hide-sm" href="#library">library</a>
       <a class="hide-sm" href="#log">log</a>
@@ -600,9 +624,33 @@
     {{end}}
   </section>
 
-  <section class="block" id="ratings">
+  {{if .TopArtists}}
+  <section class="block" id="artists">
     <div class="block-head">
       <span class="kicker">04</span>
+      <h2>Most watched artists</h2>
+      <p>Actors and creators behind the titles I keep coming back to, ranked by distinct works watched.</p>
+    </div>
+    <div class="panel">
+      <h3>Top {{len .TopArtists}} <span>by works watched</span></h3>
+      <div class="artists">
+        {{range .TopArtists}}
+        <a class="artist" href="{{.URL}}" target="_blank" rel="noopener">
+          <span class="rank">{{.Rank}}</span>
+          <span class="works">{{.Works}} works</span>
+          <span class="face">{{if .Photo}}<img loading="lazy" src="{{.Photo}}" alt="{{.Name}}">{{else}}{{.Initial}}{{end}}</span>
+          <span class="name">{{.Name}}</span>
+          <span class="meta">{{.Movies}} film{{if ne .Movies 1}}s{{end}} · {{.Shows}} show{{if ne .Shows 1}}s{{end}}<br>{{num .Watches}} watch{{if ne .Watches 1}}es{{end}}</span>
+        </a>
+        {{end}}
+      </div>
+    </div>
+  </section>
+  {{end}}
+
+  <section class="block" id="ratings">
+    <div class="block-head">
+      <span class="kicker">05</span>
       <h2>Ratings & genres</h2>
       <p>{{num .RatingCount}} scores, {{num .MovieRecords}} film logs, {{num .EpisodeRecords}} episode logs.</p>
     </div>
@@ -670,7 +718,7 @@
   {{if or .Lists .Follows}}
   <section class="block" id="library">
     <div class="block-head">
-      <span class="kicker">05</span>
+      <span class="kicker">06</span>
       <h2>Library</h2>
       <p>Lists keep the queue; follows keep the company.</p>
     </div>

@@ -21,44 +21,54 @@ const (
 	metaRetryAge  = 7 * 24 * time.Hour
 )
 
+type personMeta struct {
+	ID          string `json:"id"`
+	Name        string `json:"name"`
+	ProfilePath string `json:"profile_path,omitempty"`
+}
+
 type movieMeta struct {
-	ID              string    `json:"id"`
-	Title           string    `json:"title"`
-	OriginalTitle   string    `json:"original_title,omitempty"`
-	ReleaseDate     string    `json:"release_date,omitempty"`
-	Runtime         float64   `json:"runtime,omitempty"`
-	Genres          []string  `json:"genres,omitempty"`
-	PosterPath      string    `json:"poster_path,omitempty"`
-	BackdropPath    string    `json:"backdrop_path,omitempty"`
-	VoteAverage     float64   `json:"vote_average,omitempty"`
-	Overview        string    `json:"overview,omitempty"`
-	MetaCheckedAt   time.Time `json:"meta_checked_at,omitempty"`
-	MetaMissing     bool      `json:"meta_missing,omitempty"`
-	PosterFile      string    `json:"poster_file,omitempty"`
-	PosterSourceURL string    `json:"poster_source_url,omitempty"`
-	PosterCheckedAt time.Time `json:"poster_checked_at,omitempty"`
-	PosterMissing   bool      `json:"poster_missing,omitempty"`
+	ID               string       `json:"id"`
+	Title            string       `json:"title"`
+	OriginalTitle    string       `json:"original_title,omitempty"`
+	ReleaseDate      string       `json:"release_date,omitempty"`
+	Runtime          float64      `json:"runtime,omitempty"`
+	Genres           []string     `json:"genres,omitempty"`
+	People           []personMeta `json:"people,omitempty"`
+	PosterPath       string       `json:"poster_path,omitempty"`
+	BackdropPath     string       `json:"backdrop_path,omitempty"`
+	VoteAverage      float64      `json:"vote_average,omitempty"`
+	Overview         string       `json:"overview,omitempty"`
+	MetaCheckedAt    time.Time    `json:"meta_checked_at,omitempty"`
+	CreditsCheckedAt time.Time    `json:"credits_checked_at,omitempty"`
+	MetaMissing      bool         `json:"meta_missing,omitempty"`
+	PosterFile       string       `json:"poster_file,omitempty"`
+	PosterSourceURL  string       `json:"poster_source_url,omitempty"`
+	PosterCheckedAt  time.Time    `json:"poster_checked_at,omitempty"`
+	PosterMissing    bool         `json:"poster_missing,omitempty"`
 }
 
 type showMeta struct {
-	ID               string    `json:"id"`
-	Name             string    `json:"name"`
-	OriginalName     string    `json:"original_name,omitempty"`
-	FirstAirDate     string    `json:"first_air_date,omitempty"`
-	EpisodeRuntime   float64   `json:"episode_runtime,omitempty"`
-	Genres           []string  `json:"genres,omitempty"`
-	PosterPath       string    `json:"poster_path,omitempty"`
-	BackdropPath     string    `json:"backdrop_path,omitempty"`
-	VoteAverage      float64   `json:"vote_average,omitempty"`
-	Overview         string    `json:"overview,omitempty"`
-	NumberOfSeasons  int       `json:"number_of_seasons,omitempty"`
-	NumberOfEpisodes int       `json:"number_of_episodes,omitempty"`
-	MetaCheckedAt    time.Time `json:"meta_checked_at,omitempty"`
-	MetaMissing      bool      `json:"meta_missing,omitempty"`
-	PosterFile       string    `json:"poster_file,omitempty"`
-	PosterSourceURL  string    `json:"poster_source_url,omitempty"`
-	PosterCheckedAt  time.Time `json:"poster_checked_at,omitempty"`
-	PosterMissing    bool      `json:"poster_missing,omitempty"`
+	ID               string       `json:"id"`
+	Name             string       `json:"name"`
+	OriginalName     string       `json:"original_name,omitempty"`
+	FirstAirDate     string       `json:"first_air_date,omitempty"`
+	EpisodeRuntime   float64      `json:"episode_runtime,omitempty"`
+	Genres           []string     `json:"genres,omitempty"`
+	People           []personMeta `json:"people,omitempty"`
+	PosterPath       string       `json:"poster_path,omitempty"`
+	BackdropPath     string       `json:"backdrop_path,omitempty"`
+	VoteAverage      float64      `json:"vote_average,omitempty"`
+	Overview         string       `json:"overview,omitempty"`
+	NumberOfSeasons  int          `json:"number_of_seasons,omitempty"`
+	NumberOfEpisodes int          `json:"number_of_episodes,omitempty"`
+	MetaCheckedAt    time.Time    `json:"meta_checked_at,omitempty"`
+	CreditsCheckedAt time.Time    `json:"credits_checked_at,omitempty"`
+	MetaMissing      bool         `json:"meta_missing,omitempty"`
+	PosterFile       string       `json:"poster_file,omitempty"`
+	PosterSourceURL  string       `json:"poster_source_url,omitempty"`
+	PosterCheckedAt  time.Time    `json:"poster_checked_at,omitempty"`
+	PosterMissing    bool         `json:"poster_missing,omitempty"`
 }
 
 type episodeMeta struct {
@@ -87,6 +97,18 @@ type enrichOptions struct {
 	Prefix   string
 }
 
+type tmdbCredit struct {
+	ID          int    `json:"id"`
+	Name        string `json:"name"`
+	ProfilePath string `json:"profile_path"`
+	Job         string `json:"job"`
+}
+
+type tmdbCredits struct {
+	Cast []tmdbCredit `json:"cast"`
+	Crew []tmdbCredit `json:"crew"`
+}
+
 type tmdbMovie struct {
 	ID            int     `json:"id"`
 	Title         string  `json:"title"`
@@ -96,10 +118,11 @@ type tmdbMovie struct {
 	Genres        []struct {
 		Name string `json:"name"`
 	} `json:"genres"`
-	PosterPath   string  `json:"poster_path"`
-	BackdropPath string  `json:"backdrop_path"`
-	VoteAverage  float64 `json:"vote_average"`
-	Overview     string  `json:"overview"`
+	PosterPath   string      `json:"poster_path"`
+	BackdropPath string      `json:"backdrop_path"`
+	VoteAverage  float64     `json:"vote_average"`
+	Overview     string      `json:"overview"`
+	Credits      tmdbCredits `json:"credits"`
 }
 
 type tmdbShow struct {
@@ -111,12 +134,13 @@ type tmdbShow struct {
 	Genres         []struct {
 		Name string `json:"name"`
 	} `json:"genres"`
-	PosterPath       string  `json:"poster_path"`
-	BackdropPath     string  `json:"backdrop_path"`
-	VoteAverage      float64 `json:"vote_average"`
-	Overview         string  `json:"overview"`
-	NumberOfSeasons  int     `json:"number_of_seasons"`
-	NumberOfEpisodes int     `json:"number_of_episodes"`
+	PosterPath       string      `json:"poster_path"`
+	BackdropPath     string      `json:"backdrop_path"`
+	VoteAverage      float64     `json:"vote_average"`
+	Overview         string      `json:"overview"`
+	NumberOfSeasons  int         `json:"number_of_seasons"`
+	NumberOfEpisodes int         `json:"number_of_episodes"`
+	Credits          tmdbCredits `json:"credits"`
 }
 
 type tmdbSeason struct {
@@ -208,7 +232,7 @@ func enrichCache(ctx context.Context, hc *httpClient, cache *dataCache, opts enr
 			meta = &movieMeta{ID: id}
 			cache.MovieMeta[id] = meta
 		}
-		if shouldFetch(meta.MetaCheckedAt, meta.MetaMissing, opts.Refresh) {
+		if shouldFetch(meta.MetaCheckedAt, meta.MetaMissing, opts.Refresh) || (meta.CreditsCheckedAt.IsZero() && !meta.MetaMissing) {
 			if fetched, err := fetchMovieMeta(ctx, hc, opts.API, id); err != nil {
 				meta.MetaMissing = true
 				failures++
@@ -240,7 +264,7 @@ func enrichCache(ctx context.Context, hc *httpClient, cache *dataCache, opts enr
 			meta = &showMeta{ID: id}
 			cache.ShowMeta[id] = meta
 		}
-		if shouldFetch(meta.MetaCheckedAt, meta.MetaMissing, opts.Refresh) {
+		if shouldFetch(meta.MetaCheckedAt, meta.MetaMissing, opts.Refresh) || (meta.CreditsCheckedAt.IsZero() && !meta.MetaMissing) {
 			if fetched, err := fetchShowMeta(ctx, hc, opts.API, id); err != nil {
 				meta.MetaMissing = true
 				failures++
@@ -320,15 +344,17 @@ func fetchMovieMeta(ctx context.Context, hc *httpClient, api, id string) (*movie
 		return nil, err
 	}
 	meta := &movieMeta{
-		ID:            id,
-		Title:         cleanSpace(out.Title),
-		OriginalTitle: cleanSpace(out.OriginalTitle),
-		ReleaseDate:   cleanSpace(out.ReleaseDate),
-		Runtime:       out.Runtime,
-		PosterPath:    cleanSpace(out.PosterPath),
-		BackdropPath:  cleanSpace(out.BackdropPath),
-		VoteAverage:   out.VoteAverage,
-		Overview:      cleanSpace(out.Overview),
+		ID:               id,
+		Title:            cleanSpace(out.Title),
+		OriginalTitle:    cleanSpace(out.OriginalTitle),
+		ReleaseDate:      cleanSpace(out.ReleaseDate),
+		Runtime:          out.Runtime,
+		People:           peopleFromCredits(out.Credits),
+		PosterPath:       cleanSpace(out.PosterPath),
+		BackdropPath:     cleanSpace(out.BackdropPath),
+		VoteAverage:      out.VoteAverage,
+		Overview:         cleanSpace(out.Overview),
+		CreditsCheckedAt: time.Now(),
 	}
 	for _, g := range out.Genres {
 		if name := cleanSpace(g.Name); name != "" {
@@ -352,12 +378,14 @@ func fetchShowMeta(ctx context.Context, hc *httpClient, api, id string) (*showMe
 		OriginalName:     cleanSpace(out.OriginalName),
 		FirstAirDate:     cleanSpace(out.FirstAirDate),
 		Genres:           nil,
+		People:           peopleFromCredits(out.Credits),
 		PosterPath:       cleanSpace(out.PosterPath),
 		BackdropPath:     cleanSpace(out.BackdropPath),
 		VoteAverage:      out.VoteAverage,
 		Overview:         cleanSpace(out.Overview),
 		NumberOfSeasons:  out.NumberOfSeasons,
 		NumberOfEpisodes: out.NumberOfEpisodes,
+		CreditsCheckedAt: time.Now(),
 	}
 	if len(out.EpisodeRunTime) > 0 {
 		meta.EpisodeRuntime = float64(out.EpisodeRunTime[0])
@@ -371,6 +399,62 @@ func fetchShowMeta(ctx context.Context, hc *httpClient, api, id string) (*showMe
 		meta.Name = "Show " + id
 	}
 	return meta, nil
+}
+
+func peopleFromCredits(credits tmdbCredits) []personMeta {
+	seen := map[string]struct{}{}
+	people := make([]personMeta, 0, len(credits.Cast)+4)
+	add := func(credit tmdbCredit) {
+		name := cleanSpace(credit.Name)
+		if credit.ID == 0 || name == "" {
+			return
+		}
+		id := strconv.Itoa(credit.ID)
+		if _, ok := seen[id]; ok {
+			return
+		}
+		seen[id] = struct{}{}
+		people = append(people, personMeta{
+			ID:          id,
+			Name:        name,
+			ProfilePath: cleanSpace(credit.ProfilePath),
+		})
+	}
+	for _, credit := range credits.Cast {
+		add(credit)
+	}
+	for _, credit := range credits.Crew {
+		switch strings.ToLower(cleanSpace(credit.Job)) {
+		case "director", "creator":
+			add(credit)
+		}
+	}
+	return people
+}
+
+func attachArtistPhotos(ctx context.Context, hc *httpClient, page *PageData, prefix, artDir string, download bool) {
+	for i := range page.TopArtists {
+		artist := &page.TopArtists[i]
+		profilePath := strings.TrimSpace(artist.ProfilePath)
+		if profilePath == "" {
+			continue
+		}
+		key := "person-" + artist.ID
+		ext := extensionForURL(profilePath)
+		file := cacheKey(key) + ext
+		dest := filepath.Join(artDir, file)
+		if info, err := os.Stat(dest); err == nil && info.Size() > 0 {
+			artist.Photo = artURL(prefix, file)
+			continue
+		}
+		if !download {
+			continue
+		}
+		downloaded, _, err := downloadArtworkNamed(ctx, hc, enrichOptions{Artwork: true, ArtDir: artDir}, key, tmdbImageBase+profilePath, ext)
+		if err == nil {
+			artist.Photo = artURL(prefix, downloaded)
+		}
+	}
 }
 
 func fetchSeason(ctx context.Context, hc *httpClient, api string, cache *dataCache, showID string, season int, refresh bool) error {

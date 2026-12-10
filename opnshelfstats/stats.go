@@ -23,6 +23,7 @@ import (
 
 type pageOptions struct {
 	Top        int
+	ArtistTop  int
 	Recent     int
 	FullLog    bool
 	Loc        *time.Location
@@ -113,6 +114,20 @@ type movieCard struct {
 	Genres     string
 	Last       time.Time
 	posterFile string
+}
+
+type artistCard struct {
+	ID          string
+	Name        string
+	ProfilePath string
+	Photo       string
+	Initial     string
+	URL         string
+	Rank        int
+	Works       int
+	Movies      int
+	Shows       int
+	Watches     int
 }
 
 type ratedCard struct {
@@ -218,11 +233,12 @@ type PageData struct {
 	Days       []dayStat
 	HeatYears  []heatYear
 
-	TopShows  []showCard
-	TopMovies []movieCard
-	TopRated  []ratedCard
-	Recent    []watchItem
-	Log       []watchItem
+	TopShows   []showCard
+	TopMovies  []movieCard
+	TopArtists []artistCard
+	TopRated   []ratedCard
+	Recent     []watchItem
+	Log        []watchItem
 
 	Lists   []listView
 	Follows []followView
@@ -311,7 +327,7 @@ func buildPage(cache dataCache, opts pageOptions) PageData {
 		view := listView{
 			Name:        list.Name,
 			Slug:        list.Slug,
-			Description: list.Description,
+			Description: personaliseListDescription(list.Description),
 			IsDefault:   list.IsDefault,
 			Created:     list.Created,
 		}
@@ -792,6 +808,91 @@ func buildPage(cache dataCache, opts pageOptions) PageData {
 		page.TopMovies = append(page.TopMovies, card)
 	}
 
+	// Most watched artists -----------------------------------------------------
+	type artistAgg struct {
+		id          string
+		name        string
+		profilePath string
+		works       map[string]struct{}
+		movies      int
+		shows       int
+		watches     int
+	}
+	artists := map[string]*artistAgg{}
+	addArtist := func(person personMeta, workKey, kind string, watches int) {
+		if strings.TrimSpace(person.ID) == "" || strings.TrimSpace(person.Name) == "" {
+			return
+		}
+		agg := artists[person.ID]
+		if agg == nil {
+			agg = &artistAgg{id: person.ID, name: person.Name, profilePath: person.ProfilePath, works: map[string]struct{}{}}
+			artists[person.ID] = agg
+		}
+		if agg.profilePath == "" && person.ProfilePath != "" {
+			agg.profilePath = person.ProfilePath
+		}
+		agg.works[workKey] = struct{}{}
+		if kind == "movie" {
+			agg.movies++
+		} else {
+			agg.shows++
+		}
+		agg.watches += watches
+	}
+	for id, count := range movieCounts {
+		meta := cache.MovieMeta[id]
+		if meta == nil {
+			continue
+		}
+		for _, person := range meta.People {
+			addArtist(person, "movie:"+id, "movie", count)
+		}
+	}
+	for id, agg := range shows {
+		meta := cache.ShowMeta[id]
+		if meta == nil {
+			continue
+		}
+		for _, person := range meta.People {
+			addArtist(person, "show:"+id, "show", agg.episodes)
+		}
+	}
+	artistList := make([]*artistAgg, 0, len(artists))
+	for _, agg := range artists {
+		artistList = append(artistList, agg)
+	}
+	sort.SliceStable(artistList, func(i, j int) bool {
+		if len(artistList[i].works) != len(artistList[j].works) {
+			return len(artistList[i].works) > len(artistList[j].works)
+		}
+		if artistList[i].watches != artistList[j].watches {
+			return artistList[i].watches > artistList[j].watches
+		}
+		return strings.ToLower(artistList[i].name) < strings.ToLower(artistList[j].name)
+	})
+	artistLimit := opts.ArtistTop
+	if artistLimit <= 0 {
+		artistLimit = 10
+	}
+	for i, agg := range artistList {
+		if i >= artistLimit {
+			break
+		}
+		card := artistCard{
+			ID:          agg.id,
+			Name:        agg.name,
+			ProfilePath: agg.profilePath,
+			Rank:        i + 1,
+			Works:       len(agg.works),
+			Movies:      agg.movies,
+			Shows:       agg.shows,
+			Watches:     agg.watches,
+		}
+		card.URL = "https://www.themoviedb.org/person/" + urlPath(card.ID)
+		card.Initial = initialOf(card.Name)
+		page.TopArtists = append(page.TopArtists, card)
+	}
+
 	// Highest rated -----------------------------------------------------------
 	dedupedRatings := make([]ratingRecord, 0, len(ratingByKey))
 	for _, r := range ratingByKey {
@@ -1093,6 +1194,19 @@ func firstGenre(genres []string) string {
 		return ""
 	}
 	return genres[0]
+}
+
+// personaliseListDescription rewrites OpenShelf's default second-person list
+// copy into the first person used by the rest of the page.
+func personaliseListDescription(description string) string {
+	switch strings.TrimSpace(description) {
+	case "Items you want to watch":
+		return "Items I want to watch"
+	case "Your favorite items":
+		return "My favorite items"
+	default:
+		return description
+	}
 }
 
 func nonEmpty(values ...string) []string {

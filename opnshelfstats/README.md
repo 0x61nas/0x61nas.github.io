@@ -33,6 +33,7 @@ No TMDB API key is required; the public OpenShelf API proxies the metadata.
 - Watches by month (last 24 months), year, weekday, and hour of day
 - Recently watched movies and episodes, interleaved by `watchedAt`
 - Most-watched shows, top movies, and a scrollable highest-rated list
+- The ten most-watched artists (cast plus directors/creators), ranked by the number of distinct works watched
 - Rating distribution (1–10) and the most-watched genres
 - Named lists with their items (posters, titles, and type), plus followed accounts
 - An optional full watch log
@@ -70,6 +71,7 @@ go run . -offline -out index.html
 -tz string            IANA time zone for display and daily buckets (default Local)
 -title string         page title
 -top int              number of rows/cards in top lists (default 15)
+-artists int          number of most-watched artists to show (default 10)
 -recent int           number of recent watches to show (default 30)
 -full-log             include every watch in a collapsible table
 -max-records int      maximum records to fetch per collection (0 = all)
@@ -110,7 +112,7 @@ go run . -offline -out index.html
 - repo metadata (`did`, `handle`, `pds`, `tz`, `synced_at`, collection counts, artwork prefix)
 - compact watch/rating/follow/list/list-item records
 - one profile record with avatar blob CID and cached filename
-- `movie_meta`, `show_meta`, `episode_meta` maps keyed by TMDB ID (or `show/season/episode`)
+- `movie_meta`, `show_meta`, `episode_meta` maps keyed by TMDB ID (or `show/season/episode`), including credited cast, directors, and creators for the artist ranking
 - `season_checked` timestamps so seasons are not re-fetched on every run
 
 The cache is written atomically. Poster files are named with a short SHA-256 key (`movie-<id>`, `show-<id>`) plus a `.jpg`/`.png`/`.webp` extension, and cached beside the page in `artwork/`. Avatar blobs are fetched from the PDS with `com.atproto.sync.getBlob`.
