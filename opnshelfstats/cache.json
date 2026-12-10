@@ -5,17 +5,17 @@
     "did": "did:plc:3bccblko4lpuzhhpootcbhqm",
     "pds": "https://porcini.us-east.host.bsky.network",
     "tz": "Africa/Cairo",
-    "synced_at": "2026-12-09T09:28:29.843730743+02:00",
+    "synced_at": "2026-12-10T13:11:45.460444569+02:00",
     "skipped": 0,
     "estimated_watched_at": 0,
     "collections": {
-      "xyz.opnshelf.episode": 1232,
+      "xyz.opnshelf.episode": 1238,
       "xyz.opnshelf.follow": 1,
       "xyz.opnshelf.list": 2,
-      "xyz.opnshelf.list.item": 19,
+      "xyz.opnshelf.list.item": 47,
       "xyz.opnshelf.movie": 100,
       "xyz.opnshelf.profile": 1,
-      "xyz.opnshelf.rating": 234
+      "xyz.opnshelf.rating": 235
     },
     "art_prefix": "artwork/"
   },
@@ -11847,6 +11847,60 @@
       "episode": 1,
       "watched": "2026-12-07T14:18:38.597Z",
       "created": "2026-12-07T14:18:38.597Z"
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/xyz.opnshelf.episode/3n4covplbuf2p",
+      "show_id": "288673",
+      "source": "tmdb",
+      "season": 1,
+      "episode": 3,
+      "watched": "2026-12-09T17:38:00Z",
+      "created": "2026-12-10T10:41:21.08Z"
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/xyz.opnshelf.episode/3n4cqc3gimn2p",
+      "show_id": "288673",
+      "source": "tmdb",
+      "season": 1,
+      "episode": 4,
+      "watched": "2026-12-09T19:05:00Z",
+      "created": "2026-12-10T11:06:09.901Z"
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/xyz.opnshelf.episode/3n4cowj55qf2p",
+      "show_id": "288673",
+      "source": "tmdb",
+      "season": 1,
+      "episode": 5,
+      "watched": "2026-12-09T20:30:00Z",
+      "created": "2026-12-10T10:41:47.88Z"
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/xyz.opnshelf.episode/3n4cownd7rn2p",
+      "show_id": "288673",
+      "source": "tmdb",
+      "season": 1,
+      "episode": 8,
+      "watched": "2026-12-09T21:29:00Z",
+      "created": "2026-12-10T10:41:52.273Z"
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/xyz.opnshelf.episode/3n4cowlmayf2p",
+      "show_id": "288673",
+      "source": "tmdb",
+      "season": 1,
+      "episode": 7,
+      "watched": "2026-12-09T21:38:00Z",
+      "created": "2026-12-10T10:41:50.472Z"
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/xyz.opnshelf.episode/3n4cowkifjn2p",
+      "show_id": "288673",
+      "source": "tmdb",
+      "season": 1,
+      "episode": 6,
+      "watched": "2026-12-09T21:39:00Z",
+      "created": "2026-12-10T10:41:49.297Z"
     }
   ],
   "ratings": [
@@ -13738,6 +13792,14 @@
       "media_id": "61663",
       "rating": 8,
       "created": "2026-12-06T10:41:09.962Z"
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/xyz.opnshelf.rating/3n4coxh5j6n2p",
+      "media_type": "season",
+      "media_id": "288673",
+      "season": 1,
+      "rating": 8,
+      "created": "2026-12-10T10:42:19.628Z"
     }
   ],
   "list_items": [
@@ -13873,6 +13935,202 @@
       "media_id": "138190",
       "media_type": "show",
       "created": "2026-12-09T07:25:46.623Z"
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/xyz.opnshelf.list.item/3n4cp73rq4f2p",
+      "list_rkey": "3n3ykf465kh23",
+      "media_id": "1242332",
+      "media_type": "movie",
+      "created": "2026-12-10T10:46:35.864Z"
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/xyz.opnshelf.list.item/3n4cpa6id6f2p",
+      "list_rkey": "3n3ykf465kh23",
+      "media_id": "1413",
+      "media_type": "show",
+      "created": "2026-12-10T10:47:12.257Z"
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/xyz.opnshelf.list.item/3n4cpd5qj652p",
+      "list_rkey": "3n3ykf465kh23",
+      "media_id": "615457",
+      "media_type": "movie",
+      "created": "2026-12-10T10:48:52.139Z"
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/xyz.opnshelf.list.item/3n4cpdfnxjf2p",
+      "list_rkey": "3n3ykf465kh23",
+      "media_id": "331482",
+      "media_type": "movie",
+      "created": "2026-12-10T10:49:00.444Z"
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/xyz.opnshelf.list.item/3n4cpdrpjfv2p",
+      "list_rkey": "3n3ykf465kh23",
+      "media_id": "260513",
+      "media_type": "movie",
+      "created": "2026-12-10T10:49:13.078Z"
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/xyz.opnshelf.list.item/3n4cpdzhvnn2p",
+      "list_rkey": "3n3ykf465kh23",
+      "media_id": "446354",
+      "media_type": "movie",
+      "created": "2026-12-10T10:49:21.217Z"
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/xyz.opnshelf.list.item/3n4cphbxcvv2p",
+      "list_rkey": "3n3ykf465kh23",
+      "media_id": "76479",
+      "media_type": "show",
+      "created": "2026-12-10T10:51:10.774Z"
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/xyz.opnshelf.list.item/3n4cphgkmrn2p",
+      "list_rkey": "3n3ykf4ci7x23",
+      "media_id": "76479",
+      "media_type": "show",
+      "created": "2026-12-10T10:51:15.601Z"
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/xyz.opnshelf.list.item/3n4cpjvpqdv2p",
+      "list_rkey": "3n3ykf465kh23",
+      "media_id": "125988",
+      "media_type": "show",
+      "created": "2026-12-10T10:52:38.606Z"
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/xyz.opnshelf.list.item/3n4cpkqav752p",
+      "list_rkey": "3n3ykf465kh23",
+      "media_id": "207",
+      "media_type": "movie",
+      "created": "2026-12-10T10:53:06.431Z"
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/xyz.opnshelf.list.item/3n4cpl4ta752p",
+      "list_rkey": "3n3ykf465kh23",
+      "media_id": "95396",
+      "media_type": "show",
+      "created": "2026-12-10T10:53:19.615Z"
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/xyz.opnshelf.list.item/3n4cpljjcdn2p",
+      "list_rkey": "3n3ykf465kh23",
+      "media_id": "11324",
+      "media_type": "movie",
+      "created": "2026-12-10T10:53:32.921Z"
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/xyz.opnshelf.list.item/3n4cplnq2tn2p",
+      "list_rkey": "3n3ykf465kh23",
+      "media_id": "911430",
+      "media_type": "movie",
+      "created": "2026-12-10T10:53:37.337Z"
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/xyz.opnshelf.list.item/3n4cpmem5lv2p",
+      "list_rkey": "3n3ykf465kh23",
+      "media_id": "791523",
+      "media_type": "movie",
+      "created": "2026-12-10T10:54:01.326Z"
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/xyz.opnshelf.list.item/3n4cpmtzpk52p",
+      "list_rkey": "3n3ykf465kh23",
+      "media_id": "1368337",
+      "media_type": "movie",
+      "created": "2026-12-10T10:54:17.499Z"
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/xyz.opnshelf.list.item/3n4cpnldyfn2p",
+      "list_rkey": "3n3ykf465kh23",
+      "media_id": "250670",
+      "media_type": "show",
+      "created": "2026-12-10T10:54:41.953Z"
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/xyz.opnshelf.list.item/3n4cpolfdwf2p",
+      "list_rkey": "3n3ykf465kh23",
+      "media_id": "99861",
+      "media_type": "movie",
+      "created": "2026-12-10T10:55:15.552Z"
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/xyz.opnshelf.list.item/3n4cppbrmt52p",
+      "list_rkey": "3n3ykf465kh23",
+      "media_id": "278624",
+      "media_type": "show",
+      "created": "2026-12-10T10:55:39.023Z"
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/xyz.opnshelf.list.item/3n4cppi6pd52p",
+      "list_rkey": "3n3ykf465kh23",
+      "media_id": "194764",
+      "media_type": "show",
+      "created": "2026-12-10T10:55:45.743Z"
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/xyz.opnshelf.list.item/3n4cpqbxqov2p",
+      "list_rkey": "3n3ykf465kh23",
+      "media_id": "1398",
+      "media_type": "show",
+      "created": "2026-12-10T10:56:12.778Z"
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/xyz.opnshelf.list.item/3n4cprnpwe52p",
+      "list_rkey": "3n3ykf465kh23",
+      "media_id": "1022789",
+      "media_type": "movie",
+      "created": "2026-12-10T10:56:58.659Z"
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/xyz.opnshelf.list.item/3n4cpsd2dbf2p",
+      "list_rkey": "3n3ykf465kh23",
+      "media_id": "228326",
+      "media_type": "movie",
+      "created": "2026-12-10T10:57:21.02Z"
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/xyz.opnshelf.list.item/3n4cpttazi52p",
+      "list_rkey": "3n3ykf465kh23",
+      "media_id": "26963",
+      "media_type": "movie",
+      "created": "2026-12-10T10:58:11.571Z"
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/xyz.opnshelf.list.item/3n4cpukvdmv2p",
+      "list_rkey": "3n3ykf465kh23",
+      "media_id": "14836",
+      "media_type": "movie",
+      "created": "2026-12-10T10:58:36.354Z"
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/xyz.opnshelf.list.item/3n4cpzorrvf2p",
+      "list_rkey": "3n3ykf465kh23",
+      "media_id": "296096",
+      "media_type": "movie",
+      "created": "2026-12-10T11:01:28.204Z"
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/xyz.opnshelf.list.item/3n4cq423gc52p",
+      "list_rkey": "3n3ykf465kh23",
+      "media_id": "9479",
+      "media_type": "movie",
+      "created": "2026-12-10T11:02:47.163Z"
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/xyz.opnshelf.list.item/3n4cq5xc6xf2p",
+      "list_rkey": "3n3ykf465kh23",
+      "media_id": "32118",
+      "media_type": "show",
+      "created": "2026-12-10T11:03:51.348Z"
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/xyz.opnshelf.list.item/3n4cqfvx7j52p",
+      "list_rkey": "3n3ykf465kh23",
+      "media_id": "60556",
+      "media_type": "show",
+      "created": "2026-12-10T11:08:18.375Z"
     }
   ],
   "movie_meta": {
@@ -13936,6 +14194,27 @@
       "poster_file": "e67b142bcffecc08aaa7.jpg",
       "poster_source_url": "https://image.tmdb.org/t/p/w500/ygGmAO60t8GyqUo9xYeYxSZAR3b.jpg",
       "poster_checked_at": "2026-12-07T10:29:41.074962944+02:00"
+    },
+    "1022789": {
+      "id": "1022789",
+      "title": "Inside Out 2",
+      "original_title": "Inside Out 2",
+      "release_date": "2024-06-11",
+      "runtime": 97,
+      "genres": [
+        "Animation",
+        "Adventure",
+        "Comedy",
+        "Family"
+      ],
+      "poster_path": "/vpnVM9B6NMmQpWeZvzLvDESb2QY.jpg",
+      "backdrop_path": "/p5ozvmdgsmbWe0H8Xk7Rc8SCwAB.jpg",
+      "vote_average": 7.536,
+      "overview": "Teenager Riley's mind headquarters is undergoing a sudden demolition to make room for something entirely unexpected: new Emotions! Joy, Sadness, Anger, Fear and Disgust, who’ve long been running a successful operation by all accounts, aren’t sure how to feel when Anxiety shows up. And it looks like she’s not alone.",
+      "meta_checked_at": "2026-12-10T13:11:45.684934725+02:00",
+      "poster_file": "93ec67ddc1e70595e02a.jpg",
+      "poster_source_url": "https://image.tmdb.org/t/p/w500/vpnVM9B6NMmQpWeZvzLvDESb2QY.jpg",
+      "poster_checked_at": "2026-12-10T13:11:46.029540569+02:00"
     },
     "1022796": {
       "id": "1022796",
@@ -14117,6 +14396,46 @@
       "poster_source_url": "https://image.tmdb.org/t/p/w500/n5FygjEppOvac6yEaowi26nTyw3.jpg",
       "poster_checked_at": "2026-12-09T09:28:30.560957654+02:00"
     },
+    "11324": {
+      "id": "11324",
+      "title": "Shutter Island",
+      "original_title": "Shutter Island",
+      "release_date": "2010-02-14",
+      "runtime": 138,
+      "genres": [
+        "Drama",
+        "Thriller",
+        "Mystery"
+      ],
+      "poster_path": "/nrmXQ0zcZUL8jFLrakWc90IR8z9.jpg",
+      "backdrop_path": "/rbZvGN1A1QyZuoKzhCw8QPmf2q0.jpg",
+      "vote_average": 8.2,
+      "overview": "World War II soldier-turned-U.S. Marshal Teddy Daniels investigates the disappearance of a patient from a hospital for the criminally insane, but his efforts are compromised by troubling visions and a mysterious doctor.",
+      "meta_checked_at": "2026-12-10T13:11:46.111184587+02:00",
+      "poster_file": "93d06d22242570035f8f.jpg",
+      "poster_source_url": "https://image.tmdb.org/t/p/w500/nrmXQ0zcZUL8jFLrakWc90IR8z9.jpg",
+      "poster_checked_at": "2026-12-10T13:11:46.1930908+02:00"
+    },
+    "1242332": {
+      "id": "1242332",
+      "title": "Normal",
+      "original_title": "Normal",
+      "release_date": "2026-04-16",
+      "runtime": 91,
+      "genres": [
+        "Action",
+        "Crime",
+        "Thriller"
+      ],
+      "poster_path": "/bIwQxcZl2CdyhVRNDtQl36YCZVr.jpg",
+      "backdrop_path": "/1YU6Hy3x7fUh7dfOzSfjifTp20g.jpg",
+      "vote_average": 7.172,
+      "overview": "An unassuming substitute sheriff with a troubled past responds to a bank robbery in a small, sleepy town and unknowingly uncovers something far more explosive.",
+      "meta_checked_at": "2026-12-10T13:11:46.268022923+02:00",
+      "poster_file": "a9330199941ac7223189.jpg",
+      "poster_source_url": "https://image.tmdb.org/t/p/w500/bIwQxcZl2CdyhVRNDtQl36YCZVr.jpg",
+      "poster_checked_at": "2026-12-10T13:11:46.35070103+02:00"
+    },
     "129": {
       "id": "129",
       "title": "Spirited Away",
@@ -14239,6 +14558,47 @@
       "poster_file": "3fbd074977af6004fa65.jpg",
       "poster_source_url": "https://image.tmdb.org/t/p/w500/bRwnj8WEKBCvmfeUNOukJPwB43K.jpg",
       "poster_checked_at": "2026-12-07T11:44:36.738357278+02:00"
+    },
+    "1368337": {
+      "id": "1368337",
+      "title": "The Odyssey",
+      "original_title": "The Odyssey",
+      "release_date": "2026-07-15",
+      "runtime": 173,
+      "genres": [
+        "Adventure",
+        "Action",
+        "Fantasy"
+      ],
+      "poster_path": "/5rhTDKUhPYvpdQIijFIs5VoWsON.jpg",
+      "backdrop_path": "/c7btGYblBnfAaw713WvFM0Kimc7.jpg",
+      "vote_average": 8.046,
+      "overview": "Odysseus, the legendary King of Ithaca, embarks on a long and perilous journey home following the Trojan War. Throughout his voyage, he is forced to confront the whims of gods, mythological monsters, and trials that stretch both his cunning and his humanity to the breaking point.",
+      "meta_checked_at": "2026-12-10T13:11:46.446444377+02:00",
+      "poster_file": "6676103359955b3ab995.jpg",
+      "poster_source_url": "https://image.tmdb.org/t/p/w500/5rhTDKUhPYvpdQIijFIs5VoWsON.jpg",
+      "poster_checked_at": "2026-12-10T13:11:46.51888811+02:00"
+    },
+    "14836": {
+      "id": "14836",
+      "title": "Coraline",
+      "original_title": "Coraline",
+      "release_date": "2009-02-05",
+      "runtime": 100,
+      "genres": [
+        "Animation",
+        "Family",
+        "Fantasy",
+        "Horror"
+      ],
+      "poster_path": "/4jeFXQYytChdZYE9JYO7Un87IlW.jpg",
+      "backdrop_path": "/hofnlIyF6bePkgQOpcuRWLvzf15.jpg",
+      "vote_average": 8,
+      "overview": "Wandering her rambling old house in her boring new town, 11-year-old Coraline discovers a hidden door to a strangely idealized version of her life. In order to stay in the fantasy, she must make a frighteningly real sacrifice.",
+      "meta_checked_at": "2026-12-10T13:11:46.609149229+02:00",
+      "poster_file": "4bebbf674f00a08f29ea.jpg",
+      "poster_source_url": "https://image.tmdb.org/t/p/w500/4jeFXQYytChdZYE9JYO7Un87IlW.jpg",
+      "poster_checked_at": "2026-12-10T13:11:46.698926049+02:00"
     },
     "150540": {
       "id": "150540",
@@ -14570,6 +14930,24 @@
       "poster_source_url": "https://image.tmdb.org/t/p/w500/2XWmN9EXYrHSRDvkAV9VhvngHGn.jpg",
       "poster_checked_at": "2026-12-07T10:29:41.075233298+02:00"
     },
+    "207": {
+      "id": "207",
+      "title": "Dead Poets Society",
+      "original_title": "Dead Poets Society",
+      "release_date": "1989-06-02",
+      "runtime": 129,
+      "genres": [
+        "Drama"
+      ],
+      "poster_path": "/erzbMlcNHOdx24AXOcn2ZKA7R1q.jpg",
+      "backdrop_path": "/lFIXZpwwlF9hg8NM3RazaIJDuaj.jpg",
+      "vote_average": 8.3,
+      "overview": "At an elite, old-fashioned boarding school in New England, a passionate English teacher inspires his students to rebel against convention and seize the potential of every day, courting the disdain of the stern headmaster.",
+      "meta_checked_at": "2026-12-10T13:11:46.795284887+02:00",
+      "poster_file": "44f665e67916d1e7a722.jpg",
+      "poster_source_url": "https://image.tmdb.org/t/p/w500/erzbMlcNHOdx24AXOcn2ZKA7R1q.jpg",
+      "poster_checked_at": "2026-12-10T13:11:46.858747008+02:00"
+    },
     "223702": {
       "id": "223702",
       "title": "Sausage Party",
@@ -14610,6 +14988,26 @@
       "poster_file": "f3304a50d9e2723a0ec7.jpg",
       "poster_source_url": "https://image.tmdb.org/t/p/w500/bXhogkZCR0aOQ077rfMULYbDmtH.jpg",
       "poster_checked_at": "2026-12-07T10:29:41.075252678+02:00"
+    },
+    "228326": {
+      "id": "228326",
+      "title": "The Book of Life",
+      "original_title": "The Book of Life",
+      "release_date": "2014-10-01",
+      "runtime": 95,
+      "genres": [
+        "Animation",
+        "Family",
+        "Fantasy"
+      ],
+      "poster_path": "/aotTZos5KswgCryEzx2rlOjFsm1.jpg",
+      "backdrop_path": "/b0XkgWgCBurkCZdNXp7kEZdgxEi.jpg",
+      "vote_average": 7.549,
+      "overview": "The journey of Manolo, a young man who is torn between fulfilling the expectations of his family and following his heart. Before choosing which path to follow, he embarks on an incredible adventure that spans fantastical worlds where he must face his greatest fears.",
+      "meta_checked_at": "2026-12-10T13:11:46.93605929+02:00",
+      "poster_file": "63de9e41cf7e60836626.jpg",
+      "poster_source_url": "https://image.tmdb.org/t/p/w500/aotTZos5KswgCryEzx2rlOjFsm1.jpg",
+      "poster_checked_at": "2026-12-10T13:11:47.033422913+02:00"
     },
     "238": {
       "id": "238",
@@ -14686,6 +15084,27 @@
       "poster_source_url": "https://image.tmdb.org/t/p/w500/lx4kWcZc3o9PaNxlQpEJZM17XUI.jpg",
       "poster_checked_at": "2026-12-07T10:29:41.075291956+02:00"
     },
+    "260513": {
+      "id": "260513",
+      "title": "Incredibles 2",
+      "original_title": "Incredibles 2",
+      "release_date": "2018-06-14",
+      "runtime": 118,
+      "genres": [
+        "Action",
+        "Adventure",
+        "Animation",
+        "Family"
+      ],
+      "poster_path": "/9lFKBtaVIhP7E2Pk0IY1CwTKTMZ.jpg",
+      "backdrop_path": "/mabuNsGJgRuCTuGqjFkWe1xdu19.jpg",
+      "vote_average": 7.449,
+      "overview": "Elastigirl springs into action to save the day, while Mr. Incredible faces his greatest challenge yet – taking care of the problems of his three children.",
+      "meta_checked_at": "2026-12-10T13:11:47.134444025+02:00",
+      "poster_file": "6004ee78089c4cc9001c.jpg",
+      "poster_source_url": "https://image.tmdb.org/t/p/w500/9lFKBtaVIhP7E2Pk0IY1CwTKTMZ.jpg",
+      "poster_checked_at": "2026-12-10T13:11:47.213602587+02:00"
+    },
     "268": {
       "id": "268",
       "title": "Batman",
@@ -14705,6 +15124,26 @@
       "poster_file": "1d2aa6035c024b195c81.jpg",
       "poster_source_url": "https://image.tmdb.org/t/p/w500/cij4dd21v2Rk2YtUQbV5kW69WB2.jpg",
       "poster_checked_at": "2026-12-07T10:29:41.075317982+02:00"
+    },
+    "26963": {
+      "id": "26963",
+      "title": "The Secret of Kells",
+      "original_title": "The Secret of Kells",
+      "release_date": "2009-02-09",
+      "runtime": 79,
+      "genres": [
+        "Animation",
+        "Family",
+        "Fantasy"
+      ],
+      "poster_path": "/vBymyj7QsXiW4TICD2JC5pAuBHO.jpg",
+      "backdrop_path": "/740KCabjLKjsrxvEakmmJtDtAGY.jpg",
+      "vote_average": 7.369,
+      "overview": "Adventure awaits 12 year old Brendan who must fight Vikings and a serpent god to find a crystal and complete the legendary Book of Kells. In order to finish Brother Aiden's book, Brendan must overcome his deepest fears on a secret quest that will take him beyond the abbey walls and into the enchanted forest where dangerous mythical creatures hide. Will Brendan succeed in his quest?",
+      "meta_checked_at": "2026-12-10T13:11:47.327543064+02:00",
+      "poster_file": "f661dd9d4620d5c8bf27.jpg",
+      "poster_source_url": "https://image.tmdb.org/t/p/w500/vBymyj7QsXiW4TICD2JC5pAuBHO.jpg",
+      "poster_checked_at": "2026-12-10T13:11:47.418566758+02:00"
     },
     "272": {
       "id": "272",
@@ -14785,6 +15224,25 @@
       "poster_file": "615f3416ef99c29f4c8e.jpg",
       "poster_source_url": "https://image.tmdb.org/t/p/w500/3E53WEZJqP6aM84D8CckXx4pIHw.jpg",
       "poster_checked_at": "2026-12-07T10:29:41.07536046+02:00"
+    },
+    "296096": {
+      "id": "296096",
+      "title": "Me Before You",
+      "original_title": "Me Before You",
+      "release_date": "2016-06-01",
+      "runtime": 110,
+      "genres": [
+        "Drama",
+        "Romance"
+      ],
+      "poster_path": "/oo2Q3T8juOYFh2G1YJ3oSMAfUyq.jpg",
+      "backdrop_path": "/3WK7p9EdZmmvB1IbB2Vw9Rf4lXH.jpg",
+      "vote_average": 7.929,
+      "overview": "Lou Clark, a directionless 26-year-old from the English countryside, takes a job at the local castle as a caregiver and companion to a wealthy young banker, Will Traynor. Wheelchair-bound from an accident two years prior, the once adventurous Will has all but given up — that is until Lou determines to show him that life is worth living.",
+      "meta_checked_at": "2026-12-10T13:11:47.504441477+02:00",
+      "poster_file": "6ec833cb975d8c4a475e.jpg",
+      "poster_source_url": "https://image.tmdb.org/t/p/w500/oo2Q3T8juOYFh2G1YJ3oSMAfUyq.jpg",
+      "poster_checked_at": "2026-12-10T13:11:47.576806475+02:00"
     },
     "299534": {
       "id": "299534",
@@ -14868,6 +15326,25 @@
       "poster_file": "4acee3e61ad00c01bcc6.jpg",
       "poster_source_url": "https://image.tmdb.org/t/p/w500/iiZZdoQBEYBv6id8su7ImL0oCbD.jpg",
       "poster_checked_at": "2026-12-07T10:29:41.075389673+02:00"
+    },
+    "331482": {
+      "id": "331482",
+      "title": "Little Women",
+      "original_title": "Little Women",
+      "release_date": "2019-12-25",
+      "runtime": 135,
+      "genres": [
+        "Drama",
+        "Romance"
+      ],
+      "poster_path": "/yn5ihODtZ7ofn8pDYfxCmxh8AXI.jpg",
+      "backdrop_path": "/A8EzeMnCrQfnNZVpULItCbYlK7C.jpg",
+      "vote_average": 7.851,
+      "overview": "Four sisters come of age in America in the aftermath of the Civil War.",
+      "meta_checked_at": "2026-12-10T13:11:47.674952823+02:00",
+      "poster_file": "b6c7711d5f13f2431643.jpg",
+      "poster_source_url": "https://image.tmdb.org/t/p/w500/yn5ihODtZ7ofn8pDYfxCmxh8AXI.jpg",
+      "poster_checked_at": "2026-12-10T13:11:47.751679439+02:00"
     },
     "372058": {
       "id": "372058",
@@ -15003,6 +15480,25 @@
       "poster_file": "fe5220805a2e8bbfa713.jpg",
       "poster_source_url": "https://image.tmdb.org/t/p/w500/v1tRXZ4JtD2Iv6fjkPvT4GiwslV.jpg",
       "poster_checked_at": "2026-12-07T10:29:41.075458163+02:00"
+    },
+    "446354": {
+      "id": "446354",
+      "title": "The Post",
+      "original_title": "The Post",
+      "release_date": "2017-12-22",
+      "runtime": 116,
+      "genres": [
+        "Drama",
+        "History"
+      ],
+      "poster_path": "/h4XG3g6uMMPIBPjAoQhC2QIMdkl.jpg",
+      "backdrop_path": "/8sb4aBST28vN3rBz704XJczS0Ld.jpg",
+      "vote_average": 7.005,
+      "overview": "A cover-up that spanned four U.S. Presidents pushed the country's first female newspaper publisher and a hard-driving editor to join an unprecedented battle between journalist and government. Inspired by true events.",
+      "meta_checked_at": "2026-12-10T13:11:47.849105839+02:00",
+      "poster_file": "30a3266fc2c4fe341eb3.jpg",
+      "poster_source_url": "https://image.tmdb.org/t/p/w500/h4XG3g6uMMPIBPjAoQhC2QIMdkl.jpg",
+      "poster_checked_at": "2026-12-10T13:11:47.920082472+02:00"
     },
     "447332": {
       "id": "447332",
@@ -15363,6 +15859,25 @@
       "poster_source_url": "https://image.tmdb.org/t/p/w500/8xEVAe84zlL9rkfYT6dZXero4KK.jpg",
       "poster_checked_at": "2026-12-07T10:29:41.075626474+02:00"
     },
+    "615457": {
+      "id": "615457",
+      "title": "Nobody",
+      "original_title": "Nobody",
+      "release_date": "2021-03-18",
+      "runtime": 91,
+      "genres": [
+        "Action",
+        "Thriller"
+      ],
+      "poster_path": "/oBgWY00bEFeZ9N25wWVyuQddbAo.jpg",
+      "backdrop_path": "/61MrK5U4w4MVL1vfwoG12zYPJ8B.jpg",
+      "vote_average": 7.845,
+      "overview": "Hutch Mansell, a suburban dad, overlooked husband, nothing neighbor — a \"nobody.\" When two thieves break into his home one night, Hutch's unknown long-simmering rage is ignited and propels him on a brutal path that will uncover dark secrets he fought to leave behind.",
+      "meta_checked_at": "2026-12-10T13:11:48.020292505+02:00",
+      "poster_file": "befd193e296d070f2fe7.jpg",
+      "poster_source_url": "https://image.tmdb.org/t/p/w500/oBgWY00bEFeZ9N25wWVyuQddbAo.jpg",
+      "poster_checked_at": "2026-12-10T13:11:48.097063527+02:00"
+    },
     "620725": {
       "id": "620725",
       "title": "Jexi",
@@ -15584,6 +16099,26 @@
       "poster_source_url": "https://image.tmdb.org/t/p/w500/eJGvzGrsfe2sqTUPv5IwLWXjVuR.jpg",
       "poster_checked_at": "2026-12-07T10:29:41.075712457+02:00"
     },
+    "791523": {
+      "id": "791523",
+      "title": "Wildwood",
+      "original_title": "Wildwood",
+      "release_date": "2026-10-22",
+      "runtime": 132,
+      "genres": [
+        "Animation",
+        "Adventure",
+        "Fantasy"
+      ],
+      "poster_path": "/snFM00mpNAfUzUtkdEW0uDEvXA0.jpg",
+      "backdrop_path": "/sl5NJ1vtyhP9Vr88bB4blULsJYp.jpg",
+      "vote_average": 8.332,
+      "overview": "Prue and her classmate Curtis are drawn into a magical forest filled with enchanted creatures, loyal allies, and formidable adversaries as they embark on a desperate quest to rescue Prue's abducted baby brother from a murder of crows led by a mysterious woman named Alexandra.",
+      "meta_checked_at": "2026-12-10T13:11:48.181439336+02:00",
+      "poster_file": "d1852f341f4e530b7b13.jpg",
+      "poster_source_url": "https://image.tmdb.org/t/p/w500/snFM00mpNAfUzUtkdEW0uDEvXA0.jpg",
+      "poster_checked_at": "2026-12-10T13:11:48.262486682+02:00"
+    },
     "820067": {
       "id": "820067",
       "title": "The Quintessential Quintuplets Movie",
@@ -15785,6 +16320,25 @@
       "poster_source_url": "https://image.tmdb.org/t/p/w500/uYa06GxHsCsELx9vOQ11vsT0Aa6.jpg",
       "poster_checked_at": "2026-12-07T10:29:41.075811349+02:00"
     },
+    "911430": {
+      "id": "911430",
+      "title": "F1",
+      "original_title": "F1",
+      "release_date": "2025-06-25",
+      "runtime": 156,
+      "genres": [
+        "Action",
+        "Drama"
+      ],
+      "poster_path": "/9PXZIUsSDh4alB80jheWX4fhZmy.jpg",
+      "backdrop_path": "/lkDYN0whyE82mcM20rwtwjbniKF.jpg",
+      "vote_average": 7.833,
+      "overview": "Racing legend Sonny Hayes is coaxed out of retirement to lead a struggling Formula 1 team—and mentor a young hotshot driver—while chasing one more chance at glory.",
+      "meta_checked_at": "2026-12-10T13:11:48.342833258+02:00",
+      "poster_file": "76e8eb400ae4b091780a.jpg",
+      "poster_source_url": "https://image.tmdb.org/t/p/w500/9PXZIUsSDh4alB80jheWX4fhZmy.jpg",
+      "poster_checked_at": "2026-12-10T13:11:48.408286741+02:00"
+    },
     "911916": {
       "id": "911916",
       "title": "Spider-Man: Beyond the Spider-Verse",
@@ -15847,6 +16401,26 @@
       "poster_source_url": "https://image.tmdb.org/t/p/w500/yStW1TXF5s7Tbtu9KjIZEaWl6HL.jpg",
       "poster_checked_at": "2026-12-07T10:29:41.07583042+02:00"
     },
+    "9479": {
+      "id": "9479",
+      "title": "The Nightmare Before Christmas",
+      "original_title": "The Nightmare Before Christmas",
+      "release_date": "1993-10-09",
+      "runtime": 76,
+      "genres": [
+        "Fantasy",
+        "Animation",
+        "Family"
+      ],
+      "poster_path": "/oQffRNjK8e19rF7xVYEN8ew0j7b.jpg",
+      "backdrop_path": "/dSfrsjhqC6lYe7LYDYnzWeXZmEl.jpg",
+      "vote_average": 7.86,
+      "overview": "Tired of scaring humans every October 31 with the same old bag of tricks, Jack Skellington, the spindly Pumpkin King of Halloween Town, kidnaps Santa Claus and plans to deliver shrunken heads and other ghoulish gifts to children on Christmas morning in his place. But, as the holiday approaches, Jack's rag-doll girlfriend Sally tries to foil his well-meaning yet misguided plans.",
+      "meta_checked_at": "2026-12-10T13:11:48.481029554+02:00",
+      "poster_file": "91b8a14708efd5d5e5de.jpg",
+      "poster_source_url": "https://image.tmdb.org/t/p/w500/oQffRNjK8e19rF7xVYEN8ew0j7b.jpg",
+      "poster_checked_at": "2026-12-10T13:11:48.554849214+02:00"
+    },
     "961323": {
       "id": "961323",
       "title": "Nimona",
@@ -15890,6 +16464,26 @@
       "poster_file": "806fb6e48f9898958e1e.jpg",
       "poster_source_url": "https://image.tmdb.org/t/p/w500/4Y1WNkd88JXmGfhtWR7dmDAo1T2.jpg",
       "poster_checked_at": "2026-12-07T10:29:41.075849476+02:00"
+    },
+    "99861": {
+      "id": "99861",
+      "title": "Avengers: Age of Ultron",
+      "original_title": "Avengers: Age of Ultron",
+      "release_date": "2015-04-22",
+      "runtime": 141,
+      "genres": [
+        "Action",
+        "Adventure",
+        "Science Fiction"
+      ],
+      "poster_path": "/4ssDuvEDkSArWEdyBl2X5EHvYKU.jpg",
+      "backdrop_path": "/kIBK5SKwgqIIuRKhhWrJn3XkbPq.jpg",
+      "vote_average": 7.277,
+      "overview": "When Tony Stark tries to jumpstart a dormant peacekeeping program, things go awry and Earth’s Mightiest Heroes are put to the ultimate test as the fate of the planet hangs in the balance. As the villainous Ultron emerges, it is up to The Avengers to stop him from enacting his terrible plans, and soon uneasy alliances and unexpected action pave the way for an epic and unique global adventure.",
+      "meta_checked_at": "2026-12-10T13:11:48.637425433+02:00",
+      "poster_file": "d3bc34af6bdeef2b78f8.jpg",
+      "poster_source_url": "https://image.tmdb.org/t/p/w500/4ssDuvEDkSArWEdyBl2X5EHvYKU.jpg",
+      "poster_checked_at": "2026-12-10T13:11:48.721074061+02:00"
     }
   },
   "show_meta": {
@@ -16045,6 +16639,26 @@
       "poster_source_url": "https://image.tmdb.org/t/p/w500/zCHmmoqtLsIsou866osiWtIWmoA.jpg",
       "poster_checked_at": "2026-12-07T10:29:41.075940092+02:00"
     },
+    "125988": {
+      "id": "125988",
+      "name": "Silo",
+      "original_name": "Silo",
+      "first_air_date": "2023-05-04",
+      "genres": [
+        "Sci-Fi \u0026 Fantasy",
+        "Drama"
+      ],
+      "poster_path": "/r2QXomqKjkKHVtYGGtkf2l2Y7go.jpg",
+      "backdrop_path": "/lfxJ4XNXClsJTKhweJtV4644lya.jpg",
+      "vote_average": 8.2,
+      "overview": "In a ruined and toxic future, thousands live in a giant silo deep underground. After its sheriff breaks a cardinal rule and residents die mysteriously, engineer Juliette starts to uncover shocking secrets and the truth about the silo.",
+      "number_of_seasons": 4,
+      "number_of_episodes": 31,
+      "meta_checked_at": "2026-12-10T13:11:48.794439972+02:00",
+      "poster_file": "c6ee59a1c99f13baff35.jpg",
+      "poster_source_url": "https://image.tmdb.org/t/p/w500/r2QXomqKjkKHVtYGGtkf2l2Y7go.jpg",
+      "poster_checked_at": "2026-12-10T13:11:48.869685809+02:00"
+    },
     "138190": {
       "id": "138190",
       "name": "The Orbital Children",
@@ -16086,6 +16700,26 @@
       "poster_source_url": "https://image.tmdb.org/t/p/w500/anFx9aTOOYqgS3v7x3R84Kz67ly.jpg",
       "poster_checked_at": "2026-12-07T10:29:41.075949763+02:00"
     },
+    "1398": {
+      "id": "1398",
+      "name": "The Sopranos",
+      "original_name": "The Sopranos",
+      "first_air_date": "1999-01-10",
+      "genres": [
+        "Crime",
+        "Drama"
+      ],
+      "poster_path": "/rTc7ZXdroqjkKivFPvCPX0Ru7uw.jpg",
+      "backdrop_path": "/lNpkvX2s8LGB0mjGODMT4o6Up7j.jpg",
+      "vote_average": 8.7,
+      "overview": "The story of New Jersey-based Italian-American mobster Tony Soprano and the difficulties he faces as he tries to balance the conflicting requirements of his home life and the criminal organization he heads. Those difficulties are often highlighted through his ongoing professional relationship with psychiatrist Jennifer Melfi. The show features Tony's family members and Mafia associates in prominent roles and story arcs, most notably his wife Carmela and his cousin and protégé Christopher Moltisanti.",
+      "number_of_seasons": 6,
+      "number_of_episodes": 86,
+      "meta_checked_at": "2026-12-10T13:11:48.965497584+02:00",
+      "poster_file": "bce6c1d54ab02935e83f.jpg",
+      "poster_source_url": "https://image.tmdb.org/t/p/w500/rTc7ZXdroqjkKivFPvCPX0Ru7uw.jpg",
+      "poster_checked_at": "2026-12-10T13:11:49.040829694+02:00"
+    },
     "1402": {
       "id": "1402",
       "name": "The Walking Dead",
@@ -16106,6 +16740,27 @@
       "poster_file": "cf9e85ec85035dab1bbb.jpg",
       "poster_source_url": "https://image.tmdb.org/t/p/w500/ng3cMtxYKt1OSQYqFlnKWnVsqNO.jpg",
       "poster_checked_at": "2026-12-07T10:29:41.075959353+02:00"
+    },
+    "1413": {
+      "id": "1413",
+      "name": "American Horror Story",
+      "original_name": "American Horror Story",
+      "first_air_date": "2011-10-05",
+      "genres": [
+        "Drama",
+        "Mystery",
+        "Sci-Fi \u0026 Fantasy"
+      ],
+      "poster_path": "/yCkPLQ10qKIUgRBXmQVVMF1h96d.jpg",
+      "backdrop_path": "/5G4Bnc4Q0YUK1bwLEUYmIsmm2Ib.jpg",
+      "vote_average": 8.073,
+      "overview": "An anthology horror drama series centering on different characters and locations, including a house with a murderous past, an asylum, a witch coven, a freak show, a hotel, a farmhouse in Roanoke, a cult, the apocalypse and a summer camp.",
+      "number_of_seasons": 13,
+      "number_of_episodes": 145,
+      "meta_checked_at": "2026-12-10T13:11:49.137799321+02:00",
+      "poster_file": "3f58aee148dd4322ac55.jpg",
+      "poster_source_url": "https://image.tmdb.org/t/p/w500/yCkPLQ10qKIUgRBXmQVVMF1h96d.jpg",
+      "poster_checked_at": "2026-12-10T13:11:49.214186619+02:00"
     },
     "1420": {
       "id": "1420",
@@ -16188,6 +16843,26 @@
       "poster_source_url": "https://image.tmdb.org/t/p/w500/lA9CNSdo50iQPZ8A2fyVpMvJZAf.jpg",
       "poster_checked_at": "2026-12-07T10:29:41.075989634+02:00"
     },
+    "194764": {
+      "id": "194764",
+      "name": "The Penguin",
+      "original_name": "The Penguin",
+      "first_air_date": "2024-09-19",
+      "genres": [
+        "Drama",
+        "Crime"
+      ],
+      "poster_path": "/vOWcqC4oDQws1doDWLO7d3dh5qc.jpg",
+      "backdrop_path": "/4TdmuuwiIiKw3JOjIuhdgYxRXnN.jpg",
+      "vote_average": 8.356,
+      "overview": "With the city in peril following the seawall's collapse, Oswald \"Oz\" Cobb seeks to fill the power vacuum left by the death of Carmine Falcone and finally give his mother Francis the life he's always promised. But first, Oz must confront his enemies and his own demoralizing reputation as \"the Penguin.\"",
+      "number_of_seasons": 1,
+      "number_of_episodes": 8,
+      "meta_checked_at": "2026-12-10T13:11:49.287903903+02:00",
+      "poster_file": "5742666e7a4d8e3b3987.jpg",
+      "poster_source_url": "https://image.tmdb.org/t/p/w500/vOWcqC4oDQws1doDWLO7d3dh5qc.jpg",
+      "poster_checked_at": "2026-12-10T13:11:49.375417239+02:00"
+    },
     "195339": {
       "id": "195339",
       "name": "Pantheon",
@@ -16266,6 +16941,25 @@
       "poster_source_url": "https://image.tmdb.org/t/p/w500/qtxL0ZLAZN1nd0kOpcu8V32bsU4.jpg",
       "poster_checked_at": "2026-12-07T10:29:41.076027768+02:00"
     },
+    "250670": {
+      "id": "250670",
+      "name": "Maxton Hall – The World Between Us",
+      "original_name": "Maxton Hall – Die Welt zwischen uns",
+      "first_air_date": "2024-05-09",
+      "genres": [
+        "Drama"
+      ],
+      "poster_path": "/slKAbvY2CjAIyJFqoLSh1WICzg6.jpg",
+      "backdrop_path": "/rKL1oWbuC1rfMCg6sSsWlqHPPem.jpg",
+      "vote_average": 8.3,
+      "overview": "When Ruby unwittingly witnesses an explosive secret at Maxton Hall private school, the arrogant millionaire heir James Beaufort has to deal with the quick-witted scholarship student for better or worse: He is determined to silence Ruby. Their passionate exchange of words unexpectedly ignites a spark...",
+      "number_of_seasons": 3,
+      "number_of_episodes": 18,
+      "meta_checked_at": "2026-12-10T13:11:49.455227712+02:00",
+      "poster_file": "a69982a01eaea47528c5.jpg",
+      "poster_source_url": "https://image.tmdb.org/t/p/w500/slKAbvY2CjAIyJFqoLSh1WICzg6.jpg",
+      "poster_checked_at": "2026-12-10T13:11:49.536049978+02:00"
+    },
     "255661": {
       "id": "255661",
       "name": "Young Sherlock",
@@ -16331,6 +17025,26 @@
       "poster_source_url": "https://image.tmdb.org/t/p/w500/j13aUJ1WfCtYCldCC6weTUcBvNc.jpg",
       "poster_checked_at": "2026-12-07T10:29:41.076056174+02:00"
     },
+    "278624": {
+      "id": "278624",
+      "name": "Lucky",
+      "original_name": "Lucky",
+      "first_air_date": "2026-07-14",
+      "genres": [
+        "Drama",
+        "Crime"
+      ],
+      "poster_path": "/xsrkiXg8EuNNtbPtbmvCxg95gK7.jpg",
+      "backdrop_path": "/mKrhRPB7rMvy0bIU1l1NYhgh1eI.jpg",
+      "vote_average": 7.3,
+      "overview": "When a multi-million-dollar heist goes sideways, con artist Lucky is forced to go on the run. Pursued by both the FBI and a ruthless crime boss, Lucky must fight for her life—and a way out.",
+      "number_of_seasons": 1,
+      "number_of_episodes": 7,
+      "meta_checked_at": "2026-12-10T13:11:49.617676813+02:00",
+      "poster_file": "6151b53707c37317f58e.jpg",
+      "poster_source_url": "https://image.tmdb.org/t/p/w500/xsrkiXg8EuNNtbPtbmvCxg95gK7.jpg",
+      "poster_checked_at": "2026-12-10T13:11:49.694093924+02:00"
+    },
     "288673": {
       "id": "288673",
       "name": "Carrie",
@@ -16371,6 +17085,29 @@
       "poster_file": "8c81c4ecb497fe46421b.jpg",
       "poster_source_url": "https://image.tmdb.org/t/p/w500/aUPbHiLS3hCHKjtLsncFa9g0viV.jpg",
       "poster_checked_at": "2026-12-07T11:44:36.955904396+02:00"
+    },
+    "32118": {
+      "id": "32118",
+      "name": "Generator Rex",
+      "original_name": "Generator Rex",
+      "first_air_date": "2010-04-23",
+      "episode_runtime": 30,
+      "genres": [
+        "Animation",
+        "Action \u0026 Adventure",
+        "Kids",
+        "Sci-Fi \u0026 Fantasy"
+      ],
+      "poster_path": "/3F93j1Yuu9wtPO06BlPSVbLdxaP.jpg",
+      "backdrop_path": "/jXiKtz7PPWOI4zKl5CdtrKyLUh8.jpg",
+      "vote_average": 8.5,
+      "overview": "In a future where humans are infected by untested, microscopic robots, Generator Rex, an average teenager with the ability to turn his body into amazing machines, helps the secret organization Providence save the world from the nanite threat and dangerous EVO monsters.",
+      "number_of_seasons": 3,
+      "number_of_episodes": 59,
+      "meta_checked_at": "2026-12-10T13:11:49.770939191+02:00",
+      "poster_file": "501a52d61d1cf5a872df.jpg",
+      "poster_source_url": "https://image.tmdb.org/t/p/w500/3F93j1Yuu9wtPO06BlPSVbLdxaP.jpg",
+      "poster_checked_at": "2026-12-10T13:11:49.845811125+02:00"
     },
     "37680": {
       "id": "37680",
@@ -16607,6 +17344,27 @@
       "poster_file": "58e85735f0557ee4ff9b.jpg",
       "poster_source_url": "https://image.tmdb.org/t/p/w500/fC2HDm5t0kHl7mTm7jxMR31b7by.jpg",
       "poster_checked_at": "2026-12-07T10:29:41.076162873+02:00"
+    },
+    "60556": {
+      "id": "60556",
+      "name": "Bitten",
+      "original_name": "Bitten",
+      "first_air_date": "2014-01-11",
+      "episode_runtime": 42,
+      "genres": [
+        "Drama",
+        "Sci-Fi \u0026 Fantasy"
+      ],
+      "poster_path": "/guhxl5I8J1WVEA3yeDt8hwgpYWx.jpg",
+      "backdrop_path": "/huZv8g3q1wsgxUaMmhWJC2DjL1K.jpg",
+      "vote_average": 7.212,
+      "overview": "Elena Micheals thought she left the world of supernatural behind when she left Stonehaven behind 'for good this time' she thought. Until the night she got the mysterious call from her pack leader asking her to come back. So now she is heading back, leaving her life as a normal photographer in Toronto for the moment to re-enter the world of werewolves, rules about protect the pack and a man she has spent years trying to get out of her system. Oh and did she mention she was the only living female werewolf in existence?",
+      "number_of_seasons": 3,
+      "number_of_episodes": 33,
+      "meta_checked_at": "2026-12-10T13:11:49.923547942+02:00",
+      "poster_file": "4c50ba99d60c4bc4a61c.jpg",
+      "poster_source_url": "https://image.tmdb.org/t/p/w500/guhxl5I8J1WVEA3yeDt8hwgpYWx.jpg",
+      "poster_checked_at": "2026-12-10T13:11:49.999784961+02:00"
     },
     "60573": {
       "id": "60573",
@@ -16951,6 +17709,27 @@
       "poster_file": "72262d76d664c47dd9e2.jpg",
       "poster_source_url": "https://image.tmdb.org/t/p/w500/mrahUSmFjae8UHtlOcZ58ytmAGu.jpg",
       "poster_checked_at": "2026-12-07T10:29:41.076311101+02:00"
+    },
+    "95396": {
+      "id": "95396",
+      "name": "Severance",
+      "original_name": "Severance",
+      "first_air_date": "2022-02-17",
+      "genres": [
+        "Drama",
+        "Mystery",
+        "Sci-Fi \u0026 Fantasy"
+      ],
+      "poster_path": "/pPHpeI2X1qEd1CS1SeyrdhZ4qnT.jpg",
+      "backdrop_path": "/ixgFmf1X59PUZam2qbAfskx2gQr.jpg",
+      "vote_average": 8.4,
+      "overview": "Mark leads a team of office workers whose memories have been surgically divided between their work and personal lives. When a mysterious colleague appears outside of work, it begins a journey to discover the truth about their jobs.",
+      "number_of_seasons": 3,
+      "number_of_episodes": 19,
+      "meta_checked_at": "2026-12-10T13:11:50.203412582+02:00",
+      "poster_file": "2cc7e13149c1aead8720.jpg",
+      "poster_source_url": "https://image.tmdb.org/t/p/w500/pPHpeI2X1qEd1CS1SeyrdhZ4qnT.jpg",
+      "poster_checked_at": "2026-12-10T13:11:50.275492481+02:00"
     },
     "95557": {
       "id": "95557",
