@@ -56,6 +56,7 @@
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 body {
+  position: relative;
   margin: 0;
   background:
     radial-gradient(56rem 26rem at 50% -12%, var(--accent-soft), transparent 68%),
@@ -65,6 +66,7 @@ body {
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+  overflow-x: clip;
 }
 a { color: inherit; }
 a.lfm { text-decoration: none; }
@@ -84,8 +86,7 @@ a.lfm:hover, a.lfm:focus-visible { color: var(--accent); text-decoration: underl
   gap: 1rem;
   padding: .65rem clamp(1rem, 4vw, 2rem);
   border-bottom: 1px solid var(--border);
-  background: color-mix(in srgb, var(--bg) 78%, transparent);
-  backdrop-filter: blur(18px) saturate(1.2);
+  background: var(--bg);
 }
 .brand { display: flex; align-items: center; gap: .55rem; font-weight: 800; letter-spacing: -.025em; white-space: nowrap; }
 .brand-mark { width: .6rem; height: .6rem; border-radius: 999px; background: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
@@ -95,7 +96,8 @@ a.lfm:hover, a.lfm:focus-visible { color: var(--accent); text-decoration: underl
 .nav a { padding: .42rem .68rem; border-radius: 999px; color: var(--muted); font-size: .8rem; font-weight: 600; text-decoration: none; white-space: nowrap; }
 .nav a:hover, .nav a:focus-visible { background: var(--surface-2); color: var(--text); }
 
-main { width: min(1120px, 100%); margin: 0 auto; padding: 1rem clamp(1rem, 4vw, 2rem) 3rem; }
+main { position: relative; z-index: 1; width: min(1120px, 100%); margin: 0 auto; padding: 1rem clamp(1rem, 4vw, 2rem) 3rem; pointer-events: none; }
+main :is(a, button, summary, input, select, textarea, details, table, h1, h2, h3, h4, p, li, td, th, blockquote, code, time, .card, .kpi, .highlight, .pill, .record, .eyebrow, .note, .muted) { pointer-events: auto; }
 .hero {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(240px, 360px);
@@ -221,6 +223,95 @@ td.cover-cell, th.cover-cell { width: 2.5rem; padding-right: .2rem; padding-left
 .repeat-stats strong { color: var(--text); font-weight: 800; }
 .repeat-bar { height: .22rem; margin-top: .35rem; }
 
+/* Page-wide lyric backdrop: one song per column, small horizontal lines. */
+.lyrics-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: clip;
+  pointer-events: none;
+  user-select: none;
+}
+.lyrics-lanes {
+  display: grid;
+  grid-template-columns: repeat(var(--lanes, 6), minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1fr);
+  align-content: stretch;
+  gap: clamp(.75rem, 2vw, 1.75rem);
+  width: 100%;
+  height: 100%;
+  padding: 3.5rem clamp(.75rem, 2.5vw, 2rem) 1.5rem;
+}
+.lyric-lane {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: clamp(1.35rem, 2.1vw, 1.9rem);
+  min-width: 0;
+  min-height: 0;
+}
+.lyric-line {
+  position: relative;
+  align-self: flex-start;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 0 0 var(--inset, 0);
+  padding: .08rem .18rem .12rem;
+  border: 0;
+  border-radius: .25rem;
+  background: transparent;
+  color: color-mix(in srgb, var(--text) 13%, transparent);
+  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, ui-serif, serif;
+  font-size: calc(clamp(.64rem, .74vw, .82rem) * var(--scale, 1));
+  font-weight: 450;
+  line-height: 1.38;
+  letter-spacing: .004em;
+  text-align: left;
+  text-wrap: pretty;
+  overflow-wrap: break-word;
+  opacity: 1;
+  cursor: pointer;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+  transition: opacity .3s ease, color .3s ease, background-color .3s ease, box-shadow .3s ease;
+}
+.lyric-line:hover, .lyric-line:focus {
+  z-index: 2;
+  color: var(--text);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  box-shadow: 0 .35rem 1.4rem color-mix(in srgb, var(--text) 12%, transparent);
+  outline: none;
+}
+.lyric-line:focus-visible { outline: 1px solid var(--accent); outline-offset: .15rem; }
+.lyric-line::after {
+  content: attr(data-track) " · " attr(data-artist);
+  position: absolute;
+  left: .18rem;
+  top: calc(100% + .2rem);
+  width: max-content;
+  max-width: 16rem;
+  color: var(--muted);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: .56rem;
+  font-style: normal;
+  font-weight: 600;
+  letter-spacing: .08em;
+  line-height: 1.35;
+  text-transform: uppercase;
+  white-space: normal;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-.15rem);
+  transition: opacity .25s ease, transform .25s ease, visibility .25s;
+  pointer-events: none;
+}
+.lyric-lane:nth-child(even) .lyric-line::after { left: auto; right: .18rem; text-align: right; }
+.lyric-line:hover::after, .lyric-line:focus::after { opacity: .85; visibility: visible; transform: none; }
+.tone-featured { color: color-mix(in srgb, var(--text) 20%, transparent); font-weight: 500; }
+.tone-foreign { color: color-mix(in srgb, var(--accent) 48%, transparent); font-weight: 500; }
+.tone-foreign:hover, .tone-foreign:focus { color: var(--accent); }
+.lyrics-backdrop:has(.lyric-line:is(:hover, :focus)) .lyric-line:not(:is(:hover, :focus)) { opacity: .16; }
+
 details { margin-top: .8rem; padding-top: .65rem; border-top: 1px solid var(--border); }
 summary { display: flex; align-items: center; gap: .45rem; color: var(--accent); font-weight: 700; font-size: .8rem; cursor: pointer; list-style: none; }
 summary::-webkit-details-marker { display: none; }
@@ -324,19 +415,25 @@ td.wrap { min-width: 11rem; white-space: normal; }
 .empty-state { padding: clamp(1.5rem, 4vw, 3rem); text-align: center; }
 .empty-state h1 { max-width: none; margin: 0 auto; font-size: clamp(2rem, 5vw, 3.3rem); }
 .empty-state p { max-width: 42rem; margin: 0 auto; color: var(--muted); }
-footer { margin-top: 3rem; padding: 1.5rem clamp(1rem, 4vw, 2rem); border-top: 1px solid var(--border); color: var(--muted); font-size: .74rem; }
+footer { position: relative; z-index: 1; margin-top: 3rem; padding: 1.5rem clamp(1rem, 4vw, 2rem); border-top: 1px solid var(--border); background: var(--bg); color: var(--muted); font-size: .74rem; }
 .footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1.5rem; width: min(1180px, 100%); margin: 0 auto; }
 footer a { color: var(--accent); text-decoration: none; }
 footer a:hover { text-decoration: underline; }
 .footer-notes { max-width: 52rem; }
 .footer-notes p { margin: .25rem 0; }
 
+@media (max-width: 1100px) {
+  .lyrics-lanes { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .lyric-lane:nth-child(n+5) { display: none; }
+}
 @media (max-width: 900px) {
   .hero { grid-template-columns: 1fr; min-height: 0; gap: 1.75rem; padding-top: 1.5rem; }
   .record-wrap { justify-content: flex-start; order: -1; }
   .record { width: min(100%, 280px); }
   .record-caption { max-width: 280px; }
   .grid-2 { grid-template-columns: 1fr; }
+  .lyrics-lanes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .lyric-lane:nth-child(n+4) { display: none; }
 }
 @media (max-width: 620px) {
   .brand small { display: none; }
@@ -350,6 +447,9 @@ footer a:hover { text-decoration: underline; }
   .live-link { grid-column: 2; }
   .record { width: min(100%, 230px); }
   .record-caption { max-width: 230px; }
+  .lyrics-lanes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; padding-inline: .5rem; }
+  .lyric-lane:nth-child(n+3) { display: none; }
+  .lyric-line { font-size: calc(.62rem * var(--scale, 1)); }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -364,12 +464,26 @@ footer a:hover { text-decoration: underline; }
   details:not([open]) > *:not(summary) { display: block !important; }
   details > summary { display: none; }
   a { text-decoration: none; }
+  .lyrics-backdrop { display: none; }
 }
 </style>
 {{if .ThemeCSS}}<style id="artwork-theme">{{.ThemeCSS}}</style>{{end}}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
+{{if .LyricSongs}}
+<div class="lyrics-backdrop" aria-hidden="true">
+  <div class="lyrics-lanes" style="--lanes:{{len .LyricSongs}}">
+    {{range $song := .LyricSongs}}
+    <div class="lyric-lane">
+      {{range $song.Lines}}
+      <button type="button" class="lyric-line tone-{{.Tone}}" tabindex="-1" data-track="{{$song.Track}}" data-artist="{{$song.Artist}}" style="--inset:{{printf "%.2f" .Inset}}rem;--scale:{{printf "%.2f" .Scale}}">{{.Text}}</button>
+      {{end}}
+    </div>
+    {{end}}
+  </div>
+</div>
+{{end}}
 <header class="topbar">
   <div class="brand"><span class="brand-mark" aria-hidden="true"></span><span>Anas's listening</span><small>stats</small></div>
   <nav class="nav" aria-label="Sections">
@@ -814,8 +928,9 @@ footer a:hover { text-decoration: underline; }
       {{if .ArtworkEnabled}}<p>Covers: {{num .ArtworkCount}} cached{{if .ArtworkDirLabel}} in <code>{{.ArtworkDirLabel}}</code>{{end}} · {{num .ArtworkCached}} reused · {{num .ArtworkFetched}} fetched · {{num .ArtworkMissing}} missing{{if .ArtworkSources}} · sources: {{range $i, $s := .ArtworkSources}}{{if $i}}, {{end}}{{$s}}{{end}}{{end}}.</p>{{end}}
       {{if .LastFMEnabled}}<p>Last.fm links: {{num .LastFMLinkCount}} shown{{if .LastFMVerified}} · {{num .LastFMVerified}} newly verified{{end}}{{if .LastFMCached}} · {{num .LastFMCached}} checks answered from cache{{end}}{{if .LastFMMissing}} · {{num .LastFMMissing}} confirmed missing{{end}}{{if .LastFMUnknown}} · {{num .LastFMUnknown}} unchecked{{end}}{{if .LastFMCacheLabel}} · cache in <code>{{.LastFMCacheLabel}}</code>{{end}}.</p>{{end}}
       {{if .ThemeFrom}}<p>Theme colors derived from the artwork of “{{.ThemeFrom}}”, the most-played track in the latest month of data.</p>{{end}}
+      {{if .LyricSongs}}<p>Lyrics: {{num .LyricDistinct}} distinct lines ({{num .LyricLinesShown}} shown) from {{num .LyricTracks}} songs, weighed by how often they were heard across {{num .LyricPlays}} plays. Lyrics from {{range $i, $s := .LyricSources}}{{if $i}}, {{end}}{{$s}}{{end}}.</p>{{end}}
       <p>Multi-artist plays are credited to each artist; listening time is split evenly. Missing releases are grouped as “Track (single)”.</p>
-      <p>{{if .Live}}The only script on the page is the small now-playing widget, which polls the PDS once a second. {{end}}No tracking, no third-party assets. Open it from disk or host it anywhere.</p>
+      <p>{{if .Live}}The now-playing widget polls the PDS once a second. {{end}}{{if .LyricSongs}}The lyric backdrop is decorative; hover or tap a line to bring it forward. {{end}}No tracking, no third-party assets. Open it from disk or host it anywhere.</p>
     </div>
   </div>
 </footer>
@@ -1068,6 +1183,53 @@ footer a:hover { text-decoration: underline; }
   }, POLL_MS);
 
   start();
+})();
+</script>
+{{end}}
+{{if .LyricSongs}}
+<script>
+(() => {
+  const backdrop = document.querySelector('.lyrics-backdrop');
+  if (!backdrop) return;
+  const lanes = Array.from(backdrop.querySelectorAll('.lyric-lane'));
+  const clones = 'data-clone';
+
+  // The songs have different lengths, so short ones would leave tall blank
+  // bands while long ones ran to the bottom of the page. Repeat each song
+  // until its column covers the backdrop, which keeps one steady rhythm
+  // across every lane. The rows are decorative and aria-hidden already.
+  const fillLane = (lane) => {
+    if (!lane.offsetParent) return;
+    const originals = Array.from(lane.children).filter((el) => !el.hasAttribute(clones));
+    if (originals.length === 0) return;
+
+    lane.querySelectorAll('[' + clones + ']').forEach((el) => el.remove());
+
+    const gap = parseFloat(getComputedStyle(lane).rowGap) || 0;
+    const target = lane.clientHeight + gap;
+    let cycles = 0;
+    while (lane.scrollHeight < target && cycles < 200) {
+      const fragment = document.createDocumentFragment();
+      for (const line of originals) {
+        const clone = line.cloneNode(true);
+        clone.setAttribute(clones, '');
+        clone.tabIndex = -1;
+        fragment.appendChild(clone);
+      }
+      lane.appendChild(fragment);
+      cycles++;
+    }
+  };
+
+  const fill = () => lanes.forEach(fillLane);
+  fill();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fill);
+
+  let resizeTimer = 0;
+  addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(fill, 120);
+  });
 })();
 </script>
 {{end}}

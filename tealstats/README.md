@@ -80,6 +80,9 @@ nix develop
 | `-lastfm-refresh` | `false` | Re-check every cached Last.fm link |
 | `-jellyfin-url` | `$JELLYFIN_URL` | Jellyfin base URL, used first when set with an API key |
 | `-jellyfin-api-key` | `$JELLYFIN_API_KEY` | Jellyfin API key (`$JELLYFIN_TOKEN` also works) |
+| `-lyrics` | `true` | Build the page-wide lyric backdrop from Jellyfin lyrics |
+| `-lyrics-top` | `20` | Number of top tracks to read lyrics from |
+| `-lyrics-refresh` | `false` | Re-fetch cached lyrics |
 | `-audiodb-key` | `$THEAUDIODB_API_KEY` or `123` | TheAudioDB API key |
 | `-discogs-token` | `$DISCOGS_TOKEN` | Optional Discogs token; Discogs is skipped without it |
 | `-timeout` | `30s` | Per-request HTTP timeout |
@@ -197,6 +200,22 @@ JELLYFIN_API_KEY=... \
 go run . -out index.html -tz Africa/Cairo
 ```
 
+## Lyrics
+
+With `-lyrics` (the default), the generator asks Jellyfin for the lyrics of the
+top `-lyrics-top` tracks and builds a page-wide backdrop from them. Each of the
+six most-played songs with lyrics gets its own column. A column keeps all of its
+song's usable lines and repeats them at a steady rhythm, so short songs still
+fill the page instead of leaving tall blank bands. The lines are stacked as
+small horizontal, journal-style lines. The backdrop is absolutely positioned
+over the whole document, so it scrolls with the page. Hovering or tapping a line
+fades the other lines and brings that line and its track/artist forward. There
+is no dictionary panel, translation, or fixed overlay.
+
+Raw lyric lines are cached in `cache.json`, so `-offline` rebuilds the backdrop
+without contacting Jellyfin. Tracks without lyrics are skipped; use
+`-lyrics-refresh` to retry them. Set `-lyrics=false` to leave the backdrop out.
+
 ## Last.fm links
 
 With `-lastfm` (the default), artist names link to
@@ -231,6 +250,7 @@ The page includes:
 - monthly plays and listening time;
 - track-duration buckets;
 - submission-client share;
+- a page-wide lyric backdrop, one column per song, drawn from the most-played tracks;
 - highlights such as busiest day, peak hour, longest streak, longest gap,
   longest session, track/artist of the day, and longest/shortest track;
 - recent plays, plus an optional full play log.
@@ -253,7 +273,8 @@ The page is generated with `html/template`, so record text is escaped.
 ## Files
 
 - `main.go` — the complete program: CLI, fetching, aggregation, artwork,
-  cache, Last.fm links, and rendering
+  cache, Last.fm links, Jellyfin lyric lookup, the word-frequency list, and
+  rendering
 - `template.html` — the HTML/CSS template, embedded into the binary
 - `flake.nix` — Nix package, app, dev shell, and formatter
 - `index.html` — generated output
