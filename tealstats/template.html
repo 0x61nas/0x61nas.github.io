@@ -926,11 +926,7 @@ footer a:hover { text-decoration: underline; }
     <div class="footer-notes">
       <p>{{num .RecordCount}} records read · {{num .Skipped}} skipped · {{num .InvalidDurations}} invalid durations.</p>
       {{if .ArtworkEnabled}}<p>Covers: {{num .ArtworkCount}} cached{{if .ArtworkDirLabel}} in <code>{{.ArtworkDirLabel}}</code>{{end}} · {{num .ArtworkCached}} reused · {{num .ArtworkFetched}} fetched · {{num .ArtworkMissing}} missing{{if .ArtworkSources}} · sources: {{range $i, $s := .ArtworkSources}}{{if $i}}, {{end}}{{$s}}{{end}}{{end}}.</p>{{end}}
-      {{if .LastFMEnabled}}<p>Last.fm links: {{num .LastFMLinkCount}} shown{{if .LastFMVerified}} · {{num .LastFMVerified}} newly verified{{end}}{{if .LastFMCached}} · {{num .LastFMCached}} checks answered from cache{{end}}{{if .LastFMMissing}} · {{num .LastFMMissing}} confirmed missing{{end}}{{if .LastFMUnknown}} · {{num .LastFMUnknown}} unchecked{{end}}{{if .LastFMCacheLabel}} · cache in <code>{{.LastFMCacheLabel}}</code>{{end}}.</p>{{end}}
       {{if .ThemeFrom}}<p>Theme colors derived from the artwork of “{{.ThemeFrom}}”, the most-played track in the latest month of data.</p>{{end}}
-      {{if .LyricSongs}}<p>Lyrics: {{num .LyricDistinct}} distinct lines ({{num .LyricLinesShown}} shown) from {{num .LyricTracks}} songs, weighed by how often they were heard across {{num .LyricPlays}} plays. Lyrics from {{range $i, $s := .LyricSources}}{{if $i}}, {{end}}{{$s}}{{end}}.</p>{{end}}
-      <p>Multi-artist plays are credited to each artist; listening time is split evenly. Missing releases are grouped as “Track (single)”.</p>
-      <p>{{if .Live}}The now-playing widget polls the PDS once a second. {{end}}{{if .LyricSongs}}The lyric backdrop is decorative; hover or tap a line to bring it forward. {{end}}No tracking, no third-party assets. Open it from disk or host it anywhere.</p>
     </div>
   </div>
 </footer>
