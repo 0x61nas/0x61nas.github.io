@@ -8,10 +8,10 @@
     "tz": "Africa/Cairo",
     "status_collection": "fm.teal.actor.status",
     "status_rkey": "self",
-    "record_count": 1037,
+    "record_count": 1082,
     "skipped": 0,
     "invalid_durations": 0,
-    "synced_at": "2026-12-11T00:18:28.356770891+02:00"
+    "synced_at": "2026-12-11T14:00:12.999498035+02:00"
   },
   "artists": {
     "art-0351ba48ea1ec1a307d891a0134dd45c": {
@@ -96,6 +96,12 @@
       "id": "art-347e816142f721fb400eda98f3f29381",
       "name": "K-391, Alan Walker, Julie Bergan",
       "lastFM": "https://www.last.fm/music/K-391%2C+Alan+Walker%2C+Julie+Bergan",
+      "lastFMChecked": true
+    },
+    "art-363ad2cd8099c90e368015ca7c234cd1": {
+      "id": "art-363ad2cd8099c90e368015ca7c234cd1",
+      "name": "Toby Fox",
+      "lastFM": "https://www.last.fm/music/Toby+Fox",
       "lastFMChecked": true
     },
     "art-37c2084a6c49c536da5c7ad93ac4803a": {
@@ -1071,6 +1077,16 @@
       "artworkFile": "4b8b49555a3fbf93aae0.jpg",
       "artworkSource": "TheAudioDB",
       "artworkSourceURL": "https://r2.theaudiodb.com/images/media/album/thumb/0e486t1698190791.jpg"
+    },
+    "alb-4bf5537d636753d5b1f540c6ae21ceb1": {
+      "id": "alb-4bf5537d636753d5b1f540c6ae21ceb1",
+      "key": "undertale collector's edition soundtrack\u0000toby fox",
+      "name": "UNDERTALE Collector's Edition Soundtrack",
+      "artistCredit": "Toby Fox",
+      "artistName": "Toby Fox",
+      "release": "UNDERTALE Collector's Edition Soundtrack",
+      "lastFM": "https://www.last.fm/music/Toby+Fox/UNDERTALE+Collector%27s+Edition+Soundtrack",
+      "lastFMChecked": true
     },
     "alb-4de166160534c3b52f4de0708107151d": {
       "id": "alb-4de166160534c3b52f4de0708107151d",
@@ -3351,6 +3367,20 @@
       "lastFM": "https://www.last.fm/music/Metric/Grow+Up+and+Blow+Away/On+the+Sly",
       "lastFMChecked": true
     },
+    "trk-3a2c849bdf3d1d7775fe5251ff581def": {
+      "id": "trk-3a2c849bdf3d1d7775fe5251ff581def",
+      "key": "fallen down\u0000toby fox",
+      "name": "Fallen Down",
+      "artistCredit": "Toby Fox",
+      "artistName": "Toby Fox",
+      "release": "UNDERTALE Collector's Edition Soundtrack",
+      "album": "alb-4bf5537d636753d5b1f540c6ae21ceb1",
+      "artists": [
+        "art-363ad2cd8099c90e368015ca7c234cd1"
+      ],
+      "lastFM": "https://www.last.fm/music/Toby+Fox/UNDERTALE+Collector%27s+Edition+Soundtrack/Fallen+Down",
+      "lastFMChecked": true
+    },
     "trk-3a45b43edc297bd62b8711d818b78502": {
       "id": "trk-3a45b43edc297bd62b8711d818b78502",
       "key": "home again (radio edit)\u0000matt ricks",
@@ -3727,6 +3757,20 @@
         "art-eb3c5336e4d48fbc4cd19446324baac0"
       ],
       "lastFM": "https://www.last.fm/music/A+Himitsu%2C+Nori/In+Love/In+Love",
+      "lastFMChecked": true
+    },
+    "trk-579f1a49fe809e4447d4ac04fbc01b8a": {
+      "id": "trk-579f1a49fe809e4447d4ac04fbc01b8a",
+      "key": "nyeh heh heh!\u0000toby fox",
+      "name": "Nyeh Heh Heh!",
+      "artistCredit": "Toby Fox",
+      "artistName": "Toby Fox",
+      "release": "UNDERTALE Collector's Edition Soundtrack",
+      "album": "alb-4bf5537d636753d5b1f540c6ae21ceb1",
+      "artists": [
+        "art-363ad2cd8099c90e368015ca7c234cd1"
+      ],
+      "lastFM": "https://www.last.fm/music/Toby+Fox/UNDERTALE+Collector%27s+Edition+Soundtrack/Nyeh+Heh+Heh%21",
       "lastFMChecked": true
     },
     "trk-57f88d7003cd6840022a2cb693ab0070": {
@@ -4429,6 +4473,20 @@
       "lastFM": "https://www.last.fm/music/Demi+Lovato/Unbroken/In+Real+Life",
       "lastFMChecked": true
     },
+    "trk-7e5dcd4fab76e78a9bc807731c8767c2": {
+      "id": "trk-7e5dcd4fab76e78a9bc807731c8767c2",
+      "key": "once upon a time\u0000toby fox",
+      "name": "Once Upon a Time",
+      "artistCredit": "Toby Fox",
+      "artistName": "Toby Fox",
+      "release": "UNDERTALE Collector's Edition Soundtrack",
+      "album": "alb-4bf5537d636753d5b1f540c6ae21ceb1",
+      "artists": [
+        "art-363ad2cd8099c90e368015ca7c234cd1"
+      ],
+      "lastFM": "https://www.last.fm/music/Toby+Fox/UNDERTALE+Collector%27s+Edition+Soundtrack/Once+Upon+a+Time",
+      "lastFMChecked": true
+    },
     "trk-80096d723fe03ada80c99915d943d97b": {
       "id": "trk-80096d723fe03ada80c99915d943d97b",
       "key": "f**k him he's a dj\u0000ke$ha",
@@ -4664,6 +4722,20 @@
       "artists": [
         "art-1f36de9bbafb61667d99675636ad7490"
       ],
+      "lastFMChecked": true
+    },
+    "trk-9388544a576fa6035a5afd86ae414fbe": {
+      "id": "trk-9388544a576fa6035a5afd86ae414fbe",
+      "key": "anticipation\u0000toby fox",
+      "name": "Anticipation",
+      "artistCredit": "Toby Fox",
+      "artistName": "Toby Fox",
+      "release": "UNDERTALE Collector's Edition Soundtrack",
+      "album": "alb-4bf5537d636753d5b1f540c6ae21ceb1",
+      "artists": [
+        "art-363ad2cd8099c90e368015ca7c234cd1"
+      ],
+      "lastFM": "https://www.last.fm/music/Toby+Fox/UNDERTALE+Collector%27s+Edition+Soundtrack/Anticipation",
       "lastFMChecked": true
     },
     "trk-9435c79824722c496362370633b6cdd5": {
@@ -5660,6 +5732,20 @@
       "lastFM": "https://www.last.fm/music/Olivia+Rodrigo/you+seem+pretty+sad+for+a+girl+so+in+love/expectations",
       "lastFMChecked": true
     },
+    "trk-d6351c2680b6f7fc91fdf540aa1fca7a": {
+      "id": "trk-d6351c2680b6f7fc91fdf540aa1fca7a",
+      "key": "sans.\u0000toby fox",
+      "name": "sans.",
+      "artistCredit": "Toby Fox",
+      "artistName": "Toby Fox",
+      "release": "UNDERTALE Collector's Edition Soundtrack",
+      "album": "alb-4bf5537d636753d5b1f540c6ae21ceb1",
+      "artists": [
+        "art-363ad2cd8099c90e368015ca7c234cd1"
+      ],
+      "lastFM": "https://www.last.fm/music/Toby+Fox/UNDERTALE+Collector%27s+Edition+Soundtrack/sans.",
+      "lastFMChecked": true
+    },
     "trk-d740e90d7a3d11e654258ea7dd32fba1": {
       "id": "trk-d740e90d7a3d11e654258ea7dd32fba1",
       "key": "sing good\u0000ninajirachi",
@@ -6315,6 +6401,20 @@
         "art-37c2084a6c49c536da5c7ad93ac4803a"
       ],
       "lastFM": "https://www.last.fm/music/Rachel+Platten/Wildfire/You+Don%27t+Know+My+Heart",
+      "lastFMChecked": true
+    },
+    "trk-fe4f6567d7cc4969d1646540ce26922e": {
+      "id": "trk-fe4f6567d7cc4969d1646540ce26922e",
+      "key": "ruins\u0000toby fox",
+      "name": "Ruins",
+      "artistCredit": "Toby Fox",
+      "artistName": "Toby Fox",
+      "release": "UNDERTALE Collector's Edition Soundtrack",
+      "album": "alb-4bf5537d636753d5b1f540c6ae21ceb1",
+      "artists": [
+        "art-363ad2cd8099c90e368015ca7c234cd1"
+      ],
+      "lastFM": "https://www.last.fm/music/Toby+Fox/UNDERTALE+Collector%27s+Edition+Soundtrack/Ruins",
       "lastFMChecked": true
     },
     "trk-fe55330ecbfd3a943733a09ed7117022": {
@@ -14628,9 +14728,423 @@
       "played": "2026-12-10T22:11:46.309Z",
       "client": "multi-scrobbler/0.21.4",
       "duration": 247
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n4dvwbdawe2d",
+      "track": "trk-df50e403177d89756f3b1f034d8ba1ff",
+      "album": "alb-54727ef351cb00f0f8ad385fa797942b",
+      "played": "2026-12-10T22:15:50.977Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 223
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n4dw3loehz2d",
+      "track": "trk-f1ac65c885f5e9879615f0cab3427b3b",
+      "album": "alb-44a8efa904f5c112c038f8f06d6c43c5",
+      "played": "2026-12-10T22:19:34.554Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 178
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n4dwittxlq23",
+      "track": "trk-8d6f8d811f1cfb731ac0cc0434052fdd",
+      "album": "alb-146d7a460161633baa1a6145aa8cef08",
+      "played": "2026-12-10T22:22:32.384Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 202
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n4dx25re6r2o",
+      "track": "trk-e38d137e8bce3fc34d4ab902b02e3ea0",
+      "album": "alb-e38d137e8bce3fc34d4ab902b02e3ea0",
+      "played": "2026-12-10T22:36:39.963Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 187
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n4dx7ebzha2d",
+      "track": "trk-b1cea221a510c62cd29664cab6b28df8",
+      "album": "alb-7ac01dd63f923a4355e4064f4615d154",
+      "played": "2026-12-10T22:39:38.711Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 173
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n4dxfuss5b2a",
+      "track": "trk-b1cea221a510c62cd29664cab6b28df8",
+      "album": "alb-7ac01dd63f923a4355e4064f4615d154",
+      "played": "2026-12-10T22:43:22.452Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 173
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n4dxolwbvy2z",
+      "track": "trk-4df74d5e4df587c2159cec4ed5df784f",
+      "album": "alb-ba711f81bdf324aa72b2ef4c543aa56a",
+      "played": "2026-12-10T22:46:12.13Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 288
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n4dxujecrl2o",
+      "track": "trk-763717a2dd4fab6699712c069de24563",
+      "album": "alb-763717a2dd4fab6699712c069de24563",
+      "played": "2026-12-10T22:51:03.099Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 199
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n4dy3ubeen2y",
+      "track": "trk-c9b57473d7ef66991664183332ce6453",
+      "album": "alb-f1e037010ec2857cd28ded9235696cf7",
+      "played": "2026-12-10T22:54:22.581Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 247
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n4dybgbscj2p",
+      "track": "trk-e38d137e8bce3fc34d4ab902b02e3ea0",
+      "album": "alb-e38d137e8bce3fc34d4ab902b02e3ea0",
+      "played": "2026-12-10T22:58:29.352Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 187
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n4dygqoaib2a",
+      "track": "trk-f1ac65c885f5e9879615f0cab3427b3b",
+      "album": "alb-44a8efa904f5c112c038f8f06d6c43c5",
+      "played": "2026-12-10T23:01:35.703Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 178
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n4dylpmxkx23",
+      "track": "trk-8f975e7a5de017320e31d07ba46f1785",
+      "album": "alb-f2b88b4118f0d838de209de5b5dd9e3b",
+      "played": "2026-12-10T23:04:34.473Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 166
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n4dyqy2hqo2a",
+      "track": "trk-17b399d44bc671177c03953a973ba543",
+      "album": "alb-82e769527e983a61d530c82b95a8223c",
+      "played": "2026-12-10T23:07:20.248Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 177
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n4dywfvi7z2o",
+      "track": "trk-e68f9307e7ead229f1516e8a330f8c91",
+      "album": "alb-146d7a460161633baa1a6145aa8cef08",
+      "played": "2026-12-10T23:10:16.641Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 183
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n4dz5r4t6k2q",
+      "track": "trk-c9b57473d7ef66991664183332ce6453",
+      "album": "alb-f1e037010ec2857cd28ded9235696cf7",
+      "played": "2026-12-10T23:13:18.925Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 247
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n4dziz2wyl2y",
+      "track": "trk-8f975e7a5de017320e31d07ba46f1785",
+      "album": "alb-f2b88b4118f0d838de209de5b5dd9e3b",
+      "played": "2026-12-10T23:17:25.649Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 166
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n4dzodg75m2m",
+      "track": "trk-f1ac65c885f5e9879615f0cab3427b3b",
+      "album": "alb-44a8efa904f5c112c038f8f06d6c43c5",
+      "played": "2026-12-10T23:23:42.854Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 178
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n4dzsds3lb2y",
+      "track": "trk-0a7840368735adc8d10aae9d1e58824a",
+      "album": "alb-2a69e79182ddae46fd82caadef2550cd",
+      "played": "2026-12-10T23:26:42.979Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 136
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n4e23anh4a23",
+      "track": "trk-b402091996319c34d6144b302be77d38",
+      "album": "alb-46d0e6b3a1b661cd3d7f7589f1d5890e",
+      "played": "2026-12-10T23:28:57.023Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 297
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n4e25t7vf52p",
+      "track": "trk-7e5dcd4fab76e78a9bc807731c8767c2",
+      "album": "alb-4bf5537d636753d5b1f540c6ae21ceb1",
+      "played": "2026-12-10T23:33:55.573Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 89
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n4e2dizugm2h",
+      "track": "trk-58d36d0b10ab69f6100b96d8807d4b05",
+      "album": "alb-f1e037010ec2857cd28ded9235696cf7",
+      "played": "2026-12-10T23:35:22.709Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 191
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n4f7ah4stz2q",
+      "track": "trk-1095aaffb9c5dc92f6784895a6fbef6b",
+      "album": "alb-b2401452d78e0be19ddc3ff2e8ee0d6c",
+      "played": "2026-12-11T10:35:52.745Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 205
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n4f7b6jgd72p",
+      "track": "trk-9388544a576fa6035a5afd86ae414fbe",
+      "album": "alb-4bf5537d636753d5b1f540c6ae21ceb1",
+      "played": "2026-12-11T10:38:58.482Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 22
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n4f7iyzf4e2m",
+      "track": "trk-160a66278474285b313c2bd61c57c6d8",
+      "album": "alb-346db3bc91e7601e2334f55c7b3eb5fc",
+      "played": "2026-12-11T10:39:22.324Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 266
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n4f7malncr2q",
+      "track": "trk-fe4f6567d7cc4969d1646540ce26922e",
+      "album": "alb-4bf5537d636753d5b1f540c6ae21ceb1",
+      "played": "2026-12-11T10:44:03.638Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 92
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n4f7sletbq2w",
+      "track": "trk-beb61d4f7e2714736ea5b1e8217ff645",
+      "album": "alb-8c0aeddbf9df6b9cd0abc4b802f134b2",
+      "played": "2026-12-11T10:45:35.218Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 210
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n4f7u7fvck2m",
+      "track": "trk-3a2c849bdf3d1d7775fe5251ff581def",
+      "album": "alb-4bf5537d636753d5b1f540c6ae21ceb1",
+      "played": "2026-12-11T10:49:06.135Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 58
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n4fa5yuwgb2p",
+      "track": "trk-1d8593b244b68b6984d6fbe9eb270096",
+      "album": "alb-2189de95d939cd3b58272ef5b0705d14",
+      "played": "2026-12-11T10:50:03.097Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 320
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n4fad7fvyc2y",
+      "track": "trk-74a8d58fa1a8f5c4d87fc926cc60cfe8",
+      "album": "alb-123942f8cbf570ab43e874543d0d8633",
+      "played": "2026-12-11T10:55:30.261Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 176
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n4falhbwxv2y",
+      "track": "trk-c39519252f116a41ffa9160d5091b9e5",
+      "album": "alb-eeb2e2b9fa49cd330212b7ae84c548d7",
+      "played": "2026-12-11T10:58:25.578Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 276
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n4famxis3p2h",
+      "track": "trk-d6351c2680b6f7fc91fdf540aa1fca7a",
+      "album": "alb-4bf5537d636753d5b1f540c6ae21ceb1",
+      "played": "2026-12-11T11:03:01.43Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 51
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n4fanw7ytt2o",
+      "track": "trk-579f1a49fe809e4447d4ac04fbc01b8a",
+      "album": "alb-4bf5537d636753d5b1f540c6ae21ceb1",
+      "played": "2026-12-11T11:03:52.389Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 32
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n4fatrs3gj23",
+      "track": "trk-6fff0249732f4ffe4cf0a54ed1042f9a",
+      "album": "alb-ba711f81bdf324aa72b2ef4c543aa56a",
+      "played": "2026-12-11T11:04:24.702Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 197
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n4fb26iami2p",
+      "track": "trk-9a6238cba0269991cd59aa754e36ebcc",
+      "album": "alb-f7b3983ae8c471fdd5d4f23d301b8aae",
+      "played": "2026-12-11T11:07:42.125Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 214
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n4fb6xnof32a",
+      "track": "trk-ad6473bcc9ea2284f1f108a231d75c3e",
+      "album": "alb-5effcc6bf8ca2a078e7f050d4ee1ac2b",
+      "played": "2026-12-11T11:11:15.086Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 161
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n4fbh3fd3k2o",
+      "track": "trk-9a6238cba0269991cd59aa754e36ebcc",
+      "album": "alb-f7b3983ae8c471fdd5d4f23d301b8aae",
+      "played": "2026-12-11T11:14:56.081Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 214
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n4fbluah6k2q",
+      "track": "trk-ad6473bcc9ea2284f1f108a231d75c3e",
+      "album": "alb-5effcc6bf8ca2a078e7f050d4ee1ac2b",
+      "played": "2026-12-11T11:18:29.513Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 161
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n4fbrnusfo2p",
+      "track": "trk-1493a074baccef7a7c614772f5e6ac07",
+      "album": "alb-c64ef33c2edcca2aad90078bec74a54d",
+      "played": "2026-12-11T11:22:20.614Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 131
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n4fby7xpwd25",
+      "track": "trk-3fe44d9c8dbe3cb052db0e613c8bda00",
+      "album": "alb-962d0bf51eb5cc5f7e68a06cf77a97c3",
+      "played": "2026-12-11T11:24:24.41Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 218
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n4fc6s2q7t23",
+      "track": "trk-766d0e629f99899de23536a5f833f144",
+      "album": "alb-eeb2e2b9fa49cd330212b7ae84c548d7",
+      "played": "2026-12-11T11:28:03.255Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 222
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n4fcer3gn62w",
+      "track": "trk-150ddbfbead0257685f4a87ef1ab8431",
+      "album": "alb-f2b88b4118f0d838de209de5b5dd9e3b",
+      "played": "2026-12-11T11:31:45.047Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 199
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n4fcjekafr2a",
+      "track": "trk-f921f06e3a696eac822c23dc7aa12794",
+      "album": "alb-211c6403ad4eafb5e1679dda4eae5367",
+      "played": "2026-12-11T11:35:04.164Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 155
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n4fcofe6ka23",
+      "track": "trk-02665ac1193e97482512d0e395a34368",
+      "album": "alb-4f69223c404aebc729bf0c1b75fa90b8",
+      "played": "2026-12-11T11:37:39.045Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 170
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n4fdfm7hr22o",
+      "track": "trk-766d0e629f99899de23536a5f833f144",
+      "album": "alb-eeb2e2b9fa49cd330212b7ae84c548d7",
+      "played": "2026-12-11T11:49:50.99Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 222
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n4fdldlq762o",
+      "track": "trk-150ddbfbead0257685f4a87ef1ab8431",
+      "album": "alb-f2b88b4118f0d838de209de5b5dd9e3b",
+      "played": "2026-12-11T11:53:27.501Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 199
     }
   ],
   "lyrics": {
+    "trk-02665ac1193e97482512d0e395a34368": {
+      "trackKey": "so american\u0000olivia rodrigo",
+      "track": "so american",
+      "artist": "Olivia Rodrigo",
+      "album": "GUTS (spilled)",
+      "lines": [
+        "Drivin' on the right-side road",
+        "He says I'm pretty wearin' his clothes",
+        "And he's got hands that make hell seem cold",
+        "Feet on the dashboard, he's like a poem I wish I wrote",
+        "I wish I wrote",
+        "When he laughs at all my jokes",
+        "And he says I'm so American",
+        "Oh God, it's just not fair of him",
+        "To make me feel this much",
+        "I'll go anywhere he goes",
+        "And he says I'm so American",
+        "Oh God, I'm gonna marry him",
+        "If he keeps this shit up",
+        "I might just be in lo-lo-lo-lo-lo-lo-lo-lo-lo-lo-lo-love",
+        "God, I'm so boring and I'm so rude",
+        "Can't have a conversation if it's not all about you",
+        "The way you dress and the books you read",
+        "I really love my bed, but, man, it's hard to sleep when he's with me",
+        "When he's with me",
+        "When he laughs at all my jokes",
+        "And he says I'm so American",
+        "Oh God, it's just not fair of him",
+        "To make me feel this much",
+        "I'll go anywhere he goes",
+        "And he says I'm so American",
+        "Oh God, I'm gonna marry him",
+        "If he keeps this shit up",
+        "I might just be in lo-lo-lo-lo-lo-lo-lo-lo-love",
+        "I apologize if it's a little too much, just a little too soon",
+        "But if the conversation ever were to come up",
+        "I don't wanna assume this stuff",
+        "But ain't it love?",
+        "Think I'm in love",
+        "When he laughs at all my jokes",
+        "And he says I'm so American",
+        "Oh God, it's just not fair of him",
+        "To make me feel this much",
+        "I'll go anywhere he goes",
+        "And he says I'm so American",
+        "Oh God, I'm gonna marry him",
+        "If he keeps this shit up",
+        "I might just be in lo-lo-lo-lo-lo-lo-lo-lo-lo-lo-lo-love",
+        "(Okay, come on, ah) Stop it, ah"
+      ],
+      "source": "Jellyfin",
+      "sourceId": "e842add66773b0db3ebda5a43ef0cf8f",
+      "checkedAt": "2026-12-11T13:41:11.199041001+02:00"
+    },
     "trk-039b2d676337d852e98a4c60dea67c99": {
       "trackKey": "numb\u0000marina \u0026 the diamonds",
       "track": "Numb",
@@ -14761,6 +15275,70 @@
       "sourceId": "0e02d94018cdca902e13798a03e63808",
       "checkedAt": "2026-12-10T23:58:32.319524622+02:00"
     },
+    "trk-1095aaffb9c5dc92f6784895a6fbef6b": {
+      "trackKey": "can’t catch me now (from the hunger games: the ballad of songbirds \u0026 snakes)\u0000olivia rodrigo",
+      "track": "Can’t Catch Me Now (from The Hunger Games: The Ballad of Songbirds \u0026 Snakes)",
+      "artist": "Olivia Rodrigo",
+      "album": "The Hunger Games: The Ballad of Songbirds \u0026 Snakes (Music From \u0026 Inspired By)",
+      "lines": [
+        "There's blood on the side of the mountain",
+        "There's writing all over the wall",
+        "Shadows of us are still dancin'",
+        "In every room and every hall",
+        "There's snow fallin' over the city",
+        "You thought that it would wash away",
+        "The bitter taste of my fury",
+        "And all of the messes you made",
+        "Yeah, you think that you got away",
+        "But I'm in the trees, I'm in the breeze",
+        "My footsteps on the ground",
+        "You see my face in every place",
+        "But you can't catch me now",
+        "Through wading grass, the months will pass",
+        "You'll feel it all around",
+        "I'm here, I'm there, I'm everywhеre",
+        "But you can't catch me now",
+        "No, you can't catch me now",
+        "Bеt you thought I'd never do it",
+        "Thought it'd go over my head",
+        "I bet you figured I'd pass with the winter",
+        "Be somethin' easy to forget",
+        "Oh, you think I'm gone 'cause I left",
+        "But I'm in the trees, I'm in the breeze",
+        "My footsteps on the ground",
+        "You see my face in every place",
+        "But you can't catch me now",
+        "Through wading grass, the months will pass",
+        "You'll feel it all around",
+        "I'm here, I'm there, I'm everywhere",
+        "But you can't catch me now",
+        "No, you can't catch me now",
+        "Ooh-ooh-ooh",
+        "Ooh-ooh-ooh",
+        "Ooh-ooh-ooh",
+        "Ooh-ooh-ooh-ooh-ooh-ooh-ooh",
+        "You can't, you can't catch me now",
+        "I'm comin' like a storm into your town",
+        "You can't, you can't catch me now",
+        "I'm higher than the hopes that you brought down",
+        "You can't, you can't catch me now",
+        "I'm comin' like a storm into your town",
+        "You can't, you can't catch me now",
+        "I'm higher than the hopes that you brought down",
+        "You can't, you can't catch me now",
+        "I'm comin' like a storm into your town",
+        "You can't, you can't catch me now",
+        "You can't, you can't, you can't",
+        "There's blood on the side of the mountain",
+        "It's turnin' a new shade of red",
+        "Yeah, sometimes the fire you founded",
+        "Don't burn the way you'd expect",
+        "Yeah, you thought that this was the end"
+      ],
+      "source": "Jellyfin",
+      "sourceId": "24e1e0959283f5cf0bc0e9c278f60769",
+      "checkedAt": "2026-12-11T13:41:11.272834168+02:00"
+    },
     "trk-152255aaceed89f582d7f20acde93251": {
       "trackKey": "again\u0026again\u0000against the current",
       "track": "again\u0026again",
@@ -14815,6 +15393,49 @@
       "source": "Jellyfin",
       "sourceId": "e98e2c98c7105c3451b84889de55e7d0",
       "checkedAt": "2026-12-10T23:58:32.914913321+02:00"
+    },
+    "trk-1bb69eb1f2883703e9699c09651b3039": {
+      "trackKey": "superman\u0000rachel platten",
+      "track": "Superman",
+      "artist": "Rachel Platten",
+      "album": "Wildfire",
+      "lines": [
+        "If I could break away half of all your pain",
+        "I'd take the worst of it and carry you like you carry me",
+        "You say that you're alright when tears are in your eyes",
+        "We're strong enough for this and I need you",
+        "It's okay that you need me",
+        "So put your armor on the ground tonight",
+        "'Cause everyone's got to come down sometimes",
+        "You don't have to be Superman",
+        "You don't have to be Superman",
+        "You don't have to hold the world in your hands",
+        "You've already shown me that you can",
+        "Don't have to be Superman",
+        "I know I've been gone too much",
+        "We talk about me too much",
+        "I'm selfish and distrected but I'm here and I'm listening",
+        "And it's just you and me and these four walls",
+        "And we are only human after all",
+        "You don't have to be Superman",
+        "You don't have to be Superman",
+        "You don't have to hold the world in your hands",
+        "You've already shown me that you can",
+        "Don't have to be Superman",
+        "And oh-oh-oh-oh",
+        "Rest your eyes now, take my hand",
+        "Even heroes fall down now and then",
+        "You can let it go",
+        "You don't have to be Superman",
+        "You don't have to be Superman",
+        "You don't have to hold the world in your hands",
+        "You've already shown me that you can",
+        "Don't have to be Superman",
+        "You don't have to be Superman"
+      ],
+      "source": "Jellyfin",
+      "sourceId": "1895846221ffc8e8cb77c72f9b9ee53d",
+      "checkedAt": "2026-12-11T13:54:14.236882013+02:00"
     },
     "trk-31374cc95b919d24d4ec875a27b6d6d5": {
       "trackKey": "get him back!\u0000olivia rodrigo",
@@ -14957,6 +15578,57 @@
       "sourceId": "bac0c2c6764a7bf5e68b57df80396df8",
       "checkedAt": "2026-12-10T23:58:33.47701325+02:00"
     },
+    "trk-3e9c4c2a0db4792bcd4f149ce0a2f4aa": {
+      "trackKey": "infohazard\u0000ninajirachi",
+      "track": "Infohazard",
+      "artist": "Ninajirachi",
+      "album": "I Love My Computer",
+      "lines": [
+        "(In my-)",
+        "(In my-)",
+        "(In my-)",
+        "(In my-)",
+        "(In my-)",
+        "(In my-)",
+        "(In my-)",
+        "(In my-)",
+        "In my dream, I saw him",
+        "The man without a head",
+        "On my screen, I saw him",
+        "When I was four and ten",
+        "I didn’t mean to see him",
+        "It all happened so fast",
+        "What does it mean to see him",
+        "Now all this time has passed?",
+        "In my dream",
+        "On my screen",
+        "In my dream",
+        "On my screen",
+        "In my",
+        "In my dream, I saw him",
+        "The man without a head",
+        "On my screen, I saw him",
+        "When I was four and ten",
+        "I didn’t mean to see him",
+        "It all happened so fast",
+        "What does it mean to see him",
+        "Now all this time has passed?",
+        "In my dream",
+        "On my screen",
+        "In my dream",
+        "On my screen",
+        "In my dream",
+        "On my screen",
+        "In my dream",
+        "On my screen",
+        "In my dream",
+        "On my screen",
+        "In my dream"
+      ],
+      "source": "Jellyfin",
+      "sourceId": "783403c11bd3703b33635f89b2312ea6",
+      "checkedAt": "2026-12-11T13:54:14.260088301+02:00"
+    },
     "trk-51d3a3093a93258809ab7b12d9de7936": {
       "trackKey": "anti-hero\u0000taylor swift",
       "track": "Anti-Hero",
@@ -15028,6 +15700,59 @@
       "source": "Jellyfin",
       "sourceId": "0635db5ddf16674f6239a01e6cfd9792",
       "checkedAt": "2026-12-10T23:58:32.084636828+02:00"
+    },
+    "trk-54f8f7ba3f12d6ca82c47e315a430a17": {
+      "trackKey": "the peace\u0000underscores",
+      "track": "The Peace",
+      "artist": "Underscores",
+      "album": "U",
+      "lines": [
+        "Smoke number one, I was in Brooklyn",
+        "I still don't know whose house I walked into",
+        "Easily influenced, but I don't get addicted",
+        "You said I could keep the pack if I promised you",
+        "Sacred item pressed against my lips",
+        "The scent stubbornly clinging to my fingertips",
+        "To me, you're anyone, to you, I'm just a stranger",
+        "We took a hit, I taste vanilla",
+        "Yeah, I don't speak unless I'm spoken to",
+        "I won't smoke unless you're smoking too",
+        "Yeah, I just wanna keep the peace with you, yeah",
+        "Smoke number two was at Coachella",
+        "Made an offer to everyone in the sprinter van",
+        "You've been clean for months, I didn't remember",
+        "Why don't we C squared through GA while we still can？",
+        "Next time, I don't want to have the luxury",
+        "Let's find a hiding spot, I don't want nobody bumming these",
+        "Selfishly, I wanted you there even if I made it worse",
+        "We took a hit and watched the fireworks",
+        "Yeah, I don't speak unless I'm spoken to",
+        "Yeah, I don't smoke unless you're smoking too",
+        "Yeah, I just wanna keep the peace with you",
+        "Yeah, I don't speak unless I'm spoken for",
+        "I won't smoke unless you smoke some more",
+        "Yeah, I just wanna share the peace with you, yeah",
+        "Smoke number three, I was in Europe",
+        "Your birthday 'round the corner, it was destiny",
+        "Left you the pack and found the perfect way to word it",
+        "I asked of you a promise I knew that you couldn't keep",
+        "Oh, and maybe you won't go through with it now",
+        "I couldn't escape the vibe sleeping on the couch",
+        "It's always been like this and it might be forever",
+        "We took a hit outside together",
+        "I don't speak unless I'm spoken to",
+        "I don't smoke unless you're smoking too",
+        "Yeah, I just wanna keep the peace with you",
+        "Yeah, I don't speak unless I'm spoken for",
+        "And I won't smoke unless you smoke some more",
+        "Yeah, I just wanna share the peace with you, yeah",
+        "Baby, maybe you won't go through with it now",
+        "Baby, maybe you won't go through with it now",
+        "With you"
+      ],
+      "source": "Jellyfin",
+      "sourceId": "5cdf9ff2d4460f89f5f6795a2c38566e",
+      "checkedAt": "2026-12-11T14:00:13.054040361+02:00"
     },
     "trk-600b81edd12a15f75b4771f99718d593": {
       "trackKey": "now or never now\u0000metric",
@@ -15643,6 +16368,64 @@
       "source": "Jellyfin",
       "sourceId": "8f74633f37e6f9d7f9f02aee49d5a88b",
       "checkedAt": "2026-12-10T23:58:33.084316234+02:00"
+    },
+    "trk-f1ac65c885f5e9879615f0cab3427b3b": {
+      "trackKey": "good 4 u\u0000olivia rodrigo",
+      "track": "good 4 u",
+      "artist": "Olivia Rodrigo",
+      "album": "SOUR",
+      "lines": [
+        "(Ah)",
+        "Well, good for you, I guess you moved on really easily",
+        "You found a new girl, and it only took a couple weeks",
+        "Remember when you said that you wanted to give me the world? (World?)",
+        "And good for you, I guess that you've been working on yourself",
+        "I guess that therapist I found for you, she really helped",
+        "Now you can be a better man for your brand-new girl (girl)",
+        "Well, good for you, you look happy and healthy",
+        "Not me, if you ever cared to ask",
+        "Good for you, you're doing great out there without me, baby",
+        "God, I wish that I could do that",
+        "I've lost my mind, I've spent the night crying on the floor of my bathroom",
+        "But you're so unaffected, I really don't get it",
+        "But I guess good for you",
+        "Well, good for you, I guess you're getting everything you want (ah)",
+        "You bought a new car and your career's really taking off (ah)",
+        "It's like we never even happened",
+        "Baby, what the fuck is up with that? (Ha)",
+        "And good for you, it's like you never even met me",
+        "Remember when you swore to God I was the only person who ever got you?",
+        "Well, screw that and screw you",
+        "You will never have to hurt the way you know that I do",
+        "Well, good for you, you look happy and healthy",
+        "Not me, if you ever cared to ask",
+        "Good for you, you're doing great out there without me, baby",
+        "God, I wish that I could do that",
+        "I've lost my mind, I've spent the night crying on the floor of my bathroom",
+        "But you're so unaffected, I really don't get it",
+        "But I guess good for you",
+        "Ah-ah-ah-ah",
+        "Ah-ah-ah-ah",
+        "Maybe I'm too emotional",
+        "But your apathy is like a wound in salt",
+        "Maybe I'm too emotional",
+        "Or maybe you never cared at all",
+        "Maybe I'm too emotional",
+        "Your apathy is like a wound in salt",
+        "Maybe I'm too emotional",
+        "Or maybe you never cared at all",
+        "Well, good for you, you look happy and healthy",
+        "Not me, if you ever cared to ask",
+        "Good for you, you're doing great out there without me, baby",
+        "Like a damn sociopath!",
+        "I've lost my mind, I've spent the night crying on the floor of my bathroom",
+        "But you're so unaffected, I really don't get it",
+        "But I guess good for you",
+        "Well, good for you, I guess you moved on really easily"
+      ],
+      "source": "Jellyfin",
+      "sourceId": "c3aebe3711c0ceeb576d00ec945969cf",
+      "checkedAt": "2026-12-11T13:41:11.340713508+02:00"
     },
     "trk-f3527bbda863f20ec4ad7372a866804b": {
       "trackKey": "forget\u0000marina",
