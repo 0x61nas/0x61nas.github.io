@@ -4,16 +4,16 @@
     "handle": "anelgarhy.bsky.social",
     "did": "did:plc:3bccblko4lpuzhhpootcbhqm",
     "pds": "https://porcini.us-east.host.bsky.network",
-    "tz": "Local",
-    "synced_at": "2026-12-10T13:19:39.820276951+02:00",
+    "tz": "Africa/Cairo",
+    "synced_at": "2026-12-11T14:01:09.027927024+02:00",
     "skipped": 0,
     "estimated_watched_at": 0,
     "collections": {
       "xyz.opnshelf.episode": 1238,
       "xyz.opnshelf.follow": 1,
       "xyz.opnshelf.list": 2,
-      "xyz.opnshelf.list.item": 47,
-      "xyz.opnshelf.movie": 100,
+      "xyz.opnshelf.list.item": 56,
+      "xyz.opnshelf.movie": 101,
       "xyz.opnshelf.profile": 1,
       "xyz.opnshelf.rating": 235
     },
@@ -757,6 +757,13 @@
       "source": "tmdb",
       "watched": "2026-11-05T23:57:00Z",
       "created": "2026-12-06T13:38:33.767Z"
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/xyz.opnshelf.movie/3n4drh7jatv2p",
+      "movie_id": "4808",
+      "source": "tmdb",
+      "watched": "2026-12-10T20:59:35.438Z",
+      "created": "2026-12-10T20:59:35.438Z"
     }
   ],
   "episodes": [
@@ -14131,6 +14138,69 @@
       "media_id": "60556",
       "media_type": "show",
       "created": "2026-12-10T11:08:18.375Z"
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/xyz.opnshelf.list.item/3n4csrrefgn2p",
+      "list_rkey": "3n3ykf465kh23",
+      "media_id": "178",
+      "media_type": "show",
+      "created": "2026-12-10T11:50:43.701Z"
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/xyz.opnshelf.list.item/3n4csss7bef2p",
+      "list_rkey": "3n3ykf465kh23",
+      "media_id": "668",
+      "media_type": "show",
+      "created": "2026-12-10T11:51:18.136Z"
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/xyz.opnshelf.list.item/3n4csuuwhjv2p",
+      "list_rkey": "3n3ykf465kh23",
+      "media_id": "32910",
+      "media_type": "show",
+      "created": "2026-12-10T11:52:28.103Z"
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/xyz.opnshelf.list.item/3n4csvh4rd52p",
+      "list_rkey": "3n3ykf465kh23",
+      "media_id": "66558",
+      "media_type": "show",
+      "created": "2026-12-10T11:52:47.183Z"
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/xyz.opnshelf.list.item/3n4fb2quztk2e",
+      "list_rkey": "3n3ykf465kh23",
+      "media_id": "95480",
+      "media_type": "show",
+      "created": "2026-12-11T11:11:37.054Z"
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/xyz.opnshelf.list.item/3n4fb4eenhs2e",
+      "list_rkey": "3n3ykf465kh23",
+      "media_id": "1405",
+      "media_type": "show",
+      "created": "2026-12-11T11:12:31.043Z"
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/xyz.opnshelf.list.item/3n4fb6mnqys2e",
+      "list_rkey": "3n3ykf465kh23",
+      "media_id": "780614",
+      "media_type": "movie",
+      "created": "2026-12-11T11:13:46.839Z"
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/xyz.opnshelf.list.item/3n4fb7wq22k2e",
+      "list_rkey": "3n3ykf465kh23",
+      "media_id": "65494",
+      "media_type": "show",
+      "created": "2026-12-11T11:14:30.954Z"
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/xyz.opnshelf.list.item/3n4fbfsfrnk2e",
+      "list_rkey": "3n3ykf465kh23",
+      "media_id": "1274",
+      "media_type": "show",
+      "created": "2026-12-11T11:17:47.751Z"
     }
   ],
   "movie_meta": {
@@ -22874,6 +22944,126 @@
       "poster_source_url": "https://image.tmdb.org/t/p/w500/mFHihhE9hlvJEk2f1AqdLRaYHd6.jpg",
       "poster_checked_at": "2026-12-10T13:19:53.060310195+02:00"
     },
+    "4808": {
+      "id": "4808",
+      "title": "Charade",
+      "original_title": "Charade",
+      "release_date": "1963-12-01",
+      "runtime": 113,
+      "genres": [
+        "Comedy",
+        "Mystery",
+        "Romance"
+      ],
+      "people": [
+        {
+          "id": "2638",
+          "name": "Cary Grant",
+          "profile_path": "/lcNAirMFcyM7WIiCmaabjbNZVOJ.jpg"
+        },
+        {
+          "id": "1932",
+          "name": "Audrey Hepburn",
+          "profile_path": "/wg3RRHA5jV755dV0ksQ9g0Nc2xE.jpg"
+        },
+        {
+          "id": "6837",
+          "name": "Walter Matthau",
+          "profile_path": "/oAMxqfGR0C5Ru5vER9Y4OP6P0xR.jpg"
+        },
+        {
+          "id": "5563",
+          "name": "James Coburn",
+          "profile_path": "/9GApjInyrVvjnTAr652C1aViPqZ.jpg"
+        },
+        {
+          "id": "12950",
+          "name": "George Kennedy",
+          "profile_path": "/fIVmcPEcPmh0Rbx4mYf9aneCmDe.jpg"
+        },
+        {
+          "id": "41714",
+          "name": "Dominique Minot",
+          "profile_path": "/hqcFGt26XKYSvLN1PaijXZD75u4.jpg"
+        },
+        {
+          "id": "18870",
+          "name": "Ned Glass",
+          "profile_path": "/8Nq6Ma9r2L4kys0NrJirnEcrbvW.jpg"
+        },
+        {
+          "id": "26890",
+          "name": "Jacques Marin",
+          "profile_path": "/jEu3VtkwfYV0JLAb80kTusABhIF.jpg"
+        },
+        {
+          "id": "41716",
+          "name": "Paul Bonifas",
+          "profile_path": "/5f64JtplnHJDWpSMEP1EjKjkbDc.jpg"
+        },
+        {
+          "id": "41717",
+          "name": "Thomas Chelimsky"
+        },
+        {
+          "id": "580699",
+          "name": "Marc Arian",
+          "profile_path": "/stEJEk2sARwb4hlE8acJccqctQb.jpg"
+        },
+        {
+          "id": "37119",
+          "name": "Claudine Berg"
+        },
+        {
+          "id": "579437",
+          "name": "Marcel Bernier",
+          "profile_path": "/doPfKEWweUo2EJoHR6qje5gQhf5.jpg"
+        },
+        {
+          "id": "1100817",
+          "name": "Albert Daumergue",
+          "profile_path": "/rKfoLccMLJhktZTVtlZ4PmkJhIj.jpg"
+        },
+        {
+          "id": "38172",
+          "name": "Raoul Delfosse",
+          "profile_path": "/7flMF4x36ceEa1AGVLvLjgoGVxz.jpg"
+        },
+        {
+          "id": "13284",
+          "name": "Stanley Donen",
+          "profile_path": "/7AKYfZe60bW2ZVuLB0IBHtqk9TJ.jpg"
+        },
+        {
+          "id": "1326575",
+          "name": "Jean Gold"
+        },
+        {
+          "id": "24801",
+          "name": "Chantal Goya",
+          "profile_path": "/oBxDt0Y1bOhmQLE3PqOvuRW11UP.jpg"
+        },
+        {
+          "id": "32162",
+          "name": "Clément Harari",
+          "profile_path": "/ntzRkm93e586RTnDC5iJT7OwEd3.jpg"
+        },
+        {
+          "id": "44823",
+          "name": "Monte Landis",
+          "profile_path": "/lTsPA1axwQIXgyGgU4nYfW9riKb.jpg"
+        }
+      ],
+      "poster_path": "/qqaPjC5FQidtKY65jbAKZPiOTaS.jpg",
+      "backdrop_path": "/1Q1yTxHjadsLMf7yy9xABUH6zaT.jpg",
+      "vote_average": 7.662,
+      "overview": "After Regina Lampert falls for the dashing Peter Joshua on a skiing holiday in the French Alps, she discovers upon her return to Paris that her husband has been murdered. Soon, she and Peter are giving chase to three of her late husband's World War II cronies, Tex, Scobie and Gideon, who are after a quarter of a million dollars the quartet stole while behind enemy lines.",
+      "meta_checked_at": "2026-12-11T14:01:09.659130832+02:00",
+      "credits_checked_at": "2026-12-11T14:01:09.659129482+02:00",
+      "poster_file": "bb0603c61b91017229c4.jpg",
+      "poster_source_url": "https://image.tmdb.org/t/p/w500/qqaPjC5FQidtKY65jbAKZPiOTaS.jpg",
+      "poster_checked_at": "2026-12-11T14:01:09.945684508+02:00"
+    },
     "486589": {
       "id": "486589",
       "title": "Red Shoes and the Seven Dwarfs",
@@ -26159,6 +26349,86 @@
       "poster_source_url": "https://image.tmdb.org/t/p/w500/eJGvzGrsfe2sqTUPv5IwLWXjVuR.jpg",
       "poster_checked_at": "2026-12-10T13:19:57.99720568+02:00"
     },
+    "780614": {
+      "id": "780614",
+      "title": "Lazarus",
+      "original_title": "Lazarus",
+      "release_date": "2018-05-02",
+      "runtime": 110,
+      "genres": [
+        "Music",
+        "Science Fiction"
+      ],
+      "people": [
+        {
+          "id": "53820",
+          "name": "Michael C. Hall",
+          "profile_path": "/7VLHqXS3Vg67rFWN5NThFYvlaau.jpg"
+        },
+        {
+          "id": "6183",
+          "name": "Michael Esper",
+          "profile_path": "/ri6OmRuEnbF3pcirudq3Gvc0oI5.jpg"
+        },
+        {
+          "id": "1494194",
+          "name": "Sophia Anne Caruso",
+          "profile_path": "/kJnGcfPGxWRqS3SNlgmEXerfLvf.jpg"
+        },
+        {
+          "id": "1081470",
+          "name": "Amy Lennox",
+          "profile_path": "/5ZacZIFjrxNkuuXRfVlIC2aGNVo.jpg"
+        },
+        {
+          "id": "2914975",
+          "name": "Maimuna Memon",
+          "profile_path": "/lvXariIUv6fO2eQ1O1GxnQuCp2F.jpg"
+        },
+        {
+          "id": "2485577",
+          "name": "Gabrielle Brooks",
+          "profile_path": "/tG4IaLuQ0dydx6bqH98zzA9CTUQ.jpg"
+        },
+        {
+          "id": "2914955",
+          "name": "Sydnie Christmas"
+        },
+        {
+          "id": "1449369",
+          "name": "Richard Hansell",
+          "profile_path": "/eFwC1GgH0vJc7sA2VjnPXosNKah.jpg"
+        },
+        {
+          "id": "231688",
+          "name": "Jamie Muscato",
+          "profile_path": "/pBg2Mr7PpARS8GzHAIPzrAVYDjm.jpg"
+        },
+        {
+          "id": "2914976",
+          "name": "Tom Parsons"
+        },
+        {
+          "id": "2914977",
+          "name": "Julie Yammanee",
+          "profile_path": "/9L6ebufxUwujUwtmxCWvlZlUhAL.jpg"
+        },
+        {
+          "id": "105966",
+          "name": "Ivo van Hove",
+          "profile_path": "/4xO6ut1fthd354vfmjzflkTtpSV.jpg"
+        }
+      ],
+      "poster_path": "/oMNM5ArncJbLJvyqeHnlJZFGmf2.jpg",
+      "backdrop_path": "/igmaMOrP7o8eBuEBNg0LNjJQdKm.jpg",
+      "vote_average": 10,
+      "overview": "Inspired by the book, The Man Who Fell To Earth, Lazarus focuses on Thomas Newton, as he remains still on Earth - a 'man' unable to die, his head soaked in cheap gin and haunted by a past love. We follow Newton during the course of a few days where the arrival of another lost soul - might set him finally free.",
+      "meta_checked_at": "2026-12-11T14:01:10.070015841+02:00",
+      "credits_checked_at": "2026-12-11T14:01:10.070014217+02:00",
+      "poster_file": "93d1c76ec0c25132322c.jpg",
+      "poster_source_url": "https://image.tmdb.org/t/p/w500/oMNM5ArncJbLJvyqeHnlJZFGmf2.jpg",
+      "poster_checked_at": "2026-12-11T14:01:10.164827771+02:00"
+    },
     "791523": {
       "id": "791523",
       "title": "Wildwood",
@@ -28983,6 +29253,82 @@
       "poster_source_url": "https://image.tmdb.org/t/p/w500/r2QXomqKjkKHVtYGGtkf2l2Y7go.jpg",
       "poster_checked_at": "2026-12-10T13:21:03.150918787+02:00"
     },
+    "1274": {
+      "id": "1274",
+      "name": "Six Feet Under",
+      "original_name": "Six Feet Under",
+      "first_air_date": "2001-06-03",
+      "genres": [
+        "Drama"
+      ],
+      "people": [
+        {
+          "id": "23119",
+          "name": "Peter Krause",
+          "profile_path": "/4p42emuJrU8fFxbBuOhYFFdzmN6.jpg"
+        },
+        {
+          "id": "53820",
+          "name": "Michael C. Hall",
+          "profile_path": "/7VLHqXS3Vg67rFWN5NThFYvlaau.jpg"
+        },
+        {
+          "id": "4432",
+          "name": "Frances Conroy",
+          "profile_path": "/aJRQAkO24L6bH8qkkE5Iv1nA3gf.jpg"
+        },
+        {
+          "id": "54470",
+          "name": "Lauren Ambrose",
+          "profile_path": "/67oLiPwWKhy0zqdfm6NX9cXD5is.jpg"
+        },
+        {
+          "id": "6862",
+          "name": "Freddy Rodríguez",
+          "profile_path": "/syCMZjteDnmWQa26NqOaVaRdYmj.jpg"
+        },
+        {
+          "id": "65195",
+          "name": "Mathew St. Patrick",
+          "profile_path": "/vi5SPtkQEztDkkQEm8cmDzDBDfA.jpg"
+        },
+        {
+          "id": "3052",
+          "name": "Rachel Griffiths",
+          "profile_path": "/n7rKwLjZmbkBKWBwhj9SYzsRaF6.jpg"
+        },
+        {
+          "id": "95517",
+          "name": "Justina Machado",
+          "profile_path": "/j5FaJXoyhMHlqv1l6TBdt1CH1oO.jpg"
+        },
+        {
+          "id": "2505",
+          "name": "James Cromwell",
+          "profile_path": "/vpNQQbM5PtxsYmVm4oh79SGFyUK.jpg"
+        },
+        {
+          "id": "1967569",
+          "name": "Jim Brooks"
+        },
+        {
+          "id": "2152",
+          "name": "Alan Ball",
+          "profile_path": "/jCYOYfFa6u0mX1oehnCTeDvpIK8.jpg"
+        }
+      ],
+      "poster_path": "/sCgzLaVlFy8KxtxRPvt1V5MNTDb.jpg",
+      "backdrop_path": "/5NOQNDMVXe8t5wIuY6r6b6iUXcc.jpg",
+      "vote_average": 8.1,
+      "overview": "When death is your business, what is your life? For the Fisher family, the world outside of their family-owned funeral home continues to be at least as challenging as—and far less predictable than—the one inside.",
+      "number_of_seasons": 5,
+      "number_of_episodes": 63,
+      "meta_checked_at": "2026-12-11T14:01:10.398071426+02:00",
+      "credits_checked_at": "2026-12-11T14:01:10.398068523+02:00",
+      "poster_file": "8866f37efa15a78de3a1.jpg",
+      "poster_source_url": "https://image.tmdb.org/t/p/w500/sCgzLaVlFy8KxtxRPvt1V5MNTDb.jpg",
+      "poster_checked_at": "2026-12-11T14:01:10.47622801+02:00"
+    },
     "138190": {
       "id": "138190",
       "name": "The Orbital Children",
@@ -29322,6 +29668,76 @@
       "poster_source_url": "https://image.tmdb.org/t/p/w500/ng3cMtxYKt1OSQYqFlnKWnVsqNO.jpg",
       "poster_checked_at": "2026-12-10T13:21:03.834934938+02:00"
     },
+    "1405": {
+      "id": "1405",
+      "name": "Dexter",
+      "original_name": "Dexter",
+      "first_air_date": "2006-10-01",
+      "episode_runtime": 60,
+      "genres": [
+        "Crime",
+        "Drama",
+        "Mystery"
+      ],
+      "people": [
+        {
+          "id": "53820",
+          "name": "Michael C. Hall",
+          "profile_path": "/7VLHqXS3Vg67rFWN5NThFYvlaau.jpg"
+        },
+        {
+          "id": "53828",
+          "name": "Jennifer Carpenter",
+          "profile_path": "/sQeNgRFfCjt3EHMuaJBm8jRCLgw.jpg"
+        },
+        {
+          "id": "25879",
+          "name": "Geoff Pierson",
+          "profile_path": "/vIhxKBwqV19CwHdPuycmkchYOba.jpg"
+        },
+        {
+          "id": "22821",
+          "name": "David Zayas",
+          "profile_path": "/w1E8n9gl2HcZEhfBOXdVzMvIlzg.jpg"
+        },
+        {
+          "id": "1736",
+          "name": "James Remar",
+          "profile_path": "/56LwfMaMge2LmWYI46O6R2Wm0YX.jpg"
+        },
+        {
+          "id": "56457",
+          "name": "Aimee Garcia",
+          "profile_path": "/n0hKZHujbdzjkti2y4s7w48boTB.jpg"
+        },
+        {
+          "id": "6365",
+          "name": "Desmond Harrington",
+          "profile_path": "/toJbvangSsh9MQHFU9MxQi3S6h6.jpg"
+        },
+        {
+          "id": "164380",
+          "name": "C.S. Lee",
+          "profile_path": "/cjqzZKv7iCDk2o5Wp2TlhxuQi52.jpg"
+        },
+        {
+          "id": "1223737",
+          "name": "James Manos Jr.",
+          "profile_path": "/iFPjg94U6LFZnp6oaN1Twift0Hn.jpg"
+        }
+      ],
+      "poster_path": "/i8ORB1biusVy703lGxUi5Rle6zA.jpg",
+      "backdrop_path": "/nS5ZSmrX92lu1GYAlXZye1mkDfd.jpg",
+      "vote_average": 8.245,
+      "overview": "Dexter Morgan, a blood spatter pattern analyst for the Miami Metro Police also leads a secret life as a serial killer, hunting down criminals who have slipped through the cracks of justice.",
+      "number_of_seasons": 8,
+      "number_of_episodes": 96,
+      "meta_checked_at": "2026-12-11T14:01:10.705886734+02:00",
+      "credits_checked_at": "2026-12-11T14:01:10.705885119+02:00",
+      "poster_file": "c677e9a76fdfc83fbd59.jpg",
+      "poster_source_url": "https://image.tmdb.org/t/p/w500/i8ORB1biusVy703lGxUi5Rle6zA.jpg",
+      "poster_checked_at": "2026-12-11T14:01:10.782367844+02:00"
+    },
     "1413": {
       "id": "1413",
       "name": "American Horror Story",
@@ -29555,6 +29971,63 @@
       "poster_file": "31f3bc5c90c427c1179c.jpg",
       "poster_source_url": "https://image.tmdb.org/t/p/w500/twCEEzmZZkgQIPXzw0JF350GO0P.jpg",
       "poster_checked_at": "2026-12-10T13:21:04.272433696+02:00"
+    },
+    "178": {
+      "id": "178",
+      "name": "My Life as a Teenage Robot",
+      "original_name": "My Life as a Teenage Robot",
+      "first_air_date": "2002-10-18",
+      "episode_runtime": 24,
+      "genres": [
+        "Animation",
+        "Comedy",
+        "Action \u0026 Adventure",
+        "Sci-Fi \u0026 Fantasy",
+        "Kids"
+      ],
+      "people": [
+        {
+          "id": "127386",
+          "name": "Janice Kawaye",
+          "profile_path": "/5OQhHX8HjDbu2Oio6LXbTnEz0lQ.jpg"
+        },
+        {
+          "id": "95257",
+          "name": "Candi Milo",
+          "profile_path": "/tUjXMG2118Oagj7IjWJDEdmtCRW.jpg"
+        },
+        {
+          "id": "1214358",
+          "name": "Chad Doreck",
+          "profile_path": "/2cPLWWRiIOhpXOCv9uuUsRSm2OQ.jpg"
+        },
+        {
+          "id": "86170",
+          "name": "Audrey Wasilewski",
+          "profile_path": "/4iUq8nA7hm2taO0vMMvvwtQvLr2.jpg"
+        },
+        {
+          "id": "1214359",
+          "name": "Quinton Flynn",
+          "profile_path": "/utjvtCcIfqsxr3QdtVx3wF94mY4.jpg"
+        },
+        {
+          "id": "1214360",
+          "name": "Rob Renzetti",
+          "profile_path": "/iOKGFyvQnei03QiZgf9aLHNoIx1.jpg"
+        }
+      ],
+      "poster_path": "/fH1eFx0FgQ6EoGhitzvfvT1hgGV.jpg",
+      "backdrop_path": "/cCy8zz9QcI3bzzfMtbvixk7hYmq.jpg",
+      "vote_average": 7.464,
+      "overview": "Jenny, aka XJ-9, is a super-powered robot with a super-sensitive teenage heart. Her primary function is protecting the planet from disaster, but – like all teenagers – she has her own ideas about how she would like to live her life. Bored with being a superhero, Jenny wants to do something really exciting – like go to high school!",
+      "number_of_seasons": 3,
+      "number_of_episodes": 76,
+      "meta_checked_at": "2026-12-11T14:01:10.902030545+02:00",
+      "credits_checked_at": "2026-12-11T14:01:10.902028638+02:00",
+      "poster_file": "1396deab8944f969459e.jpg",
+      "poster_source_url": "https://image.tmdb.org/t/p/w500/fH1eFx0FgQ6EoGhitzvfvT1hgGV.jpg",
+      "poster_checked_at": "2026-12-11T14:01:10.97783856+02:00"
     },
     "1920": {
       "id": "1920",
@@ -30393,6 +30866,119 @@
       "poster_file": "501a52d61d1cf5a872df.jpg",
       "poster_source_url": "https://image.tmdb.org/t/p/w500/3F93j1Yuu9wtPO06BlPSVbLdxaP.jpg",
       "poster_checked_at": "2026-12-10T13:21:06.575567224+02:00"
+    },
+    "32910": {
+      "id": "32910",
+      "name": "Transformers: Prime",
+      "original_name": "Transformers: Prime",
+      "first_air_date": "2010-11-26",
+      "episode_runtime": 21,
+      "genres": [
+        "Action \u0026 Adventure",
+        "Animation",
+        "Kids"
+      ],
+      "people": [
+        {
+          "id": "19540",
+          "name": "Peter Cullen",
+          "profile_path": "/9Snf4fBUkk5MrAjqtNtgZRJYJbj.jpg"
+        },
+        {
+          "id": "27993",
+          "name": "Jeffrey Combs",
+          "profile_path": "/dfWcxKNsyGuN18GjWkbOmMhO4c9.jpg"
+        },
+        {
+          "id": "15831",
+          "name": "Frank Welker",
+          "profile_path": "/aC37aQtsfZZDZN5y3paDTLJJHCi.jpg"
+        },
+        {
+          "id": "139065",
+          "name": "Tania Gunadi",
+          "profile_path": "/fEaHf8xUc9lzFuUuTWhCYzWBPoA.jpg"
+        },
+        {
+          "id": "20903",
+          "name": "Josh Keaton",
+          "profile_path": "/9ss2EXbN0VarF1tM2Qotwxy6fJs.jpg"
+        },
+        {
+          "id": "24362",
+          "name": "Kevin Michael Richardson",
+          "profile_path": "/xXt9Nh7RAT5bOen66TaXreNYmCl.jpg"
+        },
+        {
+          "id": "8874",
+          "name": "Ernie Hudson",
+          "profile_path": "/kgAdQA2ItCDVvKXufeDHc6Omiso.jpg"
+        },
+        {
+          "id": "1232365",
+          "name": "Andy Pessoa",
+          "profile_path": "/ghcl51fzSTsVa3TfM6kD4cj4abl.jpg"
+        },
+        {
+          "id": "66655",
+          "name": "Sumalee Montano",
+          "profile_path": "/cqkKL8hTGglY1n0DRrDmsfvwpDx.jpg"
+        },
+        {
+          "id": "19508",
+          "name": "Nolan North",
+          "profile_path": "/gb499KZIoBTZnKCGKE4zwzlcfSe.jpg"
+        },
+        {
+          "id": "571562",
+          "name": "Steve Blum",
+          "profile_path": "/qgI8Lvzjpo4d7eMEdnahtDkPmiv.jpg"
+        },
+        {
+          "id": "11086",
+          "name": "Michael Ironside",
+          "profile_path": "/mzHmxtKcMJjDqWxKd67mKQJFW1B.jpg"
+        },
+        {
+          "id": "164614",
+          "name": "David Sobolov",
+          "profile_path": "/eOBHvvlfQQ4b4120YJ2c2C7anKR.jpg"
+        },
+        {
+          "id": "31162",
+          "name": "Daran Norris",
+          "profile_path": "/oLaegqPwuEdNNJVqrvcgI6guYsi.jpg"
+        },
+        {
+          "id": "15346",
+          "name": "Roberto Orci",
+          "profile_path": "/mkc51BZ6dYg843frBA9flomxFda.jpg"
+        },
+        {
+          "id": "15345",
+          "name": "Alex Kurtzman",
+          "profile_path": "/uDZxuaV19OYMhN7vuuVg1bSlqUM.jpg"
+        },
+        {
+          "id": "74864",
+          "name": "Duane Capizzi"
+        },
+        {
+          "id": "283804",
+          "name": "Jeff Kline"
+        }
+      ],
+      "poster_path": "/ilOKsGRHYc78R2tSMusAd3xGJWq.jpg",
+      "backdrop_path": "/owhEUs8ZVyuXpxsD2BIcriBotUo.jpg",
+      "vote_average": 8.101,
+      "overview": "Roll out with Optimus Prime, Bumblebee, Arcee, Ratchet, Bulkhead, and the rest of the heroic Autobots as they battle the evil Decepticons. Now that big bad Megatron has returned with a mysterious and dangerous element, Team Prime must prepare for an epic battle.",
+      "number_of_seasons": 3,
+      "number_of_episodes": 65,
+      "meta_checked_at": "2026-12-11T14:01:11.20103705+02:00",
+      "credits_checked_at": "2026-12-11T14:01:11.201035562+02:00",
+      "poster_file": "0b361bf5c3181201b1fd.jpg",
+      "poster_source_url": "https://image.tmdb.org/t/p/w500/ilOKsGRHYc78R2tSMusAd3xGJWq.jpg",
+      "poster_checked_at": "2026-12-11T14:01:11.291069247+02:00"
     },
     "37680": {
       "id": "37680",
@@ -31615,6 +32201,133 @@
       "poster_source_url": "https://image.tmdb.org/t/p/w500/kv1nRqgebSsREnd7vdC2pSGjpLo.jpg",
       "poster_checked_at": "2026-12-10T13:21:10.864076122+02:00"
     },
+    "65494": {
+      "id": "65494",
+      "name": "The Crown",
+      "original_name": "The Crown",
+      "first_air_date": "2016-11-04",
+      "genres": [
+        "Drama"
+      ],
+      "people": [
+        {
+          "id": "11356",
+          "name": "Imelda Staunton",
+          "profile_path": "/tABRYOHUQeaUCAqrelJV5ZHjl1W.jpg"
+        },
+        {
+          "id": "378",
+          "name": "Jonathan Pryce",
+          "profile_path": "/3nQ01F9WPNPzzLblY7XyaihT9JT.jpg"
+        },
+        {
+          "id": "72305",
+          "name": "Lesley Manville",
+          "profile_path": "/tioPlSoypjdME3oMu3g7XmgIIKS.jpg"
+        },
+        {
+          "id": "17287",
+          "name": "Dominic West",
+          "profile_path": "/6y2M3EWslBPwPlugEFg8XDHfSJ0.jpg"
+        },
+        {
+          "id": "79127",
+          "name": "Claudia Harrison",
+          "profile_path": "/5OrmaPj4iw9NmeqdLHOIzGqdscb.jpg"
+        },
+        {
+          "id": "1212145",
+          "name": "Marcia Warren",
+          "profile_path": "/nhpbQcoogi3uAdgmOW9A0FqdIxz.jpg"
+        },
+        {
+          "id": "15730",
+          "name": "Peter Morgan",
+          "profile_path": "/vk80yEw6cxiKQugrN9J90qE1x6r.jpg"
+        }
+      ],
+      "poster_path": "/1M876KPjulVwppEpldhdc8V4o68.jpg",
+      "backdrop_path": "/8VXhcrl5z2I1zEU9X3pkkNrZlD.jpg",
+      "vote_average": 8.18,
+      "overview": "The gripping, decades-spanning inside story of Her Majesty Queen Elizabeth II and the Prime Ministers who shaped Britain's post-war destiny. The Crown tells the inside story of two of the most famous addresses in the world – Buckingham Palace and 10 Downing Street – and the intrigues, love lives and machinations behind the great events that shaped the second half of the 20th century. Two houses, two courts, one Crown.",
+      "number_of_seasons": 6,
+      "number_of_episodes": 60,
+      "meta_checked_at": "2026-12-11T14:01:11.404245899+02:00",
+      "credits_checked_at": "2026-12-11T14:01:11.404244631+02:00",
+      "poster_file": "fdae4cceb1acfcc1992a.jpg",
+      "poster_source_url": "https://image.tmdb.org/t/p/w500/1M876KPjulVwppEpldhdc8V4o68.jpg",
+      "poster_checked_at": "2026-12-11T14:01:11.466716165+02:00"
+    },
+    "66558": {
+      "id": "66558",
+      "name": "Voltron: Legendary Defender",
+      "original_name": "Voltron: Legendary Defender",
+      "first_air_date": "2016-06-10",
+      "genres": [
+        "Animation",
+        "Action \u0026 Adventure",
+        "Sci-Fi \u0026 Fantasy",
+        "Family"
+      ],
+      "people": [
+        {
+          "id": "204131",
+          "name": "Jeremy Shada",
+          "profile_path": "/r4Gasfu032PQ4jOQsTrHTaQoHb8.jpg"
+        },
+        {
+          "id": "51383",
+          "name": "Tyler Labine",
+          "profile_path": "/uTg5k0mflhBju9Q1tOYmYDzdBu6.jpg"
+        },
+        {
+          "id": "1252871",
+          "name": "Bex Taylor-Klaus",
+          "profile_path": "/gX0uZhSO31wUPM2rRAg09XK0Zjv.jpg"
+        },
+        {
+          "id": "215055",
+          "name": "Steven Yeun",
+          "profile_path": "/fOMFO2Xx4duzpNgS9Q5ytO44yGb.jpg"
+        },
+        {
+          "id": "82666",
+          "name": "Rhys Darby",
+          "profile_path": "/65Zy72IsUjopCkRt0s55Tk68GIm.jpg"
+        },
+        {
+          "id": "20903",
+          "name": "Josh Keaton",
+          "profile_path": "/9ss2EXbN0VarF1tM2Qotwxy6fJs.jpg"
+        },
+        {
+          "id": "54427",
+          "name": "Kimberly Brooks",
+          "profile_path": "/iPlCk1VQ8fnAtsMow6HlCZoQc0w.jpg"
+        },
+        {
+          "id": "1424815",
+          "name": "Neil Kaplan",
+          "profile_path": "/2FCSG9wQlC5NSaBMqXQjxSG1Z1V.jpg"
+        },
+        {
+          "id": "34985",
+          "name": "Cree Summer",
+          "profile_path": "/7DRq0zPUUWu55pUbnc2roVnzOJ9.jpg"
+        }
+      ],
+      "poster_path": "/yWAGNuPuUWJT9gIQmGdZiTGJWzh.jpg",
+      "backdrop_path": "/A7zBjRDFh1TXG3Buhi55mmS1qSr.jpg",
+      "vote_average": 7.326,
+      "overview": "Five unlikely teenage heroes and their flying robot lions unite to form the megapowerful Voltron and defend the universe from evil.",
+      "number_of_seasons": 8,
+      "number_of_episodes": 76,
+      "meta_checked_at": "2026-12-11T14:01:11.683941923+02:00",
+      "credits_checked_at": "2026-12-11T14:01:11.683940307+02:00",
+      "poster_file": "a9f1cab9f4376a9638bc.jpg",
+      "poster_source_url": "https://image.tmdb.org/t/p/w500/yWAGNuPuUWJT9gIQmGdZiTGJWzh.jpg",
+      "poster_checked_at": "2026-12-11T14:01:11.776047862+02:00"
+    },
     "66732": {
       "id": "66732",
       "name": "Stranger Things",
@@ -31850,6 +32563,85 @@
       "poster_file": "9273ddf5eb78dd227313.jpg",
       "poster_source_url": "https://image.tmdb.org/t/p/w500/nel144y4dIOdFFid6twN5mAX9Yd.jpg",
       "poster_checked_at": "2026-12-10T13:21:11.014041744+02:00"
+    },
+    "668": {
+      "id": "668",
+      "name": "X-Men: Evolution",
+      "original_name": "X-Men: Evolution",
+      "first_air_date": "2000-11-04",
+      "genres": [
+        "Kids",
+        "Animation",
+        "Sci-Fi \u0026 Fantasy",
+        "Action \u0026 Adventure",
+        "Drama"
+      ],
+      "people": [
+        {
+          "id": "89025",
+          "name": "Kirby Morrow",
+          "profile_path": "/nnxjEsC4LxwIfMZ3EXGgpcDfI8v.jpg"
+        },
+        {
+          "id": "74361",
+          "name": "Venus Terzo",
+          "profile_path": "/pzDAljgejPs0lieYRE8dGPt3Xdl.jpg"
+        },
+        {
+          "id": "84490",
+          "name": "David Kaye",
+          "profile_path": "/izxtFSio5twcVA1oJWPvobxpcZj.jpg"
+        },
+        {
+          "id": "92080",
+          "name": "Brad Swaile",
+          "profile_path": "/w94IguNRiehB5GpytaYsoPVXCvv.jpg"
+        },
+        {
+          "id": "1218863",
+          "name": "Maggie O'Hara",
+          "profile_path": "/xppZvs5dHHYtTJpF0tzP27Z8IhG.jpg"
+        },
+        {
+          "id": "52510",
+          "name": "Meghan Black",
+          "profile_path": "/6rsRrlhhpD5kpFnApbdnlQx5iRL.jpg"
+        },
+        {
+          "id": "169511",
+          "name": "Kirsten Alter",
+          "profile_path": "/5nZEXyES2xvnr64Ciz0ulbeeq3G.jpg"
+        },
+        {
+          "id": "74363",
+          "name": "Scott McNeil",
+          "profile_path": "/rjiHH4krrSdipdSUdSUjvODKJM2.jpg"
+        },
+        {
+          "id": "1220919",
+          "name": "Robert N. Skir"
+        },
+        {
+          "id": "175473",
+          "name": "Marty Isenberg"
+        },
+        {
+          "id": "1213955",
+          "name": "David Wise",
+          "profile_path": "/eRJE41pLdtUOtGiqS0C2AewtEvY.jpg"
+        }
+      ],
+      "poster_path": "/At5aZIKkN8zHTAXOnQR9D3b7usW.jpg",
+      "backdrop_path": "/ypjekzMRMvdrx4PRA7v1DNyCmTR.jpg",
+      "vote_average": 7.954,
+      "overview": "Teenagers Cyclops, Jean Grey, Rogue, Nightcrawler, Shadowcat, and Spike fight for a world that fears and hates them.",
+      "number_of_seasons": 4,
+      "number_of_episodes": 52,
+      "meta_checked_at": "2026-12-11T14:01:11.899944837+02:00",
+      "credits_checked_at": "2026-12-11T14:01:11.899941759+02:00",
+      "poster_file": "38979ab5378b3971f038.jpg",
+      "poster_source_url": "https://image.tmdb.org/t/p/w500/At5aZIKkN8zHTAXOnQR9D3b7usW.jpg",
+      "poster_checked_at": "2026-12-11T14:01:11.99526654+02:00"
     },
     "76121": {
       "id": "76121",
@@ -32555,6 +33347,65 @@
       "poster_file": "2cc7e13149c1aead8720.jpg",
       "poster_source_url": "https://image.tmdb.org/t/p/w500/pPHpeI2X1qEd1CS1SeyrdhZ4qnT.jpg",
       "poster_checked_at": "2026-12-10T13:21:12.18118758+02:00"
+    },
+    "95480": {
+      "id": "95480",
+      "name": "Slow Horses",
+      "original_name": "Slow Horses",
+      "first_air_date": "2022-04-01",
+      "genres": [
+        "Crime",
+        "Drama",
+        "Mystery"
+      ],
+      "people": [
+        {
+          "id": "64",
+          "name": "Gary Oldman",
+          "profile_path": "/yhaSM5habNNI1Tf4ALRwRk3VvSZ.jpg"
+        },
+        {
+          "id": "1334638",
+          "name": "Jack Lowden",
+          "profile_path": "/mQeiB35UBxjcO1D0pc8ZHKJW5dP.jpg"
+        },
+        {
+          "id": "5470",
+          "name": "Kristin Scott Thomas",
+          "profile_path": "/axksw0vAjBPSW02ZqpcC0V8rPD7.jpg"
+        },
+        {
+          "id": "1331",
+          "name": "Hugo Weaving",
+          "profile_path": "/lSC8Et0PYi5zeQb3IpPkFje7hgR.jpg"
+        },
+        {
+          "id": "13363",
+          "name": "Saskia Reeves",
+          "profile_path": "/1NM6rp95ec83tPa2Tnq66RV6Frc.jpg"
+        },
+        {
+          "id": "1239342",
+          "name": "Christopher Chung",
+          "profile_path": "/wV4r6tVjP9Prk2acj7bYTmdtaMF.jpg"
+        },
+        {
+          "id": "1224269",
+          "name": "Aimee-Ffion Edwards",
+          "profile_path": "/mpsq3UnNiFgmd3MY2Q6a3ZBMGQ8.jpg"
+        }
+      ],
+      "poster_path": "/AdYr4DjOgXvDUMwu6vEhZy1Rnxk.jpg",
+      "backdrop_path": "/gPQppUnLx9vqPDLz3WwZ2HJsNbt.jpg",
+      "vote_average": 8.091,
+      "overview": "Follow a dysfunctional team of MI5 agents—and their obnoxious boss, the notorious Jackson Lamb—as they navigate the espionage world's smoke and mirrors to defend England from sinister forces.",
+      "number_of_seasons": 6,
+      "number_of_episodes": 36,
+      "meta_checked_at": "2026-12-11T14:01:12.117042711+02:00",
+      "credits_checked_at": "2026-12-11T14:01:12.117039892+02:00",
+      "poster_file": "7bfead6643309363e0e8.jpg",
+      "poster_source_url": "https://image.tmdb.org/t/p/w500/AdYr4DjOgXvDUMwu6vEhZy1Rnxk.jpg",
+      "poster_checked_at": "2026-12-11T14:01:12.195815939+02:00"
     },
     "95557": {
       "id": "95557",
