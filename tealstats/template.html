@@ -326,13 +326,20 @@ tbody tr:hover td { background: color-mix(in srgb, var(--surface-2) 72%, transpa
 td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 td.wrap { min-width: 11rem; white-space: normal; }
 
-.heat-card { overflow: hidden; }
+.heat-card { --heat-cell: 13px; --heat-gap: 3px; overflow: hidden; }
 .heat-scroll { overflow-x: auto; padding: .25rem 0 .5rem; }
-.heat-layout { display: grid; grid-template-columns: auto 1fr; gap: .45rem; align-items: start; width: max-content; }
-.heat-weekdays { display: grid; grid-template-rows: repeat(7, 13px); gap: 3px; color: var(--muted); font-size: .59rem; }
-.heat-weekdays span { display: flex; align-items: center; height: 13px; }
-.heatmap { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, 13px); grid-auto-columns: 13px; gap: 3px; }
-.heat { width: 13px; height: 13px; border-radius: 3px; background: var(--surface-2); }
+.year-activity { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1rem; align-items: start; }
+.heat-layout { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .45rem; align-items: start; min-width: 0; }
+.heat-weekdays { display: grid; grid-template-rows: repeat(7, var(--heat-cell)); gap: var(--heat-gap); color: var(--muted); font-size: .59rem; }
+.heat-weekdays span { display: flex; align-items: center; height: var(--heat-cell); }
+.heat-maps { min-width: 0; }
+.heatmap { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, var(--heat-cell)); grid-auto-columns: var(--heat-cell); gap: var(--heat-gap); width: max-content; }
+@media (min-width: 760px) {
+  .heatmap { grid-auto-columns: minmax(0, 1fr); width: 100%; }
+}
+.heatmap[hidden] { display: none; }
+.heat { width: var(--heat-cell); height: var(--heat-cell); border-radius: 3px; background: var(--surface-2); }
+.heatmap .heat { width: 100%; }
 .heat.empty { background: transparent; }
 .heat-0 { background: var(--surface-2); }
 .heat-1 { background: color-mix(in srgb, var(--accent) 28%, var(--surface-2)); }
@@ -340,9 +347,19 @@ td.wrap { min-width: 11rem; white-space: normal; }
 .heat-3 { background: color-mix(in srgb, var(--accent) 72%, var(--surface-2)); }
 .heat-4 { background: var(--accent); }
 .heat:not(.empty):hover { outline: 2px solid var(--text); outline-offset: 1px; }
+.year-list { display: flex; flex-direction: column; gap: 1px; border-left: 1px solid var(--border); padding-left: .65rem; }
+.year-btn {
+  display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; width: 100%;
+  padding: .18rem 0; border: 0; background: none; cursor: pointer;
+  color: var(--muted); font: inherit; font-size: .72rem; text-align: left;
+}
+.year-btn small { color: var(--faint); font-size: .62rem; font-variant-numeric: tabular-nums; }
+.year-btn:hover { color: var(--text); }
+.year-btn.is-active { color: var(--accent); }
+.year-btn.is-active small { color: var(--accent); opacity: .8; }
 .legend { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; margin-top: .85rem; color: var(--muted); font-size: .69rem; }
 .legend .heat { width: 11px; height: 11px; }
-.legend .spacer { width: .4rem; }
+.legend .spacer { flex: 1; }
 
 .vchart { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); align-items: end; gap: .28rem; height: 155px; padding-top: .4rem; border-bottom: 1px solid var(--border); }
 .vbar { display: flex; flex-direction: column; align-items: center; gap: .3rem; height: 100%; min-width: 0; }
@@ -443,6 +460,9 @@ footer a:hover { text-decoration: underline; }
   .rank-head { align-items: start; flex-direction: column; gap: .15rem; }
   .rank-value { white-space: normal; }
   .vchart { height: 140px; }
+  .year-activity { grid-template-columns: minmax(0, 1fr); gap: .75rem; }
+  .year-list { flex-direction: row; flex-wrap: wrap; gap: .35rem .75rem; border-left: 0; border-top: 1px solid var(--border); padding: .55rem 0 0; }
+  .year-btn { width: auto; gap: .4rem; }
   .live-card { grid-template-columns: auto minmax(0, 1fr); }
   .live-link { grid-column: 2; }
   .record { width: min(100%, 230px); }
@@ -767,13 +787,28 @@ footer a:hover { text-decoration: underline; }
     <div class="card heat-card">
       <div class="card-head"><h3>Daily activity</h3><span>{{date .Overview.FirstPlay}} – {{date .Overview.LastPlay}} · {{.TZLabel}}</span></div>
       <div class="heat-scroll">
-        <div class="heat-layout">
-          <div class="heat-weekdays" aria-hidden="true"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
-          <div class="heatmap" style="--weeks: {{.HeatWeeks}};">
-            {{range .HeatCells}}
-              {{if .Empty}}<div class="heat empty" aria-hidden="true"></div>{{else}}<div class="heat heat-{{.Level}}" role="img" title="{{.Title}}" aria-label="{{.Title}}"></div>{{end}}
-            {{end}}
+        <div class="year-activity">
+          <div class="heat-layout">
+            <div class="heat-weekdays" aria-hidden="true"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+            <div class="heat-maps">
+              {{range .HeatYears}}
+              <div class="heatmap year-map" data-year="{{.Year}}"{{if not .Default}} hidden{{end}}>
+                {{range .Cells}}
+                  {{if .Empty}}<div class="heat empty" aria-hidden="true"></div>{{else}}<div class="heat heat-{{.Level}}" role="img" title="{{.Title}}" aria-label="{{.Title}}"></div>{{end}}
+                {{end}}
+              </div>
+              {{end}}
+            </div>
           </div>
+          {{if .HeatYears}}
+          <nav class="year-list" aria-label="Activity year">
+            {{range .HeatYears}}
+            <button type="button" class="year-btn{{if .Default}} is-active{{end}}" data-year="{{.Year}}" aria-pressed="{{if .Default}}true{{else}}false{{end}}" title="{{num .Active}} active days">
+              <span>{{.Year}}</span><small>{{num .Plays}}</small>
+            </button>
+            {{end}}
+          </nav>
+          {{end}}
         </div>
       </div>
       <div class="legend" aria-hidden="true">
@@ -1179,6 +1214,30 @@ footer a:hover { text-decoration: underline; }
   }, POLL_MS);
 
   start();
+})();
+</script>
+{{end}}
+{{if .HeatYears}}
+<script>
+(() => {
+  const buttons = Array.from(document.querySelectorAll('.year-btn'));
+  const maps = Array.from(document.querySelectorAll('.year-map'));
+  if (!buttons.length || !maps.length) return;
+
+  const select = (year) => {
+    buttons.forEach((button) => {
+      const active = button.dataset.year === year;
+      button.classList.toggle('is-active', active);
+      button.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+    maps.forEach((map) => {
+      map.hidden = map.dataset.year !== year;
+    });
+  };
+
+  buttons.forEach((button) => {
+    button.addEventListener('click', () => select(button.dataset.year));
+  });
 })();
 </script>
 {{end}}

@@ -245,7 +245,7 @@ The page includes:
 - top artists, albums, and tracks by plays, with listening time and share;
 - complete ranked tables for every artist, album, and track;
 - tracks played more than once on the same day, ranked by extra repeat plays;
-- a daily activity calendar heatmap;
+- a per-year daily activity calendar heatmap with a year switcher;
 - weekday and 24-hour distributions;
 - monthly plays and listening time;
 - track-duration buckets;

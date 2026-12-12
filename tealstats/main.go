@@ -1058,6 +1058,15 @@ type HeatCell struct {
 	Title string
 }
 
+type HeatYear struct {
+	Year    int
+	Cells   []HeatCell
+	Weeks   int
+	Plays   int
+	Active  int
+	Default bool
+}
+
 type MonthStat struct {
 	Label   string
 	Plays   int
@@ -1156,8 +1165,7 @@ type PageData struct {
 	RepeatPlays int
 
 	Days      []DayStat
-	HeatCells []HeatCell
-	HeatWeeks int
+	HeatYears []HeatYear
 	Weekdays  []Bucket
 	Hours     []Bucket
 	Months    []MonthStat
@@ -1515,22 +1523,83 @@ func buildPage(plays []Play, m meta, topN, recentN int, fullLog bool, loc *time.
 			days[i].Date.Format("Mon, Jan 2, 2006"), comma(days[i].Plays), fmtDuration(days[i].Time))
 	}
 
-	var heatCells []HeatCell
-	for i := 0; i < (int(startDate.Weekday())+6)%7; i++ {
-		heatCells = append(heatCells, HeatCell{Empty: true})
-	}
+	dayLookup := make(map[string]DayStat, len(days))
 	for _, d := range days {
-		heatCells = append(heatCells, HeatCell{
-			Date:  d.Date.Format("2006-01-02"),
-			Day:   d.Date.Day(),
-			Plays: d.Plays,
-			Time:  d.Time,
-			Level: d.Level,
-			Title: d.Title,
+		dayLookup[d.Date.Format("2006-01-02")] = d
+	}
+
+	firstYear := startDate.Year()
+	lastYear := endDate.Year()
+	nowLocal := time.Now().In(loc)
+	todayCivil := time.Date(nowLocal.Year(), nowLocal.Month(), nowLocal.Day(), 0, 0, 0, 0, time.UTC)
+	defaultYear := nowLocal.Year()
+	if defaultYear < firstYear || defaultYear > lastYear {
+		defaultYear = lastYear
+	}
+
+	// One heatmap per year, newest first, like GitHub's contribution years.
+	// Civil dates are iterated in UTC to avoid DST drift.
+	var heatYears []HeatYear
+	for year := lastYear; year >= firstYear; year-- {
+		start := time.Date(year, 1, 1, 0, 0, 0, 0, time.UTC)
+		end := time.Date(year, 12, 31, 0, 0, 0, 0, time.UTC)
+		cells := make([]HeatCell, 0, 371)
+		plays, active := 0, 0
+		for i := 0; i < (int(start.Weekday())+6)%7; i++ {
+			cells = append(cells, HeatCell{Empty: true})
+		}
+		for d := start; !d.After(end); d = d.AddDate(0, 0, 1) {
+			if d.After(todayCivil) {
+				cells = append(cells, HeatCell{Empty: true})
+				continue
+			}
+			key := d.Format("2006-01-02")
+			stat, ok := dayLookup[key]
+			if !ok {
+				cells = append(cells, HeatCell{Title: d.Format("Mon, Jan 2, 2006") + " · no plays"})
+				continue
+			}
+			cells = append(cells, HeatCell{
+				Date:  key,
+				Day:   d.Day(),
+				Plays: stat.Plays,
+				Time:  stat.Time,
+				Level: stat.Level,
+				Title: stat.Title,
+			})
+			plays += stat.Plays
+			if stat.Plays > 0 {
+				active++
+			}
+		}
+		for len(cells)%7 != 0 {
+			cells = append(cells, HeatCell{Empty: true})
+		}
+		if plays == 0 {
+			continue
+		}
+		heatYears = append(heatYears, HeatYear{
+			Year:    year,
+			Cells:   cells,
+			Weeks:   len(cells) / 7,
+			Plays:   plays,
+			Active:  active,
+			Default: year == defaultYear,
 		})
 	}
-	for len(heatCells)%7 != 0 {
-		heatCells = append(heatCells, HeatCell{Empty: true})
+	// The preferred year can be empty (for example, the current year before
+	// the first play), so fall back to the newest year that has data.
+	if len(heatYears) > 0 {
+		hasDefault := false
+		for i := range heatYears {
+			if heatYears[i].Default {
+				hasDefault = true
+				break
+			}
+		}
+		if !hasDefault {
+			heatYears[0].Default = true
+		}
 	}
 
 	overview := Overview{
@@ -1686,8 +1755,7 @@ func buildPage(plays []Play, m meta, topN, recentN int, fullLog bool, loc *time.
 	page.AllRepeats = repeats
 	page.RepeatPlays = repeatPlays
 	page.Days = days
-	page.HeatCells = heatCells
-	page.HeatWeeks = len(heatCells) / 7
+	page.HeatYears = heatYears
 	page.Weekdays = weekdays
 	page.Hours = hours
 	page.Months = months
