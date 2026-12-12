@@ -69,11 +69,6 @@
   .site-nav { margin-left: auto; display: flex; align-items: center; gap: 20px; font-family: var(--mono); font-size: 11px; }
   .site-nav a { color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
   .site-nav a:hover { color: var(--fg); }
-  .live { display: inline-flex; align-items: center; gap: 7px; color: var(--faint); font-family: var(--mono); font-size: 10.5px; white-space: nowrap; }
-  .live .dot { width: 6px; height: 6px; background: var(--faint); }
-  .live .dot[data-state="ok"] { background: var(--green); }
-  .live .dot[data-state="off"] { background: var(--red); }
-
    
   .hero {
     display: grid; grid-template-columns: 1fr auto; gap: 30px; align-items: end;
@@ -409,7 +404,6 @@
       <a class="hide-sm" href="#ratings">ratings</a>
       <a class="hide-sm" href="#library">library</a>
       <a class="hide-sm" href="#log">log</a>
-      <span class="live"><span class="dot" id="live-dot"></span><span id="live-text">checking…</span></span>
     </nav>
   </div>
 </header>
@@ -13269,7 +13263,7 @@
     <div class="cols">
       <div>
         <h4>Generated</h4>
-        <p>Dec 12, 2026 · 13:45</p>
+        <p>Dec 12, 2026 · 14:01</p>
         <p>EET (UTC&#43;02:00)</p>
         <p>opnshelfstats 0.1.0</p>
       </div>
@@ -13281,7 +13275,7 @@
       </div>
       <div>
         <h4>Data</h4>
-        <p>synced Dec 12, 2026 · 13:45</p>
+        <p>synced Dec 12, 2026 · 14:01</p>
         <p><span class="mono">xyz.opnshelf.episode</span> · 1,245</p><p><span class="mono">xyz.opnshelf.follow</span> · 1</p><p><span class="mono">xyz.opnshelf.list</span> · 2</p><p><span class="mono">xyz.opnshelf.list.item</span> · 56</p><p><span class="mono">xyz.opnshelf.movie</span> · 101</p><p><span class="mono">xyz.opnshelf.profile</span> · 1</p><p><span class="mono">xyz.opnshelf.rating</span> · 235</p>
       </div>
     </div>
@@ -13292,67 +13286,6 @@
 </footer>
 
 <script>
-(function () {
-  "use strict";
-  var pds = document.body.dataset.pds;
-  var did = document.body.dataset.did;
-  var dot = document.getElementById("live-dot");
-  var text = document.getElementById("live-text");
-  if (!pds || !did || !dot || !text) return;
-
-  function pad(n) { return ("0" + n).slice(-2); }
-  function ago(iso) {
-    var then = new Date(iso).getTime();
-    if (isNaN(then)) return "recently";
-    var seconds = Math.max(0, Math.round((Date.now() - then) / 1000));
-    if (seconds < 60) return seconds + "s ago";
-    var minutes = Math.round(seconds / 60);
-    if (minutes < 60) return minutes + "m ago";
-    var hours = Math.round(minutes / 60);
-    if (hours < 24) return hours + "h ago";
-    var days = Math.round(hours / 24);
-    if (days < 45) return days + "d ago";
-    return new Date(iso).toLocaleDateString();
-  }
-
-  function latest(collection) {
-    var url = pds + "/xrpc/com.atproto.repo.listRecords?repo=" + encodeURIComponent(did) +
-      "&collection=" + encodeURIComponent(collection) + "&limit=50";
-    return fetch(url, { headers: { Accept: "application/json" } }).then(function (res) {
-      if (!res.ok) throw new Error("HTTP " + res.status);
-      return res.json();
-    }).then(function (json) {
-      return (json.records || []).map(function (r) { return r.value; }).filter(function (v) {
-        return v && v.watchedAt;
-      });
-    });
-  }
-
-  function tick() {
-    Promise.all([latest("xyz.opnshelf.episode"), latest("xyz.opnshelf.movie")]).then(function (groups) {
-      var values = groups[0].concat(groups[1]);
-      if (!values.length) {
-        dot.dataset.state = "ok";
-        text.textContent = "no watches yet";
-        return;
-      }
-      values.sort(function (a, b) { return new Date(b.watchedAt) - new Date(a.watchedAt); });
-      var v = values[0];
-      var label = v.showId
-        ? "S" + pad(v.seasonNumber || 0) + "E" + pad(v.episodeNumber || 0)
-        : "movie";
-      dot.dataset.state = "ok";
-      text.textContent = "latest " + label + " · " + ago(v.watchedAt);
-    }).catch(function () {
-      dot.dataset.state = "off";
-      text.textContent = "live check unavailable";
-    });
-  }
-
-  tick();
-  setInterval(tick, 60000);
-})();
-
 (function () {
   "use strict";
   var buttons = Array.prototype.slice.call(document.querySelectorAll(".year-btn"));
