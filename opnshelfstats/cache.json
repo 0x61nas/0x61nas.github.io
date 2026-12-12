@@ -5,11 +5,11 @@
     "did": "did:plc:3bccblko4lpuzhhpootcbhqm",
     "pds": "https://porcini.us-east.host.bsky.network",
     "tz": "Africa/Cairo",
-    "synced_at": "2026-12-11T14:01:09.027927024+02:00",
+    "synced_at": "2026-12-12T13:45:05.082665104+02:00",
     "skipped": 0,
     "estimated_watched_at": 0,
     "collections": {
-      "xyz.opnshelf.episode": 1238,
+      "xyz.opnshelf.episode": 1245,
       "xyz.opnshelf.follow": 1,
       "xyz.opnshelf.list": 2,
       "xyz.opnshelf.list.item": 56,
@@ -11908,6 +11908,69 @@
       "episode": 6,
       "watched": "2026-12-09T21:39:00Z",
       "created": "2026-12-10T10:41:49.297Z"
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/xyz.opnshelf.episode/3n4g457rdw22e",
+      "show_id": "88803",
+      "source": "tmdb",
+      "season": 1,
+      "episode": 1,
+      "watched": "2026-12-11T19:16:10.801Z",
+      "created": "2026-12-11T19:16:10.801Z"
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/xyz.opnshelf.episode/3n4g46blmq22e",
+      "show_id": "88803",
+      "source": "tmdb",
+      "season": 1,
+      "episode": 2,
+      "watched": "2026-12-11T19:16:46.264Z",
+      "created": "2026-12-11T19:16:46.264Z"
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/xyz.opnshelf.episode/3n4g46df2mk2e",
+      "show_id": "88803",
+      "source": "tmdb",
+      "season": 1,
+      "episode": 3,
+      "watched": "2026-12-11T19:16:48.146Z",
+      "created": "2026-12-11T19:16:48.146Z"
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/xyz.opnshelf.episode/3n4gakk67ek2c",
+      "show_id": "220102",
+      "source": "tmdb",
+      "season": 1,
+      "episode": 1,
+      "watched": "2026-12-11T20:35:12.882Z",
+      "created": "2026-12-11T20:35:12.882Z"
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/xyz.opnshelf.episode/3n4gcn6dp4k2c",
+      "show_id": "220102",
+      "source": "tmdb",
+      "season": 1,
+      "episode": 2,
+      "watched": "2026-12-11T21:12:28.626Z",
+      "created": "2026-12-11T21:12:28.626Z"
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/xyz.opnshelf.episode/3n4gezca2rk2c",
+      "show_id": "220102",
+      "source": "tmdb",
+      "season": 1,
+      "episode": 3,
+      "watched": "2026-12-11T21:55:02.839Z",
+      "created": "2026-12-11T21:55:02.839Z"
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/xyz.opnshelf.episode/3n4ghik7el22c",
+      "show_id": "220102",
+      "source": "tmdb",
+      "season": 1,
+      "episode": 4,
+      "watched": "2026-12-11T22:39:22.004Z",
+      "created": "2026-12-11T22:39:22.004Z"
     }
   ],
   "ratings": [
@@ -30212,6 +30275,70 @@
       "poster_source_url": "https://image.tmdb.org/t/p/w500/28xQt18ryWRcx9tBkK0MBsNNRw5.jpg",
       "poster_checked_at": "2026-12-10T13:21:04.843749404+02:00"
     },
+    "220102": {
+      "id": "220102",
+      "name": "Spider-Noir",
+      "original_name": "Spider-Noir",
+      "first_air_date": "2026-05-25",
+      "genres": [
+        "Drama",
+        "Mystery",
+        "Crime"
+      ],
+      "people": [
+        {
+          "id": "2963",
+          "name": "Nicolas Cage",
+          "profile_path": "/y1RtezurZYveYkVNRht7CwEgSYY.jpg"
+        },
+        {
+          "id": "1181327",
+          "name": "Lamorne Morris",
+          "profile_path": "/9qPDnMsF7JbYSSn1K9yryFBmmXl.jpg"
+        },
+        {
+          "id": "1321015",
+          "name": "Li Jun Li",
+          "profile_path": "/9glGNxymt1vHxyMPesTreJTpD7n.jpg"
+        },
+        {
+          "id": "3966106",
+          "name": "Karen Rodriguez",
+          "profile_path": "/3CxunqumXE9ZYofJ0rhF7nSSMqX.jpg"
+        },
+        {
+          "id": "1432064",
+          "name": "Abraham Popoola",
+          "profile_path": "/r5mojn6TjWgHefdMCJNiohvY82f.jpg"
+        },
+        {
+          "id": "54738",
+          "name": "Jack Huston",
+          "profile_path": "/qWGoZaUbeuaOLbDvyP5txYr9Hct.jpg"
+        },
+        {
+          "id": "2039",
+          "name": "Brendan Gleeson",
+          "profile_path": "/ctPPJu5ZYDZr1IPmzoNpezczrm0.jpg"
+        },
+        {
+          "id": "1090787",
+          "name": "Oren Uziel",
+          "profile_path": "/3BILGAN8QXLaVYeAx9JGc2l0qgO.jpg"
+        }
+      ],
+      "poster_path": "/oD8WSVqz84ZRfelkr7JPeJwR9Iv.jpg",
+      "backdrop_path": "/6t2FvBr9DS8MOq0m5FAwPBCdAW5.jpg",
+      "vote_average": 8.261,
+      "overview": "Ben Reilly, an aging and down on his luck private investigator in 1930s New York, is forced to grapple with his past life as the city's one and only superhero.",
+      "number_of_seasons": 1,
+      "number_of_episodes": 8,
+      "meta_checked_at": "2026-12-12T13:40:06.651940239+02:00",
+      "credits_checked_at": "2026-12-12T13:40:06.651938481+02:00",
+      "poster_file": "b40fc996e8c3ef8491fc.jpg",
+      "poster_source_url": "https://image.tmdb.org/t/p/w500/oD8WSVqz84ZRfelkr7JPeJwR9Iv.jpg",
+      "poster_checked_at": "2026-12-12T13:40:07.097240574+02:00"
+    },
     "2316": {
       "id": "2316",
       "name": "The Office",
@@ -33268,6 +33395,42 @@
       "poster_file": "72262d76d664c47dd9e2.jpg",
       "poster_source_url": "https://image.tmdb.org/t/p/w500/mrahUSmFjae8UHtlOcZ58ytmAGu.jpg",
       "poster_checked_at": "2026-12-10T13:21:12.1057209+02:00"
+    },
+    "88803": {
+      "id": "88803",
+      "name": "Vinland Saga",
+      "original_name": "ヴィンランド・サガ",
+      "first_air_date": "2019-07-08",
+      "episode_runtime": 25,
+      "genres": [
+        "Animation",
+        "War \u0026 Politics",
+        "Action \u0026 Adventure",
+        "Drama"
+      ],
+      "people": [
+        {
+          "id": "1247956",
+          "name": "Yuto Uemura",
+          "profile_path": "/boQMSI9WA5x2LYDEsiq0udeKMNe.jpg"
+        },
+        {
+          "id": "1563016",
+          "name": "Shunsuke Takeuchi",
+          "profile_path": "/p1bD76bPptJ41mKRtv0mIr8ZcvO.jpg"
+        }
+      ],
+      "poster_path": "/vUHlpA5c1NXkds59reY3HMb4Abs.jpg",
+      "backdrop_path": "/sPN7Ylc7swmyukJeQBNcRAl9usS.jpg",
+      "vote_average": 8.5,
+      "overview": "For a thousand years, the Vikings have made quite a name and reputation for themselves as the strongest families with a thirst for violence. Thorfinn, the son of one of the Vikings' greatest warriors, spends his boyhood in a battlefield enhancing his skills in his adventure to redeem his most-desired revenge after his father was murdered.",
+      "number_of_seasons": 2,
+      "number_of_episodes": 48,
+      "meta_checked_at": "2026-12-12T13:40:07.218388285+02:00",
+      "credits_checked_at": "2026-12-12T13:40:07.218386238+02:00",
+      "poster_file": "c2329a5a0978f64d7706.jpg",
+      "poster_source_url": "https://image.tmdb.org/t/p/w500/vUHlpA5c1NXkds59reY3HMb4Abs.jpg",
+      "poster_checked_at": "2026-12-12T13:40:07.327142225+02:00"
     },
     "95396": {
       "id": "95396",
@@ -36658,6 +36821,110 @@
       "still_path": "/3S3PrYNM2yjcDVmpGwLwJuBnxFx.jpg",
       "vote_average": 7.7,
       "meta_checked_at": "2026-12-10T13:21:18.993226387+02:00"
+    },
+    "220102/1/1": {
+      "key": "220102/1/1",
+      "show_id": "220102",
+      "season": 1,
+      "episode": 1,
+      "name": "Step into My Office",
+      "overview": "It won't end the way you want it to.",
+      "air_date": "2026-05-25",
+      "runtime": 45,
+      "still_path": "/avaOuuMGhci0mIR1rQDaS0PEmtZ.jpg",
+      "vote_average": 7.8,
+      "meta_checked_at": "2026-12-12T13:40:07.456276258+02:00"
+    },
+    "220102/1/2": {
+      "key": "220102/1/2",
+      "show_id": "220102",
+      "season": 1,
+      "episode": 2,
+      "name": "Tread Lightly",
+      "overview": "You're an investigator. Investigate.",
+      "air_date": "2026-05-25",
+      "runtime": 41,
+      "still_path": "/jm6IM5Suxd3zKnSyLd7ef1XhF7V.jpg",
+      "vote_average": 7.3,
+      "meta_checked_at": "2026-12-12T13:40:07.456276258+02:00"
+    },
+    "220102/1/3": {
+      "key": "220102/1/3",
+      "show_id": "220102",
+      "season": 1,
+      "episode": 3,
+      "name": "Double Cross",
+      "overview": "The quicker you prove it, the quicker they die.",
+      "air_date": "2026-05-25",
+      "runtime": 44,
+      "still_path": "/pi81YdQAAXOgD4LypoDO76kKwcY.jpg",
+      "vote_average": 7.2,
+      "meta_checked_at": "2026-12-12T13:40:07.456276258+02:00"
+    },
+    "220102/1/4": {
+      "key": "220102/1/4",
+      "show_id": "220102",
+      "season": 1,
+      "episode": 4,
+      "name": "A Mistake I'll Never Make Again",
+      "overview": "I don't know, I think he's still got it.",
+      "air_date": "2026-05-25",
+      "runtime": 47,
+      "still_path": "/mKiPRJrGUdtgOwo6AUV81rr1aNP.jpg",
+      "vote_average": 7.5,
+      "meta_checked_at": "2026-12-12T13:40:07.456276258+02:00"
+    },
+    "220102/1/5": {
+      "key": "220102/1/5",
+      "show_id": "220102",
+      "season": 1,
+      "episode": 5,
+      "name": "Betrayal",
+      "overview": "Careful is for stock tips and hot sauce.",
+      "air_date": "2026-05-25",
+      "runtime": 48,
+      "still_path": "/laPPd7YkmXSGey4VyuQFS6ELTT3.jpg",
+      "vote_average": 7.1,
+      "meta_checked_at": "2026-12-12T13:40:07.456276258+02:00"
+    },
+    "220102/1/6": {
+      "key": "220102/1/6",
+      "show_id": "220102",
+      "season": 1,
+      "episode": 6,
+      "name": "Nightmare on a Gurney",
+      "overview": "If you haven't found the answer, it's because there isn't one.",
+      "air_date": "2026-05-25",
+      "runtime": 41,
+      "still_path": "/yVAh5HmppUTdMqnoxpZVLuFzGWc.jpg",
+      "vote_average": 7.4,
+      "meta_checked_at": "2026-12-12T13:40:07.456276258+02:00"
+    },
+    "220102/1/7": {
+      "key": "220102/1/7",
+      "show_id": "220102",
+      "season": 1,
+      "episode": 7,
+      "name": "Nobody's Hero",
+      "overview": "I can't protect you when I'm dead.",
+      "air_date": "2026-05-25",
+      "runtime": 41,
+      "still_path": "/ar6dHtsfCb1e0bBXd70Gtu63Ek5.jpg",
+      "vote_average": 7.2,
+      "meta_checked_at": "2026-12-12T13:40:07.456276258+02:00"
+    },
+    "220102/1/8": {
+      "key": "220102/1/8",
+      "show_id": "220102",
+      "season": 1,
+      "episode": 8,
+      "name": "The Man in the Mask",
+      "overview": "Gee whiz, what's a down-on-his-luck private investigator to do?",
+      "air_date": "2026-05-25",
+      "runtime": 46,
+      "still_path": "/aMsalh2p6NuBOQx6KhuZQOxsTFo.jpg",
+      "vote_average": 7.4,
+      "meta_checked_at": "2026-12-12T13:40:07.456276258+02:00"
     },
     "2316/1/1": {
       "key": "2316/1/1",
@@ -48386,6 +48653,318 @@
       "vote_average": 6.7,
       "meta_checked_at": "2026-12-10T13:21:31.096667467+02:00"
     },
+    "88803/1/1": {
+      "key": "88803/1/1",
+      "show_id": "88803",
+      "season": 1,
+      "episode": 1,
+      "name": "Somewhere Not Here",
+      "overview": "Thorfinn, a boy living in Iceland, longs for adventure and is eager to know more about the world. He dreams of a land of paradise called Vinland that he hears about from the adventurer Leif, while he leads his peaceful life with this father Thors, a former warrior. One day, Thors saves a runaway slave and sets a series of events in motion. This is the story of a true warrior in an age of turmoil.",
+      "air_date": "2019-07-08",
+      "runtime": 29,
+      "still_path": "/4DW0fGvoQgH9eODch7j21Yshzdj.jpg",
+      "vote_average": 7.7,
+      "meta_checked_at": "2026-12-12T13:40:07.655581412+02:00"
+    },
+    "88803/1/10": {
+      "key": "88803/1/10",
+      "show_id": "88803",
+      "season": 1,
+      "episode": 10,
+      "name": "Ragnarok",
+      "overview": "Askeladd's army separates from the army of Denmark and attacks a village 100 km to the west. Thorfinn leaves the soldiers behind in disgust and climbs up a hill overlooking the village, where he pledges revenge for his father. However, he encounters Askeladd sitting in the darkness, who tells him about \"Britannia\", the aging of the world, and Ragnarok, the final battle.",
+      "air_date": "2019-09-16",
+      "runtime": 25,
+      "still_path": "/tcCpGdFKyFz5cx0QIFzSAbytqSf.jpg",
+      "vote_average": 7.8,
+      "meta_checked_at": "2026-12-12T13:40:07.655581412+02:00"
+    },
+    "88803/1/11": {
+      "key": "88803/1/11",
+      "show_id": "88803",
+      "season": 1,
+      "episode": 11,
+      "name": "A Gamble",
+      "overview": "Thorkell takes Canute hostage and follows after the main army of Denmark. Ragnar objects to Thorkell’s plan to take on the entire army of Denmark, boasting 16,000 soldiers, with only 500 men. Thorkell then begins to tell Ragnar the story of Valhalla, the pride of Normans, a place where only those who die in battle can go.",
+      "air_date": "2019-09-23",
+      "runtime": 25,
+      "still_path": "/aJ3tyRXIbT3rnQ2qZqRZ53clnk0.jpg",
+      "vote_average": 7.6,
+      "meta_checked_at": "2026-12-12T13:40:07.655581412+02:00"
+    },
+    "88803/1/12": {
+      "key": "88803/1/12",
+      "show_id": "88803",
+      "season": 1,
+      "episode": 12,
+      "name": "The Land on the Far Bank",
+      "overview": "Askeladd and his men continue their march to escape from Thorkell. However, their march comes to a halt at the Severn River. Askeladd hands a letter to an old man operating a ferry across the river and tells him to deliver the letter to the other side immediately. As soon as he hears the addressee’s name, the old man sets off in his boat.",
+      "air_date": "2019-09-30",
+      "runtime": 25,
+      "still_path": "/gv6oEX3yk14ULRzpzwb2SeXhpjo.jpg",
+      "vote_average": 7.5,
+      "meta_checked_at": "2026-12-12T13:40:07.655581412+02:00"
+    },
+    "88803/1/13": {
+      "key": "88803/1/13",
+      "show_id": "88803",
+      "season": 1,
+      "episode": 13,
+      "name": "Child of a Hero",
+      "overview": "Askeladd crosses the river and escapes from Thorkell into Wales with Canute. However, Askeladd’s men are ambushed by a group of soldiers hiding behind the boulders at the border of the kingdom of Brycheiniog. Askeladd attempts to negotiate with their messenger and reveals his plan.",
+      "air_date": "2019-10-07",
+      "runtime": 25,
+      "still_path": "/pYW3pmIQRiF2n96d71zkFlH5vaY.jpg",
+      "vote_average": 7.6,
+      "meta_checked_at": "2026-12-12T13:40:07.655581412+02:00"
+    },
+    "88803/1/14": {
+      "key": "88803/1/14",
+      "show_id": "88803",
+      "season": 1,
+      "episode": 14,
+      "name": "The Light of Dawn",
+      "overview": "Askeladd and his men change course and decide to return to Gainsborough, by crossing through the Earldom of Mercia in the midst of a harsh snowstorm, where the main army of Denmark awaits. The men spot a small village in the blizzard and make their move.",
+      "air_date": "2019-10-14",
+      "runtime": 25,
+      "still_path": "/9TvNLJ3aLDARuYD602mLBCiQcT8.jpg",
+      "vote_average": 7.9,
+      "meta_checked_at": "2026-12-12T13:40:07.655581412+02:00"
+    },
+    "88803/1/15": {
+      "key": "88803/1/15",
+      "show_id": "88803",
+      "season": 1,
+      "episode": 15,
+      "name": "After Yule",
+      "overview": "After losing Canute, Thorkell decides to halt his advance in central England. Thorkell hears that the end of the war between Denmark and England is near, and bemoans the end of the war. However, he later gets wind of an interesting piece of news.",
+      "air_date": "2019-10-21",
+      "runtime": 25,
+      "still_path": "/yNlZjTaTOa2MOjM9qyJxddBo1bQ.jpg",
+      "vote_average": 7.5,
+      "meta_checked_at": "2026-12-12T13:40:07.655581412+02:00"
+    },
+    "88803/1/16": {
+      "key": "88803/1/16",
+      "show_id": "88803",
+      "season": 1,
+      "episode": 16,
+      "name": "History of Beasts",
+      "overview": "Askeladd and his men are attacked by the English army in the village where they had planned to camp during the winter. Askeladd captures their captain and interrogates him to find out how the English knew where they were, and discovers that Thorkell is fast approaching. The news of Thorkell's arrival sends waves of shock among Askeladd's followers.",
+      "air_date": "2019-10-28",
+      "runtime": 25,
+      "still_path": "/zi5NuNSmYMnftilfOebCoUiNSf7.jpg",
+      "vote_average": 7.5,
+      "meta_checked_at": "2026-12-12T13:40:07.655581412+02:00"
+    },
+    "88803/1/17": {
+      "key": "88803/1/17",
+      "show_id": "88803",
+      "season": 1,
+      "episode": 17,
+      "name": "Servant",
+      "overview": "Askeladd's men continued their march to escape Thorkell. However, Torgrim and his friends were hatching a plot to switch sides and join Thorkell, taking Canute with them. Torgrim finally launches his rebellion and corners Askeladd, negotiating with him to hand over Canute, then Thorkell arrives in the midst of the confusion.",
+      "air_date": "2019-11-04",
+      "runtime": 25,
+      "still_path": "/giCXN698HTHwZPDGYfXB636Dmvx.jpg",
+      "vote_average": 8.3,
+      "meta_checked_at": "2026-12-12T13:40:07.655581412+02:00"
+    },
+    "88803/1/18": {
+      "key": "88803/1/18",
+      "show_id": "88803",
+      "season": 1,
+      "episode": 18,
+      "name": "Out of the Cradle",
+      "overview": "Thorfinn and Thorkell agree to have a duel over the fate of Askeladd. Thorkell looks forward to facing off against Thors’s son, Thorfinn, and asks him what a true warrior really is. Meanwhile, Canute is suddenly ambushed while he attempts to escape, and has a dream about a certain individual.",
+      "air_date": "2019-11-18",
+      "runtime": 25,
+      "still_path": "/xbZtszSUWEWOUQU75ywHdHfEZih.jpg",
+      "vote_average": 8,
+      "meta_checked_at": "2026-12-12T13:40:07.655581412+02:00"
+    },
+    "88803/1/19": {
+      "key": "88803/1/19",
+      "show_id": "88803",
+      "season": 1,
+      "episode": 19,
+      "name": "United Front",
+      "overview": "Thorfinn suffers a serious injury in his fight against Thorkell. Thorfinn is told to think about what he has to do to beat Thorkell. Askeladd treats Thorfinn’s wounds so that he may fight again someday, and proposes a joint strategy to help the two of them survive longer.",
+      "air_date": "2019-11-25",
+      "runtime": 25,
+      "still_path": "/q0oU85bZ924v6A0ah9nnJESwzLl.jpg",
+      "vote_average": 8.1,
+      "meta_checked_at": "2026-12-12T13:40:07.655581412+02:00"
+    },
+    "88803/1/2": {
+      "key": "88803/1/2",
+      "show_id": "88803",
+      "season": 1,
+      "episode": 2,
+      "name": "Sword",
+      "overview": "In the year 1002, the war between England and Denmark was intensifying. One day, the Jomsvikings pay a visit to Thorfinn's village in order to bring back Thors, their former commander, to prepare for the impending battle. Thors is forced to join the war in order to protect the villagers from being taken hostage, and must face his accursed past in order to save his family and his village.",
+      "air_date": "2019-07-08",
+      "runtime": 25,
+      "still_path": "/tg4AU11NU8HtHUCXXtsYidybD8x.jpg",
+      "vote_average": 7.6,
+      "meta_checked_at": "2026-12-12T13:40:07.655581412+02:00"
+    },
+    "88803/1/20": {
+      "key": "88803/1/20",
+      "show_id": "88803",
+      "season": 1,
+      "episode": 20,
+      "name": "Crown",
+      "overview": "After the fighting dies down, Canute takes in Askeladd and Thorkell as his followers, and returns to Gainsborough. Canute goes through an awakening when he realizes the meaning of love in the aftermath of Ragnar’s death. Canute throws away what little feelings he had left for his father, and joins Askeladd in plotting to assassinate King Sweyn.",
+      "air_date": "2019-12-02",
+      "runtime": 25,
+      "still_path": "/7YuGEGFRfDwx26DUEmJpIMSVPBM.jpg",
+      "vote_average": 7.7,
+      "meta_checked_at": "2026-12-12T13:40:07.655581412+02:00"
+    },
+    "88803/1/21": {
+      "key": "88803/1/21",
+      "show_id": "88803",
+      "season": 1,
+      "episode": 21,
+      "name": "Reunion",
+      "overview": "Canute’s party arrives in York to attend the Imperial Council. Although Canute had wanted to strike out against King Sweyn, the King was being guarded by the most powerful Jomsviking unit in the Northern Sea while keeping a close eye on Canute. With the situation strained to the breaking point, Askeladd comes up with a plan. Meanwhile, Thorfinn is reunited with a person who knew his former self.",
+      "air_date": "2019-12-09",
+      "runtime": 25,
+      "still_path": "/2pDnNNSyZgC2OGanRsohCPWHCb.jpg",
+      "vote_average": 8.1,
+      "meta_checked_at": "2026-12-12T13:40:07.655581412+02:00"
+    },
+    "88803/1/22": {
+      "key": "88803/1/22",
+      "show_id": "88803",
+      "season": 1,
+      "episode": 22,
+      "name": "Lone Wolf",
+      "overview": "Thorfinn begins his duel against Askeladd with Canute and Thorkell as witnesses. However, Thorfinn is unable to strike as he stands overwhelmed by the extraordinary mood that overtakes Askeladd after Bjorn's departure. Having noticed Thorfinn's hesitation, Askeladd lays down his sword and provokes Thorfinn into an unarmed fight, which incites Thorfinn's fury.",
+      "air_date": "2019-12-16",
+      "runtime": 25,
+      "still_path": "/oNFBQHPnpBOp2imod7HxFvrokyy.jpg",
+      "vote_average": 8.2,
+      "meta_checked_at": "2026-12-12T13:40:07.655581412+02:00"
+    },
+    "88803/1/23": {
+      "key": "88803/1/23",
+      "show_id": "88803",
+      "season": 1,
+      "episode": 23,
+      "name": "Miscalculation",
+      "overview": "After the assassination attempt on Canute’s life, rumors spread through York saying that the king is trying to kill Canute. As a result, the king is unable to issue any orders that would put Canute in harm, and Askeladd is pleased that everything is proceeding as planned. However, the tables turn when King Sweyn speaks. Meanwhile, Thorfinn is sent to prison as punishment for disturbing the peace.",
+      "air_date": "2019-12-23",
+      "runtime": 25,
+      "still_path": "/aE48nt9kL8J1VWA2je6JrOVuZx3.jpg",
+      "vote_average": 7.6,
+      "meta_checked_at": "2026-12-12T13:40:07.655581412+02:00"
+    },
+    "88803/1/24": {
+      "key": "88803/1/24",
+      "show_id": "88803",
+      "season": 1,
+      "episode": 24,
+      "name": "End of the Prologue",
+      "overview": "Askeladd comes forth before King Sweyn and implores him to halt his invasion of Wales. Meanwhile, Thorfinn decides to return home at Leif’s urging. However, the moment before he boards the ship, Thorfinn catches a glimpse of a single tern taking off into the sky...",
+      "air_date": "2019-12-30",
+      "runtime": 25,
+      "still_path": "/pXTIBHL1PaeMquIvYzbKZtsiqZh.jpg",
+      "vote_average": 9.4,
+      "meta_checked_at": "2026-12-12T13:40:07.655581412+02:00"
+    },
+    "88803/1/3": {
+      "key": "88803/1/3",
+      "show_id": "88803",
+      "season": 1,
+      "episode": 3,
+      "name": "Troll",
+      "overview": "Askeladd, the leader of a Viking army of a hundred men, receives orders from Floki of the Jomsvikings to kill Thors, who was once known as the Troll of Jom. However, the villagers, completely unaware of the order, buzz with excitement as they prepare for their first battle. Thorfinn also joins in the excitement. Thors and his men are about to embark on a difficult sea journey to England.",
+      "air_date": "2019-07-08",
+      "runtime": 25,
+      "still_path": "/AqjhEzawzgsMuPFj4aA7a3x024o.jpg",
+      "vote_average": 8.2,
+      "meta_checked_at": "2026-12-12T13:40:07.655581412+02:00"
+    },
+    "88803/1/4": {
+      "key": "88803/1/4",
+      "show_id": "88803",
+      "season": 1,
+      "episode": 4,
+      "name": "A True Warrior",
+      "overview": "Thors and his men fall for Askeladd's trap and faces a dangerous situation, but Thors defeats many of Askeladd's men with his overpowering strength. However, Thors knows that it will be difficult to save everyone, including his son, who've been living in a peaceful village their entire lives, and makes a tough decision.",
+      "air_date": "2019-07-29",
+      "runtime": 25,
+      "still_path": "/2LwjfFl79qsGLSeXgaviWVOQxsU.jpg",
+      "vote_average": 8.7,
+      "meta_checked_at": "2026-12-12T13:40:07.655581412+02:00"
+    },
+    "88803/1/5": {
+      "key": "88803/1/5",
+      "show_id": "88803",
+      "season": 1,
+      "episode": 5,
+      "name": "The Troll's Son",
+      "overview": "After Askeladd kills Thorfinn's father Thors, Thorfinn hides inside Thor's ship and bides his time until the opportunity to take revenge. However, life on the ship is harsh without any food or water, and Thorfinn grows weaker day by day. One day, Thorfinn, armed with his sword, attempt to attack Askeladd in his sleep...",
+      "air_date": "2019-08-05",
+      "runtime": 25,
+      "still_path": "/xl2eHxtN8Z7K2y008VKQv5kXFJB.jpg",
+      "vote_average": 7.9,
+      "meta_checked_at": "2026-12-12T13:40:07.655581412+02:00"
+    },
+    "88803/1/6": {
+      "key": "88803/1/6",
+      "show_id": "88803",
+      "season": 1,
+      "episode": 6,
+      "name": "The Journey Begins",
+      "overview": "Thorfinn kills his first man. As more time goes on Thorfinn kills more men and becomes more skilled. One day when Thorfinn is in battle he gets shot with an arrow and ends up unconscious. An English woman and her daughter help him recover.",
+      "air_date": "2019-08-12",
+      "runtime": 25,
+      "still_path": "/xQBhFPORk2qiHd6lrAhO7LmsXt7.jpg",
+      "vote_average": 8.4,
+      "meta_checked_at": "2026-12-12T13:40:07.655581412+02:00"
+    },
+    "88803/1/7": {
+      "key": "88803/1/7",
+      "show_id": "88803",
+      "season": 1,
+      "episode": 7,
+      "name": "Normanni",
+      "overview": "Askeladd withdraws temporarily from the war against England. While searching for a new source of income, he encounters a skirmish among the Franks and hatches a plot to steal their treasure. Askeladd sends 16 years old Thorfinn, who has grown up into a cold-hearted Viking, ahead as a messenger.",
+      "air_date": "2019-08-19",
+      "runtime": 25,
+      "still_path": "/TEscn9jYP0fO4BvJwWj2dISivD.jpg",
+      "vote_average": 8.3,
+      "meta_checked_at": "2026-12-12T13:40:07.655581412+02:00"
+    },
+    "88803/1/8": {
+      "key": "88803/1/8",
+      "show_id": "88803",
+      "season": 1,
+      "episode": 8,
+      "name": "Beyond the Edge of the Sea",
+      "overview": "After capturing the treasure from the Franks, Askeladd's men return to the village of Gorm on the Jutland Peninsula in Denmark to pass the winter. Thorfinn challenges Askeladd to a duel as a reward for bringing him the head of the captain of the clan of Franks. Even though Thorfinn has grown in skill through his experience in battle, he is still no match for Askeladd.",
+      "air_date": "2019-08-26",
+      "runtime": 25,
+      "still_path": "/kXqzBmmofkcldGwE8J3nwshPfdL.jpg",
+      "vote_average": 8,
+      "meta_checked_at": "2026-12-12T13:40:07.655581412+02:00"
+    },
+    "88803/1/9": {
+      "key": "88803/1/9",
+      "show_id": "88803",
+      "season": 1,
+      "episode": 9,
+      "name": "The Battle of London Bridge",
+      "overview": "In October 1013, King Sweyn leads a fleet of Danish and Viking ships in an attempt to take London Bridge of England. Askeladd's army, hired by the army of Denmark, was among them. However, after the betrayal of Thorkell the Tall, a Viking known for his overpowering strength, London Bridge has become impregnable. Askeladd tells Thorfinn he'll reward him with a duel if he's able to kill Thorkell.",
+      "air_date": "2019-09-02",
+      "runtime": 25,
+      "still_path": "/kRpuMZ51xi6nNrrCxQB0ofIgOc6.jpg",
+      "vote_average": 8.2,
+      "meta_checked_at": "2026-12-12T13:40:07.655581412+02:00"
+    },
     "95557/1/1": {
       "key": "95557/1/1",
       "show_id": "95557",
@@ -48615,6 +49194,7 @@
     "1920/1": "2026-12-10T13:21:17.668645633+02:00",
     "195339/1": "2026-12-10T13:21:18.808674961+02:00",
     "195339/2": "2026-12-10T13:21:18.993253932+02:00",
+    "220102/1": "2026-12-12T13:40:07.456290581+02:00",
     "2316/1": "2026-12-10T13:21:19.073724042+02:00",
     "2316/2": "2026-12-10T13:21:19.357492743+02:00",
     "2316/3": "2026-12-10T13:21:19.5481902+02:00",
@@ -48682,6 +49262,7 @@
     "83097/1": "2026-12-10T13:21:30.704137582+02:00",
     "83097/2": "2026-12-10T13:21:30.899733569+02:00",
     "84669/1": "2026-12-10T13:21:31.096749738+02:00",
+    "88803/1": "2026-12-12T13:40:07.655696072+02:00",
     "95557/1": "2026-12-10T13:21:31.179447926+02:00",
     "95557/2": "2026-12-10T13:21:31.370119331+02:00"
   }
