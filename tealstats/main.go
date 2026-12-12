@@ -1999,6 +1999,10 @@ func buildMonths(monthMap map[string]*monthAgg, start, end time.Time) []MonthSta
 		out[i].Title = fmt.Sprintf("%s: %s plays · %s · %s artists · %s tracks",
 			out[i].Label, comma(out[i].Plays), fmtDuration(out[i].Time), comma(out[i].Artists), comma(out[i].Tracks))
 	}
+	// Newest month first, so the list opens on the most recent releases.
+	for i, j := 0, len(out)-1; i < j; i, j = i+1, j-1 {
+		out[i], out[j] = out[j], out[i]
+	}
 	return out
 }
 

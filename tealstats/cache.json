@@ -8,10 +8,10 @@
     "tz": "Africa/Cairo",
     "status_collection": "fm.teal.actor.status",
     "status_rkey": "self",
-    "record_count": 1295,
+    "record_count": 1296,
     "skipped": 0,
     "invalid_durations": 210,
-    "synced_at": "2026-12-11T19:45:44.576892941+02:00"
+    "synced_at": "2026-12-12T13:37:45.332440177+02:00"
   },
   "artists": {
     "art-0351ba48ea1ec1a307d891a0134dd45c": {
@@ -5014,7 +5014,9 @@
       "album": "alb-53cef0417d2a1e452ccfd7148780c452",
       "artists": [
         "art-7c6cf9abab1effe0f01fef94ab0f25ac"
-      ]
+      ],
+      "lastFM": "https://www.last.fm/music/Sanya+AMV+%E4%B8%89%E4%BA%9C/_/Satsuriku+No+Tenshi+%E3%80%8CAMV%E3%80%8D-+Darkside",
+      "lastFMChecked": true
     },
     "trk-0502db091b07d6030841b511e5112858": {
       "id": "trk-0502db091b07d6030841b511e5112858",
@@ -21701,6 +21703,14 @@
       "played": "2026-12-11T12:04:36.049Z",
       "client": "multi-scrobbler/0.21.4",
       "duration": 272
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n4hsx3lbrs2d",
+      "track": "trk-1bb69eb1f2883703e9699c09651b3039",
+      "album": "alb-99426be21463073612b929fc824d2412",
+      "played": "2026-12-12T11:32:45.739Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 203
     }
   ],
   "lyrics": {

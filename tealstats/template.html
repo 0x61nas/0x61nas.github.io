@@ -380,7 +380,7 @@ td.wrap { min-width: 11rem; white-space: normal; }
 .client-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .client-value { color: var(--muted); font-size: .72rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
-.month-list { display: grid; gap: .55rem; }
+.month-list { display: grid; gap: .55rem; max-height: 22rem; overflow-y: auto; padding-right: .4rem; scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
 .month-row { display: grid; grid-template-columns: 4.3rem minmax(0, 1fr) auto; gap: .6rem; align-items: center; font-size: .76rem; }
 .month-label { color: var(--muted); }
 .month-bar { height: .4rem; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
