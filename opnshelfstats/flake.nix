@@ -20,7 +20,7 @@
           pkgs = nixpkgs.legacyPackages.${system};
         in
         pkgs.buildGoModule {
-          pname = "openshelfstats";
+          pname = "opnshelfstats";
           version = "0.1.0";
           src = pkgs.lib.cleanSource ./.;
           vendorHash = null;
@@ -30,7 +30,7 @@
           ];
           meta = with pkgs.lib; {
             description = "Generate a static Opnshelf watch-stats page with cached posters and offline data";
-            mainProgram = "openshelfstats";
+            mainProgram = "opnshelfstats";
             platforms = platforms.unix;
           };
         };
@@ -43,7 +43,7 @@
       apps = forAllSystems (system: {
         default = {
           type = "app";
-          program = "${self.packages.${system}.default}/bin/openshelfstats";
+          program = "${self.packages.${system}.default}/bin/opnshelfstats";
           meta = {
             description = "Generate the Opnshelf watch-stats page";
           };
