@@ -92,13 +92,13 @@
           };
         };
 
-      mkOpenshelfstats =
+      mkopnshelfstats =
         system:
         let
           pkgs = nixpkgs.legacyPackages.${system};
         in
         pkgs.buildGoModule {
-          pname = "openshelfstats";
+          pname = "opnshelfstats";
           version = "0.1.0";
           src = pkgs.lib.cleanSource ./opnshelfstats;
           vendorHash = null;
@@ -108,7 +108,7 @@
           ];
           meta = with pkgs.lib; {
             description = "Generate a static Opnshelf watch-stats page with cached posters and offline data";
-            mainProgram = "openshelfstats";
+            mainProgram = "opnshelfstats";
             platforms = platforms.unix;
           };
         };
@@ -138,7 +138,7 @@
       packages = forAllSystems (system: {
         homepage = mkHomepage system;
         anashs = mkAnashs system;
-        openshelfstats = mkOpenshelfstats system;
+        opnshelfstats = mkopnshelfstats system;
         tealstats = mkTealstats system;
         default = self.packages.${system}.homepage;
       });
@@ -172,9 +172,9 @@
             description = "Run the anashs web server";
           };
         };
-        openshelfstats = {
+        opnshelfstats = {
           type = "app";
-          program = "${self.packages.${system}.openshelfstats}/bin/openshelfstats";
+          program = "${self.packages.${system}.opnshelfstats}/bin/opnshelfstats";
           meta = {
             description = "Generate the Opnshelf watch-stats page";
           };
