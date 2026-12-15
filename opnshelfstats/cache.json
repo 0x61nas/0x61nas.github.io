@@ -5,14 +5,14 @@
     "did": "did:plc:3bccblko4lpuzhhpootcbhqm",
     "pds": "https://porcini.us-east.host.bsky.network",
     "tz": "Africa/Cairo",
-    "synced_at": "2026-12-12T21:08:00.857527832+02:00",
+    "synced_at": "2026-12-15T21:03:41.232493987+02:00",
     "skipped": 0,
     "estimated_watched_at": 0,
     "collections": {
       "xyz.opnshelf.episode": 1249,
       "xyz.opnshelf.follow": 1,
       "xyz.opnshelf.list": 2,
-      "xyz.opnshelf.list.item": 56,
+      "xyz.opnshelf.list.item": 59,
       "xyz.opnshelf.movie": 101,
       "xyz.opnshelf.profile": 1,
       "xyz.opnshelf.rating": 235
@@ -14300,6 +14300,27 @@
       "media_id": "1274",
       "media_type": "show",
       "created": "2026-12-11T11:17:47.751Z"
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/xyz.opnshelf.list.item/3n4klquzqdk2c",
+      "list_rkey": "3n3ykf465kh23",
+      "media_id": "940009",
+      "media_type": "movie",
+      "created": "2026-12-13T14:06:15.71Z"
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/xyz.opnshelf.list.item/3n4koekuitc2c",
+      "list_rkey": "3n3ykf465kh23",
+      "media_id": "9928",
+      "media_type": "movie",
+      "created": "2026-12-13T14:53:03.625Z"
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/xyz.opnshelf.list.item/3n4kof3lkvk2c",
+      "list_rkey": "3n3ykf465kh23",
+      "media_id": "75612",
+      "media_type": "movie",
+      "created": "2026-12-13T14:53:21.158Z"
     }
   ],
   "movie_meta": {
@@ -26320,6 +26341,85 @@
       "poster_source_url": "https://image.tmdb.org/t/p/w500/bmVE90IHvx4uXQgtbRtu4RyMWpt.jpg",
       "poster_checked_at": "2026-12-10T13:19:57.708695159+02:00"
     },
+    "75612": {
+      "id": "75612",
+      "title": "Oblivion",
+      "original_title": "Oblivion",
+      "release_date": "2013-04-10",
+      "runtime": 124,
+      "genres": [
+        "Action",
+        "Science Fiction",
+        "Adventure",
+        "Mystery"
+      ],
+      "people": [
+        {
+          "id": "500",
+          "name": "Tom Cruise",
+          "profile_path": "/maf8PhSvDCdEwjEMbYfGpojR5RP.jpg"
+        },
+        {
+          "id": "192",
+          "name": "Morgan Freeman",
+          "profile_path": "/jPsLqiYGSofU4s6BjrxnefMfabb.jpg"
+        },
+        {
+          "id": "18182",
+          "name": "Olga Kurylenko",
+          "profile_path": "/ei6eYUhQFw2AaV6U5fyPptBaPF0.jpg"
+        },
+        {
+          "id": "127558",
+          "name": "Andrea Riseborough",
+          "profile_path": "/9f975GWIWksWQrSgKaaBQlxBKoh.jpg"
+        },
+        {
+          "id": "12795",
+          "name": "Nikolaj Coster-Waldau",
+          "profile_path": "/rpFOERbHkj7GWxkinUNiQ76sSGk.jpg"
+        },
+        {
+          "id": "6832",
+          "name": "Melissa Leo",
+          "profile_path": "/ueAIX0MH68xCei3N8vFLS0EUEjY.jpg"
+        },
+        {
+          "id": "20494",
+          "name": "Zoë Bell",
+          "profile_path": "/dax6Sutw8xFGnZCo011eejImdBO.jpg"
+        },
+        {
+          "id": "1171690",
+          "name": "Abigail Lowe",
+          "profile_path": "/7DpHducmiENcLzniKedgsQsucf3.jpg"
+        },
+        {
+          "id": "1171689",
+          "name": "Isabelle Lowe",
+          "profile_path": "/tKrro416EaTzivtU59mx6K7gtZB.jpg"
+        },
+        {
+          "id": "1171691",
+          "name": "Booch O'Connell",
+          "profile_path": "/umme83YXc3KwnU508aovs5EO716.jpg"
+        },
+        {
+          "id": "86270",
+          "name": "Joseph Kosinski",
+          "profile_path": "/oWLUXWY0j8TYzwnf2wETYWO181S.jpg"
+        }
+      ],
+      "poster_path": "/eO3r38fwnhb58M1YgcjQBd3VNcp.jpg",
+      "backdrop_path": "/2kVt8oj1cSz4GAP0Hi8SESOiH0T.jpg",
+      "vote_average": 6.704,
+      "overview": "Jack Harper is one of the last few drone repairmen stationed on Earth. Part of a massive operation to extract vital resources after decades of war with a terrifying threat known as the Scavs, Jack’s mission is nearly complete. His existence is brought crashing down when he rescues a beautiful stranger from a downed spacecraft. Her arrival triggers a chain of events that forces him to question everything he knows and puts the fate of humanity in his hands.",
+      "meta_checked_at": "2026-12-15T21:03:43.623463779+02:00",
+      "credits_checked_at": "2026-12-15T21:03:43.623461339+02:00",
+      "poster_file": "b25949755b78b9958ad1.jpg",
+      "poster_source_url": "https://image.tmdb.org/t/p/w500/eO3r38fwnhb58M1YgcjQBd3VNcp.jpg",
+      "poster_checked_at": "2026-12-15T21:03:44.020714646+02:00"
+    },
     "76492": {
       "id": "76492",
       "title": "Hotel Transylvania",
@@ -28291,6 +28391,129 @@
       "poster_source_url": "https://image.tmdb.org/t/p/w500/yStW1TXF5s7Tbtu9KjIZEaWl6HL.jpg",
       "poster_checked_at": "2026-12-10T13:21:00.996106677+02:00"
     },
+    "940009": {
+      "id": "940009",
+      "title": "Ray Gunn",
+      "original_title": "Ray Gunn",
+      "release_date": "2026-12-02",
+      "runtime": 120,
+      "genres": [
+        "Animation",
+        "Science Fiction",
+        "Crime",
+        "Mystery"
+      ],
+      "people": [
+        {
+          "id": "6807",
+          "name": "Sam Rockwell",
+          "profile_path": "/afYhNpLwpa65Yy0Q0g00FNFhzx5.jpg"
+        },
+        {
+          "id": "1245",
+          "name": "Scarlett Johansson",
+          "profile_path": "/mjReG6rR7NPMEIWb1T4YWtV11ty.jpg"
+        },
+        {
+          "id": "2887",
+          "name": "Tom Waits",
+          "profile_path": "/uxDkURjzHnaglIH2YRWUMJjoDx.jpg"
+        },
+        {
+          "id": "21127",
+          "name": "Bobby Cannavale",
+          "profile_path": "/wlp20ggyNI7x0xGUtTjC2Xl2XmD.jpg"
+        },
+        {
+          "id": "21088",
+          "name": "Alan Tudyk",
+          "profile_path": "/jUuUbPuMGonFT5E2pcs4alfqaCN.jpg"
+        },
+        {
+          "id": "1488236",
+          "name": "Matt Berry",
+          "profile_path": "/1UCAuXgzQfeANlLnZFVSuq0OFhR.jpg"
+        },
+        {
+          "id": "17647",
+          "name": "Michelle Rodriguez",
+          "profile_path": "/wVcbrae4eRqGMFZz8Eh52Dl1biP.jpg"
+        },
+        {
+          "id": "72309",
+          "name": "Kathryn Hunter",
+          "profile_path": "/ni98cNE8kOAj6kcpEVmIfi8iAsw.jpg"
+        },
+        {
+          "id": "1365114",
+          "name": "Faruq Tauheed",
+          "profile_path": "/2sxcnKVozWucSaltY2XF8RYSYUW.jpg"
+        },
+        {
+          "id": "87070",
+          "name": "Michael Chernus",
+          "profile_path": "/tqtVxv36oQf4LlHpR3nlfUCm6M4.jpg"
+        },
+        {
+          "id": "7087",
+          "name": "Brad Bird",
+          "profile_path": "/uk7cGqV5MYnbXmR6KDpN8iJ3O1x.jpg"
+        },
+        {
+          "id": "10872",
+          "name": "Patton Oswalt",
+          "profile_path": "/ljQvjbPmcIAl205Lb2Mu4CW8WO7.jpg"
+        },
+        {
+          "id": "7907",
+          "name": "John Ratzenberger",
+          "profile_path": "/oRtDEOuIO1yDhTz5dORBdxXuLMO.jpg"
+        },
+        {
+          "id": "2545559",
+          "name": "Jamie Costa",
+          "profile_path": "/uNrsQHTBg19C7ppmequhhiQXc4Y.jpg"
+        },
+        {
+          "id": "588972",
+          "name": "Kether Donohue",
+          "profile_path": "/f1JMAIitNYTOYQCRgNtBGZYgaY1.jpg"
+        },
+        {
+          "id": "20644",
+          "name": "Aasif Mandvi",
+          "profile_path": "/hoBCqgxK2JqV3MOQYncHRMfwu8V.jpg"
+        },
+        {
+          "id": "191202",
+          "name": "Matt Jones",
+          "profile_path": "/x13vFDaJHY1CxNvSPWujYe12bMc.jpg"
+        },
+        {
+          "id": "1305372",
+          "name": "Justin Peck",
+          "profile_path": "/jQauv3zDFQuKKfgdKF5UCjwD5yU.jpg"
+        },
+        {
+          "id": "6541324",
+          "name": "Buck Chavez"
+        },
+        {
+          "id": "34982",
+          "name": "Jeff Bennett",
+          "profile_path": "/6Fq3Q1e0Oz0j2J2fnFSl7fKCHd9.jpg"
+        }
+      ],
+      "poster_path": "/rpP29aOKpHy1FhX8OZQdUICEs2j.jpg",
+      "backdrop_path": "/fIasmgdkIAJVMrDsPtjVQJR8DsT.jpg",
+      "vote_average": 8.5,
+      "overview": "In Metropia, a gigantic city in an alternate future as seen from 1939, private eye Raymond Gunn is drawn into a case involving aliens, murder and a multimedia star named Venus Nova.",
+      "meta_checked_at": "2026-12-15T21:03:49.851532313+02:00",
+      "credits_checked_at": "2026-12-15T21:03:49.851530282+02:00",
+      "poster_file": "65c771a2aba4a204d0dc.jpg",
+      "poster_source_url": "https://image.tmdb.org/t/p/w500/rpP29aOKpHy1FhX8OZQdUICEs2j.jpg",
+      "poster_checked_at": "2026-12-15T21:03:49.935052781+02:00"
+    },
     "9479": {
       "id": "9479",
       "title": "The Nightmare Before Christmas",
@@ -28648,6 +28871,130 @@
       "poster_file": "806fb6e48f9898958e1e.jpg",
       "poster_source_url": "https://image.tmdb.org/t/p/w500/4Y1WNkd88JXmGfhtWR7dmDAo1T2.jpg",
       "poster_checked_at": "2026-12-10T13:21:01.326511432+02:00"
+    },
+    "9928": {
+      "id": "9928",
+      "title": "Robots",
+      "original_title": "Robots",
+      "release_date": "2005-03-10",
+      "runtime": 90,
+      "genres": [
+        "Animation",
+        "Comedy",
+        "Family",
+        "Science Fiction"
+      ],
+      "people": [
+        {
+          "id": "3061",
+          "name": "Ewan McGregor",
+          "profile_path": "/q2UDxfwWnmXTB7khOUF3J9puBVP.jpg"
+        },
+        {
+          "id": "4587",
+          "name": "Halle Berry",
+          "profile_path": "/84HRDZodRCuBSpYGSc3ow8WucI4.jpg"
+        },
+        {
+          "id": "17141",
+          "name": "Greg Kinnear",
+          "profile_path": "/iJezGc9XjY0DFPs00SypkuKImFK.jpg"
+        },
+        {
+          "id": "14639",
+          "name": "Mel Brooks",
+          "profile_path": "/c21qNcMJlHnRolfhQhZOVacjtwI.jpg"
+        },
+        {
+          "id": "83349",
+          "name": "Drew Carey",
+          "profile_path": "/k2q4mpMhH0AlZVGvQwau2xSqjS3.jpg"
+        },
+        {
+          "id": "29220",
+          "name": "Amanda Bynes",
+          "profile_path": "/7bpm17KLd3e7pfEDUBdu8kKtc14.jpg"
+        },
+        {
+          "id": "2157",
+          "name": "Robin Williams",
+          "profile_path": "/lu0gIoH4Bi2CiuMc6WHF9ZIK4PS.jpg"
+        },
+        {
+          "id": "388",
+          "name": "Jim Broadbent",
+          "profile_path": "/jTyvGwwR1NFpvgDhcmuWZCM241w.jpg"
+        },
+        {
+          "id": "2283",
+          "name": "Stanley Tucci",
+          "profile_path": "/q4TanMDI5Rgsvw4SfyNbPBh4URr.jpg"
+        },
+        {
+          "id": "1902",
+          "name": "Dianne Wiest",
+          "profile_path": "/p9mfzY68FtEbedOMNB5X4eBShhx.jpg"
+        },
+        {
+          "id": "16846",
+          "name": "Harland Williams",
+          "profile_path": "/mnor1Hoy3kvTBygccBIVuyWfvge.jpg"
+        },
+        {
+          "id": "38334",
+          "name": "Jennifer Coolidge",
+          "profile_path": "/hcpbV0dY4ZJxmZi1WcAWe8euqV2.jpg"
+        },
+        {
+          "id": "13242",
+          "name": "Paul Giamatti",
+          "profile_path": "/wbrVVJRr5TwhDZuvijBgOorzcAb.jpg"
+        },
+        {
+          "id": "10871",
+          "name": "Natasha Lyonne",
+          "profile_path": "/2QJoTBEIeYyjGSDot9qxv2ayPH3.jpg"
+        },
+        {
+          "id": "5713",
+          "name": "Chris Wedge",
+          "profile_path": "/jsROWtAPougLiYZeCelUpmSGFFX.jpg"
+        },
+        {
+          "id": "6486",
+          "name": "Dan Hedaya",
+          "profile_path": "/evL3mV8hNIjZOb1XG3qtgmiTgS5.jpg"
+        },
+        {
+          "id": "9224",
+          "name": "Marshall Efron",
+          "profile_path": "/pg5mav3RjhRhbv5IP1TiFVyRtlP.jpg"
+        },
+        {
+          "id": "51330",
+          "name": "Terry Bradshaw",
+          "profile_path": "/Ac73x82PWueEEPUlX7hpauN9pxJ.jpg"
+        },
+        {
+          "id": "111875",
+          "name": "Al Roker",
+          "profile_path": "/nf2ibHNfjPZV8LXoffjJcmMXXD.jpg"
+        },
+        {
+          "id": "148111",
+          "name": "Lucille Bliss",
+          "profile_path": "/4PE7Fm9Jzl5Klcnfbm8qjfer1lo.jpg"
+        }
+      ],
+      "poster_path": "/fnKCh67l2DDG9NxxIlk9IpsXQ99.jpg",
+      "backdrop_path": "/8p4gCdDT55PMY3UMDvo6ybzMrai.jpg",
+      "vote_average": 6.512,
+      "overview": "Rodney Copperbottom is a young robot inventor who dreams of making the world a better place, until the evil Ratchet takes over Bigweld Industries. Now, Rodney's dreams – and those of his friends – are in danger of becoming obsolete. Deleted scenes",
+      "meta_checked_at": "2026-12-15T21:03:50.458054654+02:00",
+      "credits_checked_at": "2026-12-15T21:03:50.458049442+02:00",
+      "poster_file": "11a1d0e1892a3315be9e.jpg",
+      "poster_source_url": "https://image.tmdb.org/t/p/w500/fnKCh67l2DDG9NxxIlk9IpsXQ99.jpg",
+      "poster_checked_at": "2026-12-15T21:03:50.538082536+02:00"
     },
     "99861": {
       "id": "99861",
