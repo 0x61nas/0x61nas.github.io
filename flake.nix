@@ -14,6 +14,16 @@
       ];
       forAllSystems = nixpkgs.lib.genAttrs systems;
 
+      # Version: commit hash (flake sourceInfo doesn't expose git tags), with -dirty when uncommitted.
+      # Clean: "abcd123" (short rev). Dirty: "abcd123-dirty" (dirtyShortRev).
+      version =
+        if (self ? dirtyShortRev) then
+          self.dirtyShortRev
+        else if (self ? shortRev) then
+          self.shortRev
+        else
+          "dev";
+
       mkAnashs =
         system:
         let
@@ -21,21 +31,65 @@
         in
         pkgs.stdenv.mkDerivation {
           pname = "anashs";
-          version = "1.0.0";
-          src = ./anashs;
+          inherit version;
+          src = builtins.path {
+            path = ./anashs;
+            name = "anashs-src";
+          };
+
           buildPhase = ''
             runHook preBuild
             $CC -O2 -Wall -Wextra -pedantic -o anashs anashs.c
             runHook postBuild
           '';
+
           installPhase = ''
             runHook preInstall
             install -Dm755 anashs $out/bin/anashs
             runHook postInstall
           '';
+
           meta = with pkgs.lib; {
             description = "A not as stupid http server (anashs)";
             mainProgram = "anashs";
+            platforms = platforms.unix;
+          };
+        };
+
+      mkHomepage =
+        system:
+        let
+          pkgs = nixpkgs.legacyPackages.${system};
+          anashs = mkAnashs system;
+        in
+        pkgs.stdenv.mkDerivation {
+          pname = "anas-homepage";
+          inherit version;
+          src = pkgs.lib.cleanSource ./.;
+          dontBuild = true;
+
+          installPhase = ''
+            runHook preInstall
+
+            mkdir -p $out/share/anas-homepage/site
+            cp -a ./. $out/share/anas-homepage/site/
+
+            mkdir -p $out/bin
+            cat > $out/bin/serve-homepage <<EOF
+            #!/bin/sh
+            set -eu
+            exec ${anashs}/bin/anashs "\$@" "$out/share/anas-homepage/site"
+            EOF
+            chmod +x $out/bin/serve-homepage
+
+            ln -s $out/bin/serve-homepage $out/bin/anashs
+
+            runHook postInstall
+          '';
+
+          meta = with pkgs.lib; {
+            description = "Anas's Homepage";
+            mainProgram = "serve-homepage";
             platforms = platforms.unix;
           };
         };
@@ -84,25 +138,40 @@
     in
     {
       packages = forAllSystems (system: {
+        homepage = mkHomepage system;
         anashs = mkAnashs system;
         openshelfstats = mkOpenshelfstats system;
         tealstats = mkTealstats system;
-        default = self.packages.${system}.anashs;
+        default = self.packages.${system}.homepage;
       });
 
       apps = forAllSystems (system: {
         default = {
           type = "app";
-          program = "${self.packages.${system}.anashs}/bin/anashs";
+          program = "${self.packages.${system}.homepage}/bin/serve-homepage";
           meta = {
-            description = "Serve the website with anashs";
+            description = "Serve Anas's Homepage";
           };
         };
         serve = {
           type = "app";
+          program = "${self.packages.${system}.homepage}/bin/serve-homepage";
+          meta = {
+            description = "Serve Anas's Homepage";
+          };
+        };
+        homepage = {
+          type = "app";
+          program = "${self.packages.${system}.homepage}/bin/serve-homepage";
+          meta = {
+            description = "Serve Anas's Homepage";
+          };
+        };
+        anashs = {
+          type = "app";
           program = "${self.packages.${system}.anashs}/bin/anashs";
           meta = {
-            description = "Serve the website with anashs";
+            description = "Run the anashs web server";
           };
         };
         openshelfstats = {
