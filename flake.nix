@@ -14,8 +14,6 @@
       ];
       forAllSystems = nixpkgs.lib.genAttrs systems;
 
-      # Version: commit hash (flake sourceInfo doesn't expose git tags), with -dirty when uncommitted.
-      # Clean: "abcd123" (short rev). Dirty: "abcd123-dirty" (dirtyShortRev).
       version =
         if (self ? dirtyShortRev) then
           self.dirtyShortRev
@@ -39,7 +37,7 @@
 
           buildPhase = ''
             runHook preBuild
-            $CC -O2 -Wall -Wextra -pedantic -o anashs anashs.c
+            $CC -O3 -Wall -Wextra -pedantic -o anashs anashs.c
             runHook postBuild
           '';
 
