@@ -74,11 +74,12 @@ nix develop
 | `-artwork` | `true` | Fetch and cache album/track covers |
 | `-artwork-dir` | `<output dir>/artwork` | Artwork cache directory |
 | `-artwork-refresh` | `false` | Re-check covers that were previously marked missing |
+| `-try-missig-art` | `false` | Retry only missing covers now; `-try-missing-art` is an alias |
 | `-dynamic-theme` | `true` | Derive theme colors from the latest month's top track artwork |
 | `-lastfm` | `true` | Link artist, album, and track names to Last.fm when they exist |
 | `-lastfm-api-key` | `$LASTFM_API_KEY` | Last.fm API key, optional (`$LASTFM_KEY` also works) |
 | `-lastfm-refresh` | `false` | Re-check every cached Last.fm link |
-| `-jellyfin-url` | `$JELLYFIN_URL` | Jellyfin base URL, used first when set with an API key |
+| `-jellyfin-url` | `$JELLYFIN_URL` | Jellyfin base URL, used as the final artwork fallback when set with an API key |
 | `-jellyfin-api-key` | `$JELLYFIN_API_KEY` | Jellyfin API key (`$JELLYFIN_TOKEN` also works) |
 | `-lyrics` | `true` | Build the page-wide lyric backdrop from Jellyfin lyrics |
 | `-lyrics-top` | `20` | Number of top tracks to read lyrics from |
@@ -99,6 +100,9 @@ go run . -at at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play \
 # Use a specific PDS and write into a subdirectory
 go run . -pds https://porcini.us-east.host.bsky.network \
   -out public/index.html
+
+# Retry only covers that are still missing from the artwork cache
+go run . -try-missig-art
 ```
 
 ## What it fetches
@@ -180,17 +184,20 @@ reuse anything already cached and make no lookup for it.
 
 The provider order is:
 
-1. Jellyfin, when both `-jellyfin-url` and `-jellyfin-api-key` are set;
+1. YouTube thumbnail, for tracks imported from YouTube;
 2. TheAudioDB (free key `123` works without registration);
 3. Discogs, when `-discogs-token` is set;
 4. iTunes;
-5. Deezer.
+5. Deezer;
+6. Jellyfin, when both `-jellyfin-url` and `-jellyfin-api-key` are set, as the
+   final fallback when the online sources have no cover.
 
 Candidates are matched against the artist and album/track names before an image
 is accepted. Images that cannot be fetched or decoded are remembered as missing
 for seven days so repeated runs stay fast; `-artwork-refresh` forces those
-lookups again. Pass `-artwork=false` to skip artwork entirely and emit a page
-without any images.
+lookups again. `-try-missig-art` (alias `-try-missing-art`) forces those lookups
+and skips covers already on disk, so only missing artwork is retried. Pass
+`-artwork=false` to skip artwork entirely and emit a page without any images.
 
 With `-dynamic-theme` (the default), the generator ranks tracks by plays in the
 latest month of data, reads the artwork of the most-played track, and derives

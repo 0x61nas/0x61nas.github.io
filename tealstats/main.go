@@ -227,6 +227,8 @@ func run() error {
 		artworkFlag    = flag.Bool("artwork", true, "fetch and cache album/track artwork")
 		artworkDirFlag = flag.String("artwork-dir", "", "artwork cache directory (default: <output dir>/artwork)")
 		artworkRefresh = flag.Bool("artwork-refresh", false, "re-check covers that were previously marked missing")
+		tryMissigArt   = flag.Bool("try-missig-art", false, "retry only missing artwork now (alias: -try-missing-art)")
+		tryMissingArt  = flag.Bool("try-missing-art", false, "alias of -try-missig-art")
 		dynamicTheme   = flag.Bool("dynamic-theme", true, "infer page theme colors from the latest month's top track artwork")
 		jellyfinURL    = flag.String("jellyfin-url", envOr("JELLYFIN_URL", ""), "Jellyfin base URL (env: JELLYFIN_URL)")
 		jellyfinKey    = flag.String("jellyfin-api-key", envFirst("JELLYFIN_API_KEY", "JELLYFIN_TOKEN"), "Jellyfin API key (env: JELLYFIN_API_KEY)")
@@ -237,10 +239,17 @@ func run() error {
 		discogsToken   = flag.String("discogs-token", envOr("DISCOGS_TOKEN", ""), "Discogs API token, optional (env: DISCOGS_TOKEN)")
 	)
 	flag.Parse()
+	tryMissing := *tryMissigArt || *tryMissingArt
 
 	if *versionFlag {
 		fmt.Printf("%s %s\n", appName, appVersion)
 		return nil
+	}
+	if tryMissing && *offlineFlag {
+		return fmt.Errorf("-try-missig-art cannot be used with -offline")
+	}
+	if tryMissing && !*artworkFlag {
+		return fmt.Errorf("-try-missig-art requires -artwork=true")
 	}
 	if *topFlag < 1 {
 		return fmt.Errorf("-top must be at least 1")
@@ -438,7 +447,8 @@ func run() error {
 			AudioDBKey:   *audioDBKey,
 			DiscogsToken: *discogsToken,
 			YouTube:      ytMetaByAlbum,
-			Refresh:      *artworkRefresh && !*offlineFlag,
+			Refresh:      (*artworkRefresh || tryMissing) && !*offlineFlag,
+			OnlyMissing:  tryMissing,
 			Offline:      *offlineFlag,
 			RetryAfter:   7 * 24 * time.Hour,
 			Quiet:        *quietFlag,
@@ -2836,6 +2846,7 @@ type artworkConfig struct {
 	DiscogsToken string
 	YouTube      map[string]ytMeta
 	Refresh      bool
+	OnlyMissing  bool
 	Offline      bool
 	RetryAfter   time.Duration
 	Quiet        bool
@@ -2936,7 +2947,20 @@ func resolveArtwork(ctx context.Context, hc *httpClient, cfg artworkConfig, play
 		}
 
 		_, isYouTubeReq := cfg.YouTube[req.Key]
-		if entry := cache.Entries[req.Key]; entry != nil {
+		entry := cache.Entries[req.Key]
+		if cfg.OnlyMissing && entry != nil && entry.File != "" {
+			if local := filepath.Join(cfg.Dir, entry.File); fileExists(local) {
+				result.Files[req.Key] = artworkURL(cfg.Prefix, entry.File)
+				result.LocalPaths[req.Key] = local
+				result.Entries[req.Key] = *entry
+				result.Cached++
+				if entry.Source != "" {
+					sourceHits[entry.Source]++
+				}
+				continue
+			}
+		}
+		if entry != nil {
 			// If a YouTube lookup exists for this track, ignore a cover fetched from
 			// another provider so the YouTube thumbnail wins.
 			if isYouTubeReq && entry.Source != "YouTube" {
@@ -3101,9 +3125,6 @@ func artworkProviders(cfg artworkConfig) []artworkProvider {
 	if len(cfg.YouTube) > 0 {
 		providers = append(providers, artworkProvider{Name: "YouTube", Lookup: lookupYouTubeArtwork})
 	}
-	if strings.TrimSpace(cfg.JellyfinURL) != "" && strings.TrimSpace(cfg.JellyfinKey) != "" {
-		providers = append(providers, artworkProvider{Name: "Jellyfin", Lookup: lookupJellyfin})
-	}
 	providers = append(providers, artworkProvider{Name: "TheAudioDB", Lookup: lookupAudioDB})
 	if strings.TrimSpace(cfg.DiscogsToken) != "" {
 		providers = append(providers, artworkProvider{Name: "Discogs", Lookup: lookupDiscogs})
@@ -3112,6 +3133,11 @@ func artworkProviders(cfg artworkConfig) []artworkProvider {
 		artworkProvider{Name: "iTunes", Lookup: lookupITunes},
 		artworkProvider{Name: "Deezer", Lookup: lookupDeezer},
 	)
+	// Jellyfin is a local library fallback: only use it after the online sources
+	// have failed to provide a cover.
+	if strings.TrimSpace(cfg.JellyfinURL) != "" && strings.TrimSpace(cfg.JellyfinKey) != "" {
+		providers = append(providers, artworkProvider{Name: "Jellyfin", Lookup: lookupJellyfin})
+	}
 	return providers
 }
 
