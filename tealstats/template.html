@@ -544,7 +544,7 @@ footer a:hover { text-decoration: underline; }
           <span class="record-label">Most played</span>
         </div>
         <figcaption class="record-caption">
-          <span class="record-name">{{with lastfmTrack $t.Artist $t.Release $t.Name}}<a class="lfm" href="{{.}}" target="_blank" rel="noopener noreferrer">{{$t.Name}}</a>{{else}}{{$t.Name}}{{end}}</span>
+          <span class="record-name">{{with trackURL $t.Source $t.SourceURL $t.Artist $t.Release $t.Name}}<a class="lfm" href="{{.}}" target="_blank" rel="noopener noreferrer">{{$t.Name}}</a>{{else}}{{$t.Name}}{{end}}</span>
           <span class="record-artist">{{with lastfmArtist $t.Artist}}<a class="lfm" href="{{.}}" target="_blank" rel="noopener noreferrer">{{$t.Artist}}</a>{{else}}{{$t.Artist}}{{end}}</span>
           <span class="record-meta">{{num $t.Plays}} plays · {{dur $t.Time}}</span>
         </figcaption>
@@ -704,7 +704,7 @@ footer a:hover { text-decoration: underline; }
           {{if $t.Artwork}}<div class="rank-cover"><img src="{{$t.Artwork}}" alt="" loading="lazy" width="38" height="38"></div>{{end}}
           <div>
             <div class="rank-head">
-              <span class="rank-name">{{with lastfmTrack $t.Artist $t.Release $t.Name}}<a class="lfm" href="{{.}}" target="_blank" rel="noopener noreferrer">{{$t.Name}}</a>{{else}}{{$t.Name}}{{end}}</span>
+              <span class="rank-name">{{with trackURL $t.Source $t.SourceURL $t.Artist $t.Release $t.Name}}<a class="lfm" href="{{.}}" target="_blank" rel="noopener noreferrer">{{$t.Name}}</a>{{else}}{{$t.Name}}{{end}}</span>
               <span class="rank-value">{{num $t.Plays}} plays · {{dur $t.Time}}</span>
             </div>
             <div class="bar" aria-hidden="true"><span style="{{w $t.Bar}}"></span></div>
@@ -720,7 +720,7 @@ footer a:hover { text-decoration: underline; }
             <thead><tr><th class="num">#</th>{{if $.ArtworkEnabled}}<th class="cover-cell" aria-label="Cover"></th>{{end}}<th>Track</th><th>Artist</th><th>Album</th><th class="num">Plays</th><th class="num">Time</th><th>First</th><th>Last</th></tr></thead>
             <tbody>
               {{range $i, $t := .AllTracks}}
-              <tr><td class="num">{{add $i 1}}</td>{{if $.ArtworkEnabled}}<td class="cover-cell">{{if $t.Artwork}}<span class="cover"><img src="{{$t.Artwork}}" alt="" loading="lazy" width="30" height="30"></span>{{end}}</td>{{end}}<td class="wrap track-table-name">{{with lastfmTrack $t.Artist $t.Release $t.Name}}<a class="lfm" href="{{.}}" target="_blank" rel="noopener noreferrer">{{$t.Name}}</a>{{else}}{{$t.Name}}{{end}}</td><td class="wrap">{{with lastfmArtist $t.Artist}}<a class="lfm" href="{{.}}" target="_blank" rel="noopener noreferrer">{{$t.Artist}}</a>{{else}}{{$t.Artist}}{{end}}</td><td class="wrap">{{with lastfmAlbum $t.Artist $t.Release}}<a class="lfm" href="{{.}}" target="_blank" rel="noopener noreferrer">{{$t.Album}}</a>{{else}}{{$t.Album}}{{end}}</td><td class="num">{{num $t.Plays}}</td><td class="num">{{dur $t.Time}}</td><td>{{day $t.First}}</td><td>{{day $t.Last}}</td></tr>
+              <tr><td class="num">{{add $i 1}}</td>{{if $.ArtworkEnabled}}<td class="cover-cell">{{if $t.Artwork}}<span class="cover"><img src="{{$t.Artwork}}" alt="" loading="lazy" width="30" height="30"></span>{{end}}</td>{{end}}<td class="wrap track-table-name">{{with trackURL $t.Source $t.SourceURL $t.Artist $t.Release $t.Name}}<a class="lfm" href="{{.}}" target="_blank" rel="noopener noreferrer">{{$t.Name}}</a>{{else}}{{$t.Name}}{{end}}</td><td class="wrap">{{with lastfmArtist $t.Artist}}<a class="lfm" href="{{.}}" target="_blank" rel="noopener noreferrer">{{$t.Artist}}</a>{{else}}{{$t.Artist}}{{end}}</td><td class="wrap">{{with lastfmAlbum $t.Artist $t.Release}}<a class="lfm" href="{{.}}" target="_blank" rel="noopener noreferrer">{{$t.Album}}</a>{{else}}{{$t.Album}}{{end}}</td><td class="num">{{num $t.Plays}}</td><td class="num">{{dur $t.Time}}</td><td>{{day $t.First}}</td><td>{{day $t.Last}}</td></tr>
               {{end}}
             </tbody>
           </table>
@@ -746,7 +746,7 @@ footer a:hover { text-decoration: underline; }
             {{if $r.Artwork}}<img src="{{$r.Artwork}}" alt="" loading="lazy" width="80" height="80">{{else}}{{add $i 1}}{{end}}
           </div>
           <div class="repeat-body">
-            <div class="repeat-name">{{with lastfmTrack $r.Artist $r.Release $r.Name}}<a class="lfm" href="{{.}}" target="_blank" rel="noopener noreferrer">{{$r.Name}}</a>{{else}}{{$r.Name}}{{end}}</div>
+            <div class="repeat-name">{{with trackURL $r.Source $r.SourceURL $r.Artist $r.Release $r.Name}}<a class="lfm" href="{{.}}" target="_blank" rel="noopener noreferrer">{{$r.Name}}</a>{{else}}{{$r.Name}}{{end}}</div>
             <div class="repeat-artist">{{with lastfmArtist $r.Artist}}<a class="lfm" href="{{.}}" target="_blank" rel="noopener noreferrer">{{$r.Artist}}</a>{{else}}{{$r.Artist}}{{end}}</div>
             <div class="repeat-stats"><span><strong>{{num $r.RepeatPlays}}</strong> extra</span><span>×{{num $r.BestDayPlays}} best day</span><span>{{num $r.RepeatDays}} repeat days</span></div>
             <div class="bar repeat-bar" aria-hidden="true"><span style="{{w $r.Bar}}"></span></div>
@@ -765,7 +765,7 @@ footer a:hover { text-decoration: underline; }
             <thead><tr><th class="num">#</th>{{if $.ArtworkEnabled}}<th class="cover-cell" aria-label="Cover"></th>{{end}}<th>Track</th><th>Artist</th><th>Album</th><th class="num">Plays</th><th class="num">Extra</th><th class="num">Repeat days</th><th>Best day</th><th class="num">Time</th><th>First</th><th>Last</th></tr></thead>
             <tbody>
               {{range $i, $r := .AllRepeats}}
-              <tr><td class="num">{{add $i 1}}</td>{{if $.ArtworkEnabled}}<td class="cover-cell">{{if $r.Artwork}}<span class="cover"><img src="{{$r.Artwork}}" alt="" loading="lazy" width="30" height="30"></span>{{end}}</td>{{end}}<td class="wrap track-table-name">{{with lastfmTrack $r.Artist $r.Release $r.Name}}<a class="lfm" href="{{.}}" target="_blank" rel="noopener noreferrer">{{$r.Name}}</a>{{else}}{{$r.Name}}{{end}}</td><td class="wrap">{{with lastfmArtist $r.Artist}}<a class="lfm" href="{{.}}" target="_blank" rel="noopener noreferrer">{{$r.Artist}}</a>{{else}}{{$r.Artist}}{{end}}</td><td class="wrap">{{with lastfmAlbum $r.Artist $r.Release}}<a class="lfm" href="{{.}}" target="_blank" rel="noopener noreferrer">{{$r.Album}}</a>{{else}}{{$r.Album}}{{end}}</td><td class="num">{{num $r.Plays}}</td><td class="num">{{num $r.RepeatPlays}}</td><td class="num">{{num $r.RepeatDays}}</td><td>{{day $r.BestDay}} · ×{{num $r.BestDayPlays}}</td><td class="num">{{dur $r.Time}}</td><td>{{day $r.First}}</td><td>{{day $r.Last}}</td></tr>
+              <tr><td class="num">{{add $i 1}}</td>{{if $.ArtworkEnabled}}<td class="cover-cell">{{if $r.Artwork}}<span class="cover"><img src="{{$r.Artwork}}" alt="" loading="lazy" width="30" height="30"></span>{{end}}</td>{{end}}<td class="wrap track-table-name">{{with trackURL $r.Source $r.SourceURL $r.Artist $r.Release $r.Name}}<a class="lfm" href="{{.}}" target="_blank" rel="noopener noreferrer">{{$r.Name}}</a>{{else}}{{$r.Name}}{{end}}</td><td class="wrap">{{with lastfmArtist $r.Artist}}<a class="lfm" href="{{.}}" target="_blank" rel="noopener noreferrer">{{$r.Artist}}</a>{{else}}{{$r.Artist}}{{end}}</td><td class="wrap">{{with lastfmAlbum $r.Artist $r.Release}}<a class="lfm" href="{{.}}" target="_blank" rel="noopener noreferrer">{{$r.Album}}</a>{{else}}{{$r.Album}}{{end}}</td><td class="num">{{num $r.Plays}}</td><td class="num">{{num $r.RepeatPlays}}</td><td class="num">{{num $r.RepeatDays}}</td><td>{{day $r.BestDay}} · ×{{num $r.BestDayPlays}}</td><td class="num">{{dur $r.Time}}</td><td>{{day $r.First}}</td><td>{{day $r.Last}}</td></tr>
               {{end}}
             </tbody>
           </table>
@@ -926,7 +926,7 @@ footer a:hover { text-decoration: underline; }
           <thead><tr><th>When</th>{{if .ArtworkEnabled}}<th class="cover-cell" aria-label="Cover"></th>{{end}}<th>Track</th><th>Artist</th><th>Album</th><th class="num">Length</th></tr></thead>
           <tbody>
             {{range $row := .Recent}}
-            <tr><td>{{datetime $row.Played}}</td>{{if $.ArtworkEnabled}}<td class="cover-cell">{{if $row.Artwork}}<span class="cover"><img src="{{$row.Artwork}}" alt="" loading="lazy" width="30" height="30"></span>{{end}}</td>{{end}}<td class="wrap track-table-name">{{with lastfmTrack $row.Artist $row.Release $row.Track}}<a class="lfm" href="{{.}}" target="_blank" rel="noopener noreferrer">{{$row.Track}}</a>{{else}}{{$row.Track}}{{end}}</td><td class="wrap">{{with lastfmArtist $row.Artist}}<a class="lfm" href="{{.}}" target="_blank" rel="noopener noreferrer">{{$row.Artist}}</a>{{else}}{{$row.Artist}}{{end}}</td><td class="wrap">{{with lastfmAlbum $row.Artist $row.Release}}<a class="lfm" href="{{.}}" target="_blank" rel="noopener noreferrer">{{$row.Album}}</a>{{else}}{{$row.Album}}{{end}}</td><td class="num">{{trackdur $row.Duration}}</td></tr>
+            <tr><td>{{datetime $row.Played}}</td>{{if $.ArtworkEnabled}}<td class="cover-cell">{{if $row.Artwork}}<span class="cover"><img src="{{$row.Artwork}}" alt="" loading="lazy" width="30" height="30"></span>{{end}}</td>{{end}}<td class="wrap track-table-name">{{with trackURL $row.Source $row.SourceURL $row.Artist $row.Release $row.Track}}<a class="lfm" href="{{.}}" target="_blank" rel="noopener noreferrer">{{$row.Track}}</a>{{else}}{{$row.Track}}{{end}}</td><td class="wrap">{{with lastfmArtist $row.Artist}}<a class="lfm" href="{{.}}" target="_blank" rel="noopener noreferrer">{{$row.Artist}}</a>{{else}}{{$row.Artist}}{{end}}</td><td class="wrap">{{with lastfmAlbum $row.Artist $row.Release}}<a class="lfm" href="{{.}}" target="_blank" rel="noopener noreferrer">{{$row.Album}}</a>{{else}}{{$row.Album}}{{end}}</td><td class="num">{{trackdur $row.Duration}}</td></tr>
             {{end}}
           </tbody>
         </table>
@@ -939,7 +939,7 @@ footer a:hover { text-decoration: underline; }
             <thead><tr><th>When</th>{{if $.ArtworkEnabled}}<th class="cover-cell" aria-label="Cover"></th>{{end}}<th>Track</th><th>Artist</th><th>Album</th><th class="num">Length</th><th>Client</th></tr></thead>
             <tbody>
               {{range $row := .FullLog}}
-              <tr><td>{{datetime $row.Played}}</td>{{if $.ArtworkEnabled}}<td class="cover-cell">{{if $row.Artwork}}<span class="cover"><img src="{{$row.Artwork}}" alt="" loading="lazy" width="30" height="30"></span>{{end}}</td>{{end}}<td class="wrap track-table-name">{{with lastfmTrack $row.Artist $row.Release $row.Track}}<a class="lfm" href="{{.}}" target="_blank" rel="noopener noreferrer">{{$row.Track}}</a>{{else}}{{$row.Track}}{{end}}</td><td class="wrap">{{with lastfmArtist $row.Artist}}<a class="lfm" href="{{.}}" target="_blank" rel="noopener noreferrer">{{$row.Artist}}</a>{{else}}{{$row.Artist}}{{end}}</td><td class="wrap">{{with lastfmAlbum $row.Artist $row.Release}}<a class="lfm" href="{{.}}" target="_blank" rel="noopener noreferrer">{{$row.Album}}</a>{{else}}{{$row.Album}}{{end}}</td><td class="num">{{trackdur $row.Duration}}</td><td class="wrap">{{$row.Client}}</td></tr>
+              <tr><td>{{datetime $row.Played}}</td>{{if $.ArtworkEnabled}}<td class="cover-cell">{{if $row.Artwork}}<span class="cover"><img src="{{$row.Artwork}}" alt="" loading="lazy" width="30" height="30"></span>{{end}}</td>{{end}}<td class="wrap track-table-name">{{with trackURL $row.Source $row.SourceURL $row.Artist $row.Release $row.Track}}<a class="lfm" href="{{.}}" target="_blank" rel="noopener noreferrer">{{$row.Track}}</a>{{else}}{{$row.Track}}{{end}}</td><td class="wrap">{{with lastfmArtist $row.Artist}}<a class="lfm" href="{{.}}" target="_blank" rel="noopener noreferrer">{{$row.Artist}}</a>{{else}}{{$row.Artist}}{{end}}</td><td class="wrap">{{with lastfmAlbum $row.Artist $row.Release}}<a class="lfm" href="{{.}}" target="_blank" rel="noopener noreferrer">{{$row.Album}}</a>{{else}}{{$row.Album}}{{end}}</td><td class="num">{{trackdur $row.Duration}}</td><td class="wrap">{{$row.Client}}</td></tr>
               {{end}}
             </tbody>
           </table>

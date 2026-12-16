@@ -111,6 +111,13 @@ collection is exhausted. It resolves:
 - DIDs through `plc.directory` (or `did:web`'s DID document),
 - the PDS from the DID document's `#atproto_pds` service.
 
+It also checks the same repo for `click.croft.toolkit.use` and
+`app.rocksky.scrobble` records. When both exist, the toolkit record supplies the
+import mode and count, and the scrobble records identify which plays were
+imported. Missing collections are ignored. For YouTube imports, `yt-dlp` fills in
+missing durations, cover art, and direct video links; those links replace Last.fm
+track links only for YouTube-imported tracks.
+
 Records are deduplicated by URI, sorted by `playedTime`, and invalid records are
 skipped. HTTP 429/5xx responses are retried with backoff and `Retry-After`
 support.

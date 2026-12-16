@@ -20,6 +20,7 @@ import (
 	"net/http"
 	"net/url"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"sort"
 	"strconv"
@@ -36,16 +37,18 @@ import (
 var templateFS embed.FS
 
 const (
-	appName            = "tealstats"
-	appVersion         = "0.3.0"
-	defaultRepo        = "did:plc:3bccblko4lpuzhhpootcbhqm"
-	defaultCollection  = "fm.teal.feed.play"
-	defaultStatusColl  = "fm.teal.actor.status"
-	defaultStatusRKey  = "self"
-	recordsPerPage     = 100
-	defaultHTTPTimeout = 30 * time.Second
-	maxResponseBytes   = 16 << 20
-	sessionGap         = 30 * time.Minute
+	appName             = "tealstats"
+	appVersion          = "0.3.0"
+	defaultRepo         = "did:plc:3bccblko4lpuzhhpootcbhqm"
+	defaultCollection   = "fm.teal.feed.play"
+	defaultStatusColl   = "fm.teal.actor.status"
+	defaultStatusRKey   = "self"
+	toolkitUseColl      = "click.croft.toolkit.use"
+	rockskyScrobbleColl = "app.rocksky.scrobble"
+	recordsPerPage      = 100
+	defaultHTTPTimeout  = 30 * time.Second
+	maxResponseBytes    = 16 << 20
+	sessionGap          = 30 * time.Minute
 )
 
 type artistJSON struct {
@@ -95,6 +98,9 @@ type Play struct {
 	Client       string    `json:"client,omitempty"`
 	TrackKey     string    `json:"trackKey"`
 	AlbumKey     string    `json:"albumKey"`
+	// Source/import metadata (e.g. youtube/spotify import via toolkit/rocksky).
+	Source    string `json:"source,omitempty"`    // e.g. "youtube", "spotify"
+	SourceURL string `json:"sourceURL,omitempty"` // direct link to source (YouTube URL etc)
 
 	// Filled in during generation and persisted in the JSON data cache, so an
 	// offline run can rebuild the same links and artwork references.
@@ -298,6 +304,11 @@ func run() error {
 		plays            []Play
 		skipped          int
 		invalidDurations int
+		toolkitInfo      ToolkitUseInfo
+		rockskyItems     []RockskyScrobble
+		ytMetaByAlbum    map[string]ytMeta
+		terr             error
+		rerr             error
 	)
 	if *offlineFlag {
 		if strings.TrimSpace(data.Meta.DID) == "" || strings.TrimSpace(data.Meta.Collection) == "" {
@@ -344,18 +355,38 @@ func run() error {
 		}
 		mergeCachedMetadata(plays, cachedPlays)
 
+		// Fetch toolkit.use (import mode) and rocksky.scrobble (imported items) from the same repo.
+		toolkitInfo, terr = fetchToolkitUse(ctx, hc, pds, did, *quietFlag)
+		if terr != nil && !*quietFlag {
+			fmt.Fprintf(os.Stderr, "toolkit.use: %v\n", terr)
+		}
+		rockskyItems, rerr = fetchRockskyScrobbles(ctx, hc, pds, did, *quietFlag)
+		if rerr != nil && !*quietFlag {
+			fmt.Fprintf(os.Stderr, "rocksky.scrobble: %v\n", rerr)
+		}
+		if len(rockskyItems) > 0 && strings.TrimSpace(toolkitInfo.Mode) != "" {
+			markImportedPlays(plays, rockskyItems, toolkitInfo.Mode)
+		}
+		// For youtube-imported items, use yt-dlp to fill missing duration/artwork/url.
+		if strings.EqualFold(toolkitInfo.Mode, "youtube") {
+			ytMetaByAlbum = enrichYouTubePlays(ctx, plays, *quietFlag)
+		}
+
 		data.Meta = cacheMeta{
-			Handle:           handle,
-			DID:              did,
-			Collection:       collection,
-			PDS:              pds,
-			TZ:               tzName,
-			RecordCount:      len(plays),
-			Skipped:          skipped,
-			InvalidDurations: invalidDurations,
-			StatusCollection: liveCollection,
-			StatusRKey:       liveRKey,
-			SyncedAt:         time.Now(),
+			Handle:               handle,
+			DID:                  did,
+			Collection:           collection,
+			PDS:                  pds,
+			TZ:                   tzName,
+			RecordCount:          len(plays),
+			Skipped:              skipped,
+			InvalidDurations:     invalidDurations,
+			StatusCollection:     liveCollection,
+			StatusRKey:           liveRKey,
+			SyncedAt:             time.Now(),
+			ToolkitMode:          toolkitInfo.Mode,
+			ToolkitImported:      toolkitInfo.RecordsImported,
+			RockskyScrobbleCount: len(rockskyItems),
 		}
 		data.Plays = plays
 	}
@@ -406,6 +437,7 @@ func run() error {
 			JellyfinKey:  *jellyfinKey,
 			AudioDBKey:   *audioDBKey,
 			DiscogsToken: *discogsToken,
+			YouTube:      ytMetaByAlbum,
 			Refresh:      *artworkRefresh && !*offlineFlag,
 			Offline:      *offlineFlag,
 			RetryAfter:   7 * 24 * time.Hour,
@@ -619,6 +651,287 @@ func formatOffset(offset int) string {
 		offset = -offset
 	}
 	return fmt.Sprintf("%s%02d:%02d", sign, offset/3600, (offset%3600)/60)
+}
+
+type toolkitUseValue struct {
+	Tool struct {
+		Mode            string `json:"mode"`
+		Type            string `json:"$type"`
+		RecordsImported int    `json:"recordsImported"`
+	} `json:"tool"`
+	Type      string `json:"$type"`
+	CreatedAt string `json:"createdAt"`
+}
+
+type ToolkitUseInfo struct {
+	Mode            string
+	RecordsImported int
+	Raw             []toolkitUseValue
+}
+
+type rockskyScrobbleValue struct {
+	Type        string  `json:"$type"`
+	Album       string  `json:"album"`
+	Title       string  `json:"title"`
+	Artist      string  `json:"artist"`
+	Duration    float64 `json:"duration"`
+	CreatedAt   string  `json:"createdAt"`
+	AlbumArtist string  `json:"albumArtist"`
+}
+
+type RockskyScrobble struct {
+	URI   string
+	Value rockskyScrobbleValue
+}
+
+func fetchToolkitUse(ctx context.Context, hc *httpClient, pds, repo string, quiet bool) (ToolkitUseInfo, error) {
+	base := strings.TrimRight(pds, "/") + "/xrpc/com.atproto.repo.listRecords"
+	var info ToolkitUseInfo
+	cursor := ""
+	for {
+		q := url.Values{}
+		q.Set("repo", repo)
+		q.Set("collection", toolkitUseColl)
+		q.Set("limit", strconv.Itoa(recordsPerPage))
+		if cursor != "" {
+			q.Set("cursor", cursor)
+		}
+		var resp listResponse
+		if err := hc.getJSON(ctx, base+"?"+q.Encode(), &resp); err != nil {
+			// collection may not exist; treat as empty
+			var ae *apiError
+			if errors.As(err, &ae) && (ae.Status == 400 || ae.Status == 404) {
+				return info, nil
+			}
+			return info, err
+		}
+		for _, rec := range resp.Records {
+			var v toolkitUseValue
+			if err := json.Unmarshal(rec.Value, &v); err != nil {
+				continue
+			}
+			info.Raw = append(info.Raw, v)
+		}
+		if resp.Cursor == "" || resp.Cursor == cursor || len(resp.Records) == 0 {
+			break
+		}
+		cursor = resp.Cursor
+	}
+	// Pick the newest record that declares a mode. listRecords is newest-first,
+	// but we compare createdAt to be safe.
+	newest := ""
+	for _, v := range info.Raw {
+		if strings.TrimSpace(v.Tool.Mode) == "" {
+			continue
+		}
+		if v.CreatedAt >= newest {
+			newest = v.CreatedAt
+			info.Mode = strings.TrimSpace(v.Tool.Mode)
+			info.RecordsImported = v.Tool.RecordsImported
+		}
+	}
+	if !quiet && len(info.Raw) > 0 {
+		fmt.Fprintf(os.Stderr, "toolkit.use: mode=%s imported=%d records=%d\n", info.Mode, info.RecordsImported, len(info.Raw))
+	}
+	return info, nil
+}
+
+func fetchRockskyScrobbles(ctx context.Context, hc *httpClient, pds, repo string, quiet bool) ([]RockskyScrobble, error) {
+	base := strings.TrimRight(pds, "/") + "/xrpc/com.atproto.repo.listRecords"
+	var out []RockskyScrobble
+	cursor := ""
+	for {
+		q := url.Values{}
+		q.Set("repo", repo)
+		q.Set("collection", rockskyScrobbleColl)
+		q.Set("limit", strconv.Itoa(recordsPerPage))
+		if cursor != "" {
+			q.Set("cursor", cursor)
+		}
+		var resp listResponse
+		if err := hc.getJSON(ctx, base+"?"+q.Encode(), &resp); err != nil {
+			var ae *apiError
+			if errors.As(err, &ae) && (ae.Status == 400 || ae.Status == 404) {
+				return nil, nil
+			}
+			return nil, err
+		}
+		for _, rec := range resp.Records {
+			var v rockskyScrobbleValue
+			if err := json.Unmarshal(rec.Value, &v); err != nil {
+				continue
+			}
+			out = append(out, RockskyScrobble{URI: rec.URI, Value: v})
+		}
+		if !quiet && len(resp.Records) > 0 && (len(out)%500 == 0) {
+			fmt.Fprintf(os.Stderr, "rocksky.scrobble: fetched %d...\n", len(out))
+		}
+		if resp.Cursor == "" || resp.Cursor == cursor || len(resp.Records) == 0 {
+			break
+		}
+		cursor = resp.Cursor
+	}
+	if !quiet {
+		fmt.Fprintf(os.Stderr, "rocksky.scrobble: %d records\n", len(out))
+	}
+	return out, nil
+}
+
+func normMatch(s string) string {
+	s = strings.ToLower(cleanSpace(s))
+	var b strings.Builder
+	for _, r := range s {
+		if unicode.IsLetter(r) || unicode.IsDigit(r) {
+			b.WriteRune(r)
+		}
+	}
+	return b.String()
+}
+
+// markImportedPlays matches teal plays against rocksky scrobbles and tags them with source/mode.
+// This is best-effort (title + artist normalized match). The raw scrobble list is the set of
+// imported items; the toolkit.use mode tells us where they came from (youtube/spotify).
+func markImportedPlays(plays []Play, scrobbles []RockskyScrobble, mode string) {
+	if len(scrobbles) == 0 || mode == "" {
+		return
+	}
+	type key struct{ t, a string }
+	idx := map[key]RockskyScrobble{}
+	for _, sc := range scrobbles {
+		t := normMatch(sc.Value.Title)
+		if t == "" {
+			continue
+		}
+		artists := []string{sc.Value.Artist, sc.Value.AlbumArtist}
+		for _, a := range artists {
+			a = normMatch(a)
+			if a == "" {
+				continue
+			}
+			idx[key{t: t, a: a}] = sc
+		}
+	}
+	for i := range plays {
+		p := &plays[i]
+		t := normMatch(p.Track)
+		if t == "" {
+			continue
+		}
+		candidates := make([]string, 0, len(p.ArtistNames)+2)
+		candidates = append(candidates, normMatch(p.ArtistCredit))
+		for _, name := range p.ArtistNames {
+			candidates = append(candidates, normMatch(name))
+		}
+		var sc RockskyScrobble
+		found := false
+		for _, a := range candidates {
+			if a == "" {
+				continue
+			}
+			if sc, found = idx[key{t: t, a: a}]; found {
+				break
+			}
+		}
+		if !found {
+			continue
+		}
+		p.Source = mode
+		// If the play has no duration but the imported item does, borrow it.
+		if p.Duration <= 0 && sc.Value.Duration > 0 {
+			p.Duration = sc.Value.Duration
+		}
+	}
+}
+
+type ytMeta struct {
+	URL      string  `json:"webpage_url"`
+	Thumb    string  `json:"thumbnail"`
+	Duration float64 `json:"duration"`
+	ID       string  `json:"id"`
+}
+
+func ytDlpLookup(ctx context.Context, track, artist string) (ytMeta, error) {
+	query := fmt.Sprintf("ytsearch1:%s %s", track, artist)
+	cmd := execCommandContext(ctx, "yt-dlp", "--no-playlist", "--skip-download", "--dump-json", "--no-warnings", query)
+	out, err := cmd.Output()
+	if err != nil {
+		return ytMeta{}, err
+	}
+	var m ytMeta
+	if err := json.Unmarshal(bytes.TrimSpace(out), &m); err != nil {
+		// sometimes yt-dlp prints warnings before json; try last line
+		lines := bytes.Split(bytes.TrimSpace(out), []byte("\n"))
+		if len(lines) > 0 {
+			if err2 := json.Unmarshal(lines[len(lines)-1], &m); err2 == nil {
+				return m, nil
+			}
+		}
+		return ytMeta{}, err
+	}
+	return m, nil
+}
+
+// execCommandContext is a small wrapper to allow testing; uses exec.CommandContext.
+func execCommandContext(ctx context.Context, name string, args ...string) *exec.Cmd {
+	return exec.CommandContext(ctx, name, args...)
+}
+
+func enrichYouTubePlays(ctx context.Context, plays []Play, quiet bool) map[string]ytMeta {
+	// Only for youtube-sourced plays that need URL/artwork/duration.
+	// Cache by track key in memory to avoid repeated lookups.
+	type res struct {
+		m  ytMeta
+		ok bool
+	}
+	seen := map[string]res{}
+	byAlbum := map[string]ytMeta{}
+	lookups := 0
+	for i := range plays {
+		p := &plays[i]
+		if !strings.EqualFold(p.Source, "youtube") {
+			continue
+		}
+		needURL := p.SourceURL == ""
+		needDur := p.Duration <= 0
+		needArt := p.ArtworkFile == ""
+		if !needURL && !needDur && !needArt {
+			continue
+		}
+		r, ok := seen[p.TrackKey]
+		if !ok {
+			if ctx.Err() != nil {
+				break
+			}
+			m, err := ytDlpLookup(ctx, p.Track, p.ArtistCredit)
+			lookups++
+			if err != nil {
+				if !quiet {
+					fmt.Fprintf(os.Stderr, "yt-dlp: %s — %s: %v\n", p.Track, p.ArtistCredit, err)
+				}
+				seen[p.TrackKey] = res{}
+				continue
+			}
+			r = res{m: m, ok: true}
+			seen[p.TrackKey] = r
+			if !quiet && lookups%10 == 0 {
+				fmt.Fprintf(os.Stderr, "yt-dlp: looked up %d tracks...\n", lookups)
+			}
+		}
+		if !r.ok {
+			continue
+		}
+		if needURL && r.m.URL != "" {
+			p.SourceURL = r.m.URL
+		}
+		if needDur && r.m.Duration > 0 {
+			p.Duration = r.m.Duration
+		}
+		byAlbum[p.AlbumKey] = r.m
+	}
+	if !quiet && lookups > 0 {
+		fmt.Fprintf(os.Stderr, "yt-dlp: %d lookups\n", lookups)
+	}
+	return byAlbum
 }
 
 func fetchPlays(ctx context.Context, hc *httpClient, pds, repo, collection string, maxRecords int, quiet bool) ([]Play, int, int, error) {
@@ -1001,6 +1314,8 @@ type TrackStat struct {
 	TimeShare  float64
 	Bar        float64
 	Artwork    string
+	Source     string
+	SourceURL  string
 }
 
 type RepeatStat struct {
@@ -1022,6 +1337,8 @@ type RepeatStat struct {
 	BestDay      time.Time
 	Bar          float64
 	Artwork      string
+	Source       string
+	SourceURL    string
 }
 
 type Bucket struct {
@@ -1105,6 +1422,8 @@ type PlayRow struct {
 	TrackKey   string
 	AlbumKey   string
 	Artwork    string
+	Source     string
+	SourceURL  string
 }
 
 type PageData struct {
@@ -1217,6 +1536,8 @@ type trackAgg struct {
 	Time       float64
 	First      time.Time
 	Last       time.Time
+	Source     string
+	SourceURL  string
 }
 
 type dayAgg struct {
@@ -1432,12 +1753,20 @@ func buildPage(plays []Play, m meta, topN, recentN int, fullLog bool, loc *time.
 				Album:      p.Album,
 				Release:    p.Release,
 				First:      p.Played,
+				Source:     p.Source,
+				SourceURL:  p.SourceURL,
 			}
 			trackMap[p.TrackKey] = track
 		}
 		track.Plays++
 		track.Time += p.Duration
 		track.Last = p.Played
+		if track.Source == "" && p.Source != "" {
+			track.Source = p.Source
+		}
+		if track.SourceURL == "" && p.SourceURL != "" {
+			track.SourceURL = p.SourceURL
+		}
 
 		tdKey := p.TrackKey + "\x00" + dayKey
 		td := trackDays[tdKey]
@@ -1715,6 +2044,8 @@ func buildPage(plays []Play, m meta, topN, recentN int, fullLog bool, loc *time.
 			Time:       t.Time,
 			First:      t.First,
 			Last:       t.Last,
+			Source:     t.Source,
+			SourceURL:  t.SourceURL,
 		})
 	}
 	sort.SliceStable(tracks, func(i, j int) bool {
@@ -1895,6 +2226,8 @@ func buildRepeats(trackMap map[string]*trackAgg, trackDays map[string]*trackDayA
 			First:        track.First,
 			Last:         track.Last,
 			BestDay:      agg.bestDay,
+			Source:       track.Source,
+			SourceURL:    track.SourceURL,
 		})
 	}
 	sort.SliceStable(repeats, func(i, j int) bool {
@@ -2117,6 +2450,8 @@ func buildRecent(plays []Play, n int) []PlayRow {
 			URI:        p.URI,
 			TrackKey:   p.TrackKey,
 			AlbumKey:   p.AlbumKey,
+			Source:     p.Source,
+			SourceURL:  p.SourceURL,
 		})
 	}
 	return out
@@ -2382,6 +2717,7 @@ func writePage(path string, page PageData) error {
 		"w":         func(p float64) template.CSS { return template.CSS(fmt.Sprintf("width:%.3f%%", clamp(p, 0, 100))) },
 		"h":         func(p float64) template.CSS { return template.CSS(fmt.Sprintf("height:%.3f%%", clamp(p, 0, 100))) },
 		"add":       func(a, b int) int { return a + b },
+		"eq":        func(a, b string) bool { return a == b },
 		"lastfmArtist": func(name string) string {
 			return page.LastFMLinks[lastfmArtistKey(name)]
 		},
@@ -2389,6 +2725,12 @@ func writePage(path string, page PageData) error {
 			return page.LastFMLinks[lastfmAlbumKey(artist, release)]
 		},
 		"lastfmTrack": func(artist, release, track string) string {
+			return page.LastFMLinks[lastfmTrackKey(artist, release, track)]
+		},
+		"trackURL": func(source, sourceURL, artist, release, track string) string {
+			if strings.EqualFold(source, "youtube") && strings.TrimSpace(sourceURL) != "" {
+				return sourceURL
+			}
 			return page.LastFMLinks[lastfmTrackKey(artist, release, track)]
 		},
 	}
@@ -2492,6 +2834,7 @@ type artworkConfig struct {
 	JellyfinKey  string
 	AudioDBKey   string
 	DiscogsToken string
+	YouTube      map[string]ytMeta
 	Refresh      bool
 	Offline      bool
 	RetryAfter   time.Duration
@@ -2592,7 +2935,17 @@ func resolveArtwork(ctx context.Context, hc *httpClient, cfg artworkConfig, play
 			break
 		}
 
+		_, isYouTubeReq := cfg.YouTube[req.Key]
 		if entry := cache.Entries[req.Key]; entry != nil {
+			// If a YouTube lookup exists for this track, ignore a cover fetched from
+			// another provider so the YouTube thumbnail wins.
+			if isYouTubeReq && entry.Source != "YouTube" {
+				entry.File = ""
+				entry.Source = ""
+				entry.SourceURL = ""
+				entry.Missing = false
+				changed = true
+			}
 			if entry.File != "" {
 				if local := filepath.Join(cfg.Dir, entry.File); fileExists(local) {
 					result.Files[req.Key] = artworkURL(cfg.Prefix, entry.File)
@@ -2611,7 +2964,7 @@ func resolveArtwork(ctx context.Context, hc *httpClient, cfg artworkConfig, play
 					continue
 				}
 			}
-			if entry.Missing && !cfg.Refresh && time.Since(entry.CheckedAt) < cfg.RetryAfter {
+			if entry.Missing && !cfg.Refresh && !isYouTubeReq && time.Since(entry.CheckedAt) < cfg.RetryAfter {
 				result.Missing++
 				continue
 			}
@@ -2745,6 +3098,9 @@ func artworkPrefix(outputDir, artDir string) string {
 
 func artworkProviders(cfg artworkConfig) []artworkProvider {
 	var providers []artworkProvider
+	if len(cfg.YouTube) > 0 {
+		providers = append(providers, artworkProvider{Name: "YouTube", Lookup: lookupYouTubeArtwork})
+	}
 	if strings.TrimSpace(cfg.JellyfinURL) != "" && strings.TrimSpace(cfg.JellyfinKey) != "" {
 		providers = append(providers, artworkProvider{Name: "Jellyfin", Lookup: lookupJellyfin})
 	}
@@ -2790,6 +3146,13 @@ func fetchArtwork(ctx context.Context, hc *httpClient, cfg artworkConfig, provid
 		return artworkStored{Name: name, Source: provider.Name, URL: hit.URL}, nil
 	}
 	return artworkStored{}, lastErr
+}
+
+func lookupYouTubeArtwork(ctx context.Context, hc *httpClient, cfg artworkConfig, req artworkRequest) (artworkHit, error) {
+	if m, ok := cfg.YouTube[req.Key]; ok && strings.TrimSpace(m.Thumb) != "" {
+		return artworkHit{URL: m.Thumb}, nil
+	}
+	return artworkHit{}, nil
 }
 
 func lookupJellyfin(ctx context.Context, hc *httpClient, cfg artworkConfig, req artworkRequest) (artworkHit, error) {
@@ -3659,17 +4022,20 @@ func hueToRGB(p, q, t float64) float64 {
 const dataCacheVersion = 3
 
 type cacheMeta struct {
-	Handle           string    `json:"handle,omitempty"`
-	DID              string    `json:"did"`
-	Collection       string    `json:"collection"`
-	PDS              string    `json:"pds,omitempty"`
-	TZ               string    `json:"tz,omitempty"`
-	StatusCollection string    `json:"status_collection,omitempty"`
-	StatusRKey       string    `json:"status_rkey,omitempty"`
-	RecordCount      int       `json:"record_count"`
-	Skipped          int       `json:"skipped"`
-	InvalidDurations int       `json:"invalid_durations"`
-	SyncedAt         time.Time `json:"synced_at"`
+	Handle               string    `json:"handle,omitempty"`
+	DID                  string    `json:"did"`
+	Collection           string    `json:"collection"`
+	PDS                  string    `json:"pds,omitempty"`
+	TZ                   string    `json:"tz,omitempty"`
+	StatusCollection     string    `json:"status_collection,omitempty"`
+	StatusRKey           string    `json:"status_rkey,omitempty"`
+	RecordCount          int       `json:"record_count"`
+	Skipped              int       `json:"skipped"`
+	InvalidDurations     int       `json:"invalid_durations"`
+	SyncedAt             time.Time `json:"synced_at"`
+	ToolkitMode          string    `json:"toolkit_mode,omitempty"`
+	ToolkitImported      int       `json:"toolkit_imported,omitempty"`
+	RockskyScrobbleCount int       `json:"rocksky_scrobble_count,omitempty"`
 }
 
 // ArtistRecord is one unique artist name.
@@ -3707,6 +4073,8 @@ type TrackRecord struct {
 	ArtistIDs    []string `json:"artists,omitempty"`
 	LastFM       string   `json:"lastFM,omitempty"`
 	Checked      bool     `json:"lastFMChecked,omitempty"`
+	Source       string   `json:"source,omitempty"`
+	SourceURL    string   `json:"sourceURL,omitempty"`
 }
 
 // cachedPlay is the compact on-disk form of a play.
@@ -3949,6 +4317,8 @@ func expandCache(file cacheFile) dataCache {
 			Release:            track.Release,
 			TrackLastFM:        track.LastFM,
 			TrackLastFMChecked: track.Checked,
+			Source:             track.Source,
+			SourceURL:          track.SourceURL,
 		}
 		for _, artistID := range track.ArtistIDs {
 			if artist := cache.Artists[artistID]; artist != nil {
@@ -4065,15 +4435,30 @@ func buildCache(meta cacheMeta, plays []Play, links map[string]string, known map
 				Release:      p.Release,
 				AlbumID:      albumID,
 				ArtistIDs:    artistIDs,
+				Source:       p.Source,
+				SourceURL:    p.SourceURL,
 			}
 			if previous := old.Tracks[trackID]; previous != nil {
 				track.LastFM = previous.LastFM
 				track.Checked = previous.Checked
+				if track.Source == "" {
+					track.Source = previous.Source
+				}
+				if track.SourceURL == "" {
+					track.SourceURL = previous.SourceURL
+				}
 			} else {
 				track.LastFM = p.TrackLastFM
 				track.Checked = p.TrackLastFMChecked
 			}
 			out.Tracks[trackID] = track
+		} else {
+			if track.Source == "" && p.Source != "" {
+				track.Source = p.Source
+			}
+			if track.SourceURL == "" && p.SourceURL != "" {
+				track.SourceURL = p.SourceURL
+			}
 		}
 		applyTrackLink(track, links, known)
 	}
@@ -4275,6 +4660,12 @@ func mergeCachedMetadata(plays, cached []Play) {
 			}
 			if !p.TrackLastFMChecked {
 				p.TrackLastFMChecked = old.TrackLastFMChecked
+			}
+			if p.Source == "" && old.Source != "" {
+				p.Source = old.Source
+			}
+			if p.SourceURL == "" && old.SourceURL != "" {
+				p.SourceURL = old.SourceURL
 			}
 		}
 	}
