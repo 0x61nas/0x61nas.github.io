@@ -198,6 +198,17 @@ func flagWasSet(name string) bool {
 	return set
 }
 
+// parseFlags accepts an optional leading "--" (common with `go run . -- ...`).
+// The standard flag package would otherwise stop parsing at it and silently
+// ignore every flag that follows.
+func parseFlags() {
+	args := os.Args[1:]
+	if len(args) > 0 && args[0] == "--" {
+		args = args[1:]
+	}
+	flag.CommandLine.Parse(args)
+}
+
 func run() error {
 	var (
 		atFlag      = flag.String("at", "", "AT-URI, e.g. at://did:plc:.../fm.teal.feed.play")
@@ -238,7 +249,7 @@ func run() error {
 		audioDBKey     = flag.String("audiodb-key", envOr("THEAUDIODB_API_KEY", "123"), "TheAudioDB API key (env: THEAUDIODB_API_KEY)")
 		discogsToken   = flag.String("discogs-token", envOr("DISCOGS_TOKEN", ""), "Discogs API token, optional (env: DISCOGS_TOKEN)")
 	)
-	flag.Parse()
+	parseFlags()
 	tryMissing := *tryMissigArt || *tryMissingArt
 
 	if *versionFlag {
@@ -250,6 +261,9 @@ func run() error {
 	}
 	if tryMissing && !*artworkFlag {
 		return fmt.Errorf("-try-missig-art requires -artwork=true")
+	}
+	if tryMissing && !*quietFlag && (strings.TrimSpace(*jellyfinURL) == "" || strings.TrimSpace(*jellyfinKey) == "") {
+		fmt.Fprintln(os.Stderr, "try-missig-art: Jellyfin is not configured; retrying with online sources only")
 	}
 	if *topFlag < 1 {
 		return fmt.Errorf("-top must be at least 1")
@@ -376,9 +390,12 @@ func run() error {
 		if len(rockskyItems) > 0 && strings.TrimSpace(toolkitInfo.Mode) != "" {
 			markImportedPlays(plays, rockskyItems, toolkitInfo.Mode)
 		}
-		// For youtube-imported items, use yt-dlp to fill missing duration/artwork/url.
+		// For youtube-imported items, use yt-dlp only for tracks not already cached.
 		if strings.EqualFold(toolkitInfo.Mode, "youtube") {
-			ytMetaByAlbum = enrichYouTubePlays(ctx, plays, *quietFlag)
+			if data.YouTube == nil {
+				data.YouTube = map[string]ytMeta{}
+			}
+			ytMetaByAlbum = enrichYouTubePlays(ctx, plays, data.YouTube, *quietFlag)
 		}
 
 		data.Meta = cacheMeta{
@@ -854,10 +871,13 @@ func markImportedPlays(plays []Play, scrobbles []RockskyScrobble, mode string) {
 }
 
 type ytMeta struct {
-	URL      string  `json:"webpage_url"`
-	Thumb    string  `json:"thumbnail"`
-	Duration float64 `json:"duration"`
-	ID       string  `json:"id"`
+	URL       string    `json:"webpage_url,omitempty"`
+	Thumb     string    `json:"thumbnail,omitempty"`
+	Duration  float64   `json:"duration,omitempty"`
+	ID        string    `json:"id,omitempty"`
+	Missing   bool      `json:"missing,omitempty"`
+	Error     string    `json:"error,omitempty"`
+	CheckedAt time.Time `json:"checked_at,omitempty"`
 }
 
 func ytDlpLookup(ctx context.Context, track, artist string) (ytMeta, error) {
@@ -886,14 +906,13 @@ func execCommandContext(ctx context.Context, name string, args ...string) *exec.
 	return exec.CommandContext(ctx, name, args...)
 }
 
-func enrichYouTubePlays(ctx context.Context, plays []Play, quiet bool) map[string]ytMeta {
-	// Only for youtube-sourced plays that need URL/artwork/duration.
-	// Cache by track key in memory to avoid repeated lookups.
-	type res struct {
-		m  ytMeta
-		ok bool
+// enrichYouTubePlays tags YouTube-imported plays with their source URL, duration,
+// and thumbnail. Lookup results are kept in the data cache, so yt-dlp only runs
+// for track keys that have not been seen before (including failed lookups).
+func enrichYouTubePlays(ctx context.Context, plays []Play, cache map[string]ytMeta, quiet bool) map[string]ytMeta {
+	if cache == nil {
+		cache = map[string]ytMeta{}
 	}
-	seen := map[string]res{}
 	byAlbum := map[string]ytMeta{}
 	lookups := 0
 	for i := range plays {
@@ -901,45 +920,51 @@ func enrichYouTubePlays(ctx context.Context, plays []Play, quiet bool) map[strin
 		if !strings.EqualFold(p.Source, "youtube") {
 			continue
 		}
-		needURL := p.SourceURL == ""
-		needDur := p.Duration <= 0
-		needArt := p.ArtworkFile == ""
-		if !needURL && !needDur && !needArt {
-			continue
+
+		m, found := cache[p.TrackKey]
+		if !found && strings.TrimSpace(p.SourceURL) != "" {
+			// Caches written before the yt-dlp cache existed already carry the
+			// result on the play. Seed from them instead of looking up again.
+			m = ytMeta{URL: p.SourceURL, Duration: p.Duration, CheckedAt: time.Now()}
+			if strings.EqualFold(p.ArtworkSource, "YouTube") {
+				m.Thumb = p.ArtworkSourceURL
+			}
+			cache[p.TrackKey] = m
+			found = true
 		}
-		r, ok := seen[p.TrackKey]
-		if !ok {
+		if !found {
 			if ctx.Err() != nil {
 				break
 			}
-			m, err := ytDlpLookup(ctx, p.Track, p.ArtistCredit)
+			looked, err := ytDlpLookup(ctx, p.Track, p.ArtistCredit)
 			lookups++
 			if err != nil {
+				m = ytMeta{Missing: true, Error: err.Error(), CheckedAt: time.Now()}
 				if !quiet {
 					fmt.Fprintf(os.Stderr, "yt-dlp: %s — %s: %v\n", p.Track, p.ArtistCredit, err)
 				}
-				seen[p.TrackKey] = res{}
-				continue
+			} else {
+				looked.CheckedAt = time.Now()
+				m = looked
+				if !quiet && lookups%10 == 0 {
+					fmt.Fprintf(os.Stderr, "yt-dlp: looked up %d tracks...\n", lookups)
+				}
 			}
-			r = res{m: m, ok: true}
-			seen[p.TrackKey] = r
-			if !quiet && lookups%10 == 0 {
-				fmt.Fprintf(os.Stderr, "yt-dlp: looked up %d tracks...\n", lookups)
-			}
+			cache[p.TrackKey] = m
 		}
-		if !r.ok {
+		if m.Missing || strings.TrimSpace(m.URL) == "" {
 			continue
 		}
-		if needURL && r.m.URL != "" {
-			p.SourceURL = r.m.URL
+		if strings.TrimSpace(p.SourceURL) == "" {
+			p.SourceURL = m.URL
 		}
-		if needDur && r.m.Duration > 0 {
-			p.Duration = r.m.Duration
+		if p.Duration <= 0 && m.Duration > 0 {
+			p.Duration = m.Duration
 		}
-		byAlbum[p.AlbumKey] = r.m
+		byAlbum[p.AlbumKey] = m
 	}
 	if !quiet && lookups > 0 {
-		fmt.Fprintf(os.Stderr, "yt-dlp: %d lookups\n", lookups)
+		fmt.Fprintf(os.Stderr, "yt-dlp: %d new lookups\n", lookups)
 	}
 	return byAlbum
 }
@@ -4121,6 +4146,7 @@ type cacheFile struct {
 	Tracks  map[string]*TrackRecord  `json:"tracks"`
 	Plays   []cachedPlay             `json:"plays"`
 	Lyrics  map[string]*LyricsRecord `json:"lyrics,omitempty"`
+	YouTube map[string]ytMeta        `json:"youtube,omitempty"`
 }
 
 // dataCache is the in-memory view used by the rest of the program.
@@ -4133,6 +4159,7 @@ type dataCache struct {
 	Plays   []Play
 	Known   map[string]bool
 	Lyrics  map[string]*LyricsRecord
+	YouTube map[string]ytMeta
 }
 
 func emptyDataCache() dataCache {
@@ -4143,6 +4170,7 @@ func emptyDataCache() dataCache {
 		Tracks:  map[string]*TrackRecord{},
 		Known:   map[string]bool{},
 		Lyrics:  map[string]*LyricsRecord{},
+		YouTube: map[string]ytMeta{},
 	}
 }
 
@@ -4156,6 +4184,7 @@ func loadDataCache(path string) (dataCache, error) {
 		Plays   []json.RawMessage        `json:"plays"`
 		LastFM  map[string]bool          `json:"lastfm"`
 		Lyrics  map[string]*LyricsRecord `json:"lyrics"`
+		YouTube map[string]ytMeta        `json:"youtube"`
 	}
 	data, err := os.ReadFile(path)
 	if err != nil {
@@ -4173,6 +4202,7 @@ func loadDataCache(path string) (dataCache, error) {
 			Albums:  raw.Albums,
 			Tracks:  raw.Tracks,
 			Lyrics:  raw.Lyrics,
+			YouTube: raw.YouTube,
 		}
 		for _, rawPlay := range raw.Plays {
 			var play cachedPlay
@@ -4250,6 +4280,7 @@ func saveDataCache(path string, cache dataCache) error {
 		Albums:  cache.Albums,
 		Tracks:  cache.Tracks,
 		Lyrics:  cache.Lyrics,
+		YouTube: cache.YouTube,
 		Plays:   make([]cachedPlay, 0, len(cache.Plays)),
 	}
 	if file.Artists == nil {
@@ -4313,6 +4344,10 @@ func expandCache(file cacheFile) dataCache {
 		Albums:  file.Albums,
 		Tracks:  file.Tracks,
 		Lyrics:  file.Lyrics,
+		YouTube: file.YouTube,
+	}
+	if cache.YouTube == nil {
+		cache.YouTube = map[string]ytMeta{}
 	}
 	if cache.Artists == nil {
 		cache.Artists = map[string]*ArtistRecord{}
@@ -4394,6 +4429,9 @@ func buildCache(meta cacheMeta, plays []Play, links map[string]string, known map
 	out := emptyDataCache()
 	out.Meta = meta
 	out.Plays = plays
+	if old.YouTube != nil {
+		out.YouTube = old.YouTube
+	}
 
 	for _, p := range plays {
 		firstArtist := p.ArtistCredit

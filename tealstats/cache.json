@@ -8,10 +8,10 @@
     "tz": "Africa/Cairo",
     "status_collection": "fm.teal.actor.status",
     "status_rkey": "self",
-    "record_count": 1521,
+    "record_count": 1526,
     "skipped": 0,
     "invalid_durations": 210,
-    "synced_at": "2026-12-16T18:06:59.762098684+02:00",
+    "synced_at": "2026-12-16T18:26:45.685960143+02:00",
     "toolkit_mode": "youtube",
     "toolkit_imported": 210,
     "rocksky_scrobble_count": 210
@@ -12334,1680 +12334,1470 @@
       "track": "trk-da7f7d069556d82cccef8afcefec7449",
       "album": "alb-905d0949f7c95bd5237eec63897009cf",
       "played": "2020-07-01T18:28:02.365Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 196
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3hdnl7ugxkk24",
       "track": "trk-a4f315752997433eee10a8ec3ffbb6ad",
       "album": "alb-7d294c5cbeb422729040514db6910492",
       "played": "2020-07-04T11:53:52.746Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 246
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3hdnlaltok224",
       "track": "trk-66d85a641d58e27e9dd40b4c77abb45b",
       "album": "alb-e2b0cf146f4d36ebcf71af49466e1361",
       "played": "2020-07-04T11:54:17.28Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 226
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3hdnlp6weic24",
       "track": "trk-57ae051055f2470712311231899ba784",
       "album": "alb-1d0ba9b7df3d4520f33a39ad8087316b",
       "played": "2020-07-04T12:02:27.053Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 189
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3hdnlwvoq3c24",
       "track": "trk-3c3117e264f3e378311273a3116ec858",
       "album": "alb-a1ce61d920a534e7fb7012a11324178e",
       "played": "2020-07-04T12:06:45.801Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 187
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3hdnmes3va224",
       "track": "trk-0530c6c9dff12b050126071833220122",
       "album": "alb-03e6db7bf724781a1cac00667e084e94",
       "played": "2020-07-04T12:14:31.8Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 237
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3hdnmfxcdxc24",
       "track": "trk-d4af7573e0f1fe673944c7a79a15090c",
       "album": "alb-8e0d9d467b9e6afe089b4cb78415273d",
       "played": "2020-07-04T12:15:10.809Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 191
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3hdnmowu4yc24",
       "track": "trk-367b5388457cb8daba58355db86b0993",
       "album": "alb-6a737d8b4fa3398af7839005120f24f2",
       "played": "2020-07-04T12:20:12.333Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 180
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3hdnmqfyens24",
       "track": "trk-93d455529268c5a741d29259bb918d9f",
       "album": "alb-e508c06278650ec66221d2cf941176e2",
       "played": "2020-07-04T12:21:01.755Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 176
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3hdnmsidusk24",
       "track": "trk-ca0cda8e6c0411127fbbf3fa238fc97b",
       "album": "alb-c5890514e7cd65df523c793759576125",
       "played": "2020-07-04T12:22:11.338Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 188
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3hdnmsu2i4c24",
       "track": "trk-6aea13d873d57073e08fee777fc99016",
       "album": "alb-b42a24b58311deda43ea7216d2cebd7c",
       "played": "2020-07-04T12:22:23.613Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 215
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3hdnn2yddkc24",
       "track": "trk-271439756dab30500707536185db3160",
       "album": "alb-d0d5a339048c17820274258a3e3a17cd",
       "played": "2020-07-04T12:26:56.533Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 180
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3hdnn4eyf2224",
       "track": "trk-ef112387d0bcd7ac55b8aa88953b035c",
       "album": "alb-c2b6ab96fb16ddd580d08210097adb36",
       "played": "2020-07-04T12:27:43.36Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 249
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3hdnn7yauc224",
       "track": "trk-22541aa67be0b1134b0e04bd66bf3e6f",
       "album": "alb-987bb12912c2ff7b93b97ec9c3f8345d",
       "played": "2020-07-04T12:29:44.224Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 140
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3hdnnatjj3s24",
       "track": "trk-2c8bacfb8fcaabbf429be80a25bdd13f",
       "album": "alb-494ec89fd33013b9c834c402d6da2a56",
       "played": "2020-07-04T12:30:12.819Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 258
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3hdnnb3zwuk24",
       "track": "trk-5ad9a64543682759cb19b8fd5f8106ab",
       "album": "alb-086990a676c71dcc321c4bbbf6f1c8d9",
       "played": "2020-07-04T12:30:21.746Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 220
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3hdnnhr3e3s24",
       "track": "trk-5e9d6eda202c279d05ca8e365d061c5f",
       "album": "alb-c44fe7c9498e261915a7657b5541dd79",
       "played": "2020-07-04T12:34:05.139Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 254
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3hdnnjqct3224",
       "track": "trk-029ecc4584fa5cadc73d8c7c8200305f",
       "album": "alb-3b513ce7b46b00db6e4f8659efc80c4c",
       "played": "2020-07-04T12:35:11.444Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 228
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3hdnnkulhp224",
       "track": "trk-77d0ed9a4dd3ff9c517bdf97f93627fa",
       "album": "alb-0eba9b3152d47fa84c17699a7cf2b85a",
       "played": "2020-07-04T12:35:49.476Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 226
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3hdnnoge7m224",
       "track": "trk-13480b7c58ea69fe71c3d23b72e572b2",
       "album": "alb-bdc890171e115471b604e4840c60fb91",
       "played": "2020-07-04T12:37:48.776Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 330
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3hdnns3dvhc24",
       "track": "trk-cdc0dc4e3caa54f5ac5366b1222c6138",
       "album": "alb-a28e13f4be8492471307cd523f6bfd03",
       "played": "2020-07-04T12:39:51.449Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 210
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3hdog3oaod224",
       "track": "trk-00f914052dac7b064192dcfac9c278f9",
       "album": "alb-6939573d30bfced01d9663c1b02a5608",
       "played": "2020-07-04T19:54:43.06Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 170
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3hdog6cxr7c24",
       "track": "trk-2d6278aa85ab7bdd84bdfc163eead88f",
       "album": "alb-73eebcd22109385510b3c8b688edfd29",
       "played": "2020-07-04T19:56:11.897Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 192
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3he4hb6hgrk24",
       "track": "trk-3d32ccc2c42727a3cd95e9d69e19b189",
       "album": "alb-624640a2bfa8260f9447224f536dfd39",
       "played": "2020-07-10T09:52:57.91Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 332
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3he4hikx7ps24",
       "track": "trk-6a7db9155b31b95d7b149f1b4e219785",
       "album": "alb-126df7ca2d1013fcf7d7d3d9187435b3",
       "played": "2020-07-10T09:57:05.891Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 183
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3he4hj24vpk24",
       "track": "trk-7e0654fae715195c4e3478b5d6947796",
       "album": "alb-05d6253aa948adc5a07abf68057e0167",
       "played": "2020-07-10T09:57:21.806Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 200
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3he4hjebjfs24",
       "track": "trk-7977957c9d68c72a62e54c0f25654f35",
       "album": "alb-4601c7797ea4d66a6500470a43a1c842",
       "played": "2020-07-10T09:57:32.443Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 814
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3he4jjmd6uk24",
       "track": "trk-2036212898f90530dd6310600e11dd95",
       "album": "alb-cc58038432bf54ae5ebe934eac3ca21c",
       "played": "2020-07-10T10:33:28.37Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 213
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3he57erltf224",
       "track": "trk-ff1836eaa19849e6b3d22dc057b5d91a",
       "album": "alb-ef7965902b54247b34501585460b8874",
       "played": "2020-07-10T17:04:28.444Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 196
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3he57g6u7zc24",
       "track": "trk-36b3d668635503b7844a4bdb58141317",
       "album": "alb-20c69a0b8a41b054190bed5c6f8a763a",
       "played": "2020-07-10T17:05:15.905Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 220
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3hh2mn23gfs24",
       "track": "trk-885618cfc46f4fcbe946fa2dc170df17",
       "album": "alb-06424a7916b9f1ab82d462f4eb594ed2",
       "played": "2020-08-16T20:39:20.091Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 187
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3hh2n5syak224",
       "track": "trk-18f6c418db59b8f29485e2c9360e0083",
       "album": "alb-a9253787efe5255e6b19f7afc01d734d",
       "played": "2020-08-16T20:48:43.072Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 195
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3hh33qwmbok24",
       "track": "trk-c38d3bcd9e595ab698f9de9db81193b1",
       "album": "alb-14f632b751945161b0c0912c60b22e2b",
       "played": "2020-08-17T01:09:56.794Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 229
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3hh6qammjqs24",
       "track": "trk-3522fca727936728bf79943a3d0f634c",
       "album": "alb-ff33dac66cbe9ec74f483385411834a9",
       "played": "2020-08-18T11:54:37.239Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 210
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3hizugdr3tc24",
       "track": "trk-541f56e5832927a2aedb16b0dfcc86ba",
       "album": "alb-36dfbb88107b6cc3cd42fa7290d05ac5",
       "played": "2020-09-11T00:16:28.809Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 222
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3hlrsdod7pk24",
       "track": "trk-62b270374a0810bc1f36a5ab8236ab71",
       "album": "alb-8c70e3b628e7f5f7a8ffce6ab0aafcac",
       "played": "2020-10-15T23:33:28.718Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 171
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3hnlivap6pc24",
       "track": "trk-2a407c25a6cb80bcc16b29a83d2d544b",
       "album": "alb-935c1bf1637ddf0ee79828d4d56e9c9e",
       "played": "2020-11-07T22:18:45.817Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 211
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3hnlj3zsk5224",
       "track": "trk-06a699242c0e3291aa09dd28ff210029",
       "album": "alb-61430cd5290a2740fdf9936112bf3b61",
       "played": "2020-11-07T22:22:33.468Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 216
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3hnljdszje224",
       "track": "trk-fb2380f7c6c3b8ef69164bba537a9524",
       "album": "alb-4d5a28d43a4b000d99ed8e066d54aed8",
       "played": "2020-11-07T22:26:54.792Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 232
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3hnljef27hc24",
       "track": "trk-cd02951a9b1f0a187085a25a6048271d",
       "album": "alb-b095659cf238358769d3642c7ee96dc8",
       "played": "2020-11-07T22:27:13.689Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 187
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3hnljeid6tc24",
       "track": "trk-5229bb3fd3911aa0ba0a1ed59e0516b6",
       "album": "alb-4d8f4448b49c2041077530dfeb526738",
       "played": "2020-11-07T22:27:17.129Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 195
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3hnljkcxox224",
       "track": "trk-2adc9ae87323edcf8b8e4aefe0ad1c01",
       "album": "alb-312753073f53e5b018a17493dc9d2c20",
       "played": "2020-11-07T22:30:32.836Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 210
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3hrvdnd6ilk24",
       "track": "trk-ccc2d3ed78806397bb70a32317cfae25",
       "album": "alb-ae260c51aa11d418bfd0b041aff4a19c",
       "played": "2021-01-01T17:52:15.166Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 221
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3hrvdntahu224",
       "track": "trk-0821a129ccd7645e64d77d583e6ec016",
       "album": "alb-592ce3869ca64daa038043dd1b8d985d",
       "played": "2021-01-01T17:52:32.008Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 215
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3hrvdubzjx224",
       "track": "trk-2b8f6b8d537f59fd028ddc754f32d4a0",
       "album": "alb-31ae35be9295bbd90e32fc14de904efb",
       "played": "2021-01-01T17:56:08.836Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 186
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3hrvduigz5c24",
       "track": "trk-6bc2f5070660f4ee7ec78caf28f2661e",
       "album": "alb-ae002fa08c8728ae993cdc18b938c310",
       "played": "2021-01-01T17:56:15.569Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 192
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3hrvdwy6ohk24",
       "track": "trk-7e082a1f3df38c9bd504b5deb2403b0d",
       "album": "alb-af78d305385ffdd080fbdfa589fa2e48",
       "played": "2021-01-01T17:57:39.182Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 181
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3hrvdxouss224",
       "track": "trk-4ba4324f46a2f8aa518abab8f9f0d0f9",
       "album": "alb-98627dcc5818abcd167106e7c4d1204a",
       "played": "2021-01-01T17:58:02.976Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 248
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3hrvdxrkjxc24",
       "track": "trk-637b393037941d8fd107d45b90249302",
       "album": "alb-12059c49421309b77719b0e293c2b067",
       "played": "2021-01-01T17:58:05.785Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 194
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3hrvdy4qaak24",
       "track": "trk-8f0077ca28799bdbdd7e1e99a62e7230",
       "album": "alb-5ea8134adbe0fb8245f9a871f8c92496",
       "played": "2021-01-01T17:58:17.506Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 179
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3hrvdycvrjs24",
       "track": "trk-562b5c44c6dfadd11b920126301ca857",
       "album": "alb-6041aba927ae091ef1c7dad72f8ed240",
       "played": "2021-01-01T17:58:23.979Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 226
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3hrvdypxdtk24",
       "track": "trk-3dc3effab7dbcc6aeadec6a5644f4cda",
       "album": "alb-b586e2d41565f215063d65070e1b9a14",
       "played": "2021-01-01T17:58:37.662Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 187
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3hrve33raqk24",
       "track": "trk-53d560b1861d24a935e1045cd45c85a8",
       "album": "alb-1c04f4506ffbc16bf234b3a43b98a298",
       "played": "2021-01-01T17:59:57.154Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 210
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3hrve3jmyws24",
       "track": "trk-6d9ffc11e1cf100adaca6a126171efc0",
       "album": "alb-285beb914fd4bab2ba2cbdf791e624e4",
       "played": "2021-01-01T18:00:11.695Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 260
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3hrve5uzj5224",
       "track": "trk-c69a0c57ee611eaae0d55176f6f4c546",
       "album": "alb-1e3120f078ba43f1641143201864ae29",
       "played": "2021-01-01T18:01:30.748Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 188
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3hrve6loxy224",
       "track": "trk-c3903cb49836a271c96a9d37f9f940b8",
       "album": "alb-5b1e71e85ab5a170c8c430c6c66035f4",
       "played": "2021-01-01T18:01:54.52Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 238
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3hrve6o33jk24",
       "track": "trk-eb9f9274a96f54bc150d9b947a18ef7b",
       "album": "alb-7ebd15e2d14e7121b8bcc4d72b563a93",
       "played": "2021-01-01T18:01:57.014Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 191
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3hrve6vmnyk24",
       "track": "trk-5365c1b33e25c45295837155807ef73f",
       "album": "alb-3ad8b5cba1193496aa3ec8fa7e928818",
       "played": "2021-01-01T18:02:04.93Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 185
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3hrve76iups24",
       "track": "trk-0214dd95f9fa2c8930a95729d84f5e33",
       "album": "alb-50d3f5cbdd47d679089bae366b7ac155",
       "played": "2021-01-01T18:02:14.243Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 200
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3hrvefr6yrc24",
       "track": "trk-a765a769849984459efba71b2ee50806",
       "album": "alb-8858c5ec2f850a6041b019e25488558d",
       "played": "2021-01-01T18:05:55.169Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 205
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3hrveh57ssc24",
       "track": "trk-d2d3bfbe03e24b3bd2f290759cf9b145",
       "album": "alb-998aba816593dd15bd4e7d5d6c0ea5c3",
       "played": "2021-01-01T18:06:41.333Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 148
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3hrvehltqgk24",
       "track": "trk-d0a26d198c926b4aadef6815f2566e96",
       "album": "alb-fc0b89a26d701bf4b2e34c3e93f3a96c",
       "played": "2021-01-01T18:06:56.666Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 207
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3hrvehpt6kk24",
       "track": "trk-1a07f245be564fdab2753b5fe66ecc49",
       "album": "alb-d93e14a98cdd9cce50b226591001685f",
       "played": "2021-01-01T18:07:00.842Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 228
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3hrveybonqs24",
       "track": "trk-a73ce1d6fec336894286e1b70a5af222",
       "album": "alb-873e618eb4fba152487a4a6c0646deff",
       "played": "2021-01-01T18:16:16.439Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 180
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3hrvf5oks3224",
       "track": "trk-5252c74c88a3145b04325d63366aa321",
       "album": "alb-5d933e6090ff9d59c465fe483ed814c2",
       "played": "2021-01-01T18:19:17.716Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 244
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3hrvfeyzxn224",
       "track": "trk-08c2ba155a8524fdd7abcf93e6480ddd",
       "album": "alb-f1ef971eb2832bbccbcd252398390c17",
       "played": "2021-01-01T18:23:23.58Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 193
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3hrvfkrjpkk24",
       "track": "trk-8d1ec0b96446583be2525a4da7457d3f",
       "album": "alb-f48369c2b84027b455f9a8a88e91dad7",
       "played": "2021-01-01T18:26:37.034Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 212
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3hrvfr5bakk24",
       "track": "trk-cbcda81a061985857f681aa1896b6ad5",
       "album": "alb-1454825bee85fece9ead7fb1ba8b2604",
       "played": "2021-01-01T18:30:10.666Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 162
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3hrvfvz7qts24",
       "track": "trk-0daa245021db01a5abbe282218ff67a4",
       "album": "alb-852dfc22509a86de7b4d567a2297ae6f",
       "played": "2021-01-01T18:32:54.195Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 169
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3hrvg3455x224",
       "track": "trk-0502db091b07d6030841b511e5112858",
       "album": "alb-65f1eb6b9b499c7891aa80d8ea26785e",
       "played": "2021-01-01T18:35:45.028Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 199
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3hrvgb2xgdk24",
       "track": "trk-a8e3bf65f4145d43219892ac55435972",
       "album": "alb-f430c28ee8bc61e61d4a41172489485c",
       "played": "2021-01-01T18:39:05.118Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 243
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3hrvgdkuhjs24",
       "track": "trk-e793b6dc2c5c4e5f90ed229e086cc28d",
       "album": "alb-881b1e54ca38c89a2af871b535f0b077",
       "played": "2021-01-01T18:40:28.907Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 233
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3hrvgkky4p224",
       "track": "trk-65a1be0b51bb2755c128f5b7c325f3ec",
       "album": "alb-01f9821d6cbfddab3586187146c26d84",
       "played": "2021-01-01T18:44:23.908Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 196
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3hrvgqh7qkk24",
       "track": "trk-0541dfbef13bb0731bc7e7694dc793f3",
       "album": "alb-f5419a4ec7925a38271907b04a917246",
       "played": "2021-01-01T18:47:41.29Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 171
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3hrvgrirorc24",
       "track": "trk-0dd18209e454c62883e0d58b055ac9f0",
       "album": "alb-43786a5814fd42ae90e03533be254996",
       "played": "2021-01-01T18:48:16.481Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 248
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3hrvgstiyoc24",
       "track": "trk-84457007bf926dff32938602d7fc4172",
       "album": "alb-8bbbdc2b330434cf9b20fac8c18467f1",
       "played": "2021-01-01T18:49:01.285Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 162
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3i5lgl5zg4s24",
       "track": "trk-270c09812f283738332bae189194c625",
       "album": "alb-3f02a570be0333f29669a37f1c2f5278",
       "played": "2021-05-30T12:20:26.023Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 211
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3i5vbllmt6c24",
       "track": "trk-81648c9e33f4d67a0c1789204e6bbc31",
       "album": "alb-72043a37b42d4a390ffdf241b7532c54",
       "played": "2021-06-03T10:17:48.965Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 172
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3i5vbsvedvk24",
       "track": "trk-9c3e846fe2ade5e67a1922d28179245d",
       "album": "alb-acedde264984dfb3f00969452474ae29",
       "played": "2021-06-03T10:21:54.054Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 203
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3i5vcau4ekk24",
       "track": "trk-adb5a5e6fb706ac54d075b71e9377d87",
       "album": "alb-35e63e20590eb639048e2e32c1b1b0da",
       "played": "2021-06-03T10:29:42.506Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 166
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3i5vcbgdipk24",
       "track": "trk-13453a1ef4e4a4519a6e95081d60cd08",
       "album": "alb-152f345c3060c06e9ef17021cef3dea7",
       "played": "2021-06-03T10:30:01.614Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 191
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3i5vcbr4tik24",
       "track": "trk-5c5b5e1f5c54dc8410a36cf219751c1d",
       "album": "alb-aa473eb1210cab6bde9b9242f7c5d10e",
       "played": "2021-06-03T10:30:12.93Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 187
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3i5vcdnxlfc24",
       "track": "trk-688f5ca0327e54bf41a446c58f47c51a",
       "album": "alb-58772a47efcac030b6ff103a167cee1c",
       "played": "2021-06-03T10:31:16.721Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 158
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3i5yrlpfhak24",
       "track": "trk-270c09812f283738332bae189194c625",
       "album": "alb-3f02a570be0333f29669a37f1c2f5278",
       "played": "2021-06-04T19:42:12.002Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 211
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3i5yrs2asus24",
       "track": "trk-3ebbd64334f9a89395480f2280346f3f",
       "album": "alb-644ac7f92b19481e790fdbc70cd4039c",
       "played": "2021-06-04T19:45:44.711Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 221
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3ihga523fxs24",
       "track": "trk-2036212898f90530dd6310600e11dd95",
       "album": "alb-cc58038432bf54ae5ebe934eac3ca21c",
       "played": "2021-10-02T16:53:47.267Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 213
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3iio4ogivwc24",
       "track": "trk-706a4a133052edeeced95d2f1c840709",
       "album": "alb-0c28228c722cdab4792f7bb15dc803d7",
       "played": "2021-10-18T13:38:25.285Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 507
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3iio4oyffb224",
       "track": "trk-22a9d675d3bcdb72e5db16d855543709",
       "album": "alb-45cbe0a80ba769257ce4fcaf0aaab3af",
       "played": "2021-10-18T13:38:44.044Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 258
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3iio4p4iqf224",
       "track": "trk-9c075437190404084872373ddfe123bb",
       "album": "alb-4cc1145e80c184c24787cb70ba4bf025",
       "played": "2021-10-18T13:38:48.348Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 211
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3iio4pabois24",
       "track": "trk-bd989b3bfe153b64fe72d0a34a5bf879",
       "album": "alb-1df28f9529c3eed92cb9cc0999c56ba1",
       "played": "2021-10-18T13:38:52.311Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 236
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3iio4pcajak24",
       "track": "trk-e0147f63077eb55379a297820b9f7276",
       "album": "alb-3ad0b0c3ab289e60c240ff82e394a3ad",
       "played": "2021-10-18T13:38:54.37Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 272
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3iio4pelsgc24",
       "track": "trk-556d2f8d1d27061afa28772c0a9fdd4f",
       "album": "alb-aab486ec1341344304fbaf28417f45ce",
       "played": "2021-10-18T13:38:56.837Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 217
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3iio4pnol4c24",
       "track": "trk-c433e76d0038e180e2a2faf2d1b60621",
       "album": "alb-8eaef08d6c5d7894e0dcda8e0d93ca28",
       "played": "2021-10-18T13:39:06.365Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 221
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3in6dkr4usc24",
       "track": "trk-535cdd00eed5004e1be34bda81b058b2",
       "album": "alb-e90841720bea0e0e25ade18ef6031311",
       "played": "2021-12-14T22:05:00.725Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 192
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3ioadyvek2c24",
       "track": "trk-be8b79dbd0ee4680d6ab952018c20577",
       "album": "alb-8a5f001802e7ccf1d4aa0101488dba91",
       "played": "2021-12-28T10:43:26.037Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 296
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3ioafc5jiw224",
       "track": "trk-8006ba5cc7b708648462b085329e7fc2",
       "album": "alb-cf858428fedc893d7554080cbb52fe6a",
       "played": "2021-12-28T11:06:30.32Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 257
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3ioafdxsxas24",
       "track": "trk-1a94236a24ecfb19a37abceff8e2f12d",
       "album": "alb-4cf7d0453614d6d27a15aa7ba3f82fa4",
       "played": "2021-12-28T11:07:31.447Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 204
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3ioafm3kf3224",
       "track": "trk-950feee8f88e9647fbe5e8e865ec7665",
       "album": "alb-6029b6ff04a42b71a2d22f2ebfcbe92c",
       "played": "2021-12-28T11:12:03.796Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 210
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3j6ihrvpsr224",
       "track": "trk-81433349d5c612a251a38dbfb0b1508b",
       "album": "alb-78762e46e7164afddd604bb2e6b91b46",
       "played": "2022-07-23T06:55:30.444Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 169
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3j6ihusxtzc24",
       "track": "trk-e295474bc61abacf2ad5a0b15fa007b2",
       "album": "alb-2f8079d9c9a4b67e69859423b7f86aac",
       "played": "2022-07-23T06:57:08.225Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 183
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3j6ihwzkyyc24",
       "track": "trk-9a69e8c0e278ff0bc46a787e263b2567",
       "album": "alb-3d38a3b48c8499079c56e3b0935f57ad",
       "played": "2022-07-23T06:58:22.253Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 274
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3j6ihzqtgfs24",
       "track": "trk-f424bf2cd06c832c376ba11439ad3ae0",
       "album": "alb-7d768e5c041b4c5e082e2efc02b90517",
       "played": "2022-07-23T06:59:53.755Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 181
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3jbl6xltowk24",
       "track": "trk-4e965c5360ba91837852b5bc8a3267e1",
       "album": "alb-920d371cd690cc3b4a598396b569afb6",
       "played": "2022-08-31T13:11:11.834Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 193
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3ji54z5nbgk24",
       "track": "trk-f19e117a68f530bc8283fc05bf54c05b",
       "album": "alb-faa7e293c14a469804ca6326b622a4d3",
       "played": "2022-11-23T00:55:21.626Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 195
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3ji556xldrk24",
       "track": "trk-0a834338842b47631e578a9b12f85884",
       "album": "alb-ac420e06074dab375fddec2f8a1afce7",
       "played": "2022-11-23T00:58:36.598Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 174
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3ji557hjotc24",
       "track": "trk-99f868cfd66c730f48656e886def9265",
       "album": "alb-9f17516bea685489c3c78f2b7152357b",
       "played": "2022-11-23T00:58:53.321Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 205
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3ji55g6tz2s24",
       "track": "trk-4da81ae3d312bd3bf13b258b7a711cb4",
       "album": "alb-48a7ac4e722a384db05f1e8ff2dff537",
       "played": "2022-11-23T01:02:39.103Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 194
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3ji55idhkus24",
       "track": "trk-04975d3a5234c950f327dd91fb4ed525",
       "album": "alb-53cef0417d2a1e452ccfd7148780c452",
       "played": "2022-11-23T01:03:51.047Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 292
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3ji55igqkas24",
       "track": "trk-5711d105f7141403b493eb4304ff725d",
       "album": "alb-e7796f2cdec01696b2680e52f6c6f869",
       "played": "2022-11-23T01:03:54.487Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 233
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3ji55ithol224",
       "track": "trk-d11388be8b3f0782672ea62df8c609a1",
       "album": "alb-abf4f4a1f44840fcb9760f2be3166953",
       "played": "2022-11-23T01:04:07.828Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 246
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3ji55j6eyck24",
       "track": "trk-eaa0e4d89068a74be49e35b95360a259",
       "album": "alb-aab890d323d08b8a646b6891a3b1bac6",
       "played": "2022-11-23T01:04:19.274Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 238
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3ji55jlebek24",
       "track": "trk-c73df0c293291f4641c7a8f01e6f1628",
       "album": "alb-9569cb46569363a0f91de9a6fab2c8e6",
       "played": "2022-11-23T01:04:32.882Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 201
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3ji55pmah5224",
       "track": "trk-87af7e99ddf086b3f6a82c13fc0607f0",
       "album": "alb-4edf7067a531cb8218b7766ad1f7ba64",
       "played": "2022-11-23T01:07:55.132Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 186
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3ji55taawws24",
       "track": "trk-71ee3ffd49aa25211ca8b62ade835ab9",
       "album": "alb-a2554a7184512e4f77ca2617119b4040",
       "played": "2022-11-23T01:09:56.783Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 202
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3ji55u5qbhk24",
       "track": "trk-ddce694d984f68909cd80be2f83f3946",
       "album": "alb-4e55ef7df1d5a28fb6851307ae79daa4",
       "played": "2022-11-23T01:10:27.694Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 215
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3ji55ujy5is24",
       "track": "trk-bfe83b6cf4423008e14674526d9c8086",
       "album": "alb-5f4fcf2359b66d50eda16c9e558d4bfd",
       "played": "2022-11-23T01:10:40.535Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 254
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3ji563y4g5224",
       "track": "trk-5e431945ea9f83094c4727b6f08435a8",
       "album": "alb-287bd0c5fec5f3733b405357e73c4ce9",
       "played": "2022-11-23T01:14:50.236Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 175
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3jj266m7frs24",
       "track": "trk-88c0e6cc90d51edebb414ceaa567f495",
       "album": "alb-5dae2bd901ca9f5b65ba9d430c031cec",
       "played": "2022-12-04T14:03:30.827Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 196
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3jj26dactvc24",
       "track": "trk-81433349d5c612a251a38dbfb0b1508b",
       "album": "alb-78762e46e7164afddd604bb2e6b91b46",
       "played": "2022-12-04T14:06:06.129Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 169
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3jj26ftbg6k24",
       "track": "trk-149cac26a0bb620e40ef2e851adb4288",
       "album": "alb-d3808fb5f1ddebe2e841f6028d68bcf1",
       "played": "2022-12-04T14:07:33.114Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 199
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3jj26jlxzp224",
       "track": "trk-9569013e78537c58f5b06a2894c7c737",
       "album": "alb-fa3e3076eeb8caf2ccdec6f1d57f3960",
       "played": "2022-12-04T14:09:39.684Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 194
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3jj2qflkgzk24",
       "track": "trk-03da87c5ac056ba64ac3842ca64359f1",
       "album": "alb-5e735f582c9edbd0c6e6b9365aec31f9",
       "played": "2022-12-04T19:29:32.374Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 157
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3jj2qjm3yss24",
       "track": "trk-02dcaebe65155f589bb8698cb35b1f53",
       "album": "alb-70f5cfe5a4e0e2b3788476e9abadaa33",
       "played": "2022-12-04T19:31:47.167Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 171
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3jj2qlio3ek24",
       "track": "trk-93363dffe92840594d877661ed500a5b",
       "album": "alb-6b891a2e5cc7c741a07533ee9cc71675",
       "played": "2022-12-04T19:32:50.674Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 175
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3jj2qptzbpc24",
       "track": "trk-b0f627158abd5a0b1732990e4ae0aec7",
       "album": "alb-17aa7cebd77659db634d7c277adeae06",
       "played": "2022-12-04T19:35:16.793Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 211
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3jj4aqh7v5224",
       "track": "trk-6df91c5aa0249909d757c92d06961f42",
       "album": "alb-82eedfbdd90a371ee8e4082f87966d23",
       "played": "2022-12-05T09:54:36.54Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 175
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3jj4ar2ewd224",
       "track": "trk-e295474bc61abacf2ad5a0b15fa007b2",
       "album": "alb-2f8079d9c9a4b67e69859423b7f86aac",
       "played": "2022-12-05T09:54:56.628Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 183
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3jjwa5tdows24",
       "track": "trk-6cb9e02d26fef929d6b856b1cd237690",
       "album": "alb-f86882fce07140522fd687e562b84dec",
       "played": "2022-12-15T17:53:24.911Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 287
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3jjwafvp7ic24",
       "track": "trk-e7b3e4ec4fb8a70dfdecd4895d91bd3c",
       "album": "alb-769feb0fa2ab858fcd314fccd8345b6f",
       "played": "2022-12-15T17:57:55.821Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 309
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3jjwagcr7hk24",
       "track": "trk-4fa5693d283183887ae304bd3c1dd201",
       "album": "alb-bbf90a20c25bae87b4e0a74e8d083f58",
       "played": "2022-12-15T17:58:09.518Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 266
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3jjwahyh72c24",
       "track": "trk-dd0bee96bae51cfb22dc2e72590d5e46",
       "album": "alb-49c71067380827047a6e808dc86f746f",
       "played": "2022-12-15T17:59:05.813Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 287
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3jjwaqlgrxk24",
       "track": "trk-65217523e53fdb82dc0f20130b7df715",
       "album": "alb-a9d0e26757eb061a2d3656e5529ed6cc",
       "played": "2022-12-15T18:03:54.158Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 252
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3jjwazjnk2224",
       "track": "trk-160dcc355effecf0883eee150e30fd58",
       "album": "alb-9c0513ae1f15f176d0fd86fcff1f3131",
       "played": "2022-12-15T18:08:54.272Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 300
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3jjwbdf2zas24",
       "track": "trk-9c66844263ab66ae4b3b758bb2d19f67",
       "album": "alb-e6891d13fa05bbb57bb4330124ae18cd",
       "played": "2022-12-15T18:14:25.015Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 256
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3jjwbkzyurk24",
       "track": "trk-7000f05389114e290fab63196c7b08fd",
       "album": "alb-7da7dd685df7362d78f890474a3af342",
       "played": "2022-12-15T18:18:41.846Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 253
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3jjwc5m54es24",
       "track": "trk-26d142b210e6be77ae689fc8ae889382",
       "album": "alb-7bba5f7d75439cec092e808aff182b14",
       "played": "2022-12-15T18:29:04.839Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 229
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3jjwc6dlh4k24",
       "track": "trk-f68df0f96b7a538108d33bda7a2101d2",
       "album": "alb-97175cbaf9fecaea323b3cc2866aa2f8",
       "played": "2022-12-15T18:29:29.426Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 267
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3jjwcgfff6224",
       "track": "trk-b46736b4bc4d2cf82588ff65b6c67dd5",
       "album": "alb-1329a9bc0f4520550d7626d91f09523d",
       "played": "2022-12-15T18:33:59.76Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 239
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3jjwciwq3cc24",
       "track": "trk-1fb4b9fedf9f044c1caca79f05b0e0fb",
       "album": "alb-4c29c040ac48aaa8ad1f72302159001b",
       "played": "2022-12-15T18:35:25.045Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 245
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3jw4zqjxn2k24",
       "track": "trk-03da87c5ac056ba64ac3842ca64359f1",
       "album": "alb-5e735f582c9edbd0c6e6b9365aec31f9",
       "played": "2023-05-20T03:49:34.122Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 157
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3jw5i4cwbg224",
       "track": "trk-b15bd8a139dc648be065472eab5c8d00",
       "album": "alb-bb22410cae1d7d72d4f72dada23a41f5",
       "played": "2023-05-20T08:06:41.776Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 188
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3jw5i523fac24",
       "track": "trk-c938d97034067ddcc368dc917ba93b3d",
       "album": "alb-c07e277796a960d86de177e552a6a25f",
       "played": "2023-05-20T08:07:06.061Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 180
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3jw5i6eyfr224",
       "track": "trk-81433349d5c612a251a38dbfb0b1508b",
       "album": "alb-78762e46e7164afddd604bb2e6b91b46",
       "played": "2023-05-20T08:07:51.052Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 169
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3jw5i7yxtas24",
       "track": "trk-56017a523af6a49ec8bcb03b68507fe4",
       "album": "alb-1d93e52d0b402ae0418f5bfdcb259d19",
       "played": "2023-05-20T08:08:45.559Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 193
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3kdai72g5vs24",
       "track": "trk-6baac3df25ae612b501be1b77309b2ec",
       "album": "alb-9e43db365087018955be49f2dd15d358",
       "played": "2023-11-02T23:13:43.899Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 224
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3l5al6kzims24",
       "track": "trk-7fe620fdabfb20bf80910dbf0550611f",
       "album": "alb-5681efcd87a9e154dad891a6edbcc628",
       "played": "2024-09-28T21:02:11.303Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 233
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3l5alflq57k24",
       "track": "trk-91d95c64c37aa7c1ef208cebb92cf45b",
       "album": "alb-1c6a778b744c80eb173c44d2cbe64ec7",
       "played": "2024-09-28T21:06:06.926Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 96
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3l5aliksjns24",
       "track": "trk-99f17ab8c4ff5c0556c22599b2e0ec53",
       "album": "alb-780ca786b42ce7966dac6b3e8a62a254",
       "played": "2024-09-28T21:07:46.619Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 129
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3l5almiko4k24",
       "track": "trk-5fa8852a64b29cfa7516589a4b579b24",
       "album": "alb-66146d8c8f8f0bf7ed675dd6071adaa5",
       "played": "2024-09-28T21:09:58.482Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 184
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3l5alrqskcc24",
       "track": "trk-016f61381d0f229eefddc08e1d276ab8",
       "album": "alb-65921e608984fa0abc5bd292eb295fbe",
       "played": "2024-09-28T21:12:54.901Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 381
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3l5am553los24",
       "track": "trk-25f15a023c0ff7ab7c80e73da49347fa",
       "album": "alb-494b83a039dedb3953c8f121ae3ecc94",
       "played": "2024-09-28T21:19:16.879Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 195
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3l5amcyjefk24",
       "track": "trk-4810abdef6cbbb9a446eb323f0f73f27",
       "album": "alb-8460b774016306ec66f0002738336007",
       "played": "2024-09-28T21:22:33.414Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 204
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3l5amj6rvs224",
       "track": "trk-f647a7a62082280a6deef1222894da25",
       "album": "alb-116d0f3534ee5a692b45a102baa276ea",
       "played": "2024-09-28T21:26:01.312Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 283
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3l5amoz73js24",
       "track": "trk-6dad207f589e7642cd4ad879ca369912",
       "album": "alb-e218934323b67d6de8fe01aa058baf07",
       "played": "2024-09-28T21:29:16.779Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 481
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3l5amplvyl224",
       "track": "trk-b47f7327b30588580aacf9b95f864a56",
       "album": "alb-55909ae3923a6780ab9684a72e8145bf",
       "played": "2024-09-28T21:29:36.404Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 255
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3l5amxa5dfc24",
       "track": "trk-f90a865f4c0b4cc5f579b10f6710a5bb",
       "album": "alb-032b2de2dfaf3efacb1f20adb7f4b670",
       "played": "2024-09-28T21:33:52.497Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 123
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3l5an2wbqzk24",
       "track": "trk-f1f7a115f27a347e23681ed7fe54258f",
       "album": "alb-5c09fd5e2a4f17ce04b88c18a2066719",
       "played": "2024-09-28T21:35:56.374Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 186
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3l5anfm3yhk24",
       "track": "trk-16a27f821b5584dc51fa5ec0f521d40a",
       "album": "alb-4d83f20ea44c45d1ff21c719fbc889f3",
       "played": "2024-09-28T21:41:54.798Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 295
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3l5anfqsppc24",
       "track": "trk-fc8660e309e91d6d0251381bf20d5d5d",
       "album": "alb-f2e2a95acfb5c46f1d3eaa9f106826b6",
       "played": "2024-09-28T21:41:59.737Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 224
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3l5anmhxpzc24",
       "track": "trk-c7499ea6ee0b500ae6bf3b3fa0875262",
       "album": "alb-3ddf1e16f81079a74b2cf2d074e78475",
       "played": "2024-09-28T21:45:45.345Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 333
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3l5annlm47c24",
       "track": "trk-fa22fc438df6e940818a33bd8c73c786",
       "album": "alb-8a76c888a3b327b4da6d89fbea86602c",
       "played": "2024-09-28T21:46:22.713Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 193
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3l5ansc7zj224",
       "track": "trk-23bd51d4576f271b40934068ccc1ed77",
       "album": "alb-c3dd4c46358a2fd55803c32d81ff75e2",
       "played": "2024-09-28T21:49:00.652Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 188
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3l5anxnyryk24",
       "track": "trk-9e88132f4931e546aa1ba499b4a56628",
       "album": "alb-794a0505eabe5ae8c8605f61a1c19a50",
       "played": "2024-09-28T21:52:00.77Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 465
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3ldbkhf3od224",
       "track": "trk-e812125e6eeb6b182ba8adf06212829e",
       "album": "alb-b5e87a38a9cb84d82bb898666d2a6a93",
       "played": "2024-12-14T14:53:02.836Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 205
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3lirbmyrcb224",
       "track": "trk-05f11a77d505151a5ddfd588e7e6cbc4",
       "album": "alb-f29d703760f867d0010064a71a86d4fa",
       "played": "2025-02-22T12:03:41.516Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 171
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3lirbpt7emc24",
       "track": "trk-ddf0aed130c289a0e04c62938b3b632d",
       "album": "alb-c072be91c895fdbcb7a19bd4ca71d96f",
       "played": "2025-02-22T12:05:16.349Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 221
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3ljkr5oqwfk24",
       "track": "trk-3be844f44038b4087248e7452ab4f1be",
       "album": "alb-6931e63a30b52be8588f2f7acb4d0f16",
       "played": "2025-03-04T15:18:01.03Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 198
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3ljkr7fagfc24",
       "track": "trk-3762b15afb543e5ce9800f09889229c7",
       "album": "alb-af9b7a33aa7e0d1b662d567f15d3845c",
       "played": "2025-03-04T15:18:58.161Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 188
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3ljkraaret224",
       "track": "trk-09527d4620771d0abed7ea5ce5c86ff4",
       "album": "alb-ed6f54ef4c91efae0b37e4206a660747",
       "played": "2025-03-04T15:19:27.028Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 187
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3ljkrajozh224",
       "track": "trk-19320fa5a0dbeff1048842cd368e81f2",
       "album": "alb-89d22d2a465d5c8c3e0bd93b60e4f711",
       "played": "2025-03-04T15:19:36.388Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 200
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3ljkrdbzqjk24",
       "track": "trk-6096ce5195a92e603223ff64a567d2d6",
       "album": "alb-9b06916cefe984c531a14cf4f62209a9",
       "played": "2025-03-04T15:21:09.014Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 190
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3ljkrejl4pk24",
       "track": "trk-da4b4cd459b13dc8ad631dea3a6974c9",
       "album": "alb-0a10424e19d88d51933aa276db63439f",
       "played": "2025-03-04T15:21:50.478Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 188
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3ljkrjkf6k224",
       "track": "trk-773dc26c25bcfb53877b7f5b2748427d",
       "album": "alb-a3e9518caecb07e1ac8a283c1461132f",
       "played": "2025-03-04T15:24:39.104Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 177
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3ljkroth4pc24",
       "track": "trk-8d9553e1e77747c217560d9c7aca3ecf",
       "album": "alb-00d7c4f750807675b314af4ffc99678d",
       "played": "2025-03-04T15:27:36.377Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 218
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3ljkrvfut7s24",
       "track": "trk-6b1e6f73d4da8fb29fadfba111134336",
       "album": "alb-d9c7e7fa3e368df45274ce31f34bd48c",
       "played": "2025-03-04T15:31:17.027Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 197
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3ljkrvulplc24",
       "track": "trk-02621b6da3ad88a72d3a41d9c595854b",
       "album": "alb-484d34d1425d96e5e3832a39d348c5e9",
       "played": "2025-03-04T15:31:32.457Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 185
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3ljkrwmfva224",
       "track": "trk-9cc80bfd10e9fa9823c442ff9c765f36",
       "album": "alb-1076cfb15fa0f4194e37039c8b64d0ce",
       "played": "2025-03-04T15:31:57.432Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 187
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3ljks4aagqc24",
       "track": "trk-6e3236da8dc82fe8336af9a84d635406",
       "album": "alb-ddb5115fd7f5036fb3e46fbff3a3710e",
       "played": "2025-03-04T15:35:05.997Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 228
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3ljks5ewrtk24",
       "track": "trk-382ea33dd222b78d54f583e1501f58dd",
       "album": "alb-aab10187246e2f42387344dc214d12e4",
       "played": "2025-03-04T15:35:44.478Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 184
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3ljks5ozzlk24",
       "track": "trk-dc53b14420ea33b7a31056abdb572509",
       "album": "alb-a0c5dcef9f38892754a0718c1fd5ca96",
       "played": "2025-03-04T15:35:55.07Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 181
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3ljks6456oc24",
       "track": "trk-803cd82266aaa6ce1f58dd183a6253f1",
       "album": "alb-2f6f9d96f389a47b54e578df130e6982",
       "played": "2025-03-04T15:36:08.805Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 183
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3ljksdm2akk24",
       "track": "trk-c0cc9cedac10ae57f2a42c7add5f61e1",
       "album": "alb-8ee2eab24d58be0aa8ad20b8efbd958c",
       "played": "2025-03-04T15:39:13.258Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 198
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3ljksjwkpkk24",
       "track": "trk-892208aeae5c7398cb1dd9d8122f1013",
       "album": "alb-ae3de86d8bd9b4c6d0c91318fdeb4a83",
       "played": "2025-03-04T15:42:45.61Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 289
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3ljksk5iagc24",
       "track": "trk-6f1ddc79d8d8f639099208825f391d3f",
       "album": "alb-50e7df5341553751a5e000529cf1f6a1",
       "played": "2025-03-04T15:42:52.869Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 173
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3llwohh32g224",
       "track": "trk-4b332566f48c59c940a236851ace4faf",
       "album": "alb-12a0562d5d7a039767f095f9497ff1e1",
       "played": "2025-04-03T19:52:07.408Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 131
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3lxunpzglxs24",
       "track": "trk-a81a0ae4639075ca49cf9d6fe33f5678",
       "album": "alb-0fbfd34d0c064efd68709aeeae304c04",
       "played": "2025-09-02T17:36:01.411Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 159
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3m3k3upsgv224",
       "track": "trk-4b6c7f8b4acbe0a8bbfd742719248d72",
       "album": "alb-07169f541303140c2efbdbd51fb41d97",
       "played": "2025-10-19T10:30:40.86Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 170
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3mp4dslrby224",
       "track": "trk-f2c824a0ceb2dec818c029facefbd6bc",
       "album": "alb-30cc7b6d857b3b46661175b6e20231f9",
       "played": "2026-06-25T11:39:15.672Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 250
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3mp4dzwhvt224",
       "track": "trk-253546a9a84bc30e656e42a6a4279319",
       "album": "alb-67ee7428bfd7d5167f63dcc5d9fe793b",
       "played": "2026-06-25T11:43:21.78Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 217
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3mp4eah756c24",
       "track": "trk-e3703e512a6da5c1493d2a36b0668713",
       "album": "alb-116b1c89d32c16598a298934f2b002ba",
       "played": "2026-06-25T11:47:00.645Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 225
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3mp4eh67ovs24",
       "track": "trk-007983ec0525a9eff1efc2ec4da860cd",
       "album": "alb-626e826499a33ec8a29cc2e8d816c1ef",
       "played": "2026-06-25T11:50:46.107Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 240
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3mp4fl6wtlc24",
       "track": "trk-c885561410b17531e4c02d4fc6b286ae",
       "album": "alb-606a9b5c500ecd609273bbd790848b60",
       "played": "2026-06-25T12:10:54.825Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 247
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3mp4fsm55a224",
       "track": "trk-b87a9a0ae6a125035275b5bb544dea09",
       "album": "alb-dc7a50f6e25a2304a5fa9003b81bbbda",
       "played": "2026-06-25T12:15:03.544Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 181
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3mp4fxzcjh224",
       "track": "trk-7791d4da331fa7720ddaa5832a6a336f",
       "album": "alb-7a7d868b9c5de1c3ad7b12000f991740",
       "played": "2026-06-25T12:18:05.124Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 240
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3mp4g77tto224",
       "track": "trk-8d63846a7832c51d8027b9b3aa6704be",
       "album": "alb-7d95af091c8dc1b85a29aed2a1e9c099",
       "played": "2026-06-25T12:22:06.864Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 314
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3mp4gimig2s24",
       "track": "trk-ed8d800c5551e00c413084945dc316e6",
       "album": "alb-b751aae68e23c7a22cfd813ea4692e06",
       "played": "2026-06-25T12:27:22.111Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 224
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3mp4gpd4ggk24",
       "track": "trk-e283c81df88f9b77db961b09780211ba",
       "album": "alb-4a1760075c27cfb5d9a21adfc8333d5f",
       "played": "2026-06-25T12:31:07.162Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 226
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3mp4gx6iuck24",
       "track": "trk-147ec683e80aeedfec529bd8c7ab06a5",
       "album": "alb-7c2e85c0fc66f9a744eeb0a781d8840c",
       "played": "2026-06-25T12:35:30.762Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 194
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3mp4h4zc2ss24",
       "track": "trk-6d1fbfece1ad0e1b4742fd01ed2cbdd9",
       "album": "alb-d126158875c38898f9a0cc76c5ffa50c",
       "played": "2026-06-25T12:38:46.623Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 222
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3mp4hdocyg224",
       "track": "trk-412a7da08e418d8b3027cce9728a46bf",
       "album": "alb-3f21dd85bc90b3ae62816edd4b987ee8",
       "played": "2026-06-25T12:42:30Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 340
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3mp4hnuvlec24",
       "track": "trk-7c3790f305e359fb964eadd98c806657",
       "album": "alb-33a2b6ae7a0781af27e360ae2cceca12",
       "played": "2026-06-25T12:48:12.445Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 155
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3mp4hsjqan224",
       "track": "trk-f89cb9be91b29bdfe754c2cb44175f98",
       "album": "alb-92700de1b40a0cdf2edbad68bb723465",
       "played": "2026-06-25T12:50:48.508Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 166
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3mp4hvl5qfk24",
       "track": "trk-8c4b4d1088db782300914f9b58c05e6c",
       "album": "alb-9ecc358f024cd11dee55c70d61387980",
       "played": "2026-06-25T12:52:30.662Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 243
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3mrd3b7zq7k24",
       "track": "trk-b6726412d287072098720db8802c73a6",
       "album": "alb-9a067b2961d96a22b16f76ed0ce3d747",
       "played": "2026-07-23T14:45:24.43Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 182
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3mrd3bumuyc24",
       "track": "trk-90a056c71e1718aedc88f852a66904ea",
       "album": "alb-0847e71c5b731e8e0c2e9efdf2f76376",
       "played": "2026-07-23T14:45:46.029Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 124
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3mrd3d6iqxk24",
       "track": "trk-30d588662026d7cec9cfc149ea5d4b72",
       "album": "alb-364cc1fb175d77c7a48e88b0b0bdd110",
       "played": "2026-07-23T14:46:29.934Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 184
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3mrd3ehhp5s24",
       "track": "trk-ce936744f91d087424e608be9cff6763",
       "album": "alb-8678630b2ed5b9d383a8330a161104c1",
       "played": "2026-07-23T14:47:12.891Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 76
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3mrd3eswv5s24",
       "track": "trk-3c67ecdb458aa3dd854155c0a698cd05",
       "album": "alb-fd24369144bbd68f5f4cbb4820fd61aa",
       "played": "2026-07-23T14:47:24.923Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 69
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3mrd3glmn7224",
       "track": "trk-fc5b246bf0757a637c8983c0e56a72fd",
       "album": "alb-39f3c7d550c7ca1733b00634b4ec77a4",
       "played": "2026-07-23T14:48:24.356Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 107
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3mrd3gqxjx224",
       "track": "trk-b9e8e64c682610801243e6b2c4aff1fd",
       "album": "alb-ae4f5a8b5ec1dfeac6a56cfe61043426",
       "played": "2026-07-23T14:48:29.956Z",
-      "client": "malachite/v0.28.1 (web)",
-      "duration": 186
+      "client": "malachite/v0.28.1 (web)"
     },
     {
       "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n2nluienrd2q",
@@ -24496,6 +24286,46 @@
       "played": "2026-12-16T10:12:07.242Z",
       "client": "multi-scrobbler/0.21.4",
       "duration": 247
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n4sebx2p422p",
+      "track": "trk-e38d137e8bce3fc34d4ab902b02e3ea0",
+      "album": "alb-e38d137e8bce3fc34d4ab902b02e3ea0",
+      "played": "2026-12-16T16:11:02.382Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 187
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n4segzs2mp2d",
+      "track": "trk-7b968732c425fab78d1726c314a583ce",
+      "album": "alb-7b968732c425fab78d1726c314a583ce",
+      "played": "2026-12-16T16:13:54.761Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 168
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n4sempmz6b2l",
+      "track": "trk-d9e3dbb2ba534872e0765ae102161cfa",
+      "album": "alb-d9e3dbb2ba534872e0765ae102161cfa",
+      "played": "2026-12-16T16:16:44.661Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 194
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n4serojhhb2b",
+      "track": "trk-8f975e7a5de017320e31d07ba46f1785",
+      "album": "alb-f2b88b4118f0d838de209de5b5dd9e3b",
+      "played": "2026-12-16T16:19:56.601Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 166
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n4sewwxmfq2h",
+      "track": "trk-f1ac65c885f5e9879615f0cab3427b3b",
+      "album": "alb-44a8efa904f5c112c038f8f06d6c43c5",
+      "played": "2026-12-16T16:22:42.51Z",
+      "client": "multi-scrobbler/0.21.4",
+      "duration": 178
     }
   ],
   "lyrics": {
@@ -25387,6 +25217,64 @@
       "sourceId": "17a7de98f838e1de56517337ccff6784",
       "checkedAt": "2026-12-10T23:58:33.315534957+02:00"
     },
+    "trk-763717a2dd4fab6699712c069de24563": {
+      "trackKey": "all falls down (feat. juliander)\u0000alan walker, noah cyrus, digital farm animals, juliander",
+      "track": "All Falls Down (feat. Juliander)",
+      "artist": "Alan Walker, Noah Cyrus, Digital Farm Animals, Juliander",
+      "album": "All Falls Down (feat. Juliander)",
+      "lines": [
+        "What's the trick? I wish I knew",
+        "I'm so done with thinking through all the things I could've been",
+        "And I know you want me, too",
+        "All it takes is that one look at you and I run right back to you",
+        "You cross that line and it's time to say F you",
+        "What's the point in saying that when you know how I'll react?",
+        "You think you can just take it back, but shit just don't work like that",
+        "You're the drug that I'm addicted to, and I want you so bad",
+        "Guess I'm stuck with you, and that's that",
+        "'Cause when it all falls down, then whatever",
+        "When it don't work out for the better",
+        "If it just ain't right, and it's time to say goodbye",
+        "When it all falls down, when it all falls down",
+        "I'll be fine",
+        "I'll be fine",
+        "You're the drug that I'm addicted to",
+        "And I want you so bad, but I'll be fine",
+        "Why we fight? I don't know",
+        "We say what hurts the most",
+        "Oh, I tried staying cold, but you take it personal",
+        "All these firing shots and making ground",
+        "It's way too hard to cope, but I still can't let you go",
+        "'Cause when it all falls down, then whatever",
+        "When it don't work out for the better",
+        "If it just ain't right, and it's time to say goodbye",
+        "When it all falls down, when it all falls down",
+        "I'll be fine",
+        "I'll be fine",
+        "You're the drug that I'm addicted to and I want you so bad",
+        "But I'll be fine",
+        "I'll be fine, fine, fine",
+        "Fine, fine, fine, fine, fine",
+        "I'll be fine, fine, fine",
+        "Fine, fine, fine, fine, fine",
+        "I'll be fine, fine, fine",
+        "Fine, fine, fine, fine, fine",
+        "I'll be fine, fine, fine",
+        "Fine, fine,fine, fine, fine",
+        "'Cause when it all falls down, then whatever (Then whatever, babe)",
+        "When it don't work out for the better (For the better)",
+        "If it just ain't right, and it's time to say goodbye",
+        "When it all falls down (When it all, when it all)",
+        "When it all falls down (When it all falls down)",
+        "I'll be fine",
+        "(Fine, fine, fine) I'll be fine (I'll be fine)",
+        "You're the drug that I'm addicted to and I want you so bad",
+        "But I'll be fine (I'll be fine), and that's that"
+      ],
+      "source": "Jellyfin",
+      "sourceId": "977e0b5bc305adcf9321baf83b5b6991",
+      "checkedAt": "2026-12-16T18:26:52.60276575+02:00"
+    },
     "trk-7c3790f305e359fb964eadd98c806657": {
       "trackKey": "love is embarrassing\u0000olivia rodrigo",
       "track": "love is embarrassing",
@@ -25489,6 +25377,49 @@
       "source": "Jellyfin",
       "sourceId": "a5a9966f776d4270c74795bdf50d5f7a",
       "checkedAt": "2026-12-10T23:58:32.797484356+02:00"
+    },
+    "trk-8f975e7a5de017320e31d07ba46f1785": {
+      "trackKey": "all-american bitch\u0000olivia rodrigo",
+      "track": "all-american bitch",
+      "artist": "Olivia Rodrigo",
+      "album": "GUTS",
+      "lines": [
+        "I am light as a feather and as stiff as a board",
+        "I pay attention to things that most people ignore",
+        "And I'm alright with the movies that",
+        "Make jokes 'bout senseless cruelty",
+        "That's for sure",
+        "And I am built like a mother and a total machine",
+        "I feel for your every little issue, I know just what you mean",
+        "And I make light of the darkness",
+        "I've got sun coming out of my pocket",
+        "Best believe, yeah, you know me, I",
+        "Forgive and I forget",
+        "I know my age and I act like it",
+        "Got what you can't resist",
+        "I'm a perfect all-American",
+        "I am light as a feather, I'm as fresh as the air",
+        "Coca-Cola bottles that I only use to curl my hair",
+        "I got class and integrity, I'm graceful as a Kennedy, I swear",
+        "With love to spare",
+        "Forgive and I forget",
+        "I know my age and I act like it",
+        "Got what you can't resist",
+        "I'm a perfect all-American bitch",
+        "With perfect all-American lips",
+        "And perfect all-American hips",
+        "I know my place, I know my place and this is it",
+        "I don't get angry when I'm pissed, I'm the eternal optimist",
+        "I scream inside to deal with it, like, \"Ah\"",
+        "Like, \"Ah\"",
+        "All the time, I'm grateful all the time",
+        "I'm sexy and I'm kind, I'm pretty when I cry",
+        "Oh, all the time, I'm grateful all the time (All the time)",
+        "I'm sexy and I'm kind, I'm pretty when I cry"
+      ],
+      "source": "Jellyfin",
+      "sourceId": "1e03b6f8a10c355fb0e6835973525917",
+      "checkedAt": "2026-12-16T18:26:52.514738185+02:00"
     },
     "trk-a48fb78e49245779e321eb840ede2716": {
       "trackKey": "never been hurt\u0000demi lovato",
@@ -25718,6 +25649,91 @@
       "source": "Jellyfin",
       "sourceId": "fad21b339dacdf460427b7a4b693ee63",
       "checkedAt": "2026-12-10T23:58:32.107395828+02:00"
+    },
+    "trk-d9e3dbb2ba534872e0765ae102161cfa": {
+      "trackKey": "zombie\u0000fløre",
+      "track": "ZOMBIE",
+      "artist": "FLØRE",
+      "album": "Codeing mode",
+      "lines": [
+        "We've been here before",
+        "Thought I was okay",
+        "But not anymore",
+        "Getting insecure",
+        "Stop knocking on my door",
+        "Like it is okay",
+        "To act like before,",
+        "Hypocritical",
+        "But I'm so damn caught up",
+        "Like the first night in June when you said",
+        "That you're so damn in love",
+        "And naively I've said it back",
+        "Stop calling me up",
+        "You're only pulling me down",
+        "You're leaving for good",
+        "Just to come back around",
+        "How can you be so heartless",
+        "A mindless mess, a freak",
+        "It's time to admit",
+        "We're like the dead of the night",
+        "We keep holding on",
+        "But there will never be light",
+        "Our love is so undead",
+        "So don't come back to me",
+        "Don't come back to me",
+        "I'm running out of sleep",
+        "I'm so not okay",
+        "Feeling like a creep,",
+        "Awake for a week",
+        "Oh it hit me deep",
+        "Will I be okay?",
+        "Are you what I need?",
+        "Oh what's wrong with me?",
+        "Cause I'm so damn caught up",
+        "When you're looking at me",
+        "And your eyes they tell me",
+        "You are so damn in love",
+        "But we were never meant to be",
+        "(No, we were never meant to be)",
+        "Stop calling me up",
+        "You're only pulling me down",
+        "You're leaving for good",
+        "Just to come back around",
+        "How can you be so heartless",
+        "A mindless mess, a freak",
+        "It's time to admit",
+        "We're like the dead of the night",
+        "We keep holding on",
+        "But there will never be light",
+        "And just like a zombie",
+        "You're crawling back to me",
+        "You're crawling back to me",
+        "Back to me",
+        "You're crawling back to me",
+        "Back to me",
+        "Like a zombie you crawl back to me",
+        "Like a zombie, like a zombie",
+        "Like a zombie you crawl back to me",
+        "Stop calling me up",
+        "You're only pulling me down",
+        "You're leaving for good",
+        "Just to come back around",
+        "How can you be so heartless",
+        "A mindless mess, a freak (freak)",
+        "It's time to admit",
+        "We're like the dead of the night",
+        "We keep holding on",
+        "But there will never be light",
+        "And just like a zombie",
+        "You're crawling back to me",
+        "Crawling back to me",
+        "Crawling back to me",
+        "Crawling back to me",
+        "Like a fucking zombie"
+      ],
+      "source": "Jellyfin",
+      "sourceId": "1cab51ca385808792a20f4bd21503987",
+      "checkedAt": "2026-12-16T18:26:52.553603188+02:00"
     },
     "trk-e87b4505e6831d48397c7f3bd2c29ead": {
       "trackKey": "end of time (tribute remix)\u0000k-391",
@@ -26083,6 +26099,1028 @@
       "source": "Jellyfin",
       "sourceId": "00caa9403584b054814509733c58c6b3",
       "checkedAt": "2026-12-10T23:58:32.501515504+02:00"
+    }
+  },
+  "youtube": {
+    "\"how it's done\" official lyric video | kpop demon hunters | sony animation\u0000sony pictures animation": {
+      "webpage_url": "https://www.youtube.com/watch?v=QGsevnbItdU",
+      "thumbnail": "https://i.ytimg.com/vi_webp/QGsevnbItdU/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685925152+02:00"
+    },
+    "1-insan\u0000hamza namira": {
+      "webpage_url": "https://www.youtube.com/watch?v=tXEjqqmVGOc",
+      "thumbnail": "https://i.ytimg.com/vi_webp/tXEjqqmVGOc/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685901752+02:00"
+    },
+    "115\u0000elena siegman": {
+      "webpage_url": "https://www.youtube.com/watch?v=bty4-TgBV9I",
+      "thumbnail": "https://i.ytimg.com/vi/bty4-TgBV9I/hqdefault.jpg?sqp=-oaymwEmCOADEOgC8quKqQMa8AEB-AH-BIAC4AOKAgwIABABGCMgZSgyMA8=\u0026rs=AOn4CLAN7n-g6XQyn1UTvloLK8UYF0JCFA",
+      "checked_at": "2026-12-16T18:26:45.68586462+02:00"
+    },
+    "adagio in d-flat major, d. 505\u0000william youn": {
+      "webpage_url": "https://www.youtube.com/watch?v=KHMjbaNOrxk",
+      "thumbnail": "https://i.ytimg.com/vi_webp/KHMjbaNOrxk/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.68590715+02:00"
+    },
+    "against the current - that won't save us [official video]\u0000against the current": {
+      "webpage_url": "https://www.youtube.com/watch?v=PD8q6R-AiO4",
+      "thumbnail": "https://i.ytimg.com/vi_webp/PD8q6R-AiO4/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685911884+02:00"
+    },
+    "against the current - the fuss [official video]\u0000against the current": {
+      "webpage_url": "https://www.youtube.com/watch?v=y_Qsrt6c9_k",
+      "thumbnail": "https://i.ytimg.com/vi_webp/y_Qsrt6c9_k/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685911725+02:00"
+    },
+    "ahmed kamel - gawbna yalail ft khaled essam - أحمد كامل - جاوبنا ياليل مع خالد عصام\u0000ahmed kamel - أحمد كامل": {
+      "webpage_url": "https://www.youtube.com/watch?v=in9wln-MouU",
+      "thumbnail": "https://i.ytimg.com/vi/in9wln-MouU/maxresdefault.jpg",
+      "checked_at": "2026-12-16T18:26:45.685829269+02:00"
+    },
+    "ain't my fault (r3hab remix)\u0000zara larsson": {
+      "webpage_url": "https://www.youtube.com/watch?v=gl4PNq6A4BU",
+      "thumbnail": "https://i.ytimg.com/vi/gl4PNq6A4BU/maxresdefault.jpg",
+      "checked_at": "2026-12-16T18:26:45.685917739+02:00"
+    },
+    "alan walker \u0026 trevor daniel - extremes (official music video)\u0000alan walker": {
+      "webpage_url": "https://www.youtube.com/watch?v=JarfcfEe2No",
+      "thumbnail": "https://i.ytimg.com/vi_webp/JarfcfEe2No/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685897891+02:00"
+    },
+    "alan walker - the drum (official music video)\u0000alan walker": {
+      "webpage_url": "https://www.youtube.com/watch?v=TicGJQqrq2M",
+      "thumbnail": "https://i.ytimg.com/vi_webp/TicGJQqrq2M/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685903645+02:00"
+    },
+    "alan walker style , albert vishi - my time (lyrics video)\u0000albert vishi": {
+      "webpage_url": "https://www.youtube.com/watch?v=EOf5TP0kYHA",
+      "thumbnail": "https://i.ytimg.com/vi/EOf5TP0kYHA/maxresdefault.jpg",
+      "checked_at": "2026-12-16T18:26:45.68585721+02:00"
+    },
+    "arioso (arr. cortot after harpsichord concerto no. 5 in f minor, bwv 1056)\u0000dong hyek lim": {
+      "webpage_url": "https://www.youtube.com/watch?v=aroqKhLc-cs",
+      "thumbnail": "https://i.ytimg.com/vi_webp/aroqKhLc-cs/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.68590632+02:00"
+    },
+    "axel f\u0000crazy frog": {
+      "webpage_url": "https://www.youtube.com/watch?v=k85mRPqvMbE",
+      "thumbnail": "https://i.ytimg.com/vi_webp/k85mRPqvMbE/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685859146+02:00"
+    },
+    "axel johansson - we should be sorry\u0000axel johansson": {
+      "webpage_url": "https://www.youtube.com/watch?v=EtbM2WqdiCM",
+      "thumbnail": "https://i.ytimg.com/vi_webp/EtbM2WqdiCM/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685913635+02:00"
+    },
+    "bad computer - 2u [monstercat release]\u0000monstercat uncaged": {
+      "webpage_url": "https://www.youtube.com/watch?v=p1QYp0am0jE",
+      "thumbnail": "https://i.ytimg.com/vi/p1QYp0am0jE/hqdefault.jpg?v=5ebf34d4",
+      "checked_at": "2026-12-16T18:26:45.685830287+02:00"
+    },
+    "basixx feat. cleo kelley - tell me (with lyrics)\u0000epidemic pop": {
+      "webpage_url": "https://www.youtube.com/watch?v=kzoa6ZZKFKk",
+      "thumbnail": "https://i.ytimg.com/vi_webp/kzoa6ZZKFKk/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685855786+02:00"
+    },
+    "before you leave me\u0000alex warren": {
+      "webpage_url": "https://www.youtube.com/watch?v=0CzEr7YT5oI",
+      "thumbnail": "https://i.ytimg.com/vi_webp/0CzEr7YT5oI/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.6859142+02:00"
+    },
+    "bella poarch - living hell (official music video)\u0000bella poarch": {
+      "webpage_url": "https://www.youtube.com/watch?v=iCPm55hqA3k",
+      "thumbnail": "https://i.ytimg.com/vi_webp/iCPm55hqA3k/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685870849+02:00"
+    },
+    "benny - little game (official video)\u0000benny": {
+      "webpage_url": "https://www.youtube.com/watch?v=WNr3x1kVVEc",
+      "thumbnail": "https://i.ytimg.com/vi_webp/WNr3x1kVVEc/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685870386+02:00"
+    },
+    "ber zer ker (rob gasser remix)\u0000rob gasser": {
+      "webpage_url": "https://www.youtube.com/watch?v=DNwEk0gTPuc",
+      "thumbnail": "https://i.ytimg.com/vi_webp/DNwEk0gTPuc/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685831244+02:00"
+    },
+    "besomorph, eqric, mørfi — hate me (feat. fjøra)\u0000nightblue music": {
+      "webpage_url": "https://www.youtube.com/watch?v=nf_MNFyKiLo",
+      "thumbnail": "https://i.ytimg.com/vi_webp/nf_MNFyKiLo/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685897066+02:00"
+    },
+    "bfg division\u0000mick gordon": {
+      "webpage_url": "https://www.youtube.com/watch?v=QHRuTYtSbJQ",
+      "thumbnail": "https://i.ytimg.com/vi_webp/QHRuTYtSbJQ/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685862335+02:00"
+    },
+    "blaeker - pretty awkward\u0000epidemic pop": {
+      "webpage_url": "https://www.youtube.com/watch?v=10VKcme_HZs",
+      "thumbnail": "https://i.ytimg.com/vi_webp/10VKcme_HZs/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685837908+02:00"
+    },
+    "bohemian rhapsody\u0000maestro ziikos": {
+      "webpage_url": "https://www.youtube.com/watch?v=i05gKtHWjGY",
+      "thumbnail": "https://i.ytimg.com/vi_webp/i05gKtHWjGY/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685822008+02:00"
+    },
+    "boy epic - dirty mind (official video)\u0000boy epic": {
+      "webpage_url": "https://www.youtube.com/watch?v=Q6g6ryLYoQ0",
+      "thumbnail": "https://i.ytimg.com/vi_webp/Q6g6ryLYoQ0/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685895685+02:00"
+    },
+    "brahms: 6 pieces for piano, op. 118: no. 6, intermezzo in e-flat minor\u0000seong-jin cho": {
+      "webpage_url": "https://www.youtube.com/watch?v=bOP1IF-q18I",
+      "thumbnail": "https://i.ytimg.com/vi/bOP1IF-q18I/hqdefault.jpg?v=6222177c",
+      "checked_at": "2026-12-16T18:26:45.685909946+02:00"
+    },
+    "breathless\u0000kadant": {
+      "webpage_url": "https://www.youtube.com/watch?v=lwbDzA0eHL0",
+      "thumbnail": "https://i.ytimg.com/vi_webp/lwbDzA0eHL0/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685841438+02:00"
+    },
+    "burning down (alex’s version)\u0000alex warren": {
+      "webpage_url": "https://www.youtube.com/watch?v=NreknwMg5kg",
+      "thumbnail": "https://i.ytimg.com/vi_webp/NreknwMg5kg/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685916122+02:00"
+    },
+    "burns - when i'm around u (official music video)\u0000spinnin' records": {
+      "webpage_url": "https://www.youtube.com/watch?v=ubkWrjeCNGI",
+      "thumbnail": "https://i.ytimg.com/vi/ubkWrjeCNGI/hqdefault.jpg",
+      "checked_at": "2026-12-16T18:26:45.68589737+02:00"
+    },
+    "c'est la vie\u0000siine": {
+      "webpage_url": "https://www.youtube.com/watch?v=JaSAm6rEEoQ",
+      "thumbnail": "https://i.ytimg.com/vi_webp/JaSAm6rEEoQ/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685857818+02:00"
+    },
+    "carry you home\u0000alex warren": {
+      "webpage_url": "https://www.youtube.com/watch?v=d4iGZ_jP-1U",
+      "thumbnail": "https://i.ytimg.com/vi/d4iGZ_jP-1U/maxresdefault.jpg",
+      "checked_at": "2026-12-16T18:26:45.685913921+02:00"
+    },
+    "cartoons - witch doctor\u0000warner music denmark": {
+      "webpage_url": "https://www.youtube.com/watch?v=UNAr5tzZxdk",
+      "thumbnail": "https://i.ytimg.com/vi/UNAr5tzZxdk/hqdefault.jpg?sqp=-oaymwEmCOADEOgC8quKqQMa8AEB-AH-BIAC4AOKAgwIABABGHIgWCg2MA8=\u0026rs=AOn4CLDw-A3WiSodUxse_P6aiPcezilVsw",
+      "checked_at": "2026-12-16T18:26:45.685859412+02:00"
+    },
+    "chad lawson - chopin (variation) nocturne in f minor op. 55 no. 1 for piano, violin, cello.\u0000chad lawson": {
+      "webpage_url": "https://www.youtube.com/watch?v=zUQ-i_V-RJ8",
+      "thumbnail": "https://i.ytimg.com/vi/zUQ-i_V-RJ8/maxresdefault.jpg",
+      "checked_at": "2026-12-16T18:26:45.685906748+02:00"
+    },
+    "chad lawson - the color of the sky (solo piano)\u0000chadlawsonvevo": {
+      "webpage_url": "https://www.youtube.com/watch?v=XpDc9_6SYfQ",
+      "thumbnail": "https://i.ytimg.com/vi/XpDc9_6SYfQ/maxresdefault.jpg",
+      "checked_at": "2026-12-16T18:26:45.685909641+02:00"
+    },
+    "chime - phototropic [melodic dubstep]\u0000chime": {
+      "webpage_url": "https://www.youtube.com/watch?v=q1wZyACKnIE",
+      "thumbnail": "https://i.ytimg.com/vi_webp/q1wZyACKnIE/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.68585402+02:00"
+    },
+    "chopin: nocturne no. 8 in d flat, op. 27 no. 2 (2005 recording)\u0000maurizio pollini": {
+      "webpage_url": "https://www.youtube.com/watch?v=vDaeVGAzgqo",
+      "thumbnail": "https://i.ytimg.com/vi_webp/vDaeVGAzgqo/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685909327+02:00"
+    },
+    "chromance – wrap me in plastic (official video) - marcus layton mix\u0000marvellous": {
+      "webpage_url": "https://www.youtube.com/watch?v=LIgC1EwZczk",
+      "thumbnail": "https://i.ytimg.com/vi_webp/LIgC1EwZczk/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.68586918+02:00"
+    },
+    "coffin dance meme (pedrodjdaddy trap remix) [music video]\u0000pedrodjdaddy": {
+      "webpage_url": "https://www.youtube.com/watch?v=fLlveSarAvU",
+      "thumbnail": "https://i.ytimg.com/vi_webp/fLlveSarAvU/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685860702+02:00"
+    },
+    "counting!!\u0000heiakim": {
+      "webpage_url": "https://www.youtube.com/watch?v=AiosKUO7oqo",
+      "thumbnail": "https://i.ytimg.com/vi_webp/AiosKUO7oqo/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685865575+02:00"
+    },
+    "croquis et agaceries d'un gros bonhomme en bois: no. 1, tyrolienne turque\u0000alessandro simonetto": {
+      "webpage_url": "https://www.youtube.com/watch?v=I012WIy39uI",
+      "thumbnail": "https://i.ytimg.com/vi_webp/I012WIy39uI/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.68590862+02:00"
+    },
+    "daxten feat. wai, revel day - can't stay no longer\u0000epidemic pop": {
+      "webpage_url": "https://www.youtube.com/watch?v=k99ITu2A8vM",
+      "thumbnail": "https://i.ytimg.com/vi_webp/k99ITu2A8vM/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685839656+02:00"
+    },
+    "demi lovato - confident (official video)\u0000demilovatovevo": {
+      "webpage_url": "https://www.youtube.com/watch?v=cwLRQn61oUY",
+      "thumbnail": "https://i.ytimg.com/vi/cwLRQn61oUY/maxresdefault.jpg",
+      "checked_at": "2026-12-16T18:26:45.685871579+02:00"
+    },
+    "demon lord\u0000hilzu": {
+      "webpage_url": "https://www.youtube.com/watch?v=gUGLCJzFUyE",
+      "thumbnail": "https://i.ytimg.com/vi/gUGLCJzFUyE/maxresdefault.jpg",
+      "checked_at": "2026-12-16T18:26:45.685898988+02:00"
+    },
+    "devilchi\u0000hilzu": {
+      "webpage_url": "https://www.youtube.com/watch?v=gUGLCJzFUyE",
+      "thumbnail": "https://i.ytimg.com/vi/gUGLCJzFUyE/maxresdefault.jpg",
+      "checked_at": "2026-12-16T18:26:45.685898243+02:00"
+    },
+    "dia delícia - nakama (official music video)\u0000nakama": {
+      "webpage_url": "https://www.youtube.com/watch?v=2cnloO84LA0",
+      "thumbnail": "https://i.ytimg.com/vi/2cnloO84LA0/hqdefault.jpg?sqp=-oaymwEmCOADEOgC8quKqQMa8AEB-AH-CYAC0AWKAgwIABABGEYgVihyMA8=\u0026rs=AOn4CLDAnDV6RXM0LNqvTnYxlgr1D1Ll-w",
+      "checked_at": "2026-12-16T18:26:45.685925489+02:00"
+    },
+    "die schöne müllerin, d. 795: viii. morgengruß (arr. by leopold godowsky)\u0000finghin collins": {
+      "webpage_url": "https://www.youtube.com/watch?v=_meKDlN5rjA",
+      "thumbnail": "https://i.ytimg.com/vi_webp/_meKDlN5rjA/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685908292+02:00"
+    },
+    "dina el wedidi - yalli maadi | ياللي معدي - دينا الوديدي\u0000dina el wedidi": {
+      "webpage_url": "https://www.youtube.com/watch?v=LIuHt0DVLdY",
+      "thumbnail": "https://i.ytimg.com/vi/LIuHt0DVLdY/maxresdefault.jpg",
+      "checked_at": "2026-12-16T18:26:45.68584061+02:00"
+    },
+    "don't look down rebecca..\u0000mrmommusic": {
+      "webpage_url": "https://www.youtube.com/watch?v=751j_lk2sio",
+      "thumbnail": "https://i.ytimg.com/vi_webp/751j_lk2sio/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685896471+02:00"
+    },
+    "dreamcatcher(드림캐쳐) 'because' mv\u0000dreamcatcher official": {
+      "webpage_url": "https://www.youtube.com/watch?v=PEKkdIT8JPM",
+      "thumbnail": "https://i.ytimg.com/vi_webp/PEKkdIT8JPM/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685904829+02:00"
+    },
+    "end of time\u0000k-391": {
+      "webpage_url": "https://www.youtube.com/watch?v=CaZXdZGZfb0",
+      "thumbnail": "https://i.ytimg.com/vi_webp/CaZXdZGZfb0/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685836091+02:00"
+    },
+    "ensan\u0000black theama": {
+      "webpage_url": "https://www.youtube.com/watch?v=GMd4Y0O0VRU",
+      "thumbnail": "https://i.ytimg.com/vi_webp/GMd4Y0O0VRU/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685840083+02:00"
+    },
+    "eric le sage - à l'ombre rêveuse de chopin (reynaldo hahn - premières valses)\u0000ericlesagevevo": {
+      "webpage_url": "https://www.youtube.com/watch?v=zuG5IW7du9I",
+      "thumbnail": "https://i.ytimg.com/vi/zuG5IW7du9I/maxresdefault.jpg",
+      "checked_at": "2026-12-16T18:26:45.685905691+02:00"
+    },
+    "faded\u0000alan walker": {
+      "webpage_url": "https://www.youtube.com/watch?v=60ItHLz5WEA",
+      "thumbnail": "https://i.ytimg.com/vi_webp/60ItHLz5WEA/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685831966+02:00"
+    },
+    "fazıl say plays j.s. bach: goldberg variations, bwv 988: aria\u0000warner classics": {
+      "webpage_url": "https://www.youtube.com/watch?v=J2Io0si1A4o",
+      "thumbnail": "https://i.ytimg.com/vi_webp/J2Io0si1A4o/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685907752+02:00"
+    },
+    "foul caviar\u0000ramy essam": {
+      "webpage_url": "https://www.youtube.com/watch?v=KY7E-ziWWHc",
+      "thumbnail": "https://i.ytimg.com/vi/KY7E-ziWWHc/maxresdefault.jpg",
+      "checked_at": "2026-12-16T18:26:45.685831511+02:00"
+    },
+    "freefall\u0000arlow": {
+      "webpage_url": "https://www.youtube.com/watch?v=SxfSpqFWJAg",
+      "thumbnail": "https://i.ytimg.com/vi/SxfSpqFWJAg/maxresdefault.jpg",
+      "checked_at": "2026-12-16T18:26:45.685819727+02:00"
+    },
+    "gamma skies feat. ebba - make it in time\u0000epidemic pop": {
+      "webpage_url": "https://www.youtube.com/watch?v=7FRnzgp8j0I",
+      "thumbnail": "https://i.ytimg.com/vi_webp/7FRnzgp8j0I/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685842799+02:00"
+    },
+    "ghammadt 'einy\u0000ramy sabry": {
+      "webpage_url": "https://www.youtube.com/watch?v=XLqiNhszVVo",
+      "thumbnail": "https://i.ytimg.com/vi/XLqiNhszVVo/maxresdefault.jpg",
+      "checked_at": "2026-12-16T18:26:45.685842547+02:00"
+    },
+    "god of fire\u0000fit for a king": {
+      "webpage_url": "https://www.youtube.com/watch?v=g_42cE93yGk",
+      "thumbnail": "https://i.ytimg.com/vi_webp/g_42cE93yGk/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685863119+02:00"
+    },
+    "goldfinger (2003 remaster)\u0000shirley bassey": {
+      "webpage_url": "https://www.youtube.com/watch?v=Tvl8KH6WBO8",
+      "thumbnail": "https://i.ytimg.com/vi/Tvl8KH6WBO8/maxresdefault.jpg",
+      "checked_at": "2026-12-16T18:26:45.68591802+02:00"
+    },
+    "hamza namira \u0026 humood | حمزة نمرة وحمود الخضر - تصنع المستحيل | official lyric video\u0000awakening music": {
+      "webpage_url": "https://www.youtube.com/watch?v=PcKMHhjAs3s",
+      "thumbnail": "https://i.ytimg.com/vi/PcKMHhjAs3s/maxresdefault.jpg",
+      "checked_at": "2026-12-16T18:26:45.685850402+02:00"
+    },
+    "hamza namira - ay kalam | حمزة نمرة - أي كلام\u0000awakening music": {
+      "webpage_url": "https://www.youtube.com/watch?v=9AumuLr67sE",
+      "thumbnail": "https://i.ytimg.com/vi_webp/9AumuLr67sE/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685902302+02:00"
+    },
+    "hamza namira - dallemet keda leh | حمزة نمرة - ضلمت كده ليه\u0000awakening music": {
+      "webpage_url": "https://www.youtube.com/watch?v=nKOOhi78EGk",
+      "thumbnail": "https://i.ytimg.com/vi_webp/nKOOhi78EGk/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685902552+02:00"
+    },
+    "hamza namira - kollo bey'addi | حمزة نمرة - كله بيعدي\u0000awakening music": {
+      "webpage_url": "https://www.youtube.com/watch?v=4ZGaZM3CLco",
+      "thumbnail": "https://i.ytimg.com/vi_webp/4ZGaZM3CLco/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685900866+02:00"
+    },
+    "hamza namira - la tabki | حمزة نمرة - لا تبكِ\u0000awakening music": {
+      "webpage_url": "https://www.youtube.com/watch?v=fT6SuNiADLE",
+      "thumbnail": "https://i.ytimg.com/vi_webp/fT6SuNiADLE/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685900476+02:00"
+    },
+    "hamza namira - ma'assalama | حمزة نمرة - مع السلامة\u0000awakening music": {
+      "webpage_url": "https://www.youtube.com/watch?v=7O27HXiFoEQ",
+      "thumbnail": "https://i.ytimg.com/vi_webp/7O27HXiFoEQ/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685901535+02:00"
+    },
+    "hamza namira - sabah el khair | حمزة نمرة - صباح الخير\u0000awakening music": {
+      "webpage_url": "https://www.youtube.com/watch?v=oN0O68rYEtc",
+      "thumbnail": "https://i.ytimg.com/vi_webp/oN0O68rYEtc/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685900191+02:00"
+    },
+    "hamza namira - setta sabahan (lyrics) | (حمزة نمرة - ٦ صباحا (كلمات\u0000hamza namira": {
+      "webpage_url": "https://www.youtube.com/watch?v=tZiSDUO7pfI",
+      "thumbnail": "https://i.ytimg.com/vi/tZiSDUO7pfI/maxresdefault.jpg",
+      "checked_at": "2026-12-16T18:26:45.685839295+02:00"
+    },
+    "hamza namira - ya lala | حمزة نمرة - يا لالا\u0000awakening music": {
+      "webpage_url": "https://www.youtube.com/watch?v=8JOXae9t5Lc",
+      "thumbnail": "https://i.ytimg.com/vi_webp/8JOXae9t5Lc/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.68590292+02:00"
+    },
+    "hamza namira - ya mazloum | حمزة نمرة - يا مظلوم\u0000awakening music": {
+      "webpage_url": "https://www.youtube.com/watch?v=9VOBpWFnTuc",
+      "thumbnail": "https://i.ytimg.com/vi/9VOBpWFnTuc/maxresdefault.jpg",
+      "checked_at": "2026-12-16T18:26:45.685901182+02:00"
+    },
+    "hamza namira - ya seedi | حمزة نمرة - يا سيدي\u0000awakening music": {
+      "webpage_url": "https://www.youtube.com/watch?v=dtYyCS32kuQ",
+      "thumbnail": "https://i.ytimg.com/vi_webp/dtYyCS32kuQ/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685901969+02:00"
+    },
+    "helly luv – boy bye (prod by kostas k.)\u0000helly luv": {
+      "webpage_url": "https://www.youtube.com/watch?v=mmFqffjxiTs",
+      "thumbnail": "https://i.ytimg.com/vi_webp/mmFqffjxiTs/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685858362+02:00"
+    },
+    "holding on\u0000b+h": {
+      "webpage_url": "https://www.youtube.com/watch?v=1hxGuyfAErQ",
+      "thumbnail": "https://i.ytimg.com/vi/1hxGuyfAErQ/maxresdefault.jpg",
+      "checked_at": "2026-12-16T18:26:45.685822245+02:00"
+    },
+    "hypnotized\u0000deanz": {
+      "webpage_url": "https://www.youtube.com/watch?v=EtSO-YAtuT4",
+      "thumbnail": "https://i.ytimg.com/vi_webp/EtSO-YAtuT4/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685853615+02:00"
+    },
+    "idol【english edm cover】「アイドル」 by yoasobi【aries shepard x @djjomusicchannel 】\u0000aries shepard": {
+      "webpage_url": "https://www.youtube.com/watch?v=eF0Wh78eHyA",
+      "thumbnail": "https://i.ytimg.com/vi_webp/eF0Wh78eHyA/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685923629+02:00"
+    },
+    "ignite\u0000k-391": {
+      "webpage_url": "https://www.youtube.com/watch?v=Az-mGR-CehY",
+      "thumbnail": "https://i.ytimg.com/vi_webp/Az-mGR-CehY/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685836552+02:00"
+    },
+    "it's like that\u0000son of nun": {
+      "webpage_url": "https://www.youtube.com/watch?v=maGAKE7nlLE",
+      "thumbnail": "https://i.ytimg.com/vi/maGAKE7nlLE/maxresdefault.jpg",
+      "checked_at": "2026-12-16T18:26:45.685831778+02:00"
+    },
+    "january\u0000goetz oestlind": {
+      "webpage_url": "https://www.youtube.com/watch?v=cgZiRVlgDuM",
+      "thumbnail": "https://i.ytimg.com/vi_webp/cgZiRVlgDuM/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685906027+02:00"
+    },
+    "jim yosef x riell - hate you (official lyric video)\u0000jim yosef": {
+      "webpage_url": "https://www.youtube.com/watch?v=Qg-cGaE16LQ",
+      "thumbnail": "https://i.ytimg.com/vi/Qg-cGaE16LQ/maxresdefault.jpg",
+      "checked_at": "2026-12-16T18:26:45.685913249+02:00"
+    },
+    "jumble\u0000rolipso": {
+      "webpage_url": "https://www.youtube.com/watch?v=aBOBiBANIKA",
+      "thumbnail": "https://i.ytimg.com/vi_webp/aBOBiBANIKA/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685821802+02:00"
+    },
+    "kan nefsi aish fe el khair\u0000mohamed adaweya": {
+      "webpage_url": "https://www.youtube.com/watch?v=_6MKjTofPNA",
+      "thumbnail": "https://i.ytimg.com/vi/_6MKjTofPNA/maxresdefault.jpg",
+      "checked_at": "2026-12-16T18:26:45.685858074+02:00"
+    },
+    "katy perry - cry about it later (the smile video series)\u0000katyperryvevo": {
+      "webpage_url": "https://www.youtube.com/watch?v=SjmXERieW9s",
+      "thumbnail": "https://i.ytimg.com/vi/SjmXERieW9s/maxresdefault.jpg",
+      "checked_at": "2026-12-16T18:26:45.685868054+02:00"
+    },
+    "katy perry - smile\u0000katyperryvevo": {
+      "webpage_url": "https://www.youtube.com/watch?v=vZA5heWazIQ",
+      "thumbnail": "https://i.ytimg.com/vi/vZA5heWazIQ/maxresdefault.jpg",
+      "checked_at": "2026-12-16T18:26:45.685896143+02:00"
+    },
+    "katy perry - tucked (the smile video series)\u0000katyperryvevo": {
+      "webpage_url": "https://www.youtube.com/watch?v=8qFBUUN9N34",
+      "thumbnail": "https://i.ytimg.com/vi/8qFBUUN9N34/maxresdefault.jpg",
+      "checked_at": "2026-12-16T18:26:45.68586873+02:00"
+    },
+    "katy perry ft. juicy j - \"dark horse\" parody\u0000bart baker": {
+      "webpage_url": "https://www.youtube.com/watch?v=U5gT8hf0Z_M",
+      "thumbnail": "https://i.ytimg.com/vi/U5gT8hf0Z_M/hqdefault.jpg",
+      "checked_at": "2026-12-16T18:26:45.685870138+02:00"
+    },
+    "khatia buniatishvili, erik satie - erik satie: gymnopédie no.1\u0000khatiabuniatishvevo": {
+      "webpage_url": "https://www.youtube.com/watch?v=TL0xzp4zzBE",
+      "thumbnail": "https://i.ytimg.com/vi/TL0xzp4zzBE/maxresdefault.jpg",
+      "checked_at": "2026-12-16T18:26:45.685907428+02:00"
+    },
+    "kont faker\u0000cairokee": {
+      "webpage_url": "https://www.youtube.com/watch?v=IWDTzP2mHv8",
+      "thumbnail": "https://i.ytimg.com/vi/IWDTzP2mHv8/hqdefault.jpg",
+      "checked_at": "2026-12-16T18:26:45.685899802+02:00"
+    },
+    "kream - take control | animated video\u0000mrmommusic": {
+      "webpage_url": "https://www.youtube.com/watch?v=3wyJo8poo30",
+      "thumbnail": "https://i.ytimg.com/vi_webp/3wyJo8poo30/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685866324+02:00"
+    },
+    "la tabki\u0000hamza namira": {
+      "webpage_url": "https://www.youtube.com/watch?v=fT6SuNiADLE",
+      "thumbnail": "https://i.ytimg.com/vi_webp/fT6SuNiADLE/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685899485+02:00"
+    },
+    "layto x neoni - ghost town\u0000clown music": {
+      "webpage_url": "https://www.youtube.com/watch?v=sztWNzPefmA",
+      "thumbnail": "https://i.ytimg.com/vi/sztWNzPefmA/maxresdefault.jpg",
+      "checked_at": "2026-12-16T18:26:45.685867629+02:00"
+    },
+    "leave a light on\u0000tom walker": {
+      "webpage_url": "https://www.youtube.com/watch?v=zMbvUyRa1Jw",
+      "thumbnail": "https://i.ytimg.com/vi/zMbvUyRa1Jw/maxresdefault.jpg",
+      "checked_at": "2026-12-16T18:26:45.685915509+02:00"
+    },
+    "let em go\u0000matt hansen": {
+      "webpage_url": "https://www.youtube.com/watch?v=N0x_ULVfh2k",
+      "thumbnail": "https://i.ytimg.com/vi/N0x_ULVfh2k/maxresdefault.jpg",
+      "checked_at": "2026-12-16T18:26:45.68591586+02:00"
+    },
+    "lily\u0000alan walker": {
+      "webpage_url": "https://www.youtube.com/watch?v=ox4tmEV6-QU",
+      "thumbnail": "https://i.ytimg.com/vi_webp/ox4tmEV6-QU/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685832206+02:00"
+    },
+    "little bit better\u0000caleb hearn": {
+      "webpage_url": "https://www.youtube.com/watch?v=m7zv_K6jm30",
+      "thumbnail": "https://i.ytimg.com/vi/m7zv_K6jm30/maxresdefault.jpg",
+      "checked_at": "2026-12-16T18:26:45.685915313+02:00"
+    },
+    "lonely road\u0000mgk": {
+      "webpage_url": "https://www.youtube.com/watch?v=b6-JNeXxN3s",
+      "thumbnail": "https://i.ytimg.com/vi/b6-JNeXxN3s/maxresdefault.jpg",
+      "checked_at": "2026-12-16T18:26:45.685916881+02:00"
+    },
+    "love is embarrassing\u0000olivia rodrigo": {
+      "webpage_url": "https://www.youtube.com/watch?v=AXi213cWgYM",
+      "thumbnail": "https://i.ytimg.com/vi/AXi213cWgYM/maxresdefault.jpg",
+      "checked_at": "2026-12-16T18:26:45.685923053+02:00"
+    },
+    "loving caliber ft. lauren dunn - i'm giving in to you\u0000loving caliber": {
+      "webpage_url": "https://www.youtube.com/watch?v=nzcztuYLrIY",
+      "thumbnail": "https://i.ytimg.com/vi_webp/nzcztuYLrIY/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685837645+02:00"
+    },
+    "lucky luke - cooler than me | slap house\u0000househead": {
+      "webpage_url": "https://www.youtube.com/watch?v=Km_WWm7gzXs",
+      "thumbnail": "https://i.ytimg.com/vi_webp/Km_WWm7gzXs/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685904109+02:00"
+    },
+    "mahragan hala wallah\u0000hamo bika": {
+      "webpage_url": "https://www.youtube.com/watch?v=-S07ecnxWhc",
+      "thumbnail": "https://i.ytimg.com/vi/-S07ecnxWhc/hqdefault.jpg?v=65bd0ebe",
+      "checked_at": "2026-12-16T18:26:45.685830993+02:00"
+    },
+    "marshmello ft. bastille - happier (official music video)\u0000marshmello": {
+      "webpage_url": "https://www.youtube.com/watch?v=m7Bc3pLyij0",
+      "thumbnail": "https://i.ytimg.com/vi_webp/m7Bc3pLyij0/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685869794+02:00"
+    },
+    "martin garrix - animals (official video)\u0000stmpd rcrds": {
+      "webpage_url": "https://www.youtube.com/watch?v=gCYcHz2k5x0",
+      "thumbnail": "https://i.ytimg.com/vi/gCYcHz2k5x0/maxresdefault.jpg",
+      "checked_at": "2026-12-16T18:26:45.68583079+02:00"
+    },
+    "marwan moussa - el bosla da3et (official audio) مروان موسى - البوصلة ضاعت\u0000marwan moussa": {
+      "webpage_url": "https://www.youtube.com/watch?v=NJBLQb3_YVA",
+      "thumbnail": "https://i.ytimg.com/vi/NJBLQb3_YVA/maxresdefault.jpg",
+      "checked_at": "2026-12-16T18:26:45.685841693+02:00"
+    },
+    "memes\u0000niviro": {
+      "webpage_url": "https://www.youtube.com/watch?v=krm0oyXAYQM",
+      "thumbnail": "https://i.ytimg.com/vi/krm0oyXAYQM/maxresdefault.jpg",
+      "checked_at": "2026-12-16T18:26:45.685822989+02:00"
+    },
+    "mindme feat. emmi - i don't believe you (official lyric video)\u0000epidemic pop": {
+      "webpage_url": "https://www.youtube.com/watch?v=sxBecBfPCms",
+      "thumbnail": "https://i.ytimg.com/vi_webp/sxBecBfPCms/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685837336+02:00"
+    },
+    "mmv – nalyro x kean dysso - here\u0000gradnc": {
+      "webpage_url": "https://www.youtube.com/watch?v=5_ipz-UKYxQ",
+      "thumbnail": "https://i.ytimg.com/vi_webp/5_ipz-UKYxQ/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685866681+02:00"
+    },
+    "mohamed mounir - bab el jamal | محمد منير - باب الجمال\u0000mohamed mounir | محمد منير": {
+      "webpage_url": "https://www.youtube.com/watch?v=O1Ek7jGHzXg",
+      "thumbnail": "https://i.ytimg.com/vi_webp/O1Ek7jGHzXg/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685838934+02:00"
+    },
+    "more of my life\u0000blaeker": {
+      "webpage_url": "https://www.youtube.com/watch?v=dnYQsHBuVeM",
+      "thumbnail": "https://i.ytimg.com/vi_webp/dnYQsHBuVeM/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685840324+02:00"
+    },
+    "move your body (alan walker remix)\u0000sia": {
+      "webpage_url": "https://www.youtube.com/watch?v=bZxrIoCPsOc",
+      "thumbnail": "https://i.ytimg.com/vi/bZxrIoCPsOc/maxresdefault.jpg",
+      "checked_at": "2026-12-16T18:26:45.685835885+02:00"
+    },
+    "move your body - öwnboss | animated video\u0000mrmommusic": {
+      "webpage_url": "https://www.youtube.com/watch?v=1sn9WRAXklo",
+      "thumbnail": "https://i.ytimg.com/vi_webp/1sn9WRAXklo/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.68589763+02:00"
+    },
+    "neoni - loser // animation meme compilations (winners)\u0000cloudkid artists": {
+      "webpage_url": "https://www.youtube.com/watch?v=XVjDEgf0C2Y",
+      "thumbnail": "https://i.ytimg.com/vi_webp/XVjDEgf0C2Y/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685871247+02:00"
+    },
+    "nightcore ↬ oops!... i did it again [nv]\u0000u n d e r d o g s.": {
+      "webpage_url": "https://www.youtube.com/watch?v=qI98WX712oA",
+      "thumbnail": "https://i.ytimg.com/vi/qI98WX712oA/hqdefault.jpg",
+      "checked_at": "2026-12-16T18:26:45.685867301+02:00"
+    },
+    "niviro - are we alone (lyric video)\u0000niviro": {
+      "webpage_url": "https://www.youtube.com/watch?v=BkBKvqM4GQs",
+      "thumbnail": "https://i.ytimg.com/vi/BkBKvqM4GQs/maxresdefault.jpg",
+      "checked_at": "2026-12-16T18:26:45.685822418+02:00"
+    },
+    "niviro - voices in my head | hardstyle | ncs - copyright free music\u0000nocopyrightsounds": {
+      "webpage_url": "https://www.youtube.com/watch?v=74QBQr4x3oo",
+      "thumbnail": "https://i.ytimg.com/vi_webp/74QBQr4x3oo/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685822642+02:00"
+    },
+    "no batidão (slowed)\u0000zxkai": {
+      "webpage_url": "https://www.youtube.com/watch?v=MeOoJOt1P0Y",
+      "thumbnail": "https://i.ytimg.com/vi/MeOoJOt1P0Y/maxresdefault.jpg",
+      "checked_at": "2026-12-16T18:26:45.685926164+02:00"
+    },
+    "no thoughts\u0000mikayla geier": {
+      "webpage_url": "https://www.youtube.com/watch?v=xPqiLhYPIYM",
+      "thumbnail": "https://i.ytimg.com/vi/xPqiLhYPIYM/maxresdefault.jpg",
+      "checked_at": "2026-12-16T18:26:45.685923328+02:00"
+    },
+    "not gonna defend my beating heart\u0000velee": {
+      "webpage_url": "https://www.youtube.com/watch?v=f9wEabVY32U",
+      "thumbnail": "https://i.ytimg.com/vi_webp/f9wEabVY32U/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685857576+02:00"
+    },
+    "oh no\u0000kreepa": {
+      "webpage_url": "https://www.youtube.com/watch?v=-3uh4P-8nuA",
+      "thumbnail": "https://i.ytimg.com/vi/-3uh4P-8nuA/maxresdefault.jpg",
+      "checked_at": "2026-12-16T18:26:45.685859746+02:00"
+    },
+    "oh no!\u0000hodak": {
+      "webpage_url": "https://www.youtube.com/watch?v=ymwYeJHCuC0",
+      "thumbnail": "https://i.ytimg.com/vi_webp/ymwYeJHCuC0/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685860321+02:00"
+    },
+    "oh no!!!\u0000willow": {
+      "webpage_url": "https://www.youtube.com/watch?v=KDDPxl8u7Dk",
+      "thumbnail": "https://i.ytimg.com/vi_webp/KDDPxl8u7Dk/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685860017+02:00"
+    },
+    "olivia rodrigo - begged (lyric video)\u0000oliviarodrigovevo": {
+      "webpage_url": "https://www.youtube.com/watch?v=NmGGDYyJ8tU",
+      "thumbnail": "https://i.ytimg.com/vi/NmGGDYyJ8tU/maxresdefault.jpg",
+      "checked_at": "2026-12-16T18:26:45.685921498+02:00"
+    },
+    "olivia rodrigo - cigarette smoke (lyric video)\u0000oliviarodrigovevo": {
+      "webpage_url": "https://www.youtube.com/watch?v=mA9HZEJfmGw",
+      "thumbnail": "https://i.ytimg.com/vi/mA9HZEJfmGw/maxresdefault.jpg",
+      "checked_at": "2026-12-16T18:26:45.685922604+02:00"
+    },
+    "olivia rodrigo - drop dead (official music video)\u0000oliviarodrigovevo": {
+      "webpage_url": "https://www.youtube.com/watch?v=78wrful9cVU",
+      "thumbnail": "https://i.ytimg.com/vi/78wrful9cVU/maxresdefault.jpg",
+      "checked_at": "2026-12-16T18:26:45.685918782+02:00"
+    },
+    "olivia rodrigo - expectations (lyric video)\u0000oliviarodrigovevo": {
+      "webpage_url": "https://www.youtube.com/watch?v=nBv5BzFpvvE",
+      "thumbnail": "https://i.ytimg.com/vi/nBv5BzFpvvE/maxresdefault.jpg",
+      "checked_at": "2026-12-16T18:26:45.685922271+02:00"
+    },
+    "olivia rodrigo - honeybee (lyric video)\u0000oliviarodrigovevo": {
+      "webpage_url": "https://www.youtube.com/watch?v=60rlboK94mE",
+      "thumbnail": "https://i.ytimg.com/vi/60rlboK94mE/maxresdefault.jpg",
+      "checked_at": "2026-12-16T18:26:45.685919417+02:00"
+    },
+    "olivia rodrigo - less (lyric video)\u0000oliviarodrigovevo": {
+      "webpage_url": "https://www.youtube.com/watch?v=VZSQINqrrcU",
+      "thumbnail": "https://i.ytimg.com/vi/VZSQINqrrcU/maxresdefault.jpg",
+      "checked_at": "2026-12-16T18:26:45.685922042+02:00"
+    },
+    "olivia rodrigo - maggots for brains (lyric video)\u0000oliviarodrigovevo": {
+      "webpage_url": "https://www.youtube.com/watch?v=lwiQSOaI_XE",
+      "thumbnail": "https://i.ytimg.com/vi/lwiQSOaI_XE/maxresdefault.jpg",
+      "checked_at": "2026-12-16T18:26:45.68591996+02:00"
+    },
+    "olivia rodrigo - my way (lyric video)\u0000oliviarodrigovevo": {
+      "webpage_url": "https://www.youtube.com/watch?v=aSWBaZi7UYc",
+      "thumbnail": "https://i.ytimg.com/vi/aSWBaZi7UYc/maxresdefault.jpg",
+      "checked_at": "2026-12-16T18:26:45.685920694+02:00"
+    },
+    "olivia rodrigo - purple (lyric video)\u0000oliviarodrigovevo": {
+      "webpage_url": "https://www.youtube.com/watch?v=nXIXeFgBAa8",
+      "thumbnail": "https://i.ytimg.com/vi/nXIXeFgBAa8/maxresdefault.jpg",
+      "checked_at": "2026-12-16T18:26:45.685920975+02:00"
+    },
+    "olivia rodrigo - stupid song (official music video)\u0000oliviarodrigovevo": {
+      "webpage_url": "https://www.youtube.com/watch?v=Rt9tW3cMLhI",
+      "thumbnail": "https://i.ytimg.com/vi/Rt9tW3cMLhI/maxresdefault.jpg",
+      "checked_at": "2026-12-16T18:26:45.685919117+02:00"
+    },
+    "olivia rodrigo - the cure (official music video)\u0000oliviarodrigovevo": {
+      "webpage_url": "https://www.youtube.com/watch?v=B402rKl4bUg",
+      "thumbnail": "https://i.ytimg.com/vi/B402rKl4bUg/maxresdefault.jpg",
+      "checked_at": "2026-12-16T18:26:45.685921242+02:00"
+    },
+    "olivia rodrigo - u + me = 🩷 (lyric video)\u0000oliviarodrigovevo": {
+      "webpage_url": "https://www.youtube.com/watch?v=p-YnaSsGsPU",
+      "thumbnail": "https://i.ytimg.com/vi/p-YnaSsGsPU/maxresdefault.jpg",
+      "checked_at": "2026-12-16T18:26:45.685920245+02:00"
+    },
+    "olivia rodrigo, robert smith - what’s wrong with me (lyric video)\u0000oliviarodrigovevo": {
+      "webpage_url": "https://www.youtube.com/watch?v=oOEGRpfitAg",
+      "thumbnail": "https://i.ytimg.com/vi/oOEGRpfitAg/maxresdefault.jpg",
+      "checked_at": "2026-12-16T18:26:45.68592177+02:00"
+    },
+    "omagah!\u0000heiakim": {
+      "webpage_url": "https://www.youtube.com/watch?v=BYdo3dz7QZc",
+      "thumbnail": "https://i.ytimg.com/vi_webp/BYdo3dz7QZc/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685865798+02:00"
+    },
+    "one to make her happy\u0000pulsedriver": {
+      "webpage_url": "https://www.youtube.com/watch?v=Rm8f6wJxvAc",
+      "thumbnail": "https://i.ytimg.com/vi/Rm8f6wJxvAc/maxresdefault.jpg",
+      "checked_at": "2026-12-16T18:26:45.685855513+02:00"
+    },
+    "ordinary\u0000alex warren": {
+      "webpage_url": "https://www.youtube.com/watch?v=u2ah9tWTkmk",
+      "thumbnail": "https://i.ytimg.com/vi_webp/u2ah9tWTkmk/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.68591518+02:00"
+    },
+    "paranoia\u0000heartsteel": {
+      "webpage_url": "https://www.youtube.com/watch?v=MDErQ1KTzaI",
+      "thumbnail": "https://i.ytimg.com/vi/MDErQ1KTzaI/maxresdefault.jpg",
+      "checked_at": "2026-12-16T18:26:45.685905112+02:00"
+    },
+    "pastelle \u0026 xenen - old angels\u0000pastelle": {
+      "webpage_url": "https://www.youtube.com/watch?v=DbeCntE2AZY",
+      "thumbnail": "https://i.ytimg.com/vi_webp/DbeCntE2AZY/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685829563+02:00"
+    },
+    "piano sonata no. 16 in c major, k. 545 \"sonata facile\": i. allegro\u0000mao fujita": {
+      "webpage_url": "https://www.youtube.com/watch?v=nH0rmNdqaQ0",
+      "thumbnail": "https://i.ytimg.com/vi_webp/nH0rmNdqaQ0/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685910535+02:00"
+    },
+    "piano sonata no. 20 in a major, d. 959: ii. andantino\u0000eric lu": {
+      "webpage_url": "https://www.youtube.com/watch?v=Ow4-IowLw4c",
+      "thumbnail": "https://i.ytimg.com/vi_webp/Ow4-IowLw4c/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685908938+02:00"
+    },
+    "piano sonata no. 3 in e major, d. 459: i. allegro moderato\u0000giuseppe bruno": {
+      "webpage_url": "https://www.youtube.com/watch?v=6so1pCO1qfs",
+      "thumbnail": "https://i.ytimg.com/vi_webp/6so1pCO1qfs/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685911127+02:00"
+    },
+    "pickle - wild west (official music video)\u0000spinnin' records": {
+      "webpage_url": "https://www.youtube.com/watch?v=_2NUjL6m2PU",
+      "thumbnail": "https://i.ytimg.com/vi_webp/_2NUjL6m2PU/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685898598+02:00"
+    },
+    "play - niya \u0026 alan walker remix\u0000k-391": {
+      "webpage_url": "https://www.youtube.com/watch?v=gkW_oVRnNRg",
+      "thumbnail": "https://i.ytimg.com/vi_webp/gkW_oVRnNRg/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685830575+02:00"
+    },
+    "resala ela magles el amn\u0000ramy essam": {
+      "webpage_url": "https://www.youtube.com/watch?v=zBt3-EthrpQ",
+      "thumbnail": "https://i.ytimg.com/vi_webp/zBt3-EthrpQ/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685821465+02:00"
+    },
+    "revenant\u0000sentinel complex": {
+      "webpage_url": "https://www.youtube.com/watch?v=PwGMNX3_V1w",
+      "thumbnail": "https://i.ytimg.com/vi/PwGMNX3_V1w/maxresdefault.jpg",
+      "checked_at": "2026-12-16T18:26:45.685863448+02:00"
+    },
+    "rip \u0026 tear\u0000mick gordon": {
+      "webpage_url": "https://www.youtube.com/watch?v=zZMg9ryeWOw",
+      "thumbnail": "https://i.ytimg.com/vi_webp/zZMg9ryeWOw/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685862768+02:00"
+    },
+    "rival x asketa \u0026 natan chaim - superhero in my sleep (official lyric video)\u0000rival": {
+      "webpage_url": "https://www.youtube.com/watch?v=SfSIsxB4xdQ",
+      "thumbnail": "https://i.ytimg.com/vi_webp/SfSIsxB4xdQ/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685912949+02:00"
+    },
+    "road so far\u0000tonyz": {
+      "webpage_url": "https://www.youtube.com/watch?v=MVMIwIJtMdU",
+      "thumbnail": "https://i.ytimg.com/vi/MVMIwIJtMdU/maxresdefault.jpg",
+      "checked_at": "2026-12-16T18:26:45.685836756+02:00"
+    },
+    "romance for piano in e-flat major\u0000mikael ayrapetyan": {
+      "webpage_url": "https://www.youtube.com/watch?v=uk8rTEQJepU",
+      "thumbnail": "https://i.ytimg.com/vi_webp/uk8rTEQJepU/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685910183+02:00"
+    },
+    "run\u0000murad": {
+      "webpage_url": "https://www.youtube.com/watch?v=mqIAhObGzQk",
+      "thumbnail": "https://i.ytimg.com/vi/mqIAhObGzQk/maxresdefault.jpg",
+      "checked_at": "2026-12-16T18:26:45.685854476+02:00"
+    },
+    "satsuriku no tenshi 「amv」- darkside\u0000sanya amv 三亜": {
+      "webpage_url": "https://www.youtube.com/watch?v=WVUAw9JHJac",
+      "thumbnail": "https://i.ytimg.com/vi_webp/WVUAw9JHJac/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.68586946+02:00"
+    },
+    "scatman (ski-ba-bop-ba-dop-bop) official video hd - scatman john\u0000scatman john official youtube channel": {
+      "webpage_url": "https://www.youtube.com/watch?v=Hy8kmNEo1i8",
+      "thumbnail": "https://i.ytimg.com/vi/Hy8kmNEo1i8/hqdefault.jpg?sqp=-oaymwEmCOADEOgC8quKqQMa8AEB-AHOBYAC4AOKAgwIABABGGUgZShlMA8=\u0026rs=AOn4CLC7yLrbzSLf5kCmoBsp8c6dcteqlA",
+      "checked_at": "2026-12-16T18:26:45.685858743+02:00"
+    },
+    "scatterbrain\u0000nihmune": {
+      "webpage_url": "https://www.youtube.com/watch?v=yGnR2Fb9lMc",
+      "thumbnail": "https://i.ytimg.com/vi_webp/yGnR2Fb9lMc/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685917442+02:00"
+    },
+    "shut up and dance\u0000walk the moon": {
+      "webpage_url": "https://www.youtube.com/watch?v=X8HUhFSLnl0",
+      "thumbnail": "https://i.ytimg.com/vi_webp/X8HUhFSLnl0/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685914719+02:00"
+    },
+    "sia - hey boy feat. burna boy (official video)\u0000sia": {
+      "webpage_url": "https://www.youtube.com/watch?v=JO0KjMapUqY",
+      "thumbnail": "https://i.ytimg.com/vi_webp/JO0KjMapUqY/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685870681+02:00"
+    },
+    "sia - move your body (alan walker remix - official audio)\u0000siavevo": {
+      "webpage_url": "https://www.youtube.com/watch?v=bZxrIoCPsOc",
+      "thumbnail": "https://i.ytimg.com/vi/bZxrIoCPsOc/maxresdefault.jpg",
+      "checked_at": "2026-12-16T18:26:45.68582888+02:00"
+    },
+    "sing me to sleep\u0000alan walker": {
+      "webpage_url": "https://www.youtube.com/watch?v=2i2khp_npdE",
+      "thumbnail": "https://i.ytimg.com/vi/2i2khp_npdE/hqdefault.jpg",
+      "checked_at": "2026-12-16T18:26:45.685865095+02:00"
+    },
+    "sing now! - scatman john\u0000scatman john official youtube channel": {
+      "webpage_url": "https://www.youtube.com/watch?v=cvlf6BJGFSo",
+      "thumbnail": "https://i.ytimg.com/vi/cvlf6BJGFSo/maxresdefault.jpg",
+      "checked_at": "2026-12-16T18:26:45.685861465+02:00"
+    },
+    "sma$her \u0026 mxzi - acelerada\u0000shella": {
+      "webpage_url": "https://www.youtube.com/watch?v=QN5MCIDn6Kc",
+      "thumbnail": "https://i.ytimg.com/vi/QN5MCIDn6Kc/maxresdefault.jpg",
+      "checked_at": "2026-12-16T18:26:45.685925865+02:00"
+    },
+    "snake city - one good reason\u0000epidemic pop": {
+      "webpage_url": "https://www.youtube.com/watch?v=vN1aHt1rQ6w",
+      "thumbnail": "https://i.ytimg.com/vi_webp/vN1aHt1rQ6w/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685838592+02:00"
+    },
+    "snap\u0000rosa linn": {
+      "webpage_url": "https://www.youtube.com/watch?v=--eH76tgoNw",
+      "thumbnail": "https://i.ytimg.com/vi/--eH76tgoNw/maxresdefault.jpg",
+      "checked_at": "2026-12-16T18:26:45.685914955+02:00"
+    },
+    "someone to you\u0000banners": {
+      "webpage_url": "https://www.youtube.com/watch?v=U2H1LInYPXE",
+      "thumbnail": "https://i.ytimg.com/vi_webp/U2H1LInYPXE/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685914496+02:00"
+    },
+    "sonata no. 5 in f-sharp minor, op. 25: i. piuttosto allegro con espressione\u0000ilia kim": {
+      "webpage_url": "https://www.youtube.com/watch?v=21YRXy6dbcA",
+      "thumbnail": "https://i.ytimg.com/vi_webp/21YRXy6dbcA/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685908112+02:00"
+    },
+    "spoiler (original mix)\u0000hyper": {
+      "webpage_url": "https://www.youtube.com/watch?v=G70S5fumHso",
+      "thumbnail": "https://i.ytimg.com/vi/G70S5fumHso/maxresdefault.jpg",
+      "checked_at": "2026-12-16T18:26:45.685863734+02:00"
+    },
+    "stargazing\u0000myles smith": {
+      "webpage_url": "https://www.youtube.com/watch?v=mZtKo3thUGw",
+      "thumbnail": "https://i.ytimg.com/vi/mZtKo3thUGw/maxresdefault.jpg",
+      "checked_at": "2026-12-16T18:26:45.685917167+02:00"
+    },
+    "stray kids \"神메뉴(god's menu)\" m/v\u0000jyp entertainment": {
+      "webpage_url": "https://www.youtube.com/watch?v=TQTlCHxyuu8",
+      "thumbnail": "https://i.ytimg.com/vi_webp/TQTlCHxyuu8/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685926854+02:00"
+    },
+    "sunset drive\u0000bassfolk": {
+      "webpage_url": "https://www.youtube.com/watch?v=HtjpJKbXbfs",
+      "thumbnail": "https://i.ytimg.com/vi_webp/HtjpJKbXbfs/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685826608+02:00"
+    },
+    "syml - \"true\" [lyric video]\u0000syml": {
+      "webpage_url": "https://www.youtube.com/watch?v=Pnf8a51ceMQ",
+      "thumbnail": "https://i.ytimg.com/vi_webp/Pnf8a51ceMQ/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685839467+02:00"
+    },
+    "t-mass \u0026 britt lari - like me | trap | ncs - copyright free music\u0000nocopyrightsounds": {
+      "webpage_url": "https://www.youtube.com/watch?v=iQrYoJ5tRV8",
+      "thumbnail": "https://i.ytimg.com/vi_webp/iQrYoJ5tRV8/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685854895+02:00"
+    },
+    "take me out to california\u0000craig reever": {
+      "webpage_url": "https://www.youtube.com/watch?v=vJisuXnh3bQ",
+      "thumbnail": "https://i.ytimg.com/vi/vJisuXnh3bQ/hqdefault.jpg",
+      "checked_at": "2026-12-16T18:26:45.685839896+02:00"
+    },
+    "tallaa el helw we bas\u0000mahmoud el esseily": {
+      "webpage_url": "https://www.youtube.com/watch?v=bduMlGjwanw",
+      "thumbnail": "https://i.ytimg.com/vi_webp/bduMlGjwanw/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685853266+02:00"
+    },
+    "tape machines feat. lvly - believer\u0000epidemic pop": {
+      "webpage_url": "https://www.youtube.com/watch?v=M5JpalLTj-A",
+      "thumbnail": "https://i.ytimg.com/vi_webp/M5JpalLTj-A/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.68585111+02:00"
+    },
+    "tape machines feat. vicki vox - sweat on me\u0000epidemic pop": {
+      "webpage_url": "https://www.youtube.com/watch?v=fGKrz9wDPcw",
+      "thumbnail": "https://i.ytimg.com/vi_webp/fGKrz9wDPcw/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685838369+02:00"
+    },
+    "tear it down\u0000michael sanzone": {
+      "webpage_url": "https://www.youtube.com/watch?v=ww2AkJciF7A",
+      "thumbnail": "https://i.ytimg.com/vi/ww2AkJciF7A/maxresdefault.jpg",
+      "checked_at": "2026-12-16T18:26:45.685916526+02:00"
+    },
+    "the apocalypse\u0000niviro": {
+      "webpage_url": "https://www.youtube.com/watch?v=AbIqBZWWiQQ",
+      "thumbnail": "https://i.ytimg.com/vi/AbIqBZWWiQQ/maxresdefault.jpg",
+      "checked_at": "2026-12-16T18:26:45.685836314+02:00"
+    },
+    "the girl next door\u0000andy delos santos": {
+      "webpage_url": "https://www.youtube.com/watch?v=wdSzRutTkfU",
+      "thumbnail": "https://i.ytimg.com/vi_webp/wdSzRutTkfU/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685852688+02:00"
+    },
+    "the guardian of angels\u0000niviro": {
+      "webpage_url": "https://www.youtube.com/watch?v=yHU6g3-35IU",
+      "thumbnail": "https://i.ytimg.com/vi/yHU6g3-35IU/maxresdefault.jpg",
+      "checked_at": "2026-12-16T18:26:45.685825824+02:00"
+    },
+    "the labyrinth\u0000niviro": {
+      "webpage_url": "https://www.youtube.com/watch?v=4S0shEqJ8Vc",
+      "thumbnail": "https://i.ytimg.com/vi/4S0shEqJ8Vc/hqdefault.jpg",
+      "checked_at": "2026-12-16T18:26:45.685825264+02:00"
+    },
+    "the windmills of your mind (from the thomas crown affair / l’affaire thomas crown)\u0000chadlawsonvevo": {
+      "webpage_url": "https://www.youtube.com/watch?v=hP3yjw8hgHI",
+      "thumbnail": "https://i.ytimg.com/vi/hP3yjw8hgHI/maxresdefault.jpg",
+      "checked_at": "2026-12-16T18:26:45.68590532+02:00"
+    },
+    "time to wake up\u0000cacti": {
+      "webpage_url": "https://www.youtube.com/watch?v=gMbi5VfnC6M",
+      "thumbnail": "https://i.ytimg.com/vi_webp/gMbi5VfnC6M/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685841206+02:00"
+    },
+    "tove lo - sadder badder cooler\u0000tovelovevo": {
+      "webpage_url": "https://www.youtube.com/watch?v=wBwFLzxOIDk",
+      "thumbnail": "https://i.ytimg.com/vi/wBwFLzxOIDk/maxresdefault.jpg",
+      "checked_at": "2026-12-16T18:26:45.685868413+02:00"
+    },
+    "usao - big daddy\u0000usao": {
+      "webpage_url": "https://www.youtube.com/watch?v=W6a1C1ojzH0",
+      "thumbnail": "https://i.ytimg.com/vi/W6a1C1ojzH0/maxresdefault.jpg",
+      "checked_at": "2026-12-16T18:26:45.685867023+02:00"
+    },
+    "vexento - shifting winds\u0000vexento": {
+      "webpage_url": "https://www.youtube.com/watch?v=OOzTZ06v520",
+      "thumbnail": "https://i.ytimg.com/vi_webp/OOzTZ06v520/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685865362+02:00"
+    },
+    "vodka\u0000al selem band": {
+      "webpage_url": "https://www.youtube.com/watch?v=N7R2RGYa9nM",
+      "thumbnail": "https://i.ytimg.com/vi_webp/N7R2RGYa9nM/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685842041+02:00"
+    },
+    "voices in my head\u0000niviro": {
+      "webpage_url": "https://www.youtube.com/watch?v=74QBQr4x3oo",
+      "thumbnail": "https://i.ytimg.com/vi_webp/74QBQr4x3oo/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685826096+02:00"
+    },
+    "waykap feat. kayraa - best thing\u0000epidemic pop": {
+      "webpage_url": "https://www.youtube.com/watch?v=Sk2cvN9yy1A",
+      "thumbnail": "https://i.ytimg.com/vi_webp/Sk2cvN9yy1A/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685856155+02:00"
+    },
+    "waykap feat. mia pfirrman - best bad thing (official lyric video)\u0000epidemic pop": {
+      "webpage_url": "https://www.youtube.com/watch?v=PIlSFPdY1po",
+      "thumbnail": "https://i.ytimg.com/vi/PIlSFPdY1po/maxresdefault.jpg",
+      "checked_at": "2026-12-16T18:26:45.685838127+02:00"
+    },
+    "we got the moves\u0000electric callboy": {
+      "webpage_url": "https://www.youtube.com/watch?v=D1NdGBldg3w",
+      "thumbnail": "https://i.ytimg.com/vi_webp/D1NdGBldg3w/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685863984+02:00"
+    },
+    "wegz - hustla (official audio) | ويجز - هصلا\u0000wegz - ويجز": {
+      "webpage_url": "https://www.youtube.com/watch?v=-h2L426YZGA",
+      "thumbnail": "https://i.ytimg.com/vi_webp/-h2L426YZGA/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685842286+02:00"
+    },
+    "where we started\u0000lost sky": {
+      "webpage_url": "https://www.youtube.com/watch?v=U9pGr6KMdyg",
+      "thumbnail": "https://i.ytimg.com/vi_webp/U9pGr6KMdyg/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685836911+02:00"
+    },
+    "yawman toatebna\u0000hamza namira": {
+      "webpage_url": "https://www.youtube.com/watch?v=ph05voAijaM",
+      "thumbnail": "https://i.ytimg.com/vi_webp/ph05voAijaM/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685821205+02:00"
+    },
+    "your love\u0000bloome": {
+      "webpage_url": "https://www.youtube.com/watch?v=25HzDt_Tl3E",
+      "thumbnail": "https://i.ytimg.com/vi_webp/25HzDt_Tl3E/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685829756+02:00"
+    },
+    "your sad heart (original mix)\u0000di young": {
+      "webpage_url": "https://www.youtube.com/watch?v=aXe-s5yQliI",
+      "thumbnail": "https://i.ytimg.com/vi_webp/aXe-s5yQliI/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685850797+02:00"
+    },
+    "zay ellil\u0000mohamed ghaly": {
+      "webpage_url": "https://www.youtube.com/watch?v=87heiteuk-c",
+      "thumbnail": "https://i.ytimg.com/vi_webp/87heiteuk-c/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685837114+02:00"
+    },
+    "أحمد كامل - أحمد السويسى - ببكى || ahmed kamel ft. ahmed elswesy - babky\u0000ahmed kamel - أحمد كامل": {
+      "webpage_url": "https://www.youtube.com/watch?v=-ggRASMQAM0",
+      "thumbnail": "https://i.ytimg.com/vi/-ggRASMQAM0/hqdefault.jpg?sqp=-oaymwEmCOADEOgC8quKqQMa8AEB-AHeA4AC4AOKAgwIABABGGUgZShlMA8=\u0026rs=AOn4CLCouQfvwkwcvxv4GOgxAmmOLC-rFQ",
+      "checked_at": "2026-12-16T18:26:45.685830045+02:00"
+    },
+    "اللي قادرة\u0000amal maher": {
+      "webpage_url": "https://www.youtube.com/watch?v=f5wvuVDeFrM",
+      "thumbnail": "https://i.ytimg.com/vi/f5wvuVDeFrM/maxresdefault.jpg",
+      "checked_at": "2026-12-16T18:26:45.68582629+02:00"
+    },
+    "سالمونيلا\u0000tameem youness": {
+      "webpage_url": "https://www.youtube.com/watch?v=YUm_jY0bYos",
+      "thumbnail": "https://i.ytimg.com/vi/YUm_jY0bYos/maxresdefault.jpg",
+      "checked_at": "2026-12-16T18:26:45.685852998+02:00"
+    },
+    "سندباد\u0000marwan pablo": {
+      "webpage_url": "https://www.youtube.com/watch?v=mAOQ3_boEkQ",
+      "thumbnail": "https://i.ytimg.com/vi_webp/mAOQ3_boEkQ/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685856478+02:00"
+    },
+    "واعلم انك\u0000mohammed al hisayan": {
+      "webpage_url": "https://www.youtube.com/watch?v=uKIl7XQms5E",
+      "thumbnail": "https://i.ytimg.com/vi_webp/uKIl7XQms5E/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.68582688+02:00"
+    },
+    "♪ mdk - press start [free download] ♪\u0000mdk": {
+      "webpage_url": "https://www.youtube.com/watch?v=XoLouT7TqZY",
+      "thumbnail": "https://i.ytimg.com/vi_webp/XoLouT7TqZY/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.68586606+02:00"
+    },
+    "【mv】隙/ゆーり【オリジナル】\u0000ゆーり🍎🐥": {
+      "webpage_url": "https://www.youtube.com/watch?v=zczjerfFrSI",
+      "thumbnail": "https://i.ytimg.com/vi/zczjerfFrSI/maxresdefault.jpg",
+      "checked_at": "2026-12-16T18:26:45.685924461+02:00"
+    },
+    "み む かゥ わ ナ イ ス ト ラ イ\u0000nunununununununununununununununununununununununununununununununununun...": {
+      "webpage_url": "https://www.youtube.com/watch?v=fG2KccceWd8",
+      "thumbnail": "https://i.ytimg.com/vi_webp/fG2KccceWd8/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685911451+02:00"
+    },
+    "ナユタン星人 - エイリアンエイリアン (ft.初音ミク) official music video\u0000ナユタン星人official / nayutalien": {
+      "webpage_url": "https://www.youtube.com/watch?v=2t1NMRse6aI",
+      "thumbnail": "https://i.ytimg.com/vi_webp/2t1NMRse6aI/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685924024+02:00"
+    },
+    "ピノキオピー - 魔法少女とチョコレゐト feat. 初音ミク / magical girl and chocolate\u0000ピノキオピー pinocchiop official channel": {
+      "webpage_url": "https://www.youtube.com/watch?v=T2kS1gAbxhc",
+      "thumbnail": "https://i.ytimg.com/vi_webp/T2kS1gAbxhc/maxresdefault.webp",
+      "checked_at": "2026-12-16T18:26:45.685912602+02:00"
+    },
+    "夜は仄か - eve mv\u0000eve": {
+      "webpage_url": "https://www.youtube.com/watch?v=9Y0_CVX1hok",
+      "thumbnail": "https://i.ytimg.com/vi/9Y0_CVX1hok/hqdefault.jpg?v=6157414c",
+      "checked_at": "2026-12-16T18:26:45.685912227+02:00"
     }
   }
 }
