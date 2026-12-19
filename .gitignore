@@ -1,3 +1,4 @@
 syscalls.master
 .direnv/
 result*
+.env
