@@ -5,14 +5,14 @@
     "did": "did:plc:3bccblko4lpuzhhpootcbhqm",
     "pds": "https://porcini.us-east.host.bsky.network",
     "tz": "Africa/Cairo",
-    "synced_at": "2026-12-15T21:03:41.232493987+02:00",
+    "synced_at": "2026-12-19T10:44:06.655548972+02:00",
     "skipped": 0,
     "estimated_watched_at": 0,
     "collections": {
       "xyz.opnshelf.episode": 1249,
       "xyz.opnshelf.follow": 1,
       "xyz.opnshelf.list": 2,
-      "xyz.opnshelf.list.item": 59,
+      "xyz.opnshelf.list.item": 67,
       "xyz.opnshelf.movie": 101,
       "xyz.opnshelf.profile": 1,
       "xyz.opnshelf.rating": 235
@@ -14321,6 +14321,62 @@
       "media_id": "75612",
       "media_type": "movie",
       "created": "2026-12-13T14:53:21.158Z"
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/xyz.opnshelf.list.item/3n4uigsp3rk24",
+      "list_rkey": "3n3ykf465kh23",
+      "media_id": "398173",
+      "media_type": "movie",
+      "created": "2026-12-17T12:33:33.879Z"
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/xyz.opnshelf.list.item/3n4uih43d7224",
+      "list_rkey": "3n3ykf465kh23",
+      "media_id": "1029281",
+      "media_type": "movie",
+      "created": "2026-12-17T12:33:43.716Z"
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/xyz.opnshelf.list.item/3n4uihf2uek24",
+      "list_rkey": "3n3ykf465kh23",
+      "media_id": "807",
+      "media_type": "movie",
+      "created": "2026-12-17T12:33:53.138Z"
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/xyz.opnshelf.list.item/3n4uiicwzzk24",
+      "list_rkey": "3n3ykf465kh23",
+      "media_id": "113962",
+      "media_type": "show",
+      "created": "2026-12-17T12:34:24.47Z"
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/xyz.opnshelf.list.item/3n4uiilatv224",
+      "list_rkey": "3n3ykf465kh23",
+      "media_id": "313298",
+      "media_type": "show",
+      "created": "2026-12-17T12:34:33.18Z"
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/xyz.opnshelf.list.item/3n4uioyzrns24",
+      "list_rkey": "3n3ykf465kh23",
+      "media_id": "88367",
+      "media_type": "show",
+      "created": "2026-12-17T12:38:08.955Z"
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/xyz.opnshelf.list.item/3n4uiq6thmk24",
+      "list_rkey": "3n3ykf465kh23",
+      "media_id": "61378",
+      "media_type": "show",
+      "created": "2026-12-17T12:38:48.594Z"
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/xyz.opnshelf.list.item/3n4uiqlbpr224",
+      "list_rkey": "3n3ykf465kh23",
+      "media_id": "75656",
+      "media_type": "movie",
+      "created": "2026-12-17T12:39:01.644Z"
     }
   ],
   "movie_meta": {
@@ -14937,6 +14993,111 @@
       "poster_file": "04ca91e0728d62e2fbda.jpg",
       "poster_source_url": "https://image.tmdb.org/t/p/w500/nesuSdJakNkf0zs7OfoasB6Clxf.jpg",
       "poster_checked_at": "2026-12-10T13:19:42.041382261+02:00"
+    },
+    "1029281": {
+      "id": "1029281",
+      "title": "Strange Darling",
+      "original_title": "Strange Darling",
+      "release_date": "2024-08-22",
+      "runtime": 97,
+      "genres": [
+        "Crime",
+        "Thriller",
+        "Horror"
+      ],
+      "people": [
+        {
+          "id": "1318650",
+          "name": "Willa Fitzgerald",
+          "profile_path": "/hXvCqRAtmrfjozHtVNrBgXFzzao.jpg"
+        },
+        {
+          "id": "59219",
+          "name": "Kyle Gallner",
+          "profile_path": "/wfdywrw6K3ti1uW1IYDWbUtU8se.jpg"
+        },
+        {
+          "id": "219666",
+          "name": "Madisen Beaty",
+          "profile_path": "/918cRrEML3EmKeRnrckcX39p6hU.jpg"
+        },
+        {
+          "id": "1277583",
+          "name": "Bianca A. Santos",
+          "profile_path": "/pXg9qTtbSG5vGSqKZVAMci5zb2T.jpg"
+        },
+        {
+          "id": "61535",
+          "name": "Steven Michael Quezada",
+          "profile_path": "/pVYrDkwI6GWvCNL2kJhpDJfBFyd.jpg"
+        },
+        {
+          "id": "42157",
+          "name": "Ed Begley Jr.",
+          "profile_path": "/cdS6hZVabhpQ3UdIK0HNvYXj5IM.jpg"
+        },
+        {
+          "id": "10767",
+          "name": "Barbara Hershey",
+          "profile_path": "/6swwfge3HlvyBVRSNwroFtMcgNB.jpg"
+        },
+        {
+          "id": "968542",
+          "name": "Denise Grayson",
+          "profile_path": "/m0Zc4BDjLudF2BRZO4Hb18CK1US.jpg"
+        },
+        {
+          "id": "1333845",
+          "name": "Eugenia Kuzmina",
+          "profile_path": "/A74eYDRbNe3NpPywXrbtVnERtAY.jpg"
+        },
+        {
+          "id": "1283965",
+          "name": "Duke Mollner"
+        },
+        {
+          "id": "555142",
+          "name": "Sheri Foster",
+          "profile_path": "/xlF5iIYLjUBAc4FG3XS1vIklvtj.jpg"
+        },
+        {
+          "id": "4297468",
+          "name": "Andrew John Segal"
+        },
+        {
+          "id": "12261",
+          "name": "Jason Patric",
+          "profile_path": "/iv21ZjE90f9QNiNONKF9Lp6ZD68.jpg"
+        },
+        {
+          "id": "1771",
+          "name": "Giovanni Ribisi",
+          "profile_path": "/8EAiS9D3YtGOrwNM0OrwmDpWK7s.jpg"
+        },
+        {
+          "id": "949345",
+          "name": "Robert Craighead",
+          "profile_path": "/mG7Q7bVWpom4McifnZbgaMUeiRz.jpg"
+        },
+        {
+          "id": "1283966",
+          "name": "Evan Peterson"
+        },
+        {
+          "id": "1283814",
+          "name": "JT Mollner",
+          "profile_path": "/1ePeIYplgWyXgZkKnDug4jCV7Jv.jpg"
+        }
+      ],
+      "poster_path": "/kWNCRgt3ocv19bYO0sk7TRuZuFY.jpg",
+      "backdrop_path": "/I4ofwq3XfmwXAETUs5pjubcMJ0.jpg",
+      "vote_average": 6.893,
+      "overview": "Nothing is what it seems when a twisted one-night stand spirals into a serial killer’s vicious murder spree.",
+      "meta_checked_at": "2026-12-19T10:44:07.1458154+02:00",
+      "credits_checked_at": "2026-12-19T10:44:07.145812103+02:00",
+      "poster_file": "1a517233aa410ca26480.jpg",
+      "poster_source_url": "https://image.tmdb.org/t/p/w500/kWNCRgt3ocv19bYO0sk7TRuZuFY.jpg",
+      "poster_checked_at": "2026-12-19T10:44:07.402709656+02:00"
     },
     "10315": {
       "id": "10315",
@@ -22364,6 +22525,129 @@
       "poster_source_url": "https://image.tmdb.org/t/p/w500/3RAoVTxUk1OzZClscAsynuu670p.jpg",
       "poster_checked_at": "2026-12-10T13:19:52.284398893+02:00"
     },
+    "398173": {
+      "id": "398173",
+      "title": "The House That Jack Built",
+      "original_title": "The House That Jack Built",
+      "release_date": "2018-10-04",
+      "runtime": 152,
+      "genres": [
+        "Drama",
+        "Horror",
+        "Crime",
+        "Thriller"
+      ],
+      "people": [
+        {
+          "id": "2876",
+          "name": "Matt Dillon",
+          "profile_path": "/wVoSUexYH79igPgxIXKWRlV2uBk.jpg"
+        },
+        {
+          "id": "2310",
+          "name": "Bruno Ganz",
+          "profile_path": "/8bhS1PObqe8OOVcyIRxV5Rcdufd.jpg"
+        },
+        {
+          "id": "139",
+          "name": "Uma Thurman",
+          "profile_path": "/sBgAZWi3o4FsnaTvnTNtK6jpQcF.jpg"
+        },
+        {
+          "id": "6751",
+          "name": "Siobhan Fallon Hogan",
+          "profile_path": "/5OExagnRsUcOYLMPTSrv4x2G95R.jpg"
+        },
+        {
+          "id": "1564",
+          "name": "Sofie Gråbøl",
+          "profile_path": "/cG3s3Lknb0KjIJgKdroTkMTCi4N.jpg"
+        },
+        {
+          "id": "98522",
+          "name": "Riley Keough",
+          "profile_path": "/du1FYr5dTQL6gCMX6ISnQBOxz2F.jpg"
+        },
+        {
+          "id": "4654",
+          "name": "Jeremy Davies",
+          "profile_path": "/tNtcpQnMxzl0OqVDsyA63oAgPbI.jpg"
+        },
+        {
+          "id": "1211845",
+          "name": "Jack McKenzie"
+        },
+        {
+          "id": "1263622",
+          "name": "Mathias Hjelm"
+        },
+        {
+          "id": "25438",
+          "name": "Ed Speleers",
+          "profile_path": "/hDWyZwBEMRklqNllfUinYajJJk6.jpg"
+        },
+        {
+          "id": "2196404",
+          "name": "Emil Tholstrup"
+        },
+        {
+          "id": "128656",
+          "name": "Marijana Janković",
+          "profile_path": "/lgINSiEQ7tjAqgjtP29rERfQvNM.jpg"
+        },
+        {
+          "id": "2038583",
+          "name": "Carina Skenhede"
+        },
+        {
+          "id": "2688213",
+          "name": "Rocco Day"
+        },
+        {
+          "id": "2688214",
+          "name": "Cohen Day"
+        },
+        {
+          "id": "189445",
+          "name": "Robert Jezek",
+          "profile_path": "/rFoshC4TeLkwJK8RqTrKnhVTAwG.jpg"
+        },
+        {
+          "id": "1388917",
+          "name": "Osy Ikhile",
+          "profile_path": "/slg4iOhtcVmj2ekXIkkEGotitZS.jpg"
+        },
+        {
+          "id": "1823404",
+          "name": "Christian Arnold",
+          "profile_path": "/n4ceobAHj0TaPDwtHvND1d2dHAl.jpg"
+        },
+        {
+          "id": "10112",
+          "name": "Yoo Ji-tae",
+          "profile_path": "/gGGV2gc0orgssYJ0Q9MSomdYo2I.jpg"
+        },
+        {
+          "id": "116614",
+          "name": "Johannes Bah Kuhnke",
+          "profile_path": "/q9xNsXwP1LBnOR8m251O86Uvl36.jpg"
+        },
+        {
+          "id": "42",
+          "name": "Lars von Trier",
+          "profile_path": "/a1zVySI0Yqqf3ORegQ1icMfvhAa.jpg"
+        }
+      ],
+      "poster_path": "/bMUGNkPaHOurcBK9g3XpJx3fxuO.jpg",
+      "backdrop_path": "/1UAjYFLLQYOzFd0Ud6YQq2HoubU.jpg",
+      "vote_average": 7.109,
+      "overview": "Failed architect, engineer and vicious murderer Jack narrates the details of some of his most elaborately orchestrated crimes, each of them a towering piece of art that defines his life's work as a serial killer for twelve years.",
+      "meta_checked_at": "2026-12-19T10:44:07.633228714+02:00",
+      "credits_checked_at": "2026-12-19T10:44:07.633223298+02:00",
+      "poster_file": "b45f4ebbe0ca1942a319.jpg",
+      "poster_source_url": "https://image.tmdb.org/t/p/w500/bMUGNkPaHOurcBK9g3XpJx3fxuO.jpg",
+      "poster_checked_at": "2026-12-19T10:44:07.72683266+02:00"
+    },
     "414906": {
       "id": "414906",
       "title": "The Batman",
@@ -26420,6 +26704,133 @@
       "poster_source_url": "https://image.tmdb.org/t/p/w500/eO3r38fwnhb58M1YgcjQBd3VNcp.jpg",
       "poster_checked_at": "2026-12-15T21:03:44.020714646+02:00"
     },
+    "75656": {
+      "id": "75656",
+      "title": "Now You See Me",
+      "original_title": "Now You See Me",
+      "release_date": "2013-05-29",
+      "runtime": 116,
+      "genres": [
+        "Thriller",
+        "Crime"
+      ],
+      "people": [
+        {
+          "id": "44735",
+          "name": "Jesse Eisenberg",
+          "profile_path": "/2ojZrkt5rdkUi857WSeCatxXdGS.jpg"
+        },
+        {
+          "id": "57755",
+          "name": "Woody Harrelson",
+          "profile_path": "/igxYDQBbTEdAqaJxaW6ffqswmUU.jpg"
+        },
+        {
+          "id": "52848",
+          "name": "Isla Fisher",
+          "profile_path": "/vVeKcMyFMPcIDLYNAnGSGnQrJ3k.jpg"
+        },
+        {
+          "id": "54697",
+          "name": "Dave Franco",
+          "profile_path": "/nMROwyhekhgV5jU9TLQQAsjpNdw.jpg"
+        },
+        {
+          "id": "103",
+          "name": "Mark Ruffalo",
+          "profile_path": "/iYzEb3Aaz294F9QwXjqwNfXjLiG.jpg"
+        },
+        {
+          "id": "19119",
+          "name": "Mélanie Laurent",
+          "profile_path": "/i99ogEo4gQyanCmHWYYoS6hsUqL.jpg"
+        },
+        {
+          "id": "192",
+          "name": "Morgan Freeman",
+          "profile_path": "/jPsLqiYGSofU4s6BjrxnefMfabb.jpg"
+        },
+        {
+          "id": "3895",
+          "name": "Michael Caine",
+          "profile_path": "/hFyjoAH6Lxcc0nZo3w1fZe1uf1X.jpg"
+        },
+        {
+          "id": "50217",
+          "name": "Michael Kelly",
+          "profile_path": "/8V6RKWbbx8lyt3Xxz9B1OAPvHRt.jpg"
+        },
+        {
+          "id": "4238",
+          "name": "Common",
+          "profile_path": "/eggJAnJxpn8wYraX7ea5svETB54.jpg"
+        },
+        {
+          "id": "37204",
+          "name": "David Warshofsky",
+          "profile_path": "/pLABX1wyaVE4CcEZVmoM2Y5XbQU.jpg"
+        },
+        {
+          "id": "24895",
+          "name": "José Garcia",
+          "profile_path": "/ml8JHunZl2TCBrcaseqtiEfpykm.jpg"
+        },
+        {
+          "id": "1178995",
+          "name": "Jessica Lindsey",
+          "profile_path": "/6YelstecvueLEeYgboUEBMM0fmD.jpg"
+        },
+        {
+          "id": "147056",
+          "name": "Caitríona Balfe",
+          "profile_path": "/lerCNTjO6FQIam2lF5SXHA4dY7H.jpg"
+        },
+        {
+          "id": "94427",
+          "name": "Stephanie Honoré",
+          "profile_path": "/zgxyH1390SalBFFVbZhYhBX2Tme.jpg"
+        },
+        {
+          "id": "1651961",
+          "name": "Stanley Wong",
+          "profile_path": "/tj1dCfIUQMJrgs08PYNjW40LHtM.jpg"
+        },
+        {
+          "id": "565498",
+          "name": "Laura Cayouette",
+          "profile_path": "/i9G6af64mD9vOtcJjuenu2cZ3lX.jpg"
+        },
+        {
+          "id": "60881",
+          "name": "Douglas M. Griffin",
+          "profile_path": "/nCq4E6erWLPxC5woxQJu46mqyr.jpg"
+        },
+        {
+          "id": "1255902",
+          "name": "Adam Shapiro",
+          "profile_path": "/AcUpgagCJaCzBTaiN2WQbh9hNYq.jpg"
+        },
+        {
+          "id": "139631",
+          "name": "J. LaRose",
+          "profile_path": "/eZHglMF2O4KtXZAQtlQ4Vf2taTW.jpg"
+        },
+        {
+          "id": "18865",
+          "name": "Louis Leterrier",
+          "profile_path": "/bpqqRRyCLeoAup2OAv1Dtm5C8Tn.jpg"
+        }
+      ],
+      "poster_path": "/tWsNYbrqy1p1w6K9zRk0mSchztT.jpg",
+      "backdrop_path": "/574x1IR4TwHPOmMEol5tGe2aEfh.jpg",
+      "vote_average": 7.323,
+      "overview": "An FBI agent and an Interpol detective track a team of illusionists who pull off bank heists during their performances and reward their audiences with the money.",
+      "meta_checked_at": "2026-12-19T10:44:07.849488852+02:00",
+      "credits_checked_at": "2026-12-19T10:44:07.849486903+02:00",
+      "poster_file": "0b12cf60f49e9e60c895.jpg",
+      "poster_source_url": "https://image.tmdb.org/t/p/w500/tWsNYbrqy1p1w6K9zRk0mSchztT.jpg",
+      "poster_checked_at": "2026-12-19T10:44:07.929398994+02:00"
+    },
     "76492": {
       "id": "76492",
       "title": "Hotel Transylvania",
@@ -26755,6 +27166,128 @@
       "poster_source_url": "https://image.tmdb.org/t/p/w500/snFM00mpNAfUzUtkdEW0uDEvXA0.jpg",
       "poster_checked_at": "2026-12-10T13:19:58.072487149+02:00"
     },
+    "807": {
+      "id": "807",
+      "title": "Se7en",
+      "original_title": "Se7en",
+      "release_date": "1995-09-22",
+      "runtime": 127,
+      "genres": [
+        "Crime",
+        "Mystery",
+        "Thriller"
+      ],
+      "people": [
+        {
+          "id": "192",
+          "name": "Morgan Freeman",
+          "profile_path": "/jPsLqiYGSofU4s6BjrxnefMfabb.jpg"
+        },
+        {
+          "id": "287",
+          "name": "Brad Pitt",
+          "profile_path": "/ajNaPmXVVMJFg9GWmu6MJzTaXdV.jpg"
+        },
+        {
+          "id": "12052",
+          "name": "Gwyneth Paltrow",
+          "profile_path": "/r4wbWWEEjmtRFZ0GU10XbLTgp47.jpg"
+        },
+        {
+          "id": "12055",
+          "name": "John Cassini",
+          "profile_path": "/kn2Rtn0I8ivCR7ydZTY74XUBh1K.jpg"
+        },
+        {
+          "id": "30487",
+          "name": "Peter Crombie",
+          "profile_path": "/pMvhE1wwQo3eTSp4vwq8Hb22CwN.jpg"
+        },
+        {
+          "id": "38951",
+          "name": "Reg E. Cathey",
+          "profile_path": "/cgyJJQUdbK4S7ihkL9hgIIwutk3.jpg"
+        },
+        {
+          "id": "8655",
+          "name": "R. Lee Ermey",
+          "profile_path": "/aXFJlEGHlQT7bwxkKwq6Sx7PeEp.jpg"
+        },
+        {
+          "id": "12054",
+          "name": "Daniel Zacapa",
+          "profile_path": "/85Ve9cyC2RG3cY20HHv1JrtMqdC.jpg"
+        },
+        {
+          "id": "12047",
+          "name": "Andrew Kevin Walker",
+          "profile_path": "/t7O6bNRscxOYadGNB1EWvBaSC0d.jpg"
+        },
+        {
+          "id": "1583695",
+          "name": "George Christy",
+          "profile_path": "/8kmZnMFtItkqASxsRtsSBZbbBBl.jpg"
+        },
+        {
+          "id": "43461",
+          "name": "Endre Hules",
+          "profile_path": "/nIAnouBLmT2kbYA7fs9R8ix9I50.jpg"
+        },
+        {
+          "id": "12056",
+          "name": "Hawthorne James",
+          "profile_path": "/n2VmK3t3LBUgVPNG8lWflhPVhCH.jpg"
+        },
+        {
+          "id": "4294859",
+          "name": "Bob Mack"
+        },
+        {
+          "id": "1025337",
+          "name": "William Davidson"
+        },
+        {
+          "id": "1055173",
+          "name": "Bob Collins"
+        },
+        {
+          "id": "4207972",
+          "name": "Jimmy Dale Hartsell"
+        },
+        {
+          "id": "6487",
+          "name": "Richard Roundtree",
+          "profile_path": "/9yZseMTfcRuQYp4Nt0qB7kBdEov.jpg"
+        },
+        {
+          "id": "4294870",
+          "name": "Charline Su"
+        },
+        {
+          "id": "95200",
+          "name": "Dominique Jennings"
+        },
+        {
+          "id": "31533",
+          "name": "Allan Kolman",
+          "profile_path": "/18Y2IkYm3UZw7QXtS18BjO9LATU.jpg"
+        },
+        {
+          "id": "7467",
+          "name": "David Fincher",
+          "profile_path": "/tpEczFclQZeKAiCeKZZ0adRvtfz.jpg"
+        }
+      ],
+      "poster_path": "/191nKfP0ehp3uIvWqgPbFmI4lv9.jpg",
+      "backdrop_path": "/jwBs4djVIe9Kz3Vu9rsI9aEEKWU.jpg",
+      "vote_average": 8.382,
+      "overview": "Two homicide detectives are on a desperate hunt for a serial killer whose crimes are based on the \"seven deadly sins\" in this dark and haunting film that takes viewers from the tortured remains of one victim to the next. The seasoned Det. Somerset researches each sin in an effort to get inside the killer's mind, while his novice partner, Mills, scoffs at his efforts to unravel the case.",
+      "meta_checked_at": "2026-12-19T10:44:08.136744376+02:00",
+      "credits_checked_at": "2026-12-19T10:44:08.136737501+02:00",
+      "poster_file": "ae7c88ae3a110039084b.jpg",
+      "poster_source_url": "https://image.tmdb.org/t/p/w500/191nKfP0ehp3uIvWqgPbFmI4lv9.jpg",
+      "poster_checked_at": "2026-12-19T10:44:08.217737574+02:00"
+    },
     "820067": {
       "id": "820067",
       "title": "The Quintessential Quintuplets Movie",
@@ -26895,13 +27428,109 @@
         "Animation",
         "Family"
       ],
+      "people": [
+        {
+          "id": "449",
+          "name": "Jay Baruchel",
+          "profile_path": "/1GYJeQzPcY9Pfmc3FFsBwClkCv7.jpg"
+        },
+        {
+          "id": "112",
+          "name": "Cate Blanchett",
+          "profile_path": "/vUuEHiAR0eD3XEJhg2DWIjymUAA.jpg"
+        },
+        {
+          "id": "17276",
+          "name": "Gerard Butler",
+          "profile_path": "/i54XoxYieuff2w6MwyfwVUBvmR0.jpg"
+        },
+        {
+          "id": "24264",
+          "name": "Craig Ferguson",
+          "profile_path": "/9ga9QQiVxgVv5zTDXSXWw3tdTi0.jpg"
+        },
+        {
+          "id": "59174",
+          "name": "America Ferrera",
+          "profile_path": "/wbh7DIXy2ZOPcufeK2HUlYXP3YT.jpg"
+        },
+        {
+          "id": "21007",
+          "name": "Jonah Hill",
+          "profile_path": "/cymlWttB83MsAGR2EkTgANtjeRH.jpg"
+        },
+        {
+          "id": "54691",
+          "name": "Christopher Mintz-Plasse",
+          "profile_path": "/dnj2qyxmPt5JF5uurbXQLegppAx.jpg"
+        },
+        {
+          "id": "51990",
+          "name": "T.J. Miller",
+          "profile_path": "/rRrVvBxOkyYM5XdLXimShHR1Itn.jpg"
+        },
+        {
+          "id": "41091",
+          "name": "Kristen Wiig",
+          "profile_path": "/gEKYhc3HvNxWhxneVfeePu0rTm.jpg"
+        },
+        {
+          "id": "938",
+          "name": "Djimon Hounsou",
+          "profile_path": "/tpvtxxvCx2Mb5DV632hmuYlHoiY.jpg"
+        },
+        {
+          "id": "239019",
+          "name": "Kit Harington",
+          "profile_path": "/iGXlJbExWwZmo9sUDsYuzf4Sv4y.jpg"
+        },
+        {
+          "id": "138620",
+          "name": "Kieron Elliott",
+          "profile_path": "/81KvtzBIaTUg02cLG5FEOgRHsqg.jpg"
+        },
+        {
+          "id": "138619",
+          "name": "Philip McGrade",
+          "profile_path": "/lyKBxfuog706oJCu86PTAc5PFAD.jpg"
+        },
+        {
+          "id": "83407",
+          "name": "Andrew Ableson",
+          "profile_path": "/trBGmEdDe0QFqcByVsXhmyUeTKk.jpg"
+        },
+        {
+          "id": "35981",
+          "name": "Gideon Emery",
+          "profile_path": "/o7BHjTmmZ9D5tEK33JHKfB2FQqD.jpg"
+        },
+        {
+          "id": "1234388",
+          "name": "Simon Kassianides",
+          "profile_path": "/3CyrW8ZRsXvBw0ogXHuxnArz7Dt.jpg"
+        },
+        {
+          "id": "42267",
+          "name": "Randy Thom",
+          "profile_path": "/oWv5U4r7NcIlQjs0IxMWE3dsx2l.jpg"
+        },
+        {
+          "id": "95639",
+          "name": "Julian Stone",
+          "profile_path": "/rJuQDBfn0ttDmQTO5VHyvd3XMu5.jpg"
+        },
+        {
+          "id": "69797",
+          "name": "Dean DeBlois",
+          "profile_path": "/nnaiwvrJdfjpsdqjuyYlq9S0uMA.jpg"
+        }
+      ],
       "poster_path": "/d13Uj86LdbDLrfDoHR5aDOFYyJC.jpg",
       "backdrop_path": "/8AAuJtCzaibYkbE0QVHc8EBsELB.jpg",
       "vote_average": 7.684,
       "overview": "Five years after uniting the dragons and Vikings of Berk, Hiccup and Toothless soar beyond their homeland, charting the vast unknown. During one of their adventures, the pair discover a secret cave that houses hundreds of wild dragons—and a mysterious dragon rider with a startling connection to Hiccup. And as the ruthless conqueror Drago Bludvist rises to seize control of both dragons and people alike, Hiccup must step into his role as a true leader and, alongside his friends and Toothless, protect Berk from a devastating war.",
-      "meta_checked_at": "2026-12-10T13:20:43.684133751+02:00",
-      "credits_checked_at": "0001-01-01T00:00:00Z",
-      "meta_missing": true,
+      "meta_checked_at": "2026-12-19T10:44:08.552653146+02:00",
+      "credits_checked_at": "2026-12-19T10:44:08.552643838+02:00",
       "poster_file": "0a700847fabf9b456262.jpg",
       "poster_source_url": "https://image.tmdb.org/t/p/w500/d13Uj86LdbDLrfDoHR5aDOFYyJC.jpg",
       "poster_checked_at": "2026-12-10T13:20:43.684161674+02:00"
@@ -29313,6 +29942,109 @@
       "poster_source_url": "https://image.tmdb.org/t/p/w500/3MQo7PPuntw8GaZrsBPZcJLJity.jpg",
       "poster_checked_at": "2026-12-10T13:21:01.897006436+02:00"
     },
+    "113962": {
+      "id": "113962",
+      "name": "Lioness",
+      "original_name": "Lioness",
+      "first_air_date": "2023-07-23",
+      "genres": [
+        "Drama",
+        "War \u0026 Politics"
+      ],
+      "people": [
+        {
+          "id": "8691",
+          "name": "Zoe Saldaña",
+          "profile_path": "/vQBwmsSOAd0JDaEcZ5p43J9xzsY.jpg"
+        },
+        {
+          "id": "2034922",
+          "name": "Laysla De Oliveira",
+          "profile_path": "/3hWOSY5ZXoyzp94OzGaooURK9hn.jpg"
+        },
+        {
+          "id": "176653",
+          "name": "Dave Annable",
+          "profile_path": "/5DXu9ZiB4dfqNmHIOGnhXMBouPP.jpg"
+        },
+        {
+          "id": "82943",
+          "name": "Jill Wagner",
+          "profile_path": "/gFtPDkS14CoDqNGnHsxNmaXZcGj.jpg"
+        },
+        {
+          "id": "1094385",
+          "name": "LaMonica Garrett",
+          "profile_path": "/yE5TBZ2qC5LAPDduBQAERo7EF3r.jpg"
+        },
+        {
+          "id": "1224342",
+          "name": "James Jordan",
+          "profile_path": "/8flzkBpcrl0QqjDnXhbg52rsNOY.jpg"
+        },
+        {
+          "id": "589162",
+          "name": "Genesis Rodriguez",
+          "profile_path": "/gUI9KADVjfHiI8nMc87hkeaWEF3.jpg"
+        },
+        {
+          "id": "50217",
+          "name": "Michael Kelly",
+          "profile_path": "/8V6RKWbbx8lyt3Xxz9B1OAPvHRt.jpg"
+        },
+        {
+          "id": "1367847",
+          "name": "Austin Hébert",
+          "profile_path": "/vOuRMtOtPVd8vuNCCxxavQSdGIC.jpg"
+        },
+        {
+          "id": "1315619",
+          "name": "Jonah Wharton",
+          "profile_path": "/4wisMOLFgPPQxm7gQO9wSI72O08.jpg"
+        },
+        {
+          "id": "3647727",
+          "name": "Hannah Love Lanier",
+          "profile_path": "/9Jwa7ko0GoMi1TPRgwmrPUXWRuO.jpg"
+        },
+        {
+          "id": "2227",
+          "name": "Nicole Kidman",
+          "profile_path": "/zR2319gcYHvCJTVQahxnSPfWEBN.jpg"
+        },
+        {
+          "id": "192",
+          "name": "Morgan Freeman",
+          "profile_path": "/jPsLqiYGSofU4s6BjrxnefMfabb.jpg"
+        },
+        {
+          "id": "31362",
+          "name": "Ian Bohen",
+          "profile_path": "/qEi3UXB3rx9vithYZPtqW3U5e3L.jpg"
+        },
+        {
+          "id": "60076",
+          "name": "Thad Luckinbill",
+          "profile_path": "/7zBnpYTwwxKT6OHcycqacGQwQT8.jpg"
+        },
+        {
+          "id": "1215399",
+          "name": "Taylor Sheridan",
+          "profile_path": "/enrOQII7bCIf7U0WbdxiuXGfzrs.jpg"
+        }
+      ],
+      "poster_path": "/rzpHPSEgPTpRs8EHbygwsOw7jC0.jpg",
+      "backdrop_path": "/mU7l9UaEItxHbg2YBNs0sHjoFVY.jpg",
+      "vote_average": 8.3,
+      "overview": "Cruz Manuelos, a rough-around-the-edges but passionate young Marine, is recruited to join the CIA's Lioness Engagement Team to help bring down a terrorist organization from within. Joe, the station chief of the Lioness program, is tasked with training, managing and leading her female undercover operatives.",
+      "number_of_seasons": 3,
+      "number_of_episodes": 24,
+      "meta_checked_at": "2026-12-19T10:44:08.892570022+02:00",
+      "credits_checked_at": "2026-12-19T10:44:08.892563008+02:00",
+      "poster_file": "c4ad19c79a779d4246a5.jpg",
+      "poster_source_url": "https://image.tmdb.org/t/p/w500/rzpHPSEgPTpRs8EHbygwsOw7jC0.jpg",
+      "poster_checked_at": "2026-12-19T10:44:08.978554838+02:00"
+    },
     "114410": {
       "id": "114410",
       "name": "Chainsaw Man",
@@ -31231,6 +31963,33 @@
       "poster_source_url": "https://image.tmdb.org/t/p/w500/6mUMquPQBFJGqTACS3Azkwwrx8d.jpg",
       "poster_checked_at": "2026-12-10T13:21:06.295505959+02:00"
     },
+    "313298": {
+      "id": "313298",
+      "name": "The Dinosaurs",
+      "original_name": "The Dinosaurs",
+      "first_air_date": "2026-03-06",
+      "genres": [
+        "Documentary"
+      ],
+      "people": [
+        {
+          "id": "192",
+          "name": "Morgan Freeman",
+          "profile_path": "/jPsLqiYGSofU4s6BjrxnefMfabb.jpg"
+        }
+      ],
+      "poster_path": "/x37IK9WWhuzi7tgyMT4ff3kiT5X.jpg",
+      "backdrop_path": "/8X2R9uLys3SmkRuQAmSI96xxJAF.jpg",
+      "vote_average": 8.028,
+      "overview": "From the first dinosaurs to the last, this epic documentary series examines their 165 million years on Earth and the forces that shaped their evolution.",
+      "number_of_seasons": 1,
+      "number_of_episodes": 4,
+      "meta_checked_at": "2026-12-19T10:44:09.200510712+02:00",
+      "credits_checked_at": "2026-12-19T10:44:09.20050522+02:00",
+      "poster_file": "b879da3a0b89c5cacae3.jpg",
+      "poster_source_url": "https://image.tmdb.org/t/p/w500/x37IK9WWhuzi7tgyMT4ff3kiT5X.jpg",
+      "poster_checked_at": "2026-12-19T10:44:09.271114594+02:00"
+    },
     "31917": {
       "id": "31917",
       "name": "Pretty Little Liars",
@@ -32576,6 +33335,70 @@
       "poster_source_url": "https://image.tmdb.org/t/p/w500/rMpvMbSlPbm5QYfFem9fx2Jnttq.jpg",
       "poster_checked_at": "2026-12-10T13:21:10.412273471+02:00"
     },
+    "61378": {
+      "id": "61378",
+      "name": "Madam Secretary",
+      "original_name": "Madam Secretary",
+      "first_air_date": "2014-09-21",
+      "episode_runtime": 45,
+      "genres": [
+        "Drama",
+        "War \u0026 Politics"
+      ],
+      "people": [
+        {
+          "id": "4939",
+          "name": "Téa Leoni",
+          "profile_path": "/vWijsKTlNs9bgKdUVgsr2w4msGo.jpg"
+        },
+        {
+          "id": "68122",
+          "name": "Tim Daly",
+          "profile_path": "/mIknLXlBQ3lLPxdBK2rgdkgkjyv.jpg"
+        },
+        {
+          "id": "6752",
+          "name": "Željko Ivanek",
+          "profile_path": "/xLv19n8UvGJLxI7Z6RIv9eNXGmf.jpg"
+        },
+        {
+          "id": "1366702",
+          "name": "Patina Miller",
+          "profile_path": "/mNYsr2FsjPiFGhzxAOxXJNoYZG5.jpg"
+        },
+        {
+          "id": "1192928",
+          "name": "Erich Bergen",
+          "profile_path": "/v6RDsfcQO0BC0btVWlojeRsKQrs.jpg"
+        },
+        {
+          "id": "1370752",
+          "name": "Wallis Currie-Wood",
+          "profile_path": "/e2f5lT12DNdG1VZB3V5nsqNsD7O.jpg"
+        },
+        {
+          "id": "97604",
+          "name": "Kevin Rahm",
+          "profile_path": "/oTqPhpva2ozz5gJxs1OALB5cebM.jpg"
+        },
+        {
+          "id": "1217193",
+          "name": "Barbara Hall",
+          "profile_path": "/xHW0mp1inHXZK6EbKze4rk1wiv.jpg"
+        }
+      ],
+      "poster_path": "/6Nl1ablo4DNTLb4ZH7Mycz81AEt.jpg",
+      "backdrop_path": "/jzkTau3O7CfG3LkKopxkNWPZf8d.jpg",
+      "vote_average": 7,
+      "overview": "After years away from the CIA, Elizabeth McCord is pulled back into the political arena. The newly appointed Secretary of State is tough, fair, and smart, driving international diplomacy, wrangling office politics, and circumventing protocol as she negotiates global and domestic issues, both at the White House and at home.",
+      "number_of_seasons": 6,
+      "number_of_episodes": 120,
+      "meta_checked_at": "2026-12-19T10:44:09.372531661+02:00",
+      "credits_checked_at": "2026-12-19T10:44:09.372525823+02:00",
+      "poster_file": "a72b433f052c499bd16f.jpg",
+      "poster_source_url": "https://image.tmdb.org/t/p/w500/6Nl1ablo4DNTLb4ZH7Mycz81AEt.jpg",
+      "poster_checked_at": "2026-12-19T10:44:09.446915771+02:00"
+    },
     "61663": {
       "id": "61663",
       "name": "Your Lie in April",
@@ -33778,6 +34601,52 @@
       "poster_file": "72262d76d664c47dd9e2.jpg",
       "poster_source_url": "https://image.tmdb.org/t/p/w500/mrahUSmFjae8UHtlOcZ58ytmAGu.jpg",
       "poster_checked_at": "2026-12-10T13:21:12.1057209+02:00"
+    },
+    "88367": {
+      "id": "88367",
+      "name": "Scooby-Doo and Guess Who?",
+      "original_name": "Scooby-Doo and Guess Who?",
+      "first_air_date": "2019-06-27",
+      "episode_runtime": 22,
+      "genres": [
+        "Animation",
+        "Comedy",
+        "Mystery",
+        "Family"
+      ],
+      "people": [
+        {
+          "id": "15831",
+          "name": "Frank Welker",
+          "profile_path": "/aC37aQtsfZZDZN5y3paDTLJJHCi.jpg"
+        },
+        {
+          "id": "26457",
+          "name": "Matthew Lillard",
+          "profile_path": "/mIEKAfe0iC41RDXibbTy48LtNOi.jpg"
+        },
+        {
+          "id": "15761",
+          "name": "Grey DeLisle",
+          "profile_path": "/anib3yRL9GyUvTkYNHWxQPlXLUH.jpg"
+        },
+        {
+          "id": "132354",
+          "name": "Kate Micucci",
+          "profile_path": "/lgmIxZ59bnYflbkWyAfmWi0bUsT.jpg"
+        }
+      ],
+      "poster_path": "/g7vQXsELihik4oHJwqhL6WuTJ3j.jpg",
+      "backdrop_path": "/adVJG1E4QEkUyZMRSqP3SRuyzJe.jpg",
+      "vote_average": 7.953,
+      "overview": "The Mystery Inc. gang solve bigger mysteries while also encountering many memorable celebrities.",
+      "number_of_seasons": 2,
+      "number_of_episodes": 52,
+      "meta_checked_at": "2026-12-19T10:44:09.664381659+02:00",
+      "credits_checked_at": "2026-12-19T10:44:09.664376354+02:00",
+      "poster_file": "14fa860769b0f933ad69.jpg",
+      "poster_source_url": "https://image.tmdb.org/t/p/w500/g7vQXsELihik4oHJwqhL6WuTJ3j.jpg",
+      "poster_checked_at": "2026-12-19T10:44:09.739105704+02:00"
     },
     "88803": {
       "id": "88803",
