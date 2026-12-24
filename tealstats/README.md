@@ -87,6 +87,11 @@ nix develop
 | `-youtube` | `false` | Look up YouTube-imported tracks with `yt-dlp` for URLs, durations, and covers |
 | `-lyrics-top` | `20` | Number of top tracks to read lyrics from |
 | `-lyrics-refresh` | `false` | Re-fetch cached lyrics |
+| `-playlists` | `true` | Generate static playlist pages under `<output dir>/playlists` |
+| `-playlists-dir` | `<output dir>/playlists` | Playlist output directory |
+| `-daylist-refresh` | `false` | Regenerate today's Daylist page and `tracks.txt` even if they already exist |
+| `-daylist-rebuild-all` | `false` | Generate/overwrite Daylists for every active historical date plus today |
+| `-genre-refresh` | `false` | Re-check cached genre metadata (online runs) |
 | `-audiodb-key` | `$THEAUDIODB_API_KEY` or `123` | TheAudioDB API key |
 | `-discogs-token` | `$DISCOGS_TOKEN` | Optional Discogs token; Discogs is skipped without it |
 | `-timeout` | `30s` | Per-request HTTP timeout |
@@ -177,6 +182,53 @@ Use `-dry-run` to print matching counts and sample changes without logging in
 or writing anything. Changes are applied by default. Other flags:
 `-collection`, `-pds`, `-repo` (for dry-run without a handle), `-batch-size`
 (1–200, default 200), `-workers` (default 8), `-timeout`, and `-quiet`.
+
+## Generated playlists
+
+With `-playlists` (the default), every run writes a static **Playlists** section
+to `index.html` and standalone pages under `playlists/` (override the directory
+with `-playlists-dir`). Each playlist page also has a sibling `tracks.txt`
+containing only track names, one per line, in playlist order.
+
+- **On Repeat** — up to 60 tracks ranked by plays during the latest 30 days of
+  cached listening history (anchored to the newest play, so offline runs are
+  deterministic; ties use repeat days, listening time, and last play).
+- **Repeat Rewind** — up to 60 past favorites whose last play is outside the On
+  Repeat window, ranked across earlier listening history by plays, repeat days,
+  and listening time.
+- **Daylist** — a contextual daily mix of up to 50 tracks blending that day's
+  plays with tracks favored on the same weekday and time of day, plus recent
+  favorites leading up to that date. By default only the current day's Daylist
+  is generated when it is missing; an existing date is left untouched unless
+  `-daylist-refresh` (today only) or `-daylist-rebuild-all` (all active
+  historical dates plus today) is passed. Dated pages live in
+  `playlists/daylist/YYYY-MM-DD/`; `playlists/daylist/index.html` and
+  `playlists/daylist/tracks.txt` are relative symlinks to the newest dated files.
+- **Genre Mixes** — up to 12 genre mixes by listening time, each ranked up to
+  50 tracks. Genres come from the configured Jellyfin library first, matched
+  against audio, album, and artist items; online runs fill gaps from TheAudioDB
+  and iTunes. Answers are cached in `cache.json` under `genres`, so offline runs
+  reuse them. Pass `-genre-refresh` to re-check cached genre labels.
+
+```text
+playlists/
+├── playlist.css
+├── on-repeat/{index.html,tracks.txt}
+├── repeat-rewind/{index.html,tracks.txt}
+├── daylist/
+│   ├── index.html -> YYYY-MM-DD/index.html
+│   ├── tracks.txt -> YYYY-MM-DD/tracks.txt
+│   └── YYYY-MM-DD/{index.html,tracks.txt}
+└── genre/<genre-slug>/{index.html,tracks.txt}
+```
+
+Playlist pages use relative links and relative artwork paths, so they work from
+`file://` or a static host. Daylist pages resolve the same stylesheet, artwork,
+and home link whether opened at their dated path or through the
+`daylist/index.html` symlink; small helper links (`playlists/artwork`,
+`playlists/home.html`, `daylist/artwork`, `daylist/home.html`, and
+`daylist/playlist.css`) keep both paths working. `-playlists=false` skips the
+files, genre lookups, and the Playlists section.
 
 ## JSON cache and offline generation
 
@@ -341,7 +393,9 @@ The page is generated with `html/template`, so record text is escaped.
 - `main.go` — the complete program: CLI, fetching, aggregation, artwork,
   cache, Last.fm links, Jellyfin lyric lookup, the word-frequency list, and
   rendering
-- `template.html` — the HTML/CSS template, embedded into the binary
+- `template.html` — the main dashboard HTML/CSS template, embedded into the binary
+- `playlist_template.html`, `playlist.css` — embedded standalone playlist page template and styles
+- `playlist.go`, `genre.go` — playlist aggregation/rendering, symlink handling, and genre metadata resolution
 - `flake.nix` — Nix package, app, dev shell, and formatter
 - `index.html` — generated output
 - `cache.json` — generated JSON data cache used by `-offline`

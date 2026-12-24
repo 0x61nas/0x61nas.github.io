@@ -35,12 +35,12 @@ import (
 // CLI, fetching, aggregation, and rendering
 // -----------------------------------------------------------------------------
 
-//go:embed template.html
+//go:embed template.html playlist_template.html playlist.css
 var templateFS embed.FS
 
 const (
 	appName             = "tealstats"
-	appVersion          = "0.4.0"
+	appVersion          = "0.5.0"
 	defaultRepo         = "did:plc:3bccblko4lpuzhhpootcbhqm"
 	defaultCollection   = "fm.teal.feed.play"
 	defaultStatusColl   = "fm.teal.actor.status"
@@ -259,6 +259,11 @@ func run() error {
 		lyricsFlag     = flag.Bool("lyrics", true, "build the lyric-line field from Jellyfin lyrics")
 		lyricsTopFlag  = flag.Int("lyrics-top", 20, "number of top tracks to read lyrics from")
 		lyricsRefresh  = flag.Bool("lyrics-refresh", false, "re-fetch cached lyrics")
+		playlistsFlag  = flag.Bool("playlists", true, "generate static playlist pages under <output dir>/playlists")
+		playlistsDirF  = flag.String("playlists-dir", "", "playlist output directory (default: <output dir>/playlists)")
+		daylistRefresh = flag.Bool("daylist-refresh", false, "regenerate today's Daylist page and tracks.txt even if it already exists")
+		daylistRebuild = flag.Bool("daylist-rebuild-all", false, "regenerate Daylists for every active historical date plus today")
+		genreRefresh   = flag.Bool("genre-refresh", false, "re-check cached genre metadata")
 		youtubeFlag    = flag.Bool("youtube", false, "look up YouTube-imported tracks with yt-dlp (URLs, durations, covers)")
 		audioDBKey     = flag.String("audiodb-key", envOr("THEAUDIODB_API_KEY", "123"), "TheAudioDB API key (env: THEAUDIODB_API_KEY)")
 		discogsToken   = flag.String("discogs-token", envOr("DISCOGS_TOKEN", ""), "Discogs API token, optional (env: DISCOGS_TOKEN)")
@@ -290,6 +295,9 @@ func run() error {
 	}
 	if *lyricsTopFlag < 1 {
 		return fmt.Errorf("-lyrics-top must be at least 1")
+	}
+	if !*playlistsFlag && (*daylistRefresh || *daylistRebuild) {
+		return fmt.Errorf("-daylist-refresh and -daylist-rebuild-all require -playlists=true")
 	}
 	if *timeoutFlag <= 0 {
 		return fmt.Errorf("-timeout must be greater than zero")
@@ -485,13 +493,14 @@ func run() error {
 		lastfmKnown    map[string]bool
 		artworkEntries map[string]artworkEntry
 		lyricsEntries  = data.Lyrics
+		genreEntries   = data.Genres
 	)
+	outDir := filepath.Dir(*outFlag)
+	artDir := strings.TrimSpace(*artworkDirFlag)
+	if artDir == "" {
+		artDir = filepath.Join(outDir, "artwork")
+	}
 	if *artworkFlag && !page.Empty {
-		outDir := filepath.Dir(*outFlag)
-		artDir := strings.TrimSpace(*artworkDirFlag)
-		if artDir == "" {
-			artDir = filepath.Join(outDir, "artwork")
-		}
 		absOutDir, err := filepath.Abs(outDir)
 		if err != nil {
 			absOutDir = outDir
@@ -584,13 +593,68 @@ func run() error {
 			lastfmKnown = known
 		}
 	}
+	if *playlistsFlag && !page.Empty {
+		gcfg := genreConfig{
+			JellyfinURL: *jellyfinURL,
+			JellyfinKey: *jellyfinKey,
+			AudioDBKey:  *audioDBKey,
+			Offline:     *offlineFlag,
+			Refresh:     *genreRefresh && !*offlineFlag,
+			Quiet:       *quietFlag,
+		}
+		gres, gerr := resolveGenres(ctx, hc, gcfg, plays, data.Genres)
+		if gerr != nil {
+			if !*quietFlag {
+				fmt.Fprintf(os.Stderr, "genres: %v\n", gerr)
+			}
+		} else {
+			genreEntries = gres.Entries
+			if !*quietFlag {
+				fmt.Fprintf(os.Stderr, "genres: %d tracks (%d cached, %d Jellyfin, %d fallback, %d missing)\n",
+					gres.Total, gres.Cached, gres.Jellyfin, gres.Fallback, gres.Missing)
+			}
+		}
+	}
+	if genreEntries == nil {
+		genreEntries = newGenreCache()
+	}
 	if !*offlineFlag {
 		data = buildCache(data.Meta, plays, lastfmLinks, lastfmKnown, artworkEntries, data)
 		data.Lyrics = lyricsEntries
+		data.Genres = genreEntries
 		if err := saveDataCache(cachePath, data); err != nil {
 			if !*quietFlag {
 				fmt.Fprintf(os.Stderr, "cache: %v\n", err)
 			}
+		}
+	}
+	if *playlistsFlag && !page.Empty {
+		playlistsDir := strings.TrimSpace(*playlistsDirF)
+		if playlistsDir == "" {
+			playlistsDir = filepath.Join(outDir, "playlists")
+		}
+		pres, perr := generatePlaylists(plays, playlistConfig{
+			OutputPath:     *outFlag,
+			Dir:            playlistsDir,
+			ArtworkDir:     artDir,
+			Loc:            loc,
+			Now:            now,
+			RefreshToday:   *daylistRefresh,
+			RebuildAll:     *daylistRebuild,
+			Genres:         genreEntries,
+			ArtworkEntries: artworkEntries,
+			LastFMLinks:    page.LastFMLinks,
+		})
+		if perr != nil {
+			return perr
+		}
+		page.PlaylistsEnabled = true
+		page.Playlists = pres.Summaries
+		page.GenrePlaylists = pres.GenrePlaylists
+		page.DaylistArchive = pres.DaylistArchive
+		if !*quietFlag {
+			fmt.Fprintf(os.Stderr, "wrote playlists under %s (%d playlists, %d genre mixes)\n",
+				pres.DirLabel, len(pres.Summaries), len(pres.GenrePlaylists))
 		}
 	}
 	if err := writePage(*outFlag, page); err != nil {
@@ -1591,6 +1655,11 @@ type PageData struct {
 	LyricPlays      int
 	LyricTracks     int
 	LyricSources    []string
+
+	PlaylistsEnabled bool
+	Playlists        []PlaylistSummary
+	GenrePlaylists   []PlaylistSummary
+	DaylistArchive   []DaylistLink
 }
 
 type artistAgg struct {
@@ -4199,6 +4268,7 @@ type cacheFile struct {
 	Plays   []cachedPlay             `json:"plays"`
 	Lyrics  map[string]*LyricsRecord `json:"lyrics,omitempty"`
 	YouTube map[string]ytMeta        `json:"youtube,omitempty"`
+	Genres  *GenreCache              `json:"genres,omitempty"`
 }
 
 // dataCache is the in-memory view used by the rest of the program.
@@ -4212,6 +4282,7 @@ type dataCache struct {
 	Known   map[string]bool
 	Lyrics  map[string]*LyricsRecord
 	YouTube map[string]ytMeta
+	Genres  *GenreCache
 }
 
 func emptyDataCache() dataCache {
@@ -4223,6 +4294,7 @@ func emptyDataCache() dataCache {
 		Known:   map[string]bool{},
 		Lyrics:  map[string]*LyricsRecord{},
 		YouTube: map[string]ytMeta{},
+		Genres:  newGenreCache(),
 	}
 }
 
@@ -4237,6 +4309,7 @@ func loadDataCache(path string) (dataCache, error) {
 		LastFM  map[string]bool          `json:"lastfm"`
 		Lyrics  map[string]*LyricsRecord `json:"lyrics"`
 		YouTube map[string]ytMeta        `json:"youtube"`
+		Genres  *GenreCache              `json:"genres"`
 	}
 	data, err := os.ReadFile(path)
 	if err != nil {
@@ -4255,6 +4328,7 @@ func loadDataCache(path string) (dataCache, error) {
 			Tracks:  raw.Tracks,
 			Lyrics:  raw.Lyrics,
 			YouTube: raw.YouTube,
+			Genres:  raw.Genres,
 		}
 		for _, rawPlay := range raw.Plays {
 			var play cachedPlay
@@ -4335,6 +4409,7 @@ func saveDataCache(path string, cache dataCache) error {
 		Tracks:  cache.Tracks,
 		Lyrics:  cache.Lyrics,
 		YouTube: cache.YouTube,
+		Genres:  normalizeGenreCache(cache.Genres),
 		Plays:   make([]cachedPlay, 0, len(cache.Plays)),
 	}
 	if file.Artists == nil {
@@ -4399,6 +4474,7 @@ func expandCache(file cacheFile) dataCache {
 		Tracks:  file.Tracks,
 		Lyrics:  file.Lyrics,
 		YouTube: file.YouTube,
+		Genres:  normalizeGenreCache(file.Genres),
 	}
 	if cache.YouTube == nil {
 		cache.YouTube = map[string]ytMeta{}
@@ -4486,6 +4562,7 @@ func buildCache(meta cacheMeta, plays []Play, links map[string]string, known map
 	if old.YouTube != nil {
 		out.YouTube = old.YouTube
 	}
+	out.Genres = cloneGenreCache(old.Genres)
 
 	for _, p := range plays {
 		firstArtist := p.ArtistCredit

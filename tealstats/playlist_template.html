@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="generator" content="tealstats">
+<title>{{.Title}}</title>
+<link rel="stylesheet" href="{{.CSSPath}}">
+</head>
+<body>
+<header class="playlist-topbar">
+  <a class="playlist-brand" href="{{.HomeURL}}"><span class="playlist-brand-mark" aria-hidden="true"></span>tealstats</a>
+  <nav class="playlist-nav" aria-label="Playlist navigation">
+    <a href="{{.HomeURL}}">Listening stats</a>
+    <a href="{{.RawTracksURL}}">Plain-text tracklist</a>
+  </nav>
+</header>
+<main class="playlist-main">
+  <section class="playlist-hero">
+    <div class="playlist-copy">
+      <div class="playlist-eyebrow">{{.Eyebrow}}</div>
+      <h1>{{.Heading}}</h1>
+      <p class="playlist-description">{{.Description}}</p>
+      <div class="playlist-meta">
+        <span>{{.TrackCount}} tracks</span>
+        <span>{{.TotalTimeText}}</span>
+        <span>Generated {{.GeneratedText}}</span>
+      </div>
+      <div class="playlist-actions">
+        <a class="playlist-button" href="{{.RawTracksURL}}">Open tracks.txt</a>
+        <a class="playlist-button secondary" href="{{.HomeURL}}">Back to stats</a>
+      </div>
+    </div>
+    {{if .HasArtwork}}
+    <div class="playlist-cover-stack" aria-hidden="true">
+      {{range $i, $t := .Tracks}}{{if and (lt $i 4) $t.Artwork}}<img class="playlist-cover cover-{{$i}}" src="{{$t.Artwork}}" alt="" loading="lazy" width="320" height="320">{{end}}{{end}}
+    </div>
+    {{end}}
+  </section>
+
+  <section class="playlist-tracks" aria-label="Tracks">
+    {{if .Tracks}}
+    <div class="playlist-table-wrap">
+      <table class="playlist-table">
+        <thead>
+          <tr>
+            <th class="num">#</th>
+            {{if .HasArtwork}}<th class="cover-cell" aria-label="Cover"></th>{{end}}
+            <th>Track</th>
+            <th>Artist</th>
+            <th>Album</th>
+            <th>Why it is here</th>
+            <th class="num">Time</th>
+            <th>Last played</th>
+          </tr>
+        </thead>
+        <tbody>
+          {{range .Tracks}}
+          <tr>
+            <td class="num">{{.Rank}}</td>
+            {{if $.HasArtwork}}<td class="cover-cell">{{if .Artwork}}<img class="playlist-thumb" src="{{.Artwork}}" alt="" loading="lazy" width="36" height="36">{{else}}<span class="playlist-thumb placeholder" aria-hidden="true">♪</span>{{end}}</td>{{end}}
+            <td class="track-cell">{{if .URL}}<a href="{{.URL}}" target="_blank" rel="noopener noreferrer">{{.Name}}</a>{{else}}{{.Name}}{{end}}</td>
+            <td>{{.Artist}}</td>
+            <td class="muted">{{.Album}}</td>
+            <td class="muted">{{.Detail}}</td>
+            <td class="num">{{.TimeLabel}}</td>
+            <td class="muted">{{.LastLabel}}</td>
+          </tr>
+          {{end}}
+        </tbody>
+      </table>
+    </div>
+    {{else}}
+    <div class="playlist-empty">No tracks matched this playlist yet.</div>
+    {{end}}
+  </section>
+  <footer class="playlist-footer">
+    <p>Derived from teal.fm listening history. The sibling <code>tracks.txt</code> contains track names only, one per line.</p>
+  </footer>
+</main>
+</body>
+</html>

@@ -223,6 +223,35 @@ td.cover-cell, th.cover-cell { width: 2.5rem; padding-right: .2rem; padding-left
 .repeat-stats strong { color: var(--text); font-weight: 800; }
 .repeat-bar { height: .22rem; margin-top: .35rem; }
 
+
+/* Generated playlist cards */
+.playlists-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: .75rem; }
+.playlist-card { display: grid; grid-template-columns: 5.25rem minmax(0, 1fr); gap: .8rem; padding: .8rem; border: 1px solid var(--border); border-radius: var(--radius); background: linear-gradient(140deg, color-mix(in srgb, var(--accent-soft) 48%, var(--surface)), var(--surface) 68%); box-shadow: var(--shadow); min-width: 0; }
+.playlist-card-cover { display: block; width: 5.25rem; height: 5.25rem; overflow: hidden; border: 1px solid var(--border); border-radius: .8rem; background: var(--surface-2); }
+.playlist-card-cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.playlist-card-cover.placeholder { display: grid; place-items: center; color: var(--accent); font-size: 1.5rem; font-weight: 800; }
+.playlist-card-body { min-width: 0; }
+.playlist-card-eyebrow { color: var(--muted); font-size: .62rem; font-weight: 750; letter-spacing: .1em; text-transform: uppercase; }
+.playlist-card h3 { margin: .18rem 0 .3rem; font-size: 1rem; letter-spacing: -.025em; overflow-wrap: anywhere; }
+.playlist-card h3 a { text-decoration: none; }
+.playlist-card h3 a:hover { color: var(--accent); }
+.playlist-card p { margin: 0; color: var(--muted); font-size: .75rem; }
+.playlist-card-preview { margin-top: .4rem; color: var(--muted); font-size: .7rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.playlist-card-meta { margin-top: .35rem; color: var(--faint); font-size: .68rem; font-variant-numeric: tabular-nums; }
+.playlist-card-links { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .55rem; }
+.playlist-card-links a { padding: .25rem .55rem; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--muted); font-size: .67rem; font-weight: 700; text-decoration: none; }
+.playlist-card-links a:hover { border-color: var(--border-strong); color: var(--text); }
+.playlist-card-links a.primary { border-color: transparent; background: var(--accent); color: var(--accent-ink); }
+.playlist-subhead { display: flex; align-items: baseline; justify-content: space-between; gap: .75rem; margin: 1.2rem 0 .65rem; }
+.playlist-subhead h3 { margin: 0; font-size: 1rem; letter-spacing: -.025em; }
+.playlist-subhead span { color: var(--muted); font-size: .72rem; }
+.playlist-archive { margin-top: .9rem; padding: .7rem .85rem; border: 1px solid var(--border); border-radius: .85rem; background: var(--surface); }
+.playlist-archive summary { cursor: pointer; color: var(--muted); font-size: .76rem; font-weight: 700; }
+.playlist-archive-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); gap: .3rem; margin-top: .65rem; }
+.playlist-archive-list a { display: flex; align-items: baseline; gap: .45rem; padding: .35rem .5rem; border-radius: .5rem; color: var(--muted); font-size: .72rem; text-decoration: none; }
+.playlist-archive-list a:hover { background: var(--surface-2); color: var(--text); }
+.playlist-archive-list time { color: var(--faint); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .67rem; }
+
 /* Page-wide lyric backdrop: one song per column, small horizontal lines. */
 .lyrics-backdrop {
   position: absolute;
@@ -511,6 +540,7 @@ footer a:hover { text-decoration: underline; }
     <a href="#overview">Overview</a>
     <a href="#charts">Charts</a>
     <a href="#repeat">On repeat</a>
+    {{if .PlaylistsEnabled}}<a href="#playlists">Playlists</a>{{end}}
     <a href="#patterns">Patterns</a>
     <a href="#recent">Recent</a>
   </nav>
@@ -774,6 +804,63 @@ footer a:hover { text-decoration: underline; }
       {{end}}
     </div>
   </section>
+
+  {{if .PlaylistsEnabled}}
+  <section id="playlists" aria-labelledby="playlists-title">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">Generated mixes</div>
+        <h2 id="playlists-title">Playlists</h2>
+      </div>
+      <span class="note">{{len .Playlists}} playlists{{if .GenrePlaylists}} · {{len .GenrePlaylists}} genre mixes{{end}}</span>
+    </div>
+    {{if .Playlists}}
+    <div class="playlists-grid">
+      {{range .Playlists}}
+      <article class="playlist-card">
+        {{if .Artwork}}<a class="playlist-card-cover" href="{{.URL}}"><img src="{{.Artwork}}" alt="" loading="lazy" width="84" height="84"></a>{{else}}<span class="playlist-card-cover placeholder" aria-hidden="true">♫</span>{{end}}
+        <div class="playlist-card-body">
+          <div class="playlist-card-eyebrow">{{.Eyebrow}}</div>
+          <h3><a href="{{.URL}}">{{.Title}}</a></h3>
+          <p>{{.Description}}</p>
+          {{if .Preview}}<div class="playlist-card-preview">{{range $i, $name := .Preview}}{{if $i}} · {{end}}{{$name}}{{end}}</div>{{end}}
+          <div class="playlist-card-meta">{{num .TrackCount}} tracks · {{dur .TotalTime}}</div>
+          <div class="playlist-card-links"><a class="primary" href="{{.URL}}">Open playlist</a><a href="{{.TracksURL}}">tracks.txt</a></div>
+        </div>
+      </article>
+      {{end}}
+    </div>
+    {{else}}
+    <p class="muted">No playlist pages have been generated yet.</p>
+    {{end}}
+    {{if .GenrePlaylists}}
+    <div class="playlist-subhead"><h3>Genre Mixes</h3><span>{{len .GenrePlaylists}} genres by listening time</span></div>
+    <div class="playlists-grid">
+      {{range .GenrePlaylists}}
+      <article class="playlist-card">
+        {{if .Artwork}}<a class="playlist-card-cover" href="{{.URL}}"><img src="{{.Artwork}}" alt="" loading="lazy" width="84" height="84"></a>{{else}}<span class="playlist-card-cover placeholder" aria-hidden="true">♫</span>{{end}}
+        <div class="playlist-card-body">
+          <div class="playlist-card-eyebrow">{{.Eyebrow}}</div>
+          <h3><a href="{{.URL}}">{{.Title}}</a></h3>
+          <p>{{.Description}}</p>
+          {{if .Preview}}<div class="playlist-card-preview">{{range $i, $name := .Preview}}{{if $i}} · {{end}}{{$name}}{{end}}</div>{{end}}
+          <div class="playlist-card-meta">{{num .TrackCount}} tracks · {{dur .TotalTime}}</div>
+          <div class="playlist-card-links"><a class="primary" href="{{.URL}}">Open playlist</a><a href="{{.TracksURL}}">tracks.txt</a></div>
+        </div>
+      </article>
+      {{end}}
+    </div>
+    {{end}}
+    {{if .DaylistArchive}}
+    <details class="playlist-archive">
+      <summary>Daylist archive · {{len .DaylistArchive}} dates</summary>
+      <div class="playlist-archive-list">
+        {{range .DaylistArchive}}<a href="{{.URL}}"><time>{{.Date}}</time><span>{{.Label}}</span></a>{{end}}
+      </div>
+    </details>
+    {{end}}
+  </section>
+  {{end}}
 
   <section id="patterns" aria-labelledby="patterns-title">
     <div class="section-head">

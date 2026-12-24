@@ -1,5 +1,5 @@
 {
-  description = "Generate a static teal.fm listening stats page with live now-playing artwork, cached covers, cover-derived themes, Last.fm links, and offline JSON cache playback";
+  description = "Generate a static teal.fm listening stats page and derived playlists with cached covers, genres, Last.fm links, and offline JSON cache playback";
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
@@ -21,7 +21,7 @@
         in
         pkgs.buildGoModule {
           pname = "tealstats";
-          version = "0.4.0";
+          version = "0.5.0";
           src = pkgs.lib.cleanSource ./.;
           vendorHash = null;
           ldflags = [
@@ -29,7 +29,7 @@
             "-w"
           ];
           meta = with pkgs.lib; {
-            description = "Generate a static teal.fm listening stats page with cached artwork and offline data";
+            description = "Generate a static teal.fm listening stats page and playlists with cached artwork, genres, and offline data";
             mainProgram = "tealstats";
             platforms = platforms.unix;
           };
