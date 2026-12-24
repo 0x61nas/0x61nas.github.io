@@ -1,50 +1,52 @@
-Gold Guns Girls
-Lost Kitten
-Dreams So Real
-Help I'm Alive
-Combat Baby
-Now Or Never Now
-Sick Muse
-Breathing Underwater
-Gimme Sympathy
-Synthetica
-we fell in love in october
-IOU
-BREATHING UNDERWATER
-Underline The Black
-Satellite Mind
-Dark Saturday
-Collect Call
-Help I'm Alive (Twelves Remix)
-Dressed To Suppress
-Help I'm Alive (Acoustic)
-No Lights On The Horizon
-Sick Muse (Adam Freeland Remix)
-Clone
-Twilight Galaxy
-Holding Out
-Calculation Theme
-Artificial Nocturne
-Risk
-Die Happy
-Waves
-Hustle Rose
-The List
-Speed The Collapse
-Stadium Love
-OVER MY HEAD
-LOSER
-.
-Champion
-Succexy
-The Void
-Panic Room
-Funeral
-Serotonin
-Waves
-Youth Without Youth
-Front Row
-bad idea!
-i'll die anyway.
-Empire
-PITY PARTY
+# Indie Rock Mix
+Track | Artist | Album
+Gold Guns Girls | Metric | Fantasies
+Lost Kitten | Metric | Synthetica
+Dreams So Real | Metric | Synthetica
+Help I'm Alive | Metric | Fantasies
+Combat Baby | Metric | Old World Underground, Where Are You Now?
+Now Or Never Now | Metric | Art of Doubt
+Sick Muse | Metric | Fantasies
+Breathing Underwater | Metric | Synthetica
+Gimme Sympathy | Metric | Fantasies
+Synthetica | Metric | Synthetica
+we fell in love in october | girl in red | we fell in love in october / October Passed Me By
+IOU | Metric | Old World Underground, Where Are You Now?
+BREATHING UNDERWATER | Hot Milk | A Call To The Void
+Underline The Black | Metric | Art of Doubt
+Satellite Mind | Metric | Fantasies
+Dark Saturday | Metric | Art of Doubt
+Collect Call | Metric | Fantasies
+Help I'm Alive (Twelves Remix) | Metric | Fantasies
+Dressed To Suppress | Metric | Art of Doubt
+Help I'm Alive (Acoustic) | Metric | Fantasies
+No Lights On The Horizon | Metric | Art of Doubt
+Sick Muse (Adam Freeland Remix) | Metric | Fantasies
+Clone | Metric | Synthetica
+Twilight Galaxy | Metric | Fantasies
+Holding Out | Metric | Art of Doubt
+Calculation Theme | Metric | Old World Underground, Where Are You Now?
+Artificial Nocturne | Metric | Synthetica
+Risk | Metric | Art of Doubt
+Die Happy | Metric | Art of Doubt
+Waves | Blondfire | Young Heart
+Hustle Rose | Metric | Old World Underground, Where Are You Now?
+The List | Metric | Old World Underground, Where Are You Now?
+Speed The Collapse | Metric | Synthetica
+Stadium Love | Metric | Fantasies
+OVER MY HEAD | Neoni | OVER MY HEAD
+LOSER | Neoni | Wars In A Wonderland
+. | girl in red | if i could make it go quiet
+Champion | Neoni | Champion
+Succexy | Metric | Old World Underground, Where Are You Now?
+The Void | Metric | Synthetica
+Panic Room | Au/Ra | Panic Room
+Funeral | Neoni | The Death Of Daisies
+Serotonin | girl in red | if i could make it go quiet
+Waves | Dean Lewis | A Place We Knew
+Youth Without Youth | Metric | Synthetica
+Front Row | Metric | Fantasies
+bad idea! | girl in red | bad idea!
+i'll die anyway. | girl in red | i'll die anyway.
+Empire | Neoni | Empire
+PITY PARTY | Neoni | PITY PARTY

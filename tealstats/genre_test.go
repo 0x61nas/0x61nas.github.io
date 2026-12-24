@@ -6,7 +6,9 @@ import (
 	"errors"
 	"net/http"
 	"net/http/httptest"
+	"sort"
 	"strconv"
+	"sync"
 	"testing"
 	"time"
 )
@@ -37,6 +39,7 @@ func TestFetchJellyfinGenreLibraryPaginationAndFiltering(t *testing.T) {
 		{ID: "art3", Name: "No Genre Artist"},
 	}
 
+	var startsMu sync.Mutex
 	starts := map[string][]int{}
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/Items" {
@@ -45,7 +48,9 @@ func TestFetchJellyfinGenreLibraryPaginationAndFiltering(t *testing.T) {
 		}
 		typ := r.URL.Query().Get("IncludeItemTypes")
 		start, _ := strconv.Atoi(r.URL.Query().Get("StartIndex"))
+		startsMu.Lock()
 		starts[typ] = append(starts[typ], start)
+		startsMu.Unlock()
 		var all []fakeJellyfinItem
 		switch typ {
 		case "Audio":
@@ -85,7 +90,10 @@ func TestFetchJellyfinGenreLibraryPaginationAndFiltering(t *testing.T) {
 	}
 	// Filtered items must not shift the offsets; the server caps responses at 2.
 	wantStarts := []int{0, 2, 4}
-	gotStarts := starts["Audio"]
+	startsMu.Lock()
+	gotStarts := append([]int(nil), starts["Audio"]...)
+	startsMu.Unlock()
+	sort.Ints(gotStarts)
 	if len(gotStarts) != len(wantStarts) {
 		t.Fatalf("Audio starts = %v, want %v", gotStarts, wantStarts)
 	}
@@ -126,9 +134,12 @@ func TestFetchJellyfinGenreLibraryPaginationAndFiltering(t *testing.T) {
 }
 
 func TestGenreProviderRateLimitCooldown(t *testing.T) {
+	var hitsMu sync.Mutex
 	hits := 0
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		hitsMu.Lock()
 		hits++
+		hitsMu.Unlock()
 		w.Header().Set("Retry-After", "2")
 		w.WriteHeader(http.StatusTooManyRequests)
 		_, _ = w.Write([]byte(`{"error":"rate limit"}`))
@@ -142,15 +153,21 @@ func TestGenreProviderRateLimitCooldown(t *testing.T) {
 	if err == nil {
 		t.Fatal("expected 429 error")
 	}
-	if hits != 1 {
-		t.Fatalf("hits = %d, want 1", hits)
+	hitsMu.Lock()
+	gotHits := hits
+	hitsMu.Unlock()
+	if gotHits != 1 {
+		t.Fatalf("hits = %d, want 1", gotHits)
 	}
 	err = genreFetchJSON(context.Background(), hc, cfg, "iTunes", srv.URL, &out)
 	if !errors.Is(err, errGenreProviderCooling) {
 		t.Fatalf("second call error = %v, want cooling sentinel", err)
 	}
-	if hits != 1 {
-		t.Fatalf("cooled provider was requested again (hits = %d)", hits)
+	hitsMu.Lock()
+	gotHits = hits
+	hitsMu.Unlock()
+	if gotHits != 1 {
+		t.Fatalf("cooled provider was requested again (hits = %d)", gotHits)
 	}
 	if !genreErrorIsTransient(err) {
 		t.Fatalf("cooling error should be transient")

@@ -17,7 +17,8 @@ import (
 //
 // On Repeat, Repeat Rewind, Genre Mixes, and Daylists are all derived from the
 // same sorted play history used by the dashboard. Each playlist page is static
-// HTML with a sibling tracks.txt containing only the track names, one per line.
+// HTML with a sibling tracks.txt listing the playlist title, a Track | Artist | Album
+// header, and one pipe-separated row per track.
 // Only Daylists live in date-stamped directories; daylist/index.html and
 // daylist/tracks.txt are relative symlinks to the newest dated files.
 // -----------------------------------------------------------------------------
@@ -717,18 +718,25 @@ func convertPlaylistTracks(data []playlistTrackData, pageDir, artDir string, ent
 	return out
 }
 
-func formatTrackNames(tracks []PlaylistTrack) string {
-	lines := make([]string, 0, len(tracks))
+func cleanTracklistField(value string) string {
+	return cleanSpace(strings.NewReplacer("\r\n", " ", "\n", " ", "\r", " ").Replace(value))
+}
+
+func formatTracklist(title string, tracks []PlaylistTrack) string {
+	title = cleanTracklistField(title)
+	if title == "" {
+		title = "Playlist"
+	}
+	lines := []string{
+		"# " + title,
+		"Track | Artist | Album",
+	}
 	for _, t := range tracks {
-		name := strings.NewReplacer("\r\n", " ", "\n", " ", "\r", " ").Replace(t.Name)
-		name = cleanSpace(name)
+		name := cleanTracklistField(t.Name)
 		if name == "" {
 			continue
 		}
-		lines = append(lines, name)
-	}
-	if len(lines) == 0 {
-		return ""
+		lines = append(lines, name+" | "+cleanTracklistField(t.Artist)+" | "+cleanTracklistField(t.Album))
 	}
 	return strings.Join(lines, "\n") + "\n"
 }
@@ -750,7 +758,7 @@ func writePlaylistPage(pl Playlist, pagePath string) error {
 		return fmt.Errorf("write playlist page: %w", err)
 	}
 	tracksPath := filepath.Join(filepath.Dir(pagePath), "tracks.txt")
-	if err := writeFileAtomic(tracksPath, []byte(formatTrackNames(pl.Tracks)), 0o644); err != nil {
+	if err := writeFileAtomic(tracksPath, []byte(formatTracklist(pl.Title, pl.Tracks)), 0o644); err != nil {
 		return fmt.Errorf("write playlist tracklist: %w", err)
 	}
 	return nil

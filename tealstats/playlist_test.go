@@ -206,20 +206,25 @@ func TestGeneratePlaylistsLazyDaylistAndSymlinks(t *testing.T) {
 		t.Fatalf("genre summaries = %d, want 3", len(res.GenrePlaylists))
 	}
 
-	// Raw text lists contain names only, one per line, with embedded newlines collapsed.
+	// Raw text lists have a title and column header followed by
+	// pipe-separated Track | Artist | Album rows with embedded newlines collapsed.
 	raw, err := os.ReadFile(filepath.Join(playDir, "on-repeat", "tracks.txt"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.HasPrefix(string(raw), "Line Break\n") {
-		t.Fatalf("unexpected raw tracklist: %q", string(raw))
+	lines := strings.Split(strings.TrimSuffix(string(raw), "\n"), "\n")
+	if len(lines) < 3 || lines[0] != "# On Repeat" || lines[1] != "Track | Artist | Album" {
+		t.Fatalf("unexpected raw tracklist header: %q", string(raw))
+	}
+	if !strings.HasPrefix(lines[2], "Line Break | ") {
+		t.Fatalf("unexpected first raw tracklist row: %q", lines[2])
 	}
 	if strings.Contains(string(raw), "\n\n") || !strings.HasSuffix(string(raw), "\n") {
-		t.Fatalf("raw tracklist is not one-name-per-line ending with newline: %q", string(raw))
+		t.Fatalf("raw tracklist has blank lines or missing final newline: %q", string(raw))
 	}
-	for _, line := range strings.Split(strings.TrimSuffix(string(raw), "\n"), "\n") {
-		if strings.Contains(line, "\t") || strings.Contains(line, " - ") {
-			t.Fatalf("raw tracklist line has extra metadata: %q", line)
+	for _, line := range lines[2:] {
+		if strings.Count(line, " | ") != 2 {
+			t.Fatalf("raw tracklist row does not have track, artist, and album: %q", line)
 		}
 	}
 
@@ -463,20 +468,20 @@ func TestGenreMetadataPersistsAndLegacyCacheLoads(t *testing.T) {
 	}
 }
 
-func TestFormatTrackNames(t *testing.T) {
+func TestFormatTracklist(t *testing.T) {
 	tracks := []PlaylistTrack{
-		{Name: "  Line\r\nBreak  "},
-		{Name: "Café ☕"},
-		{Name: "\n\r\n"},
-		{Name: "Name\tWith\u2028Space"},
+		{Name: "  Line\r\nBreak  ", Artist: "Artist\nOne", Album: " Album\rTwo "},
+		{Name: "Café ☕", Artist: "Ärtist", Album: "Record"},
+		{Name: "\n\r\n", Artist: "Ignored", Album: "Ignored"},
+		{Name: "Name\tWith\u2028Space", Artist: "Artist | Two", Album: "Album | Three"},
 	}
-	got := formatTrackNames(tracks)
-	want := "Line Break\nCafé ☕\nName With Space\n"
+	got := formatTracklist("On Repeat\nMix", tracks)
+	want := "# On Repeat Mix\nTrack | Artist | Album\nLine Break | Artist One | Album Two\nCafé ☕ | Ärtist | Record\nName With Space | Artist | Two | Album | Three\n"
 	if got != want {
-		t.Fatalf("formatTrackNames = %q, want %q", got, want)
+		t.Fatalf("formatTracklist = %q, want %q", got, want)
 	}
-	if formatTrackNames(nil) != "" {
-		t.Fatalf("empty tracklist should be empty")
+	if got := formatTracklist("", nil); got != "# Playlist\nTrack | Artist | Album\n" {
+		t.Fatalf("empty tracklist = %q", got)
 	}
 }
 

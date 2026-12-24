@@ -1,16 +1,18 @@
-Infohazard
-Unsure
-Battery Death
-All I Am
-London Song
-iPod Touch
-Delete
-Fuck My Computer
-Sing Good
-CSIRAC
-All At Once
-It's You
-ฅ^•ﻌ•^ฅ
-Unsure (Alvin Mo Remix)
-ฅ^•ع•^ฅ
-All At Once
+# Électronique Mix
+Track | Artist | Album
+Infohazard | Ninajirachi | Infohazard
+Unsure | Alan Walker | Walkerworld 2.0
+Battery Death | Ninajirachi | I Love My Computer
+All I Am | Ninajirachi | I Love My Computer
+London Song | Ninajirachi | I Love My Computer
+iPod Touch | Ninajirachi | iPod Touch
+Delete | Ninajirachi | I Love My Computer
+Fuck My Computer | Ninajirachi | I Love My Computer
+Sing Good | Ninajirachi | I Love My Computer
+CSIRAC | Ninajirachi | I Love My Computer
+All At Once | Ninajirachi | I Love My Computer
+It's You | Ninajirachi | I Love My Computer
+ฅ^•ﻌ•^ฅ | Ninajirachi | I Love My Computer
+Unsure (Alvin Mo Remix) | Alan Walker | Unsure
+ฅ^•ع•^ฅ | Ninajirachi | I Love My Computer
+All At Once | Madison Beer | F1 The Album
