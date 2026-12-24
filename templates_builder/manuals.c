@@ -36,12 +36,20 @@ void sb_append_html_escaped_buf(String_Builder *sb, const char *buf, size_t size
     }
 }
 
-void render_manuals_page(String_Builder *sb, const Entry *entries, size_t entries_count)
+#ifndef PAGE_HEADER
+#define PAGE_HEADER "manuals_page.h"
+#endif
+
+#ifndef DEFAULT_DIR
+#define DEFAULT_DIR "manuals"
+#endif
+
+void render_page(String_Builder *sb, const Entry *entries, size_t entries_count)
 {
 #define OUT(buf, size) sb_append_buf(sb, buf, size);
 #define ESCAPED(cstr) sb_append_html_escaped_buf(sb, cstr, strlen(cstr));
 #define DATE_MS(x) sb_append_cstr(sb, temp_sprintf("%lld", (long long)(x)));
-#include "manuals_page.h"
+#include PAGE_HEADER
 #undef DATE_MS
 #undef ESCAPED
 #undef OUT
@@ -57,6 +65,7 @@ bool is_skipped_name(const char *name)
     if (strcmp(name, "style.css") == 0) return true;
     if (len >= 3 && strcmp(name + len - 3, ".tt") == 0) return true;
     if (len >= 4 && strcmp(name + len - 4, ".bak") == 0) return true;
+    if (len >= 4 && strcmp(name + len - 4, ".asc") == 0) return true;
     return false;
 }
 
@@ -165,14 +174,14 @@ bool collect_entries(const char *dirpath, Entry **out_entries, size_t *out_count
 
 int main(int argc, char *argv[])
 {
-    const char *dirpath = argc > 1 ? argv[1] : "manuals";
+    const char *dirpath = argc > 1 ? argv[1] : DEFAULT_DIR;
 
     Entry *entries = NULL;
     size_t entries_count = 0;
     if (!collect_entries(dirpath, &entries, &entries_count)) return 1;
 
     String_Builder sb = {0};
-    render_manuals_page(&sb, entries, entries_count);
+    render_page(&sb, entries, entries_count);
 
     const char *output_path = temp_sprintf("%s/index.html", dirpath);
     if (!nob_write_entire_file(output_path, sb.items, sb.count)) return 1;

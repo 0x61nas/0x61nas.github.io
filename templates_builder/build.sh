@@ -11,11 +11,30 @@ mkdir -p "$BUILD"
 # 1. Build the template compiler (tt).
 "$CC" -O2 -Wall -Wextra -o "$BUILD/tt" "$SRC/tt.c"
 
-# 2. Compile the template into a C header of OUT() calls.
+# 2. Compile the templates into C headers of OUT() calls.
 "$BUILD/tt" "$ROOT/manuals/index.html.tt" > "$BUILD/manuals_page.h"
+"$BUILD/tt" "$ROOT/resume/archive/index.html.tt" > "$BUILD/archive_page.h"
+"$BUILD/tt" "$ROOT/patches/index.html.tt" > "$BUILD/patches_page.h"
+"$BUILD/tt" "$ROOT/WMP/index.html.tt" > "$BUILD/wmp_page.h"
 
-# 3. Build the manuals index generator.
+# 3. Build the index generators.
 "$CC" -O2 -Wall -Wextra -I"$BUILD" -o "$BUILD/manuals" "$SRC/manuals.c"
+"$CC" -O2 -Wall -Wextra -I"$BUILD" \
+  '-DPAGE_HEADER="archive_page.h"' \
+  '-DDEFAULT_DIR="resume/archive"' \
+  -o "$BUILD/archive" "$SRC/manuals.c"
+"$CC" -O2 -Wall -Wextra -I"$BUILD" \
+  '-DPAGE_HEADER="patches_page.h"' \
+  '-DDEFAULT_DIR="patches"' \
+  -o "$BUILD/patches" "$SRC/manuals.c"
+"$CC" -O2 -Wall -Wextra -I"$BUILD" \
+  '-DPAGE_HEADER="wmp_page.h"' \
+  '-DDEFAULT_DIR="WMP"' \
+  -o "$BUILD/wmp" "$SRC/manuals.c"
 
-# 4. Render manuals/index.html.
+# 4. Render the index pages from the repo root.
+cd "$ROOT"
 "$BUILD/manuals" "$ROOT/manuals"
+"$BUILD/archive" "$ROOT/resume/archive"
+"$BUILD/patches" "$ROOT/patches"
+"$BUILD/wmp" "$ROOT/WMP"

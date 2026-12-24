@@ -148,13 +148,31 @@
             runHook preBuild
             $CC -O2 -Wall -Wextra -o tt templates_builder/tt.c
             ./tt manuals/index.html.tt > manuals_page.h
+            ./tt resume/archive/index.html.tt > archive_page.h
+            ./tt patches/index.html.tt > patches_page.h
+            ./tt WMP/index.html.tt > wmp_page.h
             $CC -O2 -Wall -Wextra -I. -o manuals-gen templates_builder/manuals.c
+            $CC -O2 -Wall -Wextra -I. \
+              '-DPAGE_HEADER="archive_page.h"' \
+              '-DDEFAULT_DIR="resume/archive"' \
+              -o resume-archive-gen templates_builder/manuals.c
+            $CC -O2 -Wall -Wextra -I. \
+              '-DPAGE_HEADER="patches_page.h"' \
+              '-DDEFAULT_DIR="patches"' \
+              -o patches-gen templates_builder/manuals.c
+            $CC -O2 -Wall -Wextra -I. \
+              '-DPAGE_HEADER="wmp_page.h"' \
+              '-DDEFAULT_DIR="WMP"' \
+              -o wmp-gen templates_builder/manuals.c
             runHook postBuild
           '';
 
           installPhase = ''
             runHook preInstall
             install -Dm755 manuals-gen $out/bin/manuals-gen
+            install -Dm755 resume-archive-gen $out/bin/resume-archive-gen
+            install -Dm755 patches-gen $out/bin/patches-gen
+            install -Dm755 wmp-gen $out/bin/wmp-gen
             runHook postInstall
           '';
 
