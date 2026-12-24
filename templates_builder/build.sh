@@ -18,6 +18,7 @@ mkdir -p "$BUILD"
 "$BUILD/tt" "$ROOT/WMP/index.html.tt" > "$BUILD/wmp_page.h"
 "$BUILD/tt" "$ROOT/articles/index.html.tt" > "$BUILD/articles_page.h"
 "$BUILD/tt" "$ROOT/screanshots/index.html.tt" > "$BUILD/screenshots_page.h"
+"$BUILD/tt" "$ROOT/linux/syscall-table/index.html.tt" > "$BUILD/syscalls_page.h"
 
 # 3. Build the index generators.
 "$CC" -O2 -Wall -Wextra -I"$BUILD" -o "$BUILD/manuals" "$SRC/manuals.c"
@@ -42,6 +43,7 @@ mkdir -p "$BUILD"
   '-DPAGE_HEADER="screenshots_page.h"' \
   '-DDEFAULT_DIR="screanshots"' \
   -o "$BUILD/screenshots" "$SRC/manuals.c"
+"$CC" -O2 -Wall -Wextra -I"$BUILD" -o "$BUILD/syscall-table" "$SRC/syscall_table.c"
 
 # 4. Render the index pages from the repo root.
 cd "$ROOT"
@@ -51,3 +53,4 @@ cd "$ROOT"
 "$BUILD/wmp" "$ROOT/WMP"
 "$BUILD/articles" "$ROOT/articles"
 "$BUILD/screenshots" "$ROOT/screanshots"
+"$BUILD/syscall-table" "$ROOT/linux/syscall-table"

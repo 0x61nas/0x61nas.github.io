@@ -153,6 +153,7 @@
             ./tt WMP/index.html.tt > wmp_page.h
             ./tt articles/index.html.tt > articles_page.h
             ./tt screanshots/index.html.tt > screenshots_page.h
+            ./tt linux/syscall-table/index.html.tt > syscalls_page.h
             $CC -O2 -Wall -Wextra -I. -o manuals-gen templates_builder/manuals.c
             $CC -O2 -Wall -Wextra -I. \
               '-DPAGE_HEADER="archive_page.h"' \
@@ -175,6 +176,7 @@
               '-DPAGE_HEADER="screenshots_page.h"' \
               '-DDEFAULT_DIR="screanshots"' \
               -o screenshots-gen templates_builder/manuals.c
+            $CC -O2 -Wall -Wextra -I. -o syscall-table-gen templates_builder/syscall_table.c
             runHook postBuild
           '';
 
@@ -186,6 +188,7 @@
             install -Dm755 wmp-gen $out/bin/wmp-gen
             install -Dm755 articles-gen $out/bin/articles-gen
             install -Dm755 screenshots-gen $out/bin/screenshots-gen
+            install -Dm755 syscall-table-gen $out/bin/syscall-table-gen
             runHook postInstall
           '';
 
@@ -282,6 +285,7 @@
 
               # Tools
               git
+              curl
               onefetch
               nixfmt
             ];

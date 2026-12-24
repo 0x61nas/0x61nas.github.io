@@ -3,12 +3,12 @@
 
 <head>
     <meta charset="utf-8">
-    <title>{{ .Title }} </title>
+    <title>%ESCAPED(page->title);% </title>
     <meta name="author" content="Anas Elgarhy">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="A searchable Linux system call table for the {{ .Arch }} architecture, with arguments and links to manual and implementation.">
+    <meta name="description" content="A searchable Linux system call table for the %ESCAPED(page->arch);% architecture, with arguments and links to manual and implementation.">
 
-    <link rel="canonical" href="{{ .PageURL }}">
+    <link rel="canonical" href="%ESCAPED(page->page_url);%">
     <link href="screen.css" media="screen, projection" rel="stylesheet" type="text/css">
     <link href="https://fonts.googleapis.com/css?family=PT+Serif:regular,italic,bold,bolditalic" rel="stylesheet" type="text/css">
     <link href="https://fonts.googleapis.com/css?family=PT+Sans:regular,italic,bold,bolditalic" rel="stylesheet" type="text/css">
@@ -31,7 +31,7 @@
             margin: 0 auto;
         }
         header img {
-            max-width: 100%;
+            max-width: 100%PCT;%;
         }
         .tbls-filter {
             text-align: right;
@@ -44,11 +44,11 @@
         }
         .tbls-table {
             font-family: PT Sans, Helvetica Neue, Arial, sans-serif;
-            width: 100%;
+            width: 100%PCT;%;
         }
         .tbls-row {
             display: grid;
-            grid-template-columns: 18% 22% 26% 34%;
+            grid-template-columns: 18%PCT;% 22%PCT;% 26%PCT;% 34%PCT;%;
             padding: 3px 10px;
             align-items: center;
         }
@@ -66,7 +66,7 @@
         }
         .tbls-entry summary .tbls-row {
             display: inline-grid;
-            width: calc(100% - 25px);
+            width: calc(100%PCT;% - 25px);
             padding: 0 10px;
             vertical-align: middle;
         }
@@ -77,7 +77,7 @@
             padding: 10px;
         }
         .tbls-arguments table {
-            width: 100%;
+            width: 100%PCT;%;
             border: 1px solid #aaa;
             margin: 0;
             border-collapse: collapse;
@@ -139,9 +139,9 @@
         <div id="content">
             <div>
                 <article role="article">
-                    <h1 class="entry-title">Searchable Linux Syscall Table <small>{{ .Arch }}</small></h1>
+                    <h1 class="entry-title">Searchable Linux Syscall Table <small>%ESCAPED(page->arch);%</small></h1>
 
-                    <p>This table is derived from the <a href="{{ .TableURL }}"><code>{{ .TableName }}</code> file</a> in the <strong>Linux {{ .Version }} kernel</strong> source, and the <a href="https://github.com/torvalds/linux/blob/v{{ .Version }}/include/linux/syscalls.h"><code>syscalls.h</code> header file</a>. The generator is available <a href="https://github.com/0x61nas/0x61nas.github.io/linux/syscall-table">on GitHub</a>.</p>
+                    <p>This table is derived from the <a href="%ESCAPED(page->table_url);%"><code>%ESCAPED(page->table_name);%</code> file</a> in the <strong>Linux %ESCAPED(VERSION);% kernel</strong> source, and the <a href="https://github.com/torvalds/linux/blob/v%ESCAPED(VERSION);%/include/linux/syscalls.h"><code>syscalls.h</code> header file</a>. The generator is available <a href="https://github.com/0x61nas/0x61nas.github.io/linux/syscall-table">on GitHub</a>.</p>
 
                     <p>Syscalls are implemented in functions named as in the <em>Entry point</em> column, generated with <code>DEFINE_SYSCALLx</code> macros. For more information, see <a href="https://www.kernel.org/doc/html/latest/process/adding-syscalls.html">Documentation/process/adding-syscalls.rst</a>.</p>
 
@@ -153,56 +153,56 @@
 
                     <p class="tbls-filter">Filter: <input type="text"></p>
 
-                    <p>The <strong>return value</strong> is placed in <code>{{ .ReturnReg }}</code>.</p>
+                    <p>The <strong>return value</strong> is placed in <code>%ESCAPED(page->return_reg);%</code>.</p>
 
                     <div class="tbls-table">
                         <div class="tbls-row tbls-header">
-                            <div>{{ .SyscallReg }}</div>
+                            <div>%ESCAPED(page->syscall_reg);%</div>
                             <div>Name</div>
                             <div>Manual</div>
                             <div>Entry point</div>
                         </div>
 
-                        {{ $r := .Registers }}
-                        {{ range .Syscalls }}
+                        
+                        %for (size_t i = 0; i < syscalls_count; ++i) { const Syscall *sc = &syscalls[i];%
 
                         <details class="tbls-entry">
                             <summary>
                                 <div class="tbls-row">
-                                    <div>{{ .Number }}</div>
-                                    <div class="syscall-name">{{ .Name }}</div>
-                                    <div><a href="https://manpages.debian.org/unstable/manpages-dev/{{ .Name }}.2.en.html" target="_blank">{{ .Name }}(2)</a>, <a href="https://man7.org/linux/man-pages/man2/{{ .Name }}.2.html" target="_blank">{{ .Name }}(2)</a></div>
-                                    <div>{{ if .Implemented }}<a href="https://github.com/search?q=repo%3Atorvalds%2Flinux+%2FSYSCALL_DEFINE%5B%5E%2C%5D*%5Cb{{ .Entrypoint }}%5Cb%2F&type=code" target="_blank">sys_{{ .Entrypoint }}</a>{{ end }}</div>
+                                    <div>%ESCAPED(sc->number);%</div>
+                                    <div class="syscall-name">%ESCAPED(sc->name);%</div>
+                                    <div><a href="https://manpages.debian.org/unstable/manpages-dev/%ESCAPED(sc->name);%.2.en.html" target="_blank">%ESCAPED(sc->name);%(2)</a>, <a href="https://man7.org/linux/man-pages/man2/%ESCAPED(sc->name);%.2.html" target="_blank">%ESCAPED(sc->name);%(2)</a></div>
+                                    <div>%if (sc->implemented) {%<a href="https://github.com/search?q=repo%PCT;%3Atorvalds%PCT;%2Flinux+%PCT;%2FSYSCALL_DEFINE%PCT;%5B%PCT;%5E%PCT;%2C%PCT;%5D*%PCT;%5Cb%ESCAPED(sc->entrypoint);%%PCT;%5Cb%PCT;%2F&type=code" target="_blank">sys_%ESCAPED(sc->entrypoint);%</a>%}%</div>
                                 </div>
                             </summary>
 
                             <div class="tbls-arguments">
-                            {{ if .Implemented }}
-                            {{ if .Args }}
+                            %if (sc->implemented) {%
+                            %if (sc->args_count > 0) {%
                                 <table>
                                     <tbody>
                                         <tr>
-                                            {{ range $i, $_ := .Args }}
-                                            <td>%{{ index $r $i }}</td>
-                                            {{ end }}
+                                            %for (size_t j = 0; j < sc->args_count; ++j) {%
+                                            <td>%PCT;%%ESCAPED(page->registers[j]);%</td>
+                                            %}%
                                         </tr>
                                         <tr>
-                                            {{ range .Args }}
-                                            <td>{{ . }}</td>
-                                            {{ end }}
+                                            %for (size_t j = 0; j < sc->args_count; ++j) {%
+                                            <td>%ESCAPED(sc->args[j]);%</td>
+                                            %}%
                                         </tr>
                                     </tbody>
                                 </table>
-                            {{ else }}
+                            %} else {%
                                 <p>No arguments</p>
-                            {{ end }}
-                            {{ else }}
+                            %}%
+                            %} else {%
                                 <p>Not implemented</p>
-                            {{ end }}
+                            %}%
                             </div>
                         </details>
 
-                        {{ end }}
+                        %}%
                     </div>
                 </article>
             </div>
