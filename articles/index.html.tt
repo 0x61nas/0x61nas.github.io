@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<title>Anas's Articles</title>
+		<link href="../assets/style/colors/gruvbox.css" rel="stylesheet">
+		<link href="style.css" rel="stylesheet">
+	</head>
+	<body>
+		<main>
+			<p id="UI_goUp"><a class="up" href="../">Up to higher level directory</a></p>
+			<table order="">
+   <thead>
+      <tr>
+         <th><a href="">Name</a></th>
+         <th colspan="2">Last Modified</th>
+      </tr>
+   </thead>
+   <tbody>
+%for (size_t i = 0; i < entries_count; ++i) {%
+%const Entry *entry = &entries[i];%
+      <tr>
+         <td sortable-data="1%ESCAPED(entry->name);%">
+            <table class="ellipsis">
+               <tbody>
+                  <tr>
+                     <td><a class="dir" href="%ESCAPED(entry->name);%/">%ESCAPED(entry->name);%</a></td>
+                  </tr>
+               </tbody>
+            </table>
+         </td>
+         <td sortable-data="%DATE_MS(entry->mtime_ms);%">%ESCAPED(entry->date);%</td>
+         <td>%ESCAPED(entry->time);%</td>
+      </tr>
+%}%
+   </tbody>
+</table>
+		</main>
+
+	</body>
+</html>

@@ -16,6 +16,8 @@ mkdir -p "$BUILD"
 "$BUILD/tt" "$ROOT/resume/archive/index.html.tt" > "$BUILD/archive_page.h"
 "$BUILD/tt" "$ROOT/patches/index.html.tt" > "$BUILD/patches_page.h"
 "$BUILD/tt" "$ROOT/WMP/index.html.tt" > "$BUILD/wmp_page.h"
+"$BUILD/tt" "$ROOT/articles/index.html.tt" > "$BUILD/articles_page.h"
+"$BUILD/tt" "$ROOT/screanshots/index.html.tt" > "$BUILD/screenshots_page.h"
 
 # 3. Build the index generators.
 "$CC" -O2 -Wall -Wextra -I"$BUILD" -o "$BUILD/manuals" "$SRC/manuals.c"
@@ -31,6 +33,15 @@ mkdir -p "$BUILD"
   '-DPAGE_HEADER="wmp_page.h"' \
   '-DDEFAULT_DIR="WMP"' \
   -o "$BUILD/wmp" "$SRC/manuals.c"
+"$CC" -O2 -Wall -Wextra -I"$BUILD" \
+  '-DPAGE_HEADER="articles_page.h"' \
+  '-DDEFAULT_DIR="articles"' \
+  -DLIST_DIRS \
+  -o "$BUILD/articles" "$SRC/manuals.c"
+"$CC" -O2 -Wall -Wextra -I"$BUILD" \
+  '-DPAGE_HEADER="screenshots_page.h"' \
+  '-DDEFAULT_DIR="screanshots"' \
+  -o "$BUILD/screenshots" "$SRC/manuals.c"
 
 # 4. Render the index pages from the repo root.
 cd "$ROOT"
@@ -38,3 +49,5 @@ cd "$ROOT"
 "$BUILD/archive" "$ROOT/resume/archive"
 "$BUILD/patches" "$ROOT/patches"
 "$BUILD/wmp" "$ROOT/WMP"
+"$BUILD/articles" "$ROOT/articles"
+"$BUILD/screenshots" "$ROOT/screanshots"

@@ -151,6 +151,8 @@
             ./tt resume/archive/index.html.tt > archive_page.h
             ./tt patches/index.html.tt > patches_page.h
             ./tt WMP/index.html.tt > wmp_page.h
+            ./tt articles/index.html.tt > articles_page.h
+            ./tt screanshots/index.html.tt > screenshots_page.h
             $CC -O2 -Wall -Wextra -I. -o manuals-gen templates_builder/manuals.c
             $CC -O2 -Wall -Wextra -I. \
               '-DPAGE_HEADER="archive_page.h"' \
@@ -164,6 +166,15 @@
               '-DPAGE_HEADER="wmp_page.h"' \
               '-DDEFAULT_DIR="WMP"' \
               -o wmp-gen templates_builder/manuals.c
+            $CC -O2 -Wall -Wextra -I. \
+              '-DPAGE_HEADER="articles_page.h"' \
+              '-DDEFAULT_DIR="articles"' \
+              -DLIST_DIRS \
+              -o articles-gen templates_builder/manuals.c
+            $CC -O2 -Wall -Wextra -I. \
+              '-DPAGE_HEADER="screenshots_page.h"' \
+              '-DDEFAULT_DIR="screanshots"' \
+              -o screenshots-gen templates_builder/manuals.c
             runHook postBuild
           '';
 
@@ -173,6 +184,8 @@
             install -Dm755 resume-archive-gen $out/bin/resume-archive-gen
             install -Dm755 patches-gen $out/bin/patches-gen
             install -Dm755 wmp-gen $out/bin/wmp-gen
+            install -Dm755 articles-gen $out/bin/articles-gen
+            install -Dm755 screenshots-gen $out/bin/screenshots-gen
             runHook postInstall
           '';
 

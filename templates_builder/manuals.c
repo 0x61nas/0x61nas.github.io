@@ -140,7 +140,11 @@ bool collect_entries(const char *dirpath, Entry **out_entries, size_t *out_count
             fprintf(stderr, "WARN: could not stat %s: %s\n", fullpath, strerror(errno));
             continue;
         }
+#ifdef LIST_DIRS
+        if (!S_ISDIR(st.st_mode)) continue;
+#else
         if (!S_ISREG(st.st_mode)) continue;
+#endif
 
         Entry entry = {0};
         entry.name = strdup(d->d_name);
