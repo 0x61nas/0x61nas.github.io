@@ -25,6 +25,8 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"sync"
+	"sync/atomic"
 	"time"
 	"unicode"
 )
@@ -38,7 +40,7 @@ var templateFS embed.FS
 
 const (
 	appName             = "tealstats"
-	appVersion          = "0.3.0"
+	appVersion          = "0.4.0"
 	defaultRepo         = "did:plc:3bccblko4lpuzhhpootcbhqm"
 	defaultCollection   = "fm.teal.feed.play"
 	defaultStatusColl   = "fm.teal.actor.status"
@@ -67,6 +69,7 @@ type recordValue struct {
 type listResponse struct {
 	Records []struct {
 		URI   string          `json:"uri"`
+		CID   string          `json:"cid,omitempty"`
 		Value json.RawMessage `json:"value"`
 	} `json:"records"`
 	Cursor string `json:"cursor"`
@@ -133,6 +136,14 @@ type meta struct {
 
 func main() {
 	loadDotEnv(".env")
+	if len(os.Args) > 1 && os.Args[1] == "fix-durations" {
+		os.Args = append([]string{os.Args[0]}, os.Args[2:]...)
+		if err := runFixDurations(); err != nil {
+			fmt.Fprintf(os.Stderr, "%s fix-durations: %v\n", appName, err)
+			os.Exit(1)
+		}
+		return
+	}
 	if err := run(); err != nil {
 		fmt.Fprintf(os.Stderr, "%s: %v\n", appName, err)
 		os.Exit(1)
@@ -222,6 +233,8 @@ func run() error {
 		recentFlag  = flag.Int("recent", 30, "number of recent plays to show")
 		fullLogFlag = flag.Bool("full-log", false, "include every play in a collapsible table")
 		maxFlag     = flag.Int("max-records", 0, "maximum records to fetch (0 = all)")
+		incremental = flag.Bool("incremental", true, "incremental fetch: stop at records already in the cache")
+		fullFetch   = flag.Bool("full-fetch", false, "fetch the whole collection, ignoring the incremental cache shortcut")
 		timeoutFlag = flag.Duration("timeout", defaultHTTPTimeout, "per-request HTTP timeout")
 		quietFlag   = flag.Bool("quiet", false, "suppress progress output")
 		versionFlag = flag.Bool("version", false, "print version and exit")
@@ -246,6 +259,7 @@ func run() error {
 		lyricsFlag     = flag.Bool("lyrics", true, "build the lyric-line field from Jellyfin lyrics")
 		lyricsTopFlag  = flag.Int("lyrics-top", 20, "number of top tracks to read lyrics from")
 		lyricsRefresh  = flag.Bool("lyrics-refresh", false, "re-fetch cached lyrics")
+		youtubeFlag    = flag.Bool("youtube", false, "look up YouTube-imported tracks with yt-dlp (URLs, durations, covers)")
 		audioDBKey     = flag.String("audiodb-key", envOr("THEAUDIODB_API_KEY", "123"), "TheAudioDB API key (env: THEAUDIODB_API_KEY)")
 		discogsToken   = flag.String("discogs-token", envOr("DISCOGS_TOKEN", ""), "Discogs API token, optional (env: DISCOGS_TOKEN)")
 	)
@@ -372,11 +386,41 @@ func run() error {
 			fmt.Fprintf(os.Stderr, "using PDS %s\n", pds)
 		}
 
-		plays, skipped, invalidDurations, err = fetchPlays(ctx, hc, pds, did, collection, *maxFlag, *quietFlag)
+		useIncremental := *incremental && !*fullFetch && cacheErr == nil &&
+			data.Version == dataCacheVersion && len(cachedPlays) > 0 &&
+			strings.EqualFold(data.Meta.DID, did) && data.Meta.Collection == collection
+		if useIncremental && !*quietFlag {
+			fmt.Fprintf(os.Stderr, "incremental fetch: using %d cached plays from %s (synced %s)\n", len(cachedPlays), cachePath, data.Meta.SyncedAt.Format(time.RFC3339))
+		} else if *incremental && !*fullFetch && !*quietFlag {
+			fmt.Fprintln(os.Stderr, "incremental fetch unavailable for this cache; fetching the full collection")
+		}
+		var stopAt map[string]struct{}
+		if useIncremental {
+			stopAt = make(map[string]struct{}, len(cachedPlays))
+			for _, p := range cachedPlays {
+				if p.URI != "" {
+					stopAt[p.URI] = struct{}{}
+				}
+			}
+		}
+
+		fetched, fetchedSkipped, fetchedInvalid, err := fetchPlays(ctx, hc, pds, did, collection, *maxFlag, *quietFlag, stopAt)
 		if err != nil {
 			return err
 		}
-		mergeCachedMetadata(plays, cachedPlays)
+		mergeCachedMetadata(fetched, cachedPlays)
+		if useIncremental {
+			plays = mergeIncrementalPlays(cachedPlays, fetched)
+			skipped = fetchedSkipped + data.Meta.Skipped
+			invalidDurations = fetchedInvalid + data.Meta.InvalidDurations
+			if !*quietFlag {
+				fmt.Fprintf(os.Stderr, "incremental fetch: %d new records, %d total plays\n", len(fetched), len(plays))
+			}
+		} else {
+			plays = fetched
+			skipped = fetchedSkipped
+			invalidDurations = fetchedInvalid
+		}
 
 		// Fetch toolkit.use (import mode) and rocksky.scrobble (imported items) from the same repo.
 		toolkitInfo, terr = fetchToolkitUse(ctx, hc, pds, did, *quietFlag)
@@ -391,7 +435,7 @@ func run() error {
 			markImportedPlays(plays, rockskyItems, toolkitInfo.Mode)
 		}
 		// For youtube-imported items, use yt-dlp only for tracks not already cached.
-		if strings.EqualFold(toolkitInfo.Mode, "youtube") {
+		if *youtubeFlag && strings.EqualFold(toolkitInfo.Mode, "youtube") {
 			if data.YouTube == nil {
 				data.YouTube = map[string]ytMeta{}
 			}
@@ -969,7 +1013,7 @@ func enrichYouTubePlays(ctx context.Context, plays []Play, cache map[string]ytMe
 	return byAlbum
 }
 
-func fetchPlays(ctx context.Context, hc *httpClient, pds, repo, collection string, maxRecords int, quiet bool) ([]Play, int, int, error) {
+func fetchPlays(ctx context.Context, hc *httpClient, pds, repo, collection string, maxRecords int, quiet bool, stopAt map[string]struct{}) ([]Play, int, int, error) {
 	base := strings.TrimRight(pds, "/") + "/xrpc/com.atproto.repo.listRecords"
 	var (
 		plays            []Play
@@ -999,6 +1043,14 @@ outer:
 
 		for _, rec := range resp.Records {
 			if rec.URI != "" {
+				if stopAt != nil {
+					if _, ok := stopAt[rec.URI]; ok {
+						if !quiet {
+							fmt.Fprintf(os.Stderr, "incremental fetch: reached cached record after %d new records\n", len(plays))
+						}
+						break outer
+					}
+				}
 				if _, ok := seen[rec.URI]; ok {
 					continue
 				}
@@ -4229,7 +4281,9 @@ func loadDataCache(path string) (dataCache, error) {
 	if len(raw.LastFM) > 0 {
 		migrateLegacyLastFM(legacy, raw.LastFM)
 	}
-	return buildCache(raw.Meta, legacy, nil, nil, nil, emptyDataCache()), nil
+	cache := buildCache(raw.Meta, legacy, nil, nil, nil, emptyDataCache())
+	cache.Version = raw.Version
+	return cache, nil
 }
 
 // legacyPlay accepts both the version 1 capitalized field names and the
@@ -4665,6 +4719,29 @@ func migrateLegacyLastFM(plays []Play, known map[string]bool) {
 			p.TrackLastFM, p.TrackLastFMChecked = trackURL, true
 		}
 	}
+}
+
+// mergeIncrementalPlays combines older cached plays with freshly fetched newer
+// records. Fresh records win if a URI appears in both sets.
+func mergeIncrementalPlays(cached, fresh []Play) []Play {
+	freshByURI := make(map[string]Play, len(fresh))
+	for _, p := range fresh {
+		if p.URI != "" {
+			freshByURI[p.URI] = p
+		}
+	}
+	out := make([]Play, 0, len(cached)+len(fresh))
+	for _, p := range cached {
+		if _, ok := freshByURI[p.URI]; ok {
+			continue
+		}
+		out = append(out, p)
+	}
+	out = append(out, fresh...)
+	sort.SliceStable(out, func(i, j int) bool {
+		return out[i].Played.Before(out[j].Played)
+	})
+	return out
 }
 
 // mergeCachedMetadata copies resolved Last.fm links and artwork references from
@@ -5923,6 +6000,876 @@ func normalizeArabic(value string) string {
 		b.WriteRune(r)
 	}
 	return b.String()
+}
+
+// -----------------------------------------------------------------------------
+// fix-durations: repair Spotify-imported play durations from the export
+// -----------------------------------------------------------------------------
+
+type durationFix struct {
+	URI       string
+	RKey      string
+	Value     map[string]any
+	TrackName string
+	TrackID   string
+	Duration  int64
+}
+
+type durationFixStats struct {
+	Files           int
+	SpotifyEntries  int
+	SpotifySkipped  int
+	Tracks          int
+	RecordsListed   int
+	SpotifyOrigin   int
+	AlreadyValid    int
+	MissingDuration int
+	Matched         int
+	Unmatched       int
+}
+
+func runFixDurations() error {
+	fs := flag.NewFlagSet("fix-durations", flag.ContinueOnError)
+	fs.SetOutput(os.Stderr)
+	var (
+		spotifyDir  = fs.String("spotify-dir", envFirst("SPOTIFY_EXPORT_DIR", "SPOTIFY_DIR"), "directory containing Spotify Streaming_History_*.json files")
+		handle      = fs.String("handle", envFirst("BSKY_HANDLE", "ATP_HANDLE"), "Bluesky handle (env: BSKY_HANDLE)")
+		appPassword = fs.String("app-password", envFirst("BSKY_APP_PASSWORD", "ATP_APP_PASSWORD"), "Bluesky app password (env: BSKY_APP_PASSWORD)")
+		repoFlag    = fs.String("repo", defaultRepo, "repo DID or handle (used for -dry-run when -handle is empty)")
+		collFlag    = fs.String("collection", defaultCollection, "collection NSID")
+		pdsFlag     = fs.String("pds", "", "PDS base URL (resolved from the DID document when empty)")
+		cachePath   = fs.String("cache", "cache.json", "local JSON data cache to update after a repair")
+		dryRun      = fs.Bool("dry-run", false, "show what would change without logging in or writing")
+		batchSize   = fs.Int("batch-size", 200, "updates per applyWrites request (1-200)")
+		workers     = fs.Int("workers", 8, "parallel workers for parsing, listing, and writing")
+		timeoutFlag = fs.Duration("timeout", defaultHTTPTimeout, "per-request HTTP timeout")
+		quietFlag   = fs.Bool("quiet", false, "suppress progress output")
+	)
+	args := os.Args[1:]
+	if len(args) > 0 && args[0] == "--" {
+		args = args[1:]
+	}
+	if err := fs.Parse(args); err != nil {
+		return err
+	}
+	dir := strings.TrimSpace(*spotifyDir)
+	if dir == "" {
+		return fmt.Errorf("missing -spotify-dir (or SPOTIFY_EXPORT_DIR)")
+	}
+	if *timeoutFlag <= 0 {
+		return fmt.Errorf("-timeout must be greater than zero")
+	}
+	if *batchSize < 1 || *batchSize > 200 {
+		return fmt.Errorf("-batch-size must be between 1 and 200")
+	}
+	if *workers < 1 {
+		return fmt.Errorf("-workers must be at least 1")
+	}
+	collection := strings.TrimSpace(*collFlag)
+	if collection == "" {
+		return fmt.Errorf("-collection must not be empty")
+	}
+	if !*dryRun {
+		if strings.TrimSpace(*handle) == "" {
+			return fmt.Errorf("missing -handle (or BSKY_HANDLE) for applying updates")
+		}
+		if strings.TrimSpace(*appPassword) == "" {
+			return fmt.Errorf("missing -app-password (or BSKY_APP_PASSWORD) for applying updates")
+		}
+	}
+
+	trackDurations, stats, err := loadSpotifyDurations(dir, *workers, *quietFlag)
+	if err != nil {
+		return err
+	}
+
+	ctx := context.Background()
+	hc := newHTTPClient(*timeoutFlag)
+
+	identifier := strings.TrimSpace(*handle)
+	if identifier == "" {
+		identifier = strings.TrimSpace(*repoFlag)
+	}
+	if identifier == "" {
+		return fmt.Errorf("missing -handle or -repo")
+	}
+	did, resolvedHandle, pds, err := resolveIdentity(ctx, hc, identifier, *pdsFlag)
+	if err != nil {
+		return err
+	}
+	if !*quietFlag {
+		if resolvedHandle != "" {
+			fmt.Fprintf(os.Stderr, "using @%s (%s) on %s\n", resolvedHandle, did, pds)
+		} else {
+			fmt.Fprintf(os.Stderr, "using %s on %s\n", did, pds)
+		}
+	}
+
+	var cachedRKeys []string
+	if cached, err := loadDataCache(*cachePath); err == nil {
+		for _, p := range cached.Plays {
+			if rkey := rkeyFromATURI(p.URI); rkey != "" {
+				cachedRKeys = append(cachedRKeys, rkey)
+			}
+		}
+	}
+	records, err := listRawRecords(ctx, hc, pds, did, collection, *workers, cachedRKeys, *quietFlag)
+	if err != nil {
+		return err
+	}
+	stats.RecordsListed = len(records)
+
+	fixes := make([]durationFix, 0, stats.MissingDuration)
+	for _, rec := range records {
+		obj, err := decodeRecordObject(rec.Value)
+		if err != nil {
+			continue
+		}
+		origin, _ := obj["originUri"].(string)
+		trackID := spotifyTrackIDFromURI(origin)
+		if trackID == "" {
+			continue
+		}
+		stats.SpotifyOrigin++
+		if d, ok := recordDurationSeconds(obj); ok && d > 0 && d <= 86400 {
+			stats.AlreadyValid++
+			continue
+		}
+		stats.MissingDuration++
+		seconds, ok := trackDurations[trackID]
+		if !ok {
+			stats.Unmatched++
+			continue
+		}
+		rkey := rkeyFromATURI(rec.URI)
+		if rkey == "" {
+			stats.Unmatched++
+			continue
+		}
+		obj["duration"] = seconds
+		trackName, _ := obj["trackName"].(string)
+		fixes = append(fixes, durationFix{
+			URI:       rec.URI,
+			RKey:      rkey,
+			Value:     obj,
+			TrackName: trackName,
+			TrackID:   trackID,
+			Duration:  seconds,
+		})
+		stats.Matched++
+	}
+
+	if !*quietFlag || *dryRun {
+		fmt.Fprintf(os.Stderr, "spotify: %d entries from %d files, %d tracks (%d entries skipped)\n",
+			stats.SpotifyEntries, stats.Files, stats.Tracks, stats.SpotifySkipped)
+		fmt.Fprintf(os.Stderr, "records: %d listed, %d spotify-origin, %d already valid, %d missing/invalid, %d matched, %d unmatched\n",
+			stats.RecordsListed, stats.SpotifyOrigin, stats.AlreadyValid, stats.MissingDuration, stats.Matched, stats.Unmatched)
+		sample := len(fixes)
+		if sample > 10 {
+			sample = 10
+		}
+		for _, f := range fixes[:sample] {
+			fmt.Fprintf(os.Stderr, "  %s — %s → %ds\n", f.TrackID, f.TrackName, f.Duration)
+		}
+	}
+	if len(fixes) == 0 {
+		if !*quietFlag || *dryRun {
+			fmt.Fprintln(os.Stderr, "fix-durations: nothing to update")
+		}
+		return nil
+	}
+	if *dryRun {
+		fmt.Fprintf(os.Stderr, "fix-durations: dry run, would update %d records\n", len(fixes))
+		return nil
+	}
+
+	sess, err := createATSession(ctx, hc, pds, strings.TrimPrefix(strings.TrimSpace(*handle), "@"), strings.TrimSpace(*appPassword))
+	if err != nil {
+		return fmt.Errorf("login: %w", err)
+	}
+	if sess.DID != "" {
+		did = sess.DID
+	}
+	if !*quietFlag {
+		fmt.Fprintf(os.Stderr, "logged in as %s\n", firstNonEmpty(sess.Handle, resolvedHandle, did))
+	}
+
+	type writeJob struct {
+		start, end int
+		writes     []applyWritesUpdate
+	}
+	totalBatches := (len(fixes) + *batchSize - 1) / *batchSize
+	workerCount := *workers
+	if workerCount > totalBatches {
+		workerCount = totalBatches
+	}
+	jobs := make(chan writeJob, totalBatches)
+	for batch := 0; batch < totalBatches; batch++ {
+		start := batch * *batchSize
+		end := start + *batchSize
+		if end > len(fixes) {
+			end = len(fixes)
+		}
+		writes := make([]applyWritesUpdate, 0, end-start)
+		for _, f := range fixes[start:end] {
+			writes = append(writes, applyWritesUpdate{
+				Type:       "com.atproto.repo.applyWrites#update",
+				Collection: collection,
+				RKey:       f.RKey,
+				Value:      f.Value,
+			})
+		}
+		jobs <- writeJob{start: start + 1, end: end, writes: writes}
+	}
+	close(jobs)
+
+	auth := &sessionAuth{session: sess}
+	writeCtx, cancel := context.WithCancel(ctx)
+	defer cancel()
+	var (
+		wg        sync.WaitGroup
+		errMu     sync.Mutex
+		printMu   sync.Mutex
+		firstErr  error
+		completed atomic.Int64
+	)
+	for w := 0; w < workerCount; w++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			for job := range jobs {
+				if writeCtx.Err() != nil {
+					return
+				}
+				if err := auth.applyWrites(writeCtx, hc, pds, did, job.writes); err != nil {
+					errMu.Lock()
+					if firstErr == nil {
+						firstErr = fmt.Errorf("update records %d-%d: %w", job.start, job.end, err)
+					}
+					errMu.Unlock()
+					cancel()
+					return
+				}
+				done := completed.Add(int64(len(job.writes)))
+				batchDone := int(done) / *batchSize
+				if !*quietFlag && (batchDone%10 == 0 || done >= int64(len(fixes))) {
+					printMu.Lock()
+					fmt.Fprintf(os.Stderr, "fix-durations: updated %d/%d records\n", done, len(fixes))
+					printMu.Unlock()
+				}
+			}
+		}()
+	}
+	wg.Wait()
+	errMu.Lock()
+	updateErr := firstErr
+	errMu.Unlock()
+	if updateErr != nil {
+		return updateErr
+	}
+
+	if err := updateCacheDurations(*cachePath, fixes); err != nil {
+		if errors.Is(err, os.ErrNotExist) {
+			if !*quietFlag {
+				fmt.Fprintf(os.Stderr, "cache: %s not found, skipping local cache update\n", *cachePath)
+			}
+		} else if !*quietFlag {
+			fmt.Fprintf(os.Stderr, "cache: update %s: %v\n", *cachePath, err)
+		}
+	} else if !*quietFlag {
+		fmt.Fprintf(os.Stderr, "cache: updated durations in %s\n", *cachePath)
+	}
+	if !*quietFlag {
+		fmt.Fprintf(os.Stderr, "fix-durations: updated %d records\n", len(fixes))
+	}
+	return nil
+}
+
+func firstNonEmpty(values ...string) string {
+	for _, v := range values {
+		if strings.TrimSpace(v) != "" {
+			return v
+		}
+	}
+	return ""
+}
+
+type spotifyFileResult struct {
+	file    string
+	entries int
+	skipped int
+	maxMs   map[string]float64
+	err     error
+}
+
+func loadSpotifyDurations(dir string, workers int, quiet bool) (map[string]int64, durationFixStats, error) {
+	var stats durationFixStats
+	var files []string
+	for _, pattern := range []string{"Streaming_History_Audio_*.json", "Streaming_History_Video_*.json"} {
+		matches, err := filepath.Glob(filepath.Join(dir, pattern))
+		if err != nil {
+			return nil, stats, err
+		}
+		files = append(files, matches...)
+	}
+	sort.Strings(files)
+	if len(files) == 0 {
+		return nil, stats, fmt.Errorf("no Spotify Streaming_History_*.json files in %q", dir)
+	}
+	stats.Files = len(files)
+	if workers > len(files) {
+		workers = len(files)
+	}
+	if workers < 1 {
+		workers = 1
+	}
+
+	results := make(chan spotifyFileResult, len(files))
+	sem := make(chan struct{}, workers)
+	var wg sync.WaitGroup
+	for _, file := range files {
+		wg.Add(1)
+		go func(file string) {
+			defer wg.Done()
+			sem <- struct{}{}
+			defer func() { <-sem }()
+			results <- parseSpotifyFile(file)
+		}(file)
+	}
+	go func() {
+		wg.Wait()
+		close(results)
+	}()
+
+	maxMs := map[string]float64{}
+	var firstErr error
+	for res := range results {
+		if res.err != nil {
+			if firstErr == nil {
+				firstErr = res.err
+			}
+			continue
+		}
+		stats.SpotifyEntries += res.entries
+		stats.SpotifySkipped += res.skipped
+		for id, ms := range res.maxMs {
+			if ms > maxMs[id] {
+				maxMs[id] = ms
+			}
+		}
+		if !quiet {
+			fmt.Fprintf(os.Stderr, "spotify: read %s (%d entries)\n", filepath.Base(res.file), res.entries)
+		}
+	}
+	if firstErr != nil {
+		return nil, stats, firstErr
+	}
+
+	tracks := make(map[string]int64, len(maxMs))
+	for id, ms := range maxMs {
+		seconds := int64(math.Round(ms / 1000))
+		if seconds > 0 && seconds <= 86400 {
+			tracks[id] = seconds
+		}
+	}
+	stats.Tracks = len(tracks)
+	if !quiet {
+		fmt.Fprintf(os.Stderr, "spotify: longest durations for %d tracks ready\n", len(tracks))
+	}
+	return tracks, stats, nil
+}
+
+func parseSpotifyFile(file string) spotifyFileResult {
+	res := spotifyFileResult{file: file, maxMs: map[string]float64{}}
+	data, err := os.ReadFile(file)
+	if err != nil {
+		res.err = err
+		return res
+	}
+	var entries []struct {
+		MsPlayed   float64 `json:"ms_played"`
+		SpotifyURI string  `json:"spotify_track_uri"`
+	}
+	if err := json.Unmarshal(data, &entries); err != nil {
+		res.err = fmt.Errorf("parse %s: %w", file, err)
+		return res
+	}
+	for _, e := range entries {
+		trackID := spotifyTrackIDFromURI(e.SpotifyURI)
+		if trackID == "" || e.MsPlayed <= 0 || e.MsPlayed > 86400*1000 {
+			res.skipped++
+			continue
+		}
+		res.entries++
+		if e.MsPlayed > res.maxMs[trackID] {
+			res.maxMs[trackID] = e.MsPlayed
+		}
+	}
+	return res
+}
+
+func spotifyTrackIDFromURI(raw string) string {
+	raw = strings.TrimSpace(raw)
+	if raw == "" {
+		return ""
+	}
+	if strings.HasPrefix(raw, "spotify:track:") {
+		id := strings.TrimSpace(strings.TrimPrefix(raw, "spotify:track:"))
+		id = strings.Trim(id, "/?&")
+		return id
+	}
+	u, err := url.Parse(raw)
+	if err != nil || !strings.Contains(strings.ToLower(u.Host), "spotify.com") {
+		return ""
+	}
+	parts := strings.Split(strings.Trim(u.Path, "/"), "/")
+	for i, part := range parts {
+		if part == "track" && i+1 < len(parts) {
+			return strings.TrimSpace(parts[i+1])
+		}
+	}
+	return ""
+}
+
+func decodeRecordObject(raw json.RawMessage) (map[string]any, error) {
+	dec := json.NewDecoder(bytes.NewReader(raw))
+	dec.UseNumber()
+	var obj map[string]any
+	if err := dec.Decode(&obj); err != nil {
+		return nil, err
+	}
+	if obj == nil {
+		return nil, fmt.Errorf("record value is not an object")
+	}
+	return obj, nil
+}
+
+func recordDurationSeconds(obj map[string]any) (float64, bool) {
+	value, ok := obj["duration"]
+	if !ok || value == nil {
+		return 0, false
+	}
+	switch v := value.(type) {
+	case json.Number:
+		f, err := v.Float64()
+		return f, err == nil
+	case float64:
+		return v, true
+	case int:
+		return float64(v), true
+	case int64:
+		return float64(v), true
+	}
+	return 0, false
+}
+
+func rkeyFromATURI(uri string) string {
+	uri = strings.TrimSpace(uri)
+	i := strings.LastIndex(uri, "/")
+	if i < 0 || i+1 >= len(uri) {
+		return ""
+	}
+	return uri[i+1:]
+}
+
+type rawListRecord struct {
+	URI   string
+	Value json.RawMessage
+}
+
+func chooseListingBoundaries(rkeys []string, workers int) []string {
+	if workers <= 1 || len(rkeys) < workers*2 {
+		return nil
+	}
+	unique := make([]string, 0, len(rkeys))
+	seen := make(map[string]struct{}, len(rkeys))
+	for _, rkey := range rkeys {
+		if rkey == "" {
+			continue
+		}
+		if _, ok := seen[rkey]; ok {
+			continue
+		}
+		seen[rkey] = struct{}{}
+		unique = append(unique, rkey)
+	}
+	if len(unique) < workers*2 {
+		return nil
+	}
+	sort.Sort(sort.Reverse(sort.StringSlice(unique)))
+	boundaries := make([]string, 0, workers-1)
+	last := ""
+	for i := 1; i < workers; i++ {
+		idx := i * len(unique) / workers
+		if idx >= len(unique) {
+			break
+		}
+		if unique[idx] == last {
+			continue
+		}
+		boundaries = append(boundaries, unique[idx])
+		last = unique[idx]
+	}
+	return boundaries
+}
+
+func listRawRecords(ctx context.Context, hc *httpClient, pds, repo, collection string, workers int, cachedRKeys []string, quiet bool) ([]rawListRecord, error) {
+	boundaries := chooseListingBoundaries(cachedRKeys, workers)
+	if len(boundaries) == 0 || workers <= 1 {
+		return listRawRecordsSequential(ctx, hc, pds, repo, collection, quiet)
+	}
+	type listJob struct {
+		high, low string
+	}
+	segments := len(boundaries) + 1
+	jobs := make(chan listJob, segments)
+	for i := 0; i < segments; i++ {
+		job := listJob{}
+		if i > 0 {
+			job.high = boundaries[i-1]
+		}
+		if i < len(boundaries) {
+			job.low = boundaries[i]
+		}
+		jobs <- job
+	}
+	close(jobs)
+
+	workerCount := workers
+	if workerCount > segments {
+		workerCount = segments
+	}
+	if !quiet {
+		fmt.Fprintf(os.Stderr, "records: listing with %d parallel ranges (%d workers)\n", segments, workerCount)
+	}
+	ctx, cancel := context.WithCancel(ctx)
+	defer cancel()
+	type listResult struct {
+		recs []rawListRecord
+		err  error
+	}
+	results := make(chan listResult, segments)
+	var wg sync.WaitGroup
+	for w := 0; w < workerCount; w++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			for job := range jobs {
+				if ctx.Err() != nil {
+					return
+				}
+				recs, err := listRawRecordsRange(ctx, hc, pds, repo, collection, job.high, job.low)
+				if err != nil {
+					results <- listResult{err: err}
+					cancel()
+					return
+				}
+				results <- listResult{recs: recs}
+			}
+		}()
+	}
+	go func() {
+		wg.Wait()
+		close(results)
+	}()
+
+	var all []rawListRecord
+	var firstErr error
+	for res := range results {
+		if res.err != nil {
+			if firstErr == nil || (errors.Is(firstErr, context.Canceled) && !errors.Is(res.err, context.Canceled)) {
+				firstErr = res.err
+			}
+			continue
+		}
+		all = append(all, res.recs...)
+	}
+	if firstErr != nil {
+		return nil, firstErr
+	}
+	seen := make(map[string]struct{}, len(all))
+	out := make([]rawListRecord, 0, len(all))
+	for _, rec := range all {
+		if rec.URI != "" {
+			if _, ok := seen[rec.URI]; ok {
+				continue
+			}
+			seen[rec.URI] = struct{}{}
+		}
+		out = append(out, rec)
+	}
+	if !quiet {
+		fmt.Fprintf(os.Stderr, "records: listed %d\n", len(out))
+	}
+	return out, nil
+}
+
+func listRawRecordsRange(ctx context.Context, hc *httpClient, pds, repo, collection, high, low string) ([]rawListRecord, error) {
+	base := strings.TrimRight(pds, "/") + "/xrpc/com.atproto.repo.listRecords"
+	var out []rawListRecord
+	cursor := high
+	for {
+		q := url.Values{}
+		q.Set("repo", repo)
+		q.Set("collection", collection)
+		q.Set("limit", strconv.Itoa(recordsPerPage))
+		if cursor != "" {
+			q.Set("cursor", cursor)
+		}
+		var resp listResponse
+		if err := hc.getJSON(ctx, base+"?"+q.Encode(), &resp); err != nil {
+			return nil, err
+		}
+		if len(resp.Records) == 0 {
+			break
+		}
+		for _, rec := range resp.Records {
+			out = append(out, rawListRecord{URI: rec.URI, Value: rec.Value})
+			if low != "" {
+				if rkey := rkeyFromATURI(rec.URI); rkey != "" && rkey <= low {
+					return out, nil
+				}
+			}
+		}
+		if resp.Cursor == "" || resp.Cursor == cursor {
+			break
+		}
+		cursor = resp.Cursor
+	}
+	return out, nil
+}
+
+func listRawRecordsSequential(ctx context.Context, hc *httpClient, pds, repo, collection string, quiet bool) ([]rawListRecord, error) {
+	base := strings.TrimRight(pds, "/") + "/xrpc/com.atproto.repo.listRecords"
+	var out []rawListRecord
+	seen := map[string]struct{}{}
+	cursor := ""
+	for page := 0; ; page++ {
+		q := url.Values{}
+		q.Set("repo", repo)
+		q.Set("collection", collection)
+		q.Set("limit", strconv.Itoa(recordsPerPage))
+		if cursor != "" {
+			q.Set("cursor", cursor)
+		}
+		var resp listResponse
+		if err := hc.getJSON(ctx, base+"?"+q.Encode(), &resp); err != nil {
+			return nil, err
+		}
+		for _, rec := range resp.Records {
+			if rec.URI != "" {
+				if _, ok := seen[rec.URI]; ok {
+					continue
+				}
+				seen[rec.URI] = struct{}{}
+			}
+			out = append(out, rawListRecord{URI: rec.URI, Value: rec.Value})
+		}
+		if !quiet && (page%25 == 0 || len(resp.Records) < recordsPerPage) {
+			fmt.Fprintf(os.Stderr, "records: listed %d...\n", len(out))
+		}
+		if resp.Cursor == "" || resp.Cursor == cursor || len(resp.Records) == 0 {
+			break
+		}
+		cursor = resp.Cursor
+	}
+	return out, nil
+}
+
+type atSession struct {
+	AccessJwt  string `json:"accessJwt"`
+	RefreshJwt string `json:"refreshJwt"`
+	Handle     string `json:"handle"`
+	DID        string `json:"did"`
+}
+
+type applyWritesUpdate struct {
+	Type       string         `json:"$type"`
+	Collection string         `json:"collection"`
+	RKey       string         `json:"rkey"`
+	Value      map[string]any `json:"value"`
+}
+
+func createATSession(ctx context.Context, hc *httpClient, pds, handle, password string) (*atSession, error) {
+	endpoint := strings.TrimRight(pds, "/") + "/xrpc/com.atproto.server.createSession"
+	var sess atSession
+	err := hc.postJSON(ctx, endpoint, nil, map[string]string{
+		"identifier": handle,
+		"password":   password,
+	}, &sess)
+	if err != nil {
+		return nil, err
+	}
+	if sess.AccessJwt == "" || sess.RefreshJwt == "" {
+		return nil, fmt.Errorf("PDS returned no session tokens")
+	}
+	return &sess, nil
+}
+
+func refreshATSession(ctx context.Context, hc *httpClient, pds string, sess *atSession) error {
+	endpoint := strings.TrimRight(pds, "/") + "/xrpc/com.atproto.server.refreshSession"
+	var refreshed atSession
+	err := hc.postJSON(ctx, endpoint, map[string]string{
+		"Authorization": "Bearer " + sess.RefreshJwt,
+	}, nil, &refreshed)
+	if err != nil {
+		return err
+	}
+	if refreshed.AccessJwt == "" {
+		return fmt.Errorf("PDS returned no access token while refreshing session")
+	}
+	sess.AccessJwt = refreshed.AccessJwt
+	if refreshed.RefreshJwt != "" {
+		sess.RefreshJwt = refreshed.RefreshJwt
+	}
+	if refreshed.Handle != "" {
+		sess.Handle = refreshed.Handle
+	}
+	if refreshed.DID != "" {
+		sess.DID = refreshed.DID
+	}
+	return nil
+}
+
+type sessionAuth struct {
+	mu      sync.Mutex
+	session *atSession
+}
+
+func (a *sessionAuth) applyWrites(ctx context.Context, hc *httpClient, pds, repo string, writes []applyWritesUpdate) error {
+	endpoint := strings.TrimRight(pds, "/") + "/xrpc/com.atproto.repo.applyWrites"
+	payload := map[string]any{
+		"repo":     repo,
+		"validate": true,
+		"writes":   writes,
+	}
+	post := func(token string) error {
+		return hc.postJSON(ctx, endpoint, map[string]string{
+			"Authorization": "Bearer " + token,
+		}, payload, nil)
+	}
+
+	a.mu.Lock()
+	token := a.session.AccessJwt
+	a.mu.Unlock()
+
+	err := post(token)
+	var ae *apiError
+	if errors.As(err, &ae) && ae.Status == http.StatusUnauthorized {
+		a.mu.Lock()
+		if a.session.AccessJwt == token {
+			if refreshErr := refreshATSession(ctx, hc, pds, a.session); refreshErr != nil {
+				a.mu.Unlock()
+				return fmt.Errorf("refresh session: %w", refreshErr)
+			}
+		}
+		token = a.session.AccessJwt
+		a.mu.Unlock()
+		err = post(token)
+	}
+	return err
+}
+
+func updateCacheDurations(cachePath string, fixes []durationFix) error {
+	data, err := loadDataCache(cachePath)
+	if err != nil {
+		return err
+	}
+	byURI := make(map[string]int64, len(fixes))
+	for _, f := range fixes {
+		byURI[f.URI] = f.Duration
+	}
+	updated := 0
+	for i := range data.Plays {
+		if seconds, ok := byURI[data.Plays[i].URI]; ok {
+			data.Plays[i].Duration = float64(seconds)
+			updated++
+		}
+	}
+	if updated == 0 {
+		return nil
+	}
+	data.Meta.InvalidDurations -= updated
+	if data.Meta.InvalidDurations < 0 {
+		data.Meta.InvalidDurations = 0
+	}
+	data.Meta.SyncedAt = time.Now()
+	return saveDataCache(cachePath, data)
+}
+
+func (hc *httpClient) postJSON(ctx context.Context, rawURL string, headers map[string]string, body any, out any) error {
+	var payload []byte
+	if body != nil {
+		var err error
+		payload, err = json.Marshal(body)
+		if err != nil {
+			return err
+		}
+	}
+	const attempts = 4
+	var lastErr error
+	var retryAfter time.Duration
+	for attempt := 0; attempt < attempts; attempt++ {
+		if attempt > 0 {
+			delay := time.Duration(1<<uint(attempt-1)) * time.Second
+			if retryAfter > 0 {
+				delay = retryAfter
+			}
+			if delay > 15*time.Second {
+				delay = 15 * time.Second
+			}
+			if err := sleepContext(ctx, delay); err != nil {
+				return err
+			}
+		}
+		retryAfter = 0
+
+		var reader io.Reader
+		if payload != nil {
+			reader = bytes.NewReader(payload)
+		}
+		req, err := http.NewRequestWithContext(ctx, http.MethodPost, rawURL, reader)
+		if err != nil {
+			return err
+		}
+		req.Header.Set("Accept", "application/json")
+		if payload != nil {
+			req.Header.Set("Content-Type", "application/json")
+		}
+		req.Header.Set("User-Agent", appName+"/"+appVersion)
+		for k, v := range headers {
+			req.Header.Set(k, v)
+		}
+		resp, err := hc.client.Do(req)
+		if err != nil {
+			lastErr = err
+			if ctx.Err() != nil {
+				return ctx.Err()
+			}
+			continue
+		}
+		respBody, readErr := io.ReadAll(io.LimitReader(resp.Body, maxResponseBytes))
+		resp.Body.Close()
+		if readErr != nil {
+			lastErr = readErr
+			continue
+		}
+		if resp.StatusCode >= 200 && resp.StatusCode < 300 {
+			if out != nil && len(respBody) > 0 {
+				if err := json.Unmarshal(respBody, out); err != nil {
+					return fmt.Errorf("decode %s response: %w", rawURL, err)
+				}
+			}
+			return nil
+		}
+		apiErr := parseAPIError(resp.StatusCode, respBody)
+		if !retryableStatus(resp.StatusCode) {
+			return apiErr
+		}
+		lastErr = apiErr
+		retryAfter = parseRetryAfter(resp.Header.Get("Retry-After"))
+	}
+	return fmt.Errorf("POST %s failed after %d attempts: %w", rawURL, attempts, lastErr)
 }
 
 var commonEnglishWords = func() map[string]struct{} {

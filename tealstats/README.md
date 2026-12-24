@@ -66,6 +66,8 @@ nix develop
 | `-recent` | `30` | Recent plays shown in the table |
 | `-full-log` | `false` | Include every play in a collapsible table |
 | `-max-records` | `0` | Maximum records to fetch; `0` means all |
+| `-incremental` | `true` | Only fetch records newer than the cached plays; stop at the first cached record |
+| `-full-fetch` | `false` | Ignore the incremental shortcut and read the whole collection |
 | `-cache` | `<output dir>/cache.json` | JSON data cache with plays, metadata, and Last.fm answers |
 | `-offline` | `false` | Generate from the JSON cache without fetching the AT collection |
 | `-live` | `true` | Include the live now-playing widget |
@@ -82,6 +84,7 @@ nix develop
 | `-jellyfin-url` | `$JELLYFIN_URL` | Jellyfin base URL, used as the final artwork fallback when set with an API key |
 | `-jellyfin-api-key` | `$JELLYFIN_API_KEY` | Jellyfin API key (`$JELLYFIN_TOKEN` also works) |
 | `-lyrics` | `true` | Build the page-wide lyric backdrop from Jellyfin lyrics |
+| `-youtube` | `false` | Look up YouTube-imported tracks with `yt-dlp` for URLs, durations, and covers |
 | `-lyrics-top` | `20` | Number of top tracks to read lyrics from |
 | `-lyrics-refresh` | `false` | Re-fetch cached lyrics |
 | `-audiodb-key` | `$THEAUDIODB_API_KEY` or `123` | TheAudioDB API key |
@@ -118,14 +121,62 @@ collection is exhausted. It resolves:
 It also checks the same repo for `click.croft.toolkit.use` and
 `app.rocksky.scrobble` records. When both exist, the toolkit record supplies the
 import mode and count, and the scrobble records identify which plays were
-imported. Missing collections are ignored. For YouTube imports, `yt-dlp` fills in
-missing durations, cover art, and direct video links; those links replace Last.fm
-track links only for YouTube-imported tracks. Lookup results (including failures)
-are stored in `cache.json`, so `yt-dlp` only runs once per new track.
+imported. Missing collections are ignored. YouTube lookups with `yt-dlp` fill in
+missing durations, cover art, and direct video links, but are disabled by
+default; pass `-youtube` to enable them. Those links replace Last.fm track links
+only for YouTube-imported tracks. Lookup results (including failures) are stored
+in `cache.json`, so `yt-dlp` only runs once per new track.
 
 Records are deduplicated by URI, sorted by `playedTime`, and invalid records are
 skipped. HTTP 429/5xx responses are retried with backoff and `Retry-After`
 support.
+
+### Incremental fetching
+
+Online runs are incremental by default. When `cache.json` belongs to the same
+repo and collection, `listRecords` is read newest-first and stops as soon as a
+record already in the cache is reached. New plays are merged with the cached
+plays, keeping all cached Last.fm, artwork, and lyric metadata. The cache is
+then updated as usual.
+
+Use `-full-fetch` to read the complete collection. This is needed after large
+history changes (such as the Spotify duration repair), after deleting or
+editing old records, or when the cache is missing or from another repo. The
+cache is also fetched in full automatically when its schema version does not
+match the current one.
+
+### Fixing Spotify durations
+
+Spotify-imported plays often lack a `duration` field even though the Spotify
+extended export has `ms_played`. The `fix-durations` subcommand logs into the
+account's PDS and patches those records in place:
+
+```bash
+BSKY_HANDLE=anelgarhy.bsky.social \
+BSKY_APP_PASSWORD='xxxx-xxxx-xxxx-xxxx' \
+go run . fix-durations \
+  -spotify-dir "$HOME/Downloads/Spotify Extended Streaming History"
+```
+
+- Parses every `Streaming_History_Audio_*.json` and `Streaming_History_Video_*.json`
+  from `-spotify-dir` (or `SPOTIFY_EXPORT_DIR`) in parallel without modifying
+  them, and records the longest played duration seen for each Spotify track ID.
+- Matches records that have a Spotify `originUri` and a missing or invalid
+  `duration`, and sets `duration` to that track's longest duration in seconds
+  while preserving every other field on the record.
+- Lists records with parallel range workers (using cached record keys as cursor
+  boundaries when a cache is available), logs in with `BSKY_HANDLE` /
+  `BSKY_APP_PASSWORD` (or `-handle` / `-app-password`), resolves the PDS from the
+  DID document, and applies updates in concurrent `applyWrites` batches with
+  retry and session refresh.
+- Updates matching play durations in `-cache` (default `cache.json`). Run
+  `-full-fetch` once afterwards if the cache was stale or predates a large
+  import, so all records and repaired durations are read back from the PDS.
+
+Use `-dry-run` to print matching counts and sample changes without logging in
+or writing anything. Changes are applied by default. Other flags:
+`-collection`, `-pds`, `-repo` (for dry-run without a handle), `-batch-size`
+(1–200, default 200), `-workers` (default 8), `-timeout`, and `-quiet`.
 
 ## JSON cache and offline generation
 
