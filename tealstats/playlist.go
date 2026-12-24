@@ -10,6 +10,7 @@ import (
 	"sort"
 	"strings"
 	"time"
+	"unicode"
 )
 
 // -----------------------------------------------------------------------------
@@ -17,8 +18,10 @@ import (
 //
 // On Repeat, Repeat Rewind, Genre Mixes, and Daylists are all derived from the
 // same sorted play history used by the dashboard. Each playlist page is static
-// HTML with a sibling tracks.txt listing the playlist title, a Track | Artist | Album
-// header, and one pipe-separated row per track.
+// HTML with a sibling tracks.txt listing the playlist title, a column header,
+// and one row per track. Rows use a chosen separator that does not occur in the
+// playlist text (preferring |), with the separator placed at the start of each
+// row.
 // Only Daylists live in date-stamped directories; daylist/index.html and
 // daylist/tracks.txt are relative symlinks to the newest dated files.
 // -----------------------------------------------------------------------------
@@ -722,21 +725,75 @@ func cleanTracklistField(value string) string {
 	return cleanSpace(strings.NewReplacer("\r\n", " ", "\n", " ", "\r", " ").Replace(value))
 }
 
+var tracklistSeparatorCandidates = []rune{
+	'|', '~', '^', ';', ':', ',', '!', '?', '@', '$', '%', '&', '*', '+', '=',
+	'/', '\\', '<', '>', '_', '-', '¦', '§', '±', '¤', '•', '‡', '†', '¬',
+	'`', '"', '\'', '[', ']', '(', ')', '{', '}',
+}
+
+func chooseTracklistSeparator(title string, tracks []PlaylistTrack) rune {
+	used := map[rune]struct{}{}
+	add := func(value string) {
+		for _, r := range value {
+			used[r] = struct{}{}
+		}
+	}
+	add(title)
+	for _, t := range tracks {
+		add(cleanTracklistField(t.Name))
+		add(cleanTracklistField(t.Artist))
+		add(cleanTracklistField(t.Album))
+	}
+	for _, r := range tracklistSeparatorCandidates {
+		if _, ok := used[r]; !ok {
+			return r
+		}
+	}
+	for r := rune(0x21); r <= 0x7e; r++ {
+		if unicode.IsLetter(r) || unicode.IsDigit(r) {
+			continue
+		}
+		if _, ok := used[r]; !ok {
+			return r
+		}
+	}
+	for r := rune(0xa1); r <= unicode.MaxRune; r++ {
+		if r >= 0xD800 && r <= 0xDFFF {
+			continue
+		}
+		if !unicode.IsPunct(r) && !unicode.IsSymbol(r) {
+			continue
+		}
+		if _, ok := used[r]; !ok {
+			return r
+		}
+	}
+	return '|'
+}
+
 func formatTracklist(title string, tracks []PlaylistTrack) string {
 	title = cleanTracklistField(title)
 	if title == "" {
 		title = "Playlist"
 	}
+	sep := chooseTracklistSeparator(title, tracks)
+	sepText := string(sep)
+	row := func(fields ...string) string {
+		cleaned := make([]string, len(fields))
+		for i, field := range fields {
+			cleaned[i] = cleanTracklistField(field)
+		}
+		return sepText + " " + strings.Join(cleaned, " "+sepText+" ")
+	}
 	lines := []string{
 		"# " + title,
-		"Track | Artist | Album",
+		row("Track", "Artist", "Album"),
 	}
 	for _, t := range tracks {
-		name := cleanTracklistField(t.Name)
-		if name == "" {
+		if cleanTracklistField(t.Name) == "" {
 			continue
 		}
-		lines = append(lines, name+" | "+cleanTracklistField(t.Artist)+" | "+cleanTracklistField(t.Album))
+		lines = append(lines, row(t.Name, t.Artist, t.Album))
 	}
 	return strings.Join(lines, "\n") + "\n"
 }

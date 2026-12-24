@@ -213,10 +213,10 @@ func TestGeneratePlaylistsLazyDaylistAndSymlinks(t *testing.T) {
 		t.Fatal(err)
 	}
 	lines := strings.Split(strings.TrimSuffix(string(raw), "\n"), "\n")
-	if len(lines) < 3 || lines[0] != "# On Repeat" || lines[1] != "Track | Artist | Album" {
+	if len(lines) < 3 || lines[0] != "# On Repeat" || lines[1] != "| Track | Artist | Album" {
 		t.Fatalf("unexpected raw tracklist header: %q", string(raw))
 	}
-	if !strings.HasPrefix(lines[2], "Line Break | ") {
+	if !strings.HasPrefix(lines[2], "| Line Break | ") {
 		t.Fatalf("unexpected first raw tracklist row: %q", lines[2])
 	}
 	if strings.Contains(string(raw), "\n\n") || !strings.HasSuffix(string(raw), "\n") {
@@ -473,15 +473,44 @@ func TestFormatTracklist(t *testing.T) {
 		{Name: "  Line\r\nBreak  ", Artist: "Artist\nOne", Album: " Album\rTwo "},
 		{Name: "Café ☕", Artist: "Ärtist", Album: "Record"},
 		{Name: "\n\r\n", Artist: "Ignored", Album: "Ignored"},
-		{Name: "Name\tWith\u2028Space", Artist: "Artist | Two", Album: "Album | Three"},
+		{Name: "Name\tWith\u2028Space", Artist: "Artist Two", Album: "Album Three"},
 	}
 	got := formatTracklist("On Repeat\nMix", tracks)
-	want := "# On Repeat Mix\nTrack | Artist | Album\nLine Break | Artist One | Album Two\nCafé ☕ | Ärtist | Record\nName With Space | Artist | Two | Album | Three\n"
+	want := "# On Repeat Mix\n| Track | Artist | Album\n| Line Break | Artist One | Album Two\n| Café ☕ | Ärtist | Record\n| Name With Space | Artist Two | Album Three\n"
 	if got != want {
 		t.Fatalf("formatTracklist = %q, want %q", got, want)
 	}
-	if got := formatTracklist("", nil); got != "# Playlist\nTrack | Artist | Album\n" {
+	if got := formatTracklist("", nil); got != "# Playlist\n| Track | Artist | Album\n" {
 		t.Fatalf("empty tracklist = %q", got)
+	}
+}
+
+func TestFormatTracklistDynamicSeparator(t *testing.T) {
+	tracks := []PlaylistTrack{
+		{Name: "Song | Remix", Artist: "Artist ~ One", Album: "Album ^ Two"},
+		{Name: "Plain", Artist: "Artist", Album: "Album"},
+	}
+	got := formatTracklist("Mix", tracks)
+	lines := strings.Split(strings.TrimSuffix(got, "\n"), "\n")
+	if len(lines) != 4 {
+		t.Fatalf("tracklist lines = %q", lines)
+	}
+	sep := rune(lines[1][0])
+	if sep == '|' {
+		t.Fatalf("separator = %q, want a character absent from the playlist text", sep)
+	}
+	used := "Mix" + tracks[0].Name + tracks[0].Artist + tracks[0].Album + tracks[1].Name + tracks[1].Artist + tracks[1].Album
+	if strings.ContainsRune(used, sep) {
+		t.Fatalf("separator %q occurs in playlist text", sep)
+	}
+	wantHeader := string(sep) + " Track " + string(sep) + " Artist " + string(sep) + " Album"
+	if lines[1] != wantHeader {
+		t.Fatalf("header = %q, want %q", lines[1], wantHeader)
+	}
+	for _, line := range lines[1:] {
+		if !strings.HasPrefix(line, string(sep)+" ") {
+			t.Fatalf("row %q does not start with separator %q", line, sep)
+		}
 	}
 }
 

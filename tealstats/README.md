@@ -188,7 +188,11 @@ or writing anything. Changes are applied by default. Other flags:
 With `-playlists` (the default), every run writes a static **Playlists** section
 to `index.html` and standalone pages under `playlists/` (override the directory
 with `-playlists-dir`). Each playlist page also has a sibling `tracks.txt`
-with a `# Playlist title` header, a `Track | Artist | Album` column header, and one pipe-separated row per track in playlist order.
+with a `# Playlist title` header, a column-header row, and one row per track in
+playlist order. Rows use `|` as the field separator by default; if `|` occurs in
+the playlist title or track/artist/album text, a different separator absent from
+the text is chosen. Every non-comment row starts with the chosen separator,
+followed by the `Track`, `Artist`, and `Album` fields separated by it.
 
 - **On Repeat** — up to 60 tracks ranked by plays during the latest 30 days of
   cached listening history (anchored to the newest play, so offline runs are
