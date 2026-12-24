@@ -2,3 +2,4 @@ syscalls.master
 .direnv/
 result*
 .env
+src_build/build/

@@ -133,6 +133,37 @@
             platforms = platforms.unix;
           };
         };
+
+      mkManuals =
+        system:
+        let
+          pkgs = nixpkgs.legacyPackages.${system};
+        in
+        pkgs.stdenv.mkDerivation {
+          pname = "manuals-gen";
+          inherit version;
+          src = pkgs.lib.cleanSource ./.;
+
+          buildPhase = ''
+            runHook preBuild
+            $CC -O2 -Wall -Wextra -o tt templates_builder/tt.c
+            ./tt manuals/index.html.tt > manuals_page.h
+            $CC -O2 -Wall -Wextra -I. -o manuals-gen templates_builder/manuals.c
+            runHook postBuild
+          '';
+
+          installPhase = ''
+            runHook preInstall
+            install -Dm755 manuals-gen $out/bin/manuals-gen
+            runHook postInstall
+          '';
+
+          meta = with pkgs.lib; {
+            description = "Generate the static manuals index page";
+            mainProgram = "manuals-gen";
+            platforms = platforms.unix;
+          };
+        };
     in
     {
       packages = forAllSystems (system: {
@@ -140,6 +171,7 @@
         anashs = mkAnashs system;
         opnshelfstats = mkopnshelfstats system;
         tealstats = mkTealstats system;
+        manuals = mkManuals system;
         default = self.packages.${system}.homepage;
       });
 
@@ -184,6 +216,13 @@
           program = "${self.packages.${system}.tealstats}/bin/tealstats";
           meta = {
             description = "Generate the teal.fm listening stats page";
+          };
+        };
+        manuals = {
+          type = "app";
+          program = "${self.packages.${system}.manuals}/bin/manuals-gen";
+          meta = {
+            description = "Generate the manuals index page";
           };
         };
       });
