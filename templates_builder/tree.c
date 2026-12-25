@@ -7,6 +7,8 @@
 #include <string.h>
 #include <dirent.h>
 #include <sys/stat.h>
+#include <sys/wait.h>
+#include <unistd.h>
 #include <errno.h>
 
 #define NOB_IMPLEMENTATION
@@ -61,26 +63,125 @@ static void sb_append_url_escaped_buf(String_Builder *sb, const char *buf, size_
     }
 }
 
-static bool is_skipped_name(const char *name)
+typedef struct IgnoreList {
+    char **items;
+    size_t count;
+} IgnoreList;
+
+static bool ignore_contains(const IgnoreList *ignored, const char *relpath)
 {
-    size_t len = strlen(name);
-    if (len == 0) return true;
-    if (name[0] == '.') return true;
-    if (len >= 3 && strcmp(name + len - 3, ".tt") == 0) return true;
-    if (len >= 7 && strcmp(name + len - 7, "_page.h") == 0) return true;
+    for (size_t i = 0; i < ignored->count; ++i) {
+        if (strcmp(ignored->items[i], relpath) == 0) return true;
+    }
     return false;
 }
 
-static bool is_skipped_path(const char *relpath)
+static void free_ignore_list(IgnoreList *ignored)
 {
-    if (strcmp(relpath, "templates_builder") == 0) return true;
-    if (strcmp(relpath, "anashs") == 0) return true;
-    if (strcmp(relpath, "Dockerfile") == 0) return true;
-    if (strcmp(relpath, "flake.nix") == 0) return true;
-    if (strcmp(relpath, "flake.lock") == 0) return true;
-    if (strcmp(relpath, "tealstats/tealstats") == 0) return true;
-    if (strcmp(relpath, "opnshelfstats/opnshelfstats") == 0) return true;
-    return false;
+    for (size_t i = 0; i < ignored->count; ++i) free(ignored->items[i]);
+    free(ignored->items);
+    ignored->items = NULL;
+    ignored->count = 0;
+}
+
+static void collect_candidates(String_Builder *sb, const char *dirpath, const char *prefix)
+{
+    DIR *dir = opendir(dirpath);
+    if (dir == NULL) return;
+
+    struct dirent *d;
+    while ((d = readdir(dir)) != NULL) {
+        if (strcmp(d->d_name, ".") == 0 || strcmp(d->d_name, "..") == 0) continue;
+        if (strcmp(d->d_name, ".git") == 0) continue;
+
+        const char *relpath = prefix[0] ? temp_sprintf("%s/%s", prefix, d->d_name) : d->d_name;
+        sb_append_cstr(sb, relpath);
+        da_append(sb, '\0');
+
+        const char *fullpath = temp_sprintf("%s/%s", dirpath, d->d_name);
+        struct stat st;
+        if (lstat(fullpath, &st) == 0 && S_ISDIR(st.st_mode)) {
+            collect_candidates(sb, fullpath, relpath);
+        }
+    }
+    closedir(dir);
+}
+
+static bool load_git_ignored(const char *root, IgnoreList *out)
+{
+    String_Builder candidates = {0};
+    collect_candidates(&candidates, root, "");
+
+    char tmpname[] = "/tmp/site-tree-ignore-XXXXXX";
+    int fd = mkstemp(tmpname);
+    if (fd < 0) {
+        fprintf(stderr, "ERROR: could not create temporary file: %s\n", strerror(errno));
+        free(candidates.items);
+        return false;
+    }
+    size_t written = 0;
+    while (written < candidates.count) {
+        ssize_t n = write(fd, candidates.items + written, candidates.count - written);
+        if (n < 0) {
+            if (errno == EINTR) continue;
+            fprintf(stderr, "ERROR: could not write temporary file: %s\n", strerror(errno));
+            close(fd);
+            unlink(tmpname);
+            free(candidates.items);
+            return false;
+        }
+        written += (size_t)n;
+    }
+    close(fd);
+    free(candidates.items);
+
+    char outname[256];
+    snprintf(outname, sizeof(outname), "/tmp/site-tree-ignore-out-%ld", (long)getpid());
+
+    Nob_Cmd cmd = {0};
+    nob_cmd_append(&cmd, "git", "-C", root, "check-ignore", "--no-index", "--stdin", "-z");
+    Nob_Log_Level old_level = nob_minimal_log_level;
+    nob_minimal_log_level = NOB_NO_LOGS;
+    (void)nob_cmd_run(&cmd, .stdin_path = tmpname, .stdout_path = outname, .stderr_path = "/dev/null");
+    nob_minimal_log_level = old_level;
+
+    unlink(tmpname);
+
+    String_Builder output = {0};
+    if (!nob_read_entire_file(outname, &output)) {
+        fprintf(stderr, "ERROR: could not read git check-ignore output\n");
+        unlink(outname);
+        return false;
+    }
+    unlink(outname);
+
+    size_t start = 0;
+    for (size_t i = 0; i < output.count; ++i) {
+        if (output.items[i] != '\0') continue;
+        size_t len = i - start;
+        if (len > 0) {
+            char *item = malloc(len + 1);
+            if (item == NULL) {
+                fprintf(stderr, "ERROR: out of memory\n");
+                free(output.items);
+                return false;
+            }
+            memcpy(item, output.items + start, len);
+            item[len] = '\0';
+            char **grown = realloc(out->items, (out->count + 1) * sizeof(*out->items));
+            if (grown == NULL) {
+                fprintf(stderr, "ERROR: out of memory\n");
+                free(item);
+                free(output.items);
+                return false;
+            }
+            out->items = grown;
+            out->items[out->count++] = item;
+        }
+        start = i + 1;
+    }
+    free(output.items);
+    return true;
 }
 
 static void free_nodes(Node *nodes, size_t count)
@@ -101,7 +202,7 @@ static int compare_nodes(const void *a, const void *b)
     return strcmp(na->name, nb->name);
 }
 
-static bool collect_dir(const char *dirpath, const char *prefix, Node **out_nodes, size_t *out_count)
+static bool collect_dir(const char *dirpath, const char *prefix, const IgnoreList *ignored, Node **out_nodes, size_t *out_count)
 {
     DIR *dir = opendir(dirpath);
     if (dir == NULL) {
@@ -116,10 +217,10 @@ static bool collect_dir(const char *dirpath, const char *prefix, Node **out_node
     struct dirent *d;
     while ((d = readdir(dir)) != NULL) {
         if (strcmp(d->d_name, ".") == 0 || strcmp(d->d_name, "..") == 0) continue;
-        if (is_skipped_name(d->d_name)) continue;
+        if (strcmp(d->d_name, ".git") == 0) continue;
 
         const char *relpath = prefix[0] ? temp_sprintf("%s/%s", prefix, d->d_name) : d->d_name;
-        if (is_skipped_path(relpath)) continue;
+        if (ignore_contains(ignored, relpath)) continue;
 
         const char *fullpath = temp_sprintf("%s/%s", dirpath, d->d_name);
         struct stat st;
@@ -142,7 +243,7 @@ static bool collect_dir(const char *dirpath, const char *prefix, Node **out_node
         node.is_dir = S_ISDIR(st.st_mode);
 
         if (node.is_dir) {
-            if (!collect_dir(fullpath, relpath, &node.children, &node.child_count)) {
+            if (!collect_dir(fullpath, relpath, ignored, &node.children, &node.child_count)) {
                 free(node.name);
                 free(node.relpath);
                 closedir(dir);
@@ -251,9 +352,13 @@ int main(int argc, char *argv[])
         return 1;
     }
 
+    IgnoreList ignored = {0};
+    if (!load_git_ignored(root, &ignored)) return 1;
+
     Node *nodes = NULL;
     size_t node_count = 0;
-    if (!collect_dir(root, "", &nodes, &node_count)) return 1;
+    if (!collect_dir(root, "", &ignored, &nodes, &node_count)) return 1;
+    free_ignore_list(&ignored);
 
     TreeEntry *entries = NULL;
     size_t entries_count = 0;
