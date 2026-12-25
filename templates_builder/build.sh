@@ -2,7 +2,7 @@
 set -eu
 
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
-SRC="$ROOT/src_build"
+SRC="$ROOT/templates_builder"
 BUILD="$SRC/build"
 CC=${CC:-cc}
 
