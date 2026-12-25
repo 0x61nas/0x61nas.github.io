@@ -195,6 +195,7 @@
             ./tt screanshots/index.html.tt > screenshots_page.h
             ./tt linux/syscall-table/index.html.tt > syscalls_page.h
             ./tt resources/freebsd/syscall-table/index.html.tt > freebsd_syscalls_page.h
+            ./tt resources/openbsd/syscall-table/index.html.tt > openbsd_page.h
             ./tt opnshelfstats/template.html.tt > opnshelfstats_page.h
             $CC -O2 -Wall -Wextra -I. -o manuals-gen templates_builder/manuals.c
             $CC -O2 -Wall -Wextra -I. \
@@ -220,6 +221,7 @@
               -o screenshots-gen templates_builder/manuals.c
             $CC -O2 -Wall -Wextra -I. -o syscall-table-gen templates_builder/syscall_table.c
             $CC -O2 -Wall -Wextra -I. -o freebsd-syscalls-gen templates_builder/freebsd_syscalls.c
+            $CC -O2 -Wall -Wextra -I. -o openbsd-syscalls-gen templates_builder/openbsd_syscalls.c
             $CC -O2 -Wall -Wextra -I. -o opnshelfstats-gen \
               templates_builder/ops_main.c templates_builder/ops_util.c templates_builder/ops_json.c templates_builder/ops_cache.c \
               templates_builder/ops_net.c templates_builder/ops_stats.c templates_builder/ops_image.c templates_builder/ops_render.c -lm
@@ -236,6 +238,7 @@
             install -Dm755 screenshots-gen $out/bin/screenshots-gen
             install -Dm755 syscall-table-gen $out/bin/syscall-table-gen
             install -Dm755 freebsd-syscalls-gen $out/bin/freebsd-syscalls-gen
+            install -Dm755 openbsd-syscalls-gen $out/bin/openbsd-syscalls-gen
             install -Dm755 opnshelfstats-gen $out/bin/opnshelfstats-gen
             runHook postInstall
           '';

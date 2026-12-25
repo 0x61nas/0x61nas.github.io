@@ -3,12 +3,12 @@
 
 <head>
     <meta charset="utf-8">
-    <title>{{ .Title }} </title>
+    <title>%ESCAPED(page->Title);% </title>
     <meta name="author" content="Anas Elgarhy">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="A searchable OpenBSD system call table for OpenBSD {{ .Version }}, with arguments, types and links to the manual pages.">
+    <meta name="description" content="A searchable OpenBSD system call table for OpenBSD %ESCAPED(page->Version);%, with arguments, types and links to the manual pages.">
 
-    <link rel="canonical" href="{{ .PageURL }}">
+    <link rel="canonical" href="%ESCAPED(page->PageURL);%">
     <link href="screen.css" media="screen, projection" rel="stylesheet" type="text/css">
     <link href="https://fonts.googleapis.com/css?family=PT+Serif:regular,italic,bold,bolditalic" rel="stylesheet" type="text/css">
     <link href="https://fonts.googleapis.com/css?family=PT+Sans:regular,italic,bold,bolditalic" rel="stylesheet" type="text/css">
@@ -31,7 +31,7 @@
             margin: 0 auto;
         }
         header img {
-            max-width: 100%;
+            max-width: 100%PCT;%;
         }
         .tbls-filter {
             text-align: right;
@@ -44,11 +44,11 @@
         }
         .tbls-table {
             font-family: PT Sans, Helvetica Neue, Arial, sans-serif;
-            width: 100%;
+            width: 100%PCT;%;
         }
         .tbls-row {
             display: grid;
-            grid-template-columns: 8% 24% 24% 44%;
+            grid-template-columns: 8%PCT;% 24%PCT;% 24%PCT;% 44%PCT;%;
             padding: 3px 10px;
             align-items: center;
         }
@@ -66,7 +66,7 @@
         }
         .tbls-entry summary .tbls-row {
             display: inline-grid;
-            width: calc(100% - 25px);
+            width: calc(100%PCT;% - 25px);
             padding: 0 10px;
             vertical-align: middle;
         }
@@ -77,7 +77,7 @@
             padding: 10px;
         }
         .tbls-arguments table {
-            width: 100%;
+            width: 100%PCT;%;
             border: 1px solid #aaa;
             margin: 0;
             border-collapse: collapse;
@@ -187,10 +187,10 @@
         <div id="content">
             <div>
                 <article role="article">
-                    <h1 class="entry-title">Searchable OpenBSD Syscall Table <small>OpenBSD {{ .Version }}</small></h1>
+                    <h1 class="entry-title">Searchable OpenBSD Syscall Table <small>OpenBSD %ESCAPED(page->Version);%</small></h1>
 
-                    <p>This table is derived from the <a href="{{ .SourceURL }}"><code>sys.tar.gz</code></a> source
-                    tarball of <strong>OpenBSD {{ .Version }}</strong>, specifically its
+                    <p>This table is derived from the <a href="%ESCAPED(page->SourceURL);%"><code>sys.tar.gz</code></a> source
+                    tarball of <strong>OpenBSD %ESCAPED(page->Version);%</strong>, specifically its
                     <a href="https://github.com/openbsd/src/blob/master/sys/kern/syscalls.master"><code>sys/kern/syscalls.master</code></a>
                     file. The generator is available <a href="https://github.com/0x61nas/0x61nas.github.io/resources/openbsd/syscall-table">on GitHub</a>.</p>
 
@@ -204,7 +204,7 @@
                     <p>Manual links follow the
                     <a href="https://man.openbsd.org/"><code>man.openbsd.org</code></a>
                     per-release pattern
-                    (<code>https://man.openbsd.org/OpenBSD-{{ .Version }}/&lt;syscall&gt;.2</code>).
+                    (<code>https://man.openbsd.org/OpenBSD-%ESCAPED(page->Version);%/&lt;syscall&gt;.2</code>).
                     Obsolete (<code>OBSOL</code>), unimplemented (<code>UNIMPL</code>) and reserved entries often have
                     no dedicated manual page anymore.</p>
 
@@ -251,9 +251,9 @@ _start:
                     <div class="tbls-legend">
                         <p><strong>Type field values</strong> (a syscall can have more than one):</p>
                         <ul>
-                            {{ range .TypeLegend }}
-                            <li><span class="tbls-type">{{ .Name }}</span> &mdash; {{ .Desc }}</li>
-                            {{ end }}
+                            %for (size_t i_leg = 0; i_leg < page->TypeLegendCount; ++i_leg) { const TypeInfo *ti = &page->TypeLegend[i_leg];%
+                            <li><span class="tbls-type">%ESCAPED(ti->Name);%</span> &mdash; %ESCAPED(ti->Desc);%</li>
+                            %}%
                         </ul>
                     </div>
 
@@ -267,54 +267,54 @@ _start:
                             <div>Manual</div>
                         </div>
 
-                        {{ range .Syscalls }}
+                        %for (size_t i_sc = 0; i_sc < page->SyscallsCount; ++i_sc) { const Syscall *sc = &page->Syscalls[i_sc];%
 
                         <details class="tbls-entry">
                             <summary>
                                 <div class="tbls-row">
-                                    <div>{{ .Number }}</div>
-                                    <div class="syscall-name">{{ if .Name }}{{ .Name }}{{ else }}<em>reserved</em>{{ end }}</div>
+                                    <div>%ESCAPED(sc->NumberText);%</div>
+                                    <div class="syscall-name">%if (sc->Name && sc->Name[0]) {%%ESCAPED(sc->Name);%%} else {%<em>reserved</em>%}%</div>
                                     <div class="tbls-types">
-                                        {{ range .Types }}<span class="tbls-type">{{ . }}</span> {{ end }}
+                                        %for (size_t i_ty = 0; i_ty < sc->TypesCount; ++i_ty) {%<span class="tbls-type">%ESCAPED(sc->Types[i_ty]);%</span> %}%
                                     </div>
-                                    <div>{{ if .Name }}<a href="{{ .ManURL }}" target="_blank">{{ .Name }}({{ .ManSection }})</a>{{ end }}</div>
+                                    <div>%if (sc->Name && sc->Name[0]) {%<a href="%ESCAPED(sc->ManURL);%" target="_blank">%ESCAPED(sc->Name);%(%ESCAPED(sc->ManSection);%)</a>%}%</div>
                                 </div>
                             </summary>
 
                             <div class="tbls-arguments">
-                                {{ if .HasProto }}
-                                <p class="tbls-signature">{{ .Ret }} <strong>{{ .Entry }}</strong>( {{ .ArgsDisplay }} );</p>
-                                {{ if .Args }}
+                                %if (sc->HasProto) {%
+                                <p class="tbls-signature">%ESCAPED(sc->Ret);% <strong>%ESCAPED(sc->Entry);%</strong>( %ESCAPED(sc->ArgsDisplay);% );</p>
+                                %if (sc->ArgsCount > 0) {%
                                 <table>
                                     <tbody>
                                         <tr>
-                                            {{ range .Args }}
-                                            <td>{{ .Type }}</td>
-                                            {{ end }}
+                                            %for (size_t i_arg = 0; i_arg < sc->ArgsCount; ++i_arg) {%
+                                            <td>%ESCAPED(sc->Args[i_arg].Type);%</td>
+                                            %}%
                                         </tr>
                                         <tr>
-                                            {{ range .Args }}
-                                            <td>{{ .Name }}</td>
-                                            {{ end }}
+                                            %for (size_t i_arg = 0; i_arg < sc->ArgsCount; ++i_arg) {%
+                                            <td>%ESCAPED(sc->Args[i_arg].Name);%</td>
+                                            %}%
                                         </tr>
                                     </tbody>
                                 </table>
-                                {{ else }}
+                                %} else {%
                                 <p class="tbls-plain">No arguments</p>
-                                {{ end }}
-                                {{ else }}
-                                <p class="tbls-plain">{{ if .Comment }}<code>{{ .Comment }}</code>{{ else }}Reserved / no further information{{ end }}</p>
-                                {{ end }}
+                                %}%
+                                %} else {%
+                                <p class="tbls-plain">%if (sc->Comment && sc->Comment[0]) {%<code>%ESCAPED(sc->Comment);%</code>%} else {%Reserved / no further information%}%</p>
+                                %}%
                                 <p class="tbls-note">
-                                    {{ if .Alias }}Alias: <code>{{ .Alias }}</code>. {{ end }}
-                                    {{ if .Condition }}Only built with <code>{{ .Condition }}</code>. {{ end }}
-                                    {{ if .HasProto }}Kernel entry: <code>{{ .Entry }}</code>. {{ end }}
-                                    {{ if .Name }}Manual: <a href="{{ .ManURL }}" target="_blank">{{ .Name }}({{ .ManSection }})</a>{{ end }}
+                                    %if (sc->Alias && sc->Alias[0]) {%Alias: <code>%ESCAPED(sc->Alias);%</code>. %}%
+                                    %if (sc->Condition && sc->Condition[0]) {%Only built with <code>%ESCAPED(sc->Condition);%</code>. %}%
+                                    %if (sc->HasProto) {%Kernel entry: <code>%ESCAPED(sc->Entry);%</code>. %}%
+                                    %if (sc->Name && sc->Name[0]) {%Manual: <a href="%ESCAPED(sc->ManURL);%" target="_blank">%ESCAPED(sc->Name);%(%ESCAPED(sc->ManSection);%)</a>%}%
                                 </p>
                             </div>
                         </details>
 
-                        {{ end }}
+                        %}%
                     </div>
                 </article>
             </div>
