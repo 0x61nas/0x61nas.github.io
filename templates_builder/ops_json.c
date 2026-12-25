@@ -69,7 +69,7 @@ static void append_utf8(Buffer *b, unsigned cp)
     }
 }
 
-static char *parse_string_raw(JsonParser *p)
+static char *parse_string_raw(JsonParser *p, size_t *len_out)
 {
     if (p->pos >= p->len || p->text[p->pos] != '"') {
         jfail(p, "expected string");
@@ -80,6 +80,7 @@ static char *parse_string_raw(JsonParser *p)
     while (p->pos < p->len) {
         unsigned char c = (unsigned char)p->text[p->pos++];
         if (c == '"') {
+            if (len_out) *len_out = b.len;
             return b.data ? b.data : xstrdup("");
         }
         if (c < 0x20) {
@@ -124,7 +125,8 @@ static char *parse_string_raw(JsonParser *p)
                 } else if (cp >= 0xDC00 && cp <= 0xDFFF) {
                     cp = 0xFFFD;
                 }
-                append_utf8(&b, cp);
+                if (cp == 0) buf_char(&b, '\x01');
+                else append_utf8(&b, cp);
                 break;
             }
             default:
@@ -226,7 +228,7 @@ static JVal *parse_object(JsonParser *p)
     }
     while (p->pos < p->len) {
         skip_ws(p);
-        char *key = parse_string_raw(p);
+        char *key = parse_string_raw(p, NULL);
         if (key == NULL) return obj;
         skip_ws(p);
         if (p->pos >= p->len || p->text[p->pos] != ':') {
@@ -273,10 +275,12 @@ static JVal *parse_value(JsonParser *p)
     if (c == '{') return parse_object(p);
     if (c == '[') return parse_array(p);
     if (c == '"') {
-        char *s = parse_string_raw(p);
+        size_t slen = 0;
+        char *s = parse_string_raw(p, &slen);
         if (s == NULL) return NULL;
         JVal *v = jnew(J_STRING);
         v->string = s;
+        v->slen = slen;
         return v;
     }
     if (c == 't' && p->pos + 4 <= p->len && memcmp(p->text + p->pos, "true", 4) == 0) {

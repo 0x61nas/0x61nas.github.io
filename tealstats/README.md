@@ -1,8 +1,8 @@
 # teal.fm listening stats
 
-A small Go program that reads an AT Protocol `fm.teal.feed.play` collection and
-writes a modern, self-contained HTML statistics page, plus a tiny live
-"now playing" widget.
+A small C program (built from `.tt` templates by the repo's `tt` compiler) that
+reads an AT Protocol `fm.teal.feed.play` collection and writes a modern,
+self-contained HTML statistics page, plus a tiny live "now playing" widget.
 
 The page has no external CSS or fonts at load time. Album and track covers are
 downloaded once into a local artwork cache and referenced with relative URLs, so
@@ -22,8 +22,12 @@ made lazily for names that are actually shown and are remembered in the cache.
 
 ## Quick start
 
-```bash
-go run . -out index.html -tz Africa/Cairo
+```sh
+# Build from the repository root first
+./templates_builder/build.sh
+
+# Then run from tealstats/
+../templates_builder/build/tealstats -out index.html -tz Africa/Cairo
 ```
 
 The defaults point at:
@@ -102,15 +106,15 @@ Examples:
 
 ```bash
 # Explicit AT-URI and a larger recent table
-go run . -at at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play \
+../templates_builder/build/tealstats -at at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play \
   -recent 100 -full-log -tz Africa/Cairo
 
 # Use a specific PDS and write into a subdirectory
-go run . -pds https://porcini.us-east.host.bsky.network \
+../templates_builder/build/tealstats -pds https://porcini.us-east.host.bsky.network \
   -out public/index.html
 
 # Retry only covers that are still missing from the artwork cache
-go run . -try-missig-art
+../templates_builder/build/tealstats -try-missig-art
 ```
 
 ## What it fetches
@@ -159,21 +163,20 @@ account's PDS and patches those records in place:
 ```bash
 BSKY_HANDLE=anelgarhy.bsky.social \
 BSKY_APP_PASSWORD='xxxx-xxxx-xxxx-xxxx' \
-go run . fix-durations \
+../templates_builder/build/tealstats fix-durations \
   -spotify-dir "$HOME/Downloads/Spotify Extended Streaming History"
 ```
 
 - Parses every `Streaming_History_Audio_*.json` and `Streaming_History_Video_*.json`
-  from `-spotify-dir` (or `SPOTIFY_EXPORT_DIR`) in parallel without modifying
-  them, and records the longest played duration seen for each Spotify track ID.
+  from `-spotify-dir` (or `SPOTIFY_EXPORT_DIR`) without modifying them, and
+  records the longest played duration seen for each Spotify track ID.
 - Matches records that have a Spotify `originUri` and a missing or invalid
   `duration`, and sets `duration` to that track's longest duration in seconds
   while preserving every other field on the record.
-- Lists records with parallel range workers (using cached record keys as cursor
-  boundaries when a cache is available), logs in with `BSKY_HANDLE` /
+- Lists records from the PDS, logs in with `BSKY_HANDLE` /
   `BSKY_APP_PASSWORD` (or `-handle` / `-app-password`), resolves the PDS from the
-  DID document, and applies updates in concurrent `applyWrites` batches with
-  retry and session refresh.
+  DID document, and applies updates in `applyWrites` batches with retry and
+  session refresh.
 - Updates matching play durations in `-cache` (default `cache.json`). Run
   `-full-fetch` once afterwards if the cache was stale or predates a large
   import, so all records and repaired durations are read back from the PDS.
@@ -249,10 +252,10 @@ bytes themselves stay in the artwork cache.
 
 ```bash
 # Fetch once and write index.html plus cache.json and artwork/
-go run . -out index.html -tz Africa/Cairo
+../templates_builder/build/tealstats -out index.html -tz Africa/Cairo
 
 # Regenerate from the cache with no AT Protocol requests
-go run . -offline -cache cache.json -out index.html
+../templates_builder/build/tealstats -offline -cache cache.json -out index.html
 ```
 
 Online runs also reuse the cache: freshly fetched plays inherit matching
@@ -319,7 +322,7 @@ Example with a local Jellyfin server:
 ```bash
 JELLYFIN_URL=https://jellyfin.example.com \
 JELLYFIN_API_KEY=... \
-go run . -out index.html -tz Africa/Cairo
+../templates_builder/build/tealstats -out index.html -tz Africa/Cairo
 ```
 
 ## Lyrics

@@ -137,15 +137,36 @@
         let
           pkgs = nixpkgs.legacyPackages.${system};
         in
-        pkgs.buildGoModule {
+        pkgs.stdenv.mkDerivation {
           pname = "tealstats";
-          version = "0.3.0";
-          src = pkgs.lib.cleanSource ./tealstats;
-          vendorHash = null;
-          ldflags = [
-            "-s"
-            "-w"
-          ];
+          inherit version;
+          src = pkgs.lib.cleanSource ./.;
+
+          buildPhase = ''
+            runHook preBuild
+            $CC -O2 -Wall -Wextra -o tt templates_builder/tt.c
+            ./tt tealstats/template.html.tt > tealstats_page.h
+            ./tt tealstats/playlist_template.html.tt > playlist_page.h
+            $CC -O2 -Wall -Wextra -I. -Itemplates_builder -o tealstats \
+              templates_builder/teal_main.c templates_builder/teal_util.c templates_builder/teal_cache.c templates_builder/teal_net.c \
+              templates_builder/teal_media.c templates_builder/teal_stats.c templates_builder/teal_playlist.c templates_builder/teal_render.c \
+              templates_builder/ops_util.c templates_builder/ops_json.c templates_builder/ops_image.c -lm
+            runHook postBuild
+          '';
+
+          installPhase = ''
+            runHook preInstall
+            install -Dm755 tealstats $out/libexec/tealstats
+            mkdir -p $out/bin
+            cat > $out/bin/tealstats <<EOF
+            #!/bin/sh
+            export PATH="${pkgs.curl}/bin:\$PATH"
+            exec $out/libexec/tealstats "\$@"
+            EOF
+            chmod +x $out/bin/tealstats
+            runHook postInstall
+          '';
+
           meta = with pkgs.lib; {
             description = "Generate a static teal.fm listening stats page with cached artwork and offline data";
             mainProgram = "tealstats";
@@ -293,11 +314,6 @@
         {
           default = pkgs.mkShell {
             packages = with pkgs; [
-              # Go (tealstats)
-              go
-              gopls
-              gotools
-
               # C (anashs) + man pages
               gcc
               clang

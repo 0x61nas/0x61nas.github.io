@@ -20,6 +20,8 @@ mkdir -p "$BUILD"
 "$BUILD/tt" "$ROOT/screanshots/index.html.tt" > "$BUILD/screenshots_page.h"
 "$BUILD/tt" "$ROOT/linux/syscall-table/index.html.tt" > "$BUILD/syscalls_page.h"
 "$BUILD/tt" "$ROOT/opnshelfstats/template.html.tt" > "$BUILD/opnshelfstats_page.h"
+"$BUILD/tt" "$ROOT/tealstats/template.html.tt" > "$BUILD/tealstats_page.h"
+"$BUILD/tt" "$ROOT/tealstats/playlist_template.html.tt" > "$BUILD/playlist_page.h"
 
 # 3. Build the index generators.
 "$CC" -O2 -Wall -Wextra -I"$BUILD" -o "$BUILD/manuals" "$SRC/manuals.c"
@@ -48,6 +50,10 @@ mkdir -p "$BUILD"
 "$CC" -O2 -Wall -Wextra -I"$BUILD" -o "$BUILD/opnshelfstats" \
   "$SRC/ops_main.c" "$SRC/ops_util.c" "$SRC/ops_json.c" "$SRC/ops_cache.c" \
   "$SRC/ops_net.c" "$SRC/ops_stats.c" "$SRC/ops_image.c" "$SRC/ops_render.c" -lm
+"$CC" -O2 -Wall -Wextra -I"$SRC" -I"$BUILD" -o "$BUILD/tealstats" \
+  "$SRC/teal_main.c" "$SRC/teal_util.c" "$SRC/teal_cache.c" "$SRC/teal_net.c" \
+  "$SRC/teal_media.c" "$SRC/teal_stats.c" "$SRC/teal_playlist.c" "$SRC/teal_render.c" \
+  "$SRC/ops_util.c" "$SRC/ops_json.c" "$SRC/ops_image.c" -lm
 
 # 4. Render the index pages from the repo root.
 cd "$ROOT"

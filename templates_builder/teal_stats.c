@@ -1,0 +1,1104 @@
+#define _GNU_SOURCE
+#include "teal.h"
+
+/* ========================================================================== */
+/* Aggregation helpers                                                        */
+/* ========================================================================== */
+
+typedef struct ArtistAgg {
+    char *Name;
+    int Plays;
+    double Time;
+    StringMap Tracks;
+    StringMap Albums;
+} ArtistAgg;
+
+typedef struct AlbumAgg {
+    char *Name;
+    char *Artist;
+    char *ArtistName;
+    char *Release;
+    int Plays;
+    double Time;
+    StringMap Tracks;
+} AlbumAgg;
+
+typedef struct TrackAgg {
+    char *Key;
+    char *AlbumKey;
+    char *Name;
+    char *Artist;
+    char *ArtistName;
+    char *Album;
+    char *Release;
+    int Plays;
+    double Time;
+    Time First;
+    Time Last;
+    char *Source;
+    char *SourceURL;
+} TrackAgg;
+
+typedef struct DayAgg {
+    Time Date;
+    int Plays;
+    double Time;
+    Time First;
+    Time Last;
+    StringMap Artists;
+    StringMap Tracks;
+    int NewArtists;
+    int NewTracks;
+} DayAgg;
+
+typedef struct MonthAgg {
+    Time Month;
+    int Plays;
+    double Time;
+    StringMap Artists;
+    StringMap Tracks;
+} MonthAgg;
+
+typedef struct ClientAgg {
+    char *Name;
+    int Plays;
+    double Time;
+} ClientAgg;
+
+typedef struct BucketAgg {
+    char *Label;
+    int Plays;
+    double Time;
+} BucketAgg;
+
+typedef struct TrackDayAgg {
+    char *Key;
+    char *Track;
+    char *Artist;
+    Time Date;
+    int Plays;
+} TrackDayAgg;
+
+typedef struct ArtistDayAgg {
+    char *Artist;
+    Time Date;
+    int Plays;
+} ArtistDayAgg;
+
+typedef struct RepeatAgg {
+    StringMap Days;
+    int RepeatDays;
+    int RepeatPlays;
+    Time BestDay;
+    int BestDayPlays;
+} RepeatAgg;
+
+static bool t_is_zero(Time t) { return !t.valid; }
+
+static char *utc_date_key(Time t)
+{
+    time_t s = (time_t)t.sec; struct tm tm; gmtime_r(&s, &tm);
+    return xfmt("%04d-%02d-%02d", tm.tm_year + 1900, tm.tm_mon + 1, tm.tm_mday);
+}
+static int utc_wday(Time t)
+{
+    time_t s = (time_t)t.sec; struct tm tm; gmtime_r(&s, &tm);
+    return tm.tm_wday;
+}
+static int utc_day(Time t)
+{
+    time_t s = (time_t)t.sec; struct tm tm; gmtime_r(&s, &tm);
+    return tm.tm_mday;
+}
+static char *utc_heatday(Time t)
+{
+    static const char *WD[] = {"Sun","Mon","Tue","Wed","Thu","Fri","Sat"};
+    static const char *MO[] = {"Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"};
+    time_t s = (time_t)t.sec; struct tm tm; gmtime_r(&s, &tm);
+    return xfmt("%s, %s %d, %d", WD[tm.tm_wday], MO[tm.tm_mon], tm.tm_mday, tm.tm_year + 1900);
+}
+
+static void *agg_map_get_or_new(StringMap *m, const char *key, size_t size)
+{
+    void *v = map_get(m, key);
+    if (v) return v;
+    void *n = xcalloc(1, size);
+    map_set(m, key, n);
+    return n;
+}
+
+static void put_map_key(StringMap *m, const char *key)
+{
+    map_set_bool(m, key, true);
+}
+
+/* ========================================================================== */
+/* Page construction                                                          */
+/* ========================================================================== */
+
+static int cmp_artist_stat(const void *a, const void *b)
+{
+    const ArtistStat *x = a, *y = b;
+    if (x->Plays != y->Plays) return y->Plays - x->Plays;
+    if (x->Time != y->Time) return x->Time > y->Time ? -1 : 1;
+    return strcmp(t_safe(x->Name), t_safe(y->Name));
+}
+static int cmp_album_stat(const void *a, const void *b)
+{
+    const AlbumStat *x = a, *y = b;
+    if (x->Plays != y->Plays) return y->Plays - x->Plays;
+    if (x->Time != y->Time) return x->Time > y->Time ? -1 : 1;
+    int c = strcmp(t_safe(x->Name), t_safe(y->Name));
+    if (c != 0) return c;
+    return strcmp(t_safe(x->Artist), t_safe(y->Artist));
+}
+static int cmp_track_stat(const void *a, const void *b)
+{
+    const TrackStat *x = a, *y = b;
+    if (x->Plays != y->Plays) return y->Plays - x->Plays;
+    if (x->Time != y->Time) return x->Time > y->Time ? -1 : 1;
+    return strcmp(t_safe(x->Name), t_safe(y->Name));
+}
+static int cmp_repeat_stat(const void *a, const void *b)
+{
+    const RepeatStat *x = a, *y = b;
+    if (x->RepeatPlays != y->RepeatPlays) return y->RepeatPlays - x->RepeatPlays;
+    if (x->RepeatDays != y->RepeatDays) return y->RepeatDays - x->RepeatDays;
+    if (x->BestDayPlays != y->BestDayPlays) return y->BestDayPlays - x->BestDayPlays;
+    if (x->Plays != y->Plays) return y->Plays - x->Plays;
+    if (x->Time != y->Time) return x->Time > y->Time ? -1 : 1;
+    return strcmp(t_safe(x->Name), t_safe(y->Name));
+}
+static int cmp_client_stat(const void *a, const void *b)
+{
+    const ClientStat *x = a, *y = b;
+    if (x->Plays != y->Plays) return y->Plays - x->Plays;
+    return strcmp(t_safe(x->Name), t_safe(y->Name));
+}
+
+static void limit_artists(ArtistStatVec *dst, ArtistStatVec *all, int n)
+{
+    size_t lim = (n < 0) ? 0 : (size_t)n;
+    if (lim > all->count) lim = all->count;
+    dst->items = all->items;
+    dst->count = lim;
+    dst->cap = 0;
+}
+
+static void build_buckets(BucketVec *out, BucketAgg *aggs, int n, const char *const *labels, const char *const *titles, int total)
+{
+    int max = 0;
+    for (int i = 0; i < n; ++i) if (aggs[i].Plays > max) max = aggs[i].Plays;
+    for (int i = 0; i < n; ++i) {
+        Bucket b = {0};
+        b.Label = xstrdup(t_safe(labels[i]));
+        b.Plays = aggs[i].Plays;
+        b.Time = aggs[i].Time;
+        b.Share = t_percent((double)aggs[i].Plays, (double)total);
+        b.Bar = t_percent((double)aggs[i].Plays, (double)max);
+        b.ShowLabel = true;
+        char *plays = t_num(aggs[i].Plays);
+        char *dur = t_dur(aggs[i].Time);
+        b.Title = xfmt("%s: %s plays · %s", t_safe(titles[i]), plays, dur);
+        free(plays); free(dur);
+        VEC_APPEND(*out, b);
+    }
+}
+
+static void build_months_impl(MonthStatVec *out, StringMap *monthMap, Time startDate, Time endDate)
+{
+    if (map_count(monthMap) == 0) return;
+    time_t s = (time_t)startDate.sec; struct tm stm; localtime_r(&s, &stm);
+    time_t e = (time_t)endDate.sec; struct tm etm; localtime_r(&e, &etm);
+    Time m = t_date_local(stm.tm_year + 1900, stm.tm_mon + 1, 1);
+    Time endm = t_date_local(etm.tm_year + 1900, etm.tm_mon + 1, 1);
+    int max = 0;
+    while (!t_after(m, endm)) {
+        char *key = t_month_key(m);
+        MonthAgg *a = map_get(monthMap, key);
+        MonthStat st = {0};
+        st.Label = t_go_month(m);
+        if (a) {
+            st.Plays = a->Plays;
+            st.Time = a->Time;
+            st.Artists = (int)map_count(&a->Artists);
+            st.Tracks = (int)map_count(&a->Tracks);
+        }
+        if (st.Plays > max) max = st.Plays;
+        VEC_APPEND(*out, st);
+        free(key);
+        m = t_add_months(m, 1);
+    }
+    for (size_t i = 0; i < out->count; ++i) {
+        MonthStat *st = &out->items[i];
+        st->Bar = t_percent((double)st->Plays, (double)max);
+        char *plays = t_num(st->Plays);
+        char *dur = t_dur(st->Time);
+        char *artists = t_num(st->Artists);
+        char *tracks = t_num(st->Tracks);
+        st->Title = xfmt("%s: %s plays · %s · %s artists · %s tracks", t_safe(st->Label), plays, dur, artists, tracks);
+        free(plays); free(dur); free(artists); free(tracks);
+    }
+    for (size_t i = 0, j = out->count ? out->count - 1 : 0; i < j; ++i, --j) {
+        MonthStat tmp = out->items[i]; out->items[i] = out->items[j]; out->items[j] = tmp;
+    }
+}
+
+static void add_highlight(HighlightVec *out, const char *label, const char *value, char *detail, bool accent)
+{
+    Highlight h = {0};
+    h.Label = xstrdup(t_safe(label));
+    h.Value = xstrdup(t_safe(value));
+    h.Detail = detail;
+    h.Accent = accent;
+    VEC_APPEND(*out, h);
+}
+
+static void build_kpis(TealPageData *page, Overview o, ArtistStatVec *artists)
+{
+    KPIVec *k = &page->KPIs;
+    {
+        char *v = t_num(o.Plays);
+        char *f = t_float(o.AvgPlaysPerDay, 1);
+        char *sub = xfmt("%s per day", f);
+        KPI kp = { .Label = xstrdup("Plays"), .Value = xstrdup(v), .Sub = sub, .Accent = true }; VEC_APPEND(*k, kp);
+        free(v); free(f);
+    }
+    {
+        char *v = t_dur(o.TotalTime);
+        char *f = t_dur(o.AvgTimePerDay);
+        char *sub = xfmt("%s per day", f);
+        KPI kp = { .Label = xstrdup("Listening time"), .Value = xstrdup(v), .Sub = sub, .Accent = true }; VEC_APPEND(*k, kp);
+        free(v); free(f);
+    }
+    {
+        char *v = t_num(o.UniqueArtists);
+        char *p = t_float(t_percent((double)o.UniqueArtists, (double)o.Plays), 1);
+        char *sub = xfmt("%s per 100 plays", p);
+        KPI kp = { .Label = xstrdup("Artists"), .Value = xstrdup(v), .Sub = sub }; VEC_APPEND(*k, kp);
+        free(v); free(p);
+    }
+    {
+        char *v = t_num(o.UniqueTracks);
+        char *sub = xfmt("%.2f plays per track", o.ReplayRate);
+        KPI kp = { .Label = xstrdup("Tracks"), .Value = xstrdup(v), .Sub = sub }; VEC_APPEND(*k, kp);
+        free(v);
+    }
+    {
+        char *v = t_num(o.UniqueAlbums);
+        KPI kp = { .Label = xstrdup("Albums"), .Value = xstrdup(v), .Sub = xstrdup("releases with at least one play") }; VEC_APPEND(*k, kp);
+        free(v);
+    }
+    {
+        char *v = t_num(o.DaysTracked);
+        char *a = t_num(o.ActiveDays);
+        char *sub = xfmt("%s active", a);
+        KPI kp = { .Label = xstrdup("Days tracked"), .Value = xstrdup(v), .Sub = sub }; VEC_APPEND(*k, kp);
+        free(v); free(a);
+    }
+    {
+        char *v = t_float(o.AvgPlaysPerDay, 1);
+        char *d = t_num(o.DaysTracked);
+        char *sub = xfmt("over %s days", d);
+        KPI kp = { .Label = xstrdup("Avg plays / day"), .Value = xstrdup(v), .Sub = sub }; VEC_APPEND(*k, kp);
+        free(v); free(d);
+    }
+    {
+        char *v = t_dur(o.AvgTimePerDay);
+        char *d = t_num(o.DaysTracked);
+        char *sub = xfmt("over %s days", d);
+        KPI kp = { .Label = xstrdup("Avg listening / day"), .Value = xstrdup(v), .Sub = sub }; VEC_APPEND(*k, kp);
+        free(v); free(d);
+    }
+    {
+        char *v = t_trackdur(o.AvgTrackLength);
+        KPI kp = { .Label = xstrdup("Avg track length"), .Value = xstrdup(v), .Sub = xstrdup("reported duration") }; VEC_APPEND(*k, kp);
+        free(v);
+    }
+    {
+        char *v = xfmt("%.2f×", o.ReplayRate);
+        KPI kp = { .Label = xstrdup("Replay rate"), .Value = xstrdup(v), .Sub = xstrdup("plays per unique track") }; VEC_APPEND(*k, kp);
+        free(v);
+    }
+    {
+        char *v = t_pct(o.Top5ArtistShare);
+        KPI kp = { .Label = xstrdup("Top 5 artists"), .Value = xstrdup(v), .Sub = xstrdup("of credited plays") }; VEC_APPEND(*k, kp);
+        free(v);
+    }
+    if (artists->count > 0) {
+        ArtistStat *a = &artists->items[0];
+        char *plays = t_num(a->Plays);
+        char *dur = t_dur(a->Time);
+        char *sub = xfmt("%s plays · %s", plays, dur);
+        KPI kp = { .Label = xstrdup("Top artist"), .Value = xstrdup(t_safe(a->Name)), .Sub = sub, .Small = true }; VEC_APPEND(*k, kp);
+        free(plays); free(dur);
+    }
+}
+
+static void build_recent(PlayRowVec *out, const PlayVec *plays, int n, bool reverse)
+{
+    (void)reverse;
+    size_t lim = n < 0 ? 0 : (size_t)n;
+    if (lim > plays->count) lim = plays->count;
+    for (size_t i = 0; i < lim; ++i) {
+        const Play *p = &plays->items[plays->count - 1 - i];
+        PlayRow r = {0};
+        r.Played = p->Played;
+        r.Track = xstrdup(t_safe(p->Track));
+        r.Artist = xstrdup(t_safe(p->ArtistCredit));
+        r.ArtistName = xstrdup(p->ArtistNames.count > 0 ? t_safe(p->ArtistNames.items[0]) : t_safe(p->ArtistCredit));
+        r.Album = (p->Release && *p->Release) ? xstrdup(p->Release) : xstrdup("—");
+        r.Release = xstrdup(t_safe(p->Release));
+        r.Client = xstrdup(t_safe(p->Client));
+        r.Duration = p->Duration;
+        r.URI = xstrdup(t_safe(p->URI));
+        r.TrackKey = xstrdup(t_safe(p->TrackKey));
+        r.AlbumKey = xstrdup(t_safe(p->AlbumKey));
+        r.Source = xstrdup(t_safe(p->Source));
+        r.SourceURL = xstrdup(t_safe(p->SourceURL));
+        VEC_APPEND(*out, r);
+    }
+}
+
+static void streak_info(const TealDayStatVec *days, int *maxStreak, Time *maxStart, Time *maxEnd,
+                        int *latestStreak, Time *latestStart, Time *latestEnd)
+{
+    *maxStreak = 0; *latestStreak = 0;
+    TealDayStatVec active = {0};
+    for (size_t i = 0; i < days->count; ++i) if (days->items[i].Plays > 0) VEC_APPEND(active, days->items[i]);
+    if (active.count == 0) { free(active.items); return; }
+    Time runStart = active.items[0].Date;
+    int runLen = 1;
+    for (size_t i = 1; i < active.count; ++i) {
+        Time next = t_add_days(active.items[i - 1].Date, 1);
+        if (t_compare_time(active.items[i].Date, next) == 0) { runLen++; continue; }
+        if (runLen > *maxStreak) { *maxStreak = runLen; *maxStart = runStart; *maxEnd = active.items[i - 1].Date; }
+        runStart = active.items[i].Date;
+        runLen = 1;
+    }
+    if (runLen > *maxStreak) { *maxStreak = runLen; *maxStart = runStart; *maxEnd = active.items[active.count - 1].Date; }
+    *latestStreak = runLen; *latestStart = runStart; *latestEnd = active.items[active.count - 1].Date;
+    free(active.items);
+}
+
+static char *format_short_time(Time t)
+{
+    if (!t.valid) return xstrdup("—");
+    return t_go_shorttime(t);
+}
+
+static const char *WEEKDAY_LABELS[7] = {"Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"};
+static const char *WEEKDAY_FULL[7] = {"Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"};
+static const char *DURATION_LABELS[6] = {"< 2 min", "2–3 min", "3–4 min", "4–5 min", "5–7 min", "7 min+"};
+
+TealPageData *teal_build_page(PlayVec *plays, PageMeta *m, int topN, int recentN, bool fullLog, const char *title)
+{
+    teal_stable_sort_plays(plays);
+    TealPageData *page = xcalloc(1, sizeof(TealPageData));
+    page->Title = xstrdup(t_safe(title));
+    page->Handle = xstrdup(t_safe(m->Handle));
+    page->DID = xstrdup(t_safe(m->DID));
+    page->Collection = xstrdup(t_safe(m->Collection));
+    page->ATURI = xstrdup(t_safe(m->ATURI));
+    page->PDS = xstrdup(t_safe(m->PDS));
+    page->TZLabel = xstrdup(t_safe(m->TZLabel));
+    page->GeneratedAt = m->GeneratedAt;
+    page->RecordCount = m->RecordCount;
+    page->Skipped = m->Skipped;
+    page->InvalidDurations = m->InvalidDurations;
+    page->Empty = plays->count == 0;
+    page->Live = m->Live;
+    page->StatusCollection = xstrdup(t_safe(m->StatusCollection));
+    page->StatusRKey = xstrdup(t_safe(m->StatusRKey));
+    char *qd = url_query_escape(t_safe(m->DID));
+    char *qc = url_query_escape(t_safe(m->StatusCollection));
+    char *qr = url_query_escape(t_safe(m->StatusRKey));
+    page->LiveStatusURL = xfmt("/xrpc/com.atproto.repo.getRecord?repo=%s&collection=%s&rkey=%s", qd, qc, qr);
+    page->StatusATURI = xfmt("at://%s/%s/%s", t_safe(m->DID), t_safe(m->StatusCollection), t_safe(m->StatusRKey));
+    free(qd); free(qc); free(qr);
+    if (!*page->Title) {
+        if (*page->Handle) free(page->Title), page->Title = xfmt("%s's Listening stats", page->Handle);
+        else free(page->Title), page->Title = xstrdup("Anas's listening stats");
+    }
+    if (page->Empty) return page;
+
+    StringMap artistMap = {0}, albumMap = {0}, trackMap = {0}, dayMap = {0}, monthMap = {0}, clientMap = {0};
+    StringMap trackDays = {0}, artistDays = {0};
+    StringMap seenTracks = {0}, seenArtists = {0}, seenClients = {0};
+    BucketAgg weekdayBuckets[7] = {0};
+    BucketAgg hourBuckets[24] = {0};
+    BucketAgg durationBuckets[6] = {0};
+    for (int i = 0; i < 6; ++i) durationBuckets[i].Label = (char *)DURATION_LABELS[i];
+
+    double totalTime = 0;
+    int validDurationPlays = 0, creditedPlays = 0;
+    Play longestPlay = {0}, shortestPlay = {0};
+
+    for (size_t pi = 0; pi < plays->count; ++pi) {
+        Play *p = &plays->items[pi];
+        totalTime += p->Duration;
+        if (p->Duration > 0) {
+            validDurationPlays++;
+            if (longestPlay.Duration == 0 || p->Duration > longestPlay.Duration) longestPlay = *p;
+            if (shortestPlay.Duration == 0 || p->Duration < shortestPlay.Duration) shortestPlay = *p;
+            int idx = t_duration_bucket_index(p->Duration);
+            durationBuckets[idx].Plays++;
+            durationBuckets[idx].Time += p->Duration;
+        }
+        char *dayKey = t_date_key(p->Played);
+        DayAgg *day = map_get(&dayMap, dayKey);
+        if (!day) {
+            day = xcalloc(1, sizeof(DayAgg));
+            day->Date = t_date_local(t_local_year(p->Played), t_local_month(p->Played), t_local_day(p->Played));
+            map_set(&dayMap, dayKey, day);
+        }
+        day->Plays++;
+        day->Time += p->Duration;
+        if (!day->First.valid || t_before(p->Played, day->First)) day->First = p->Played;
+        if (t_after(p->Played, day->Last)) day->Last = p->Played;
+        put_map_key(&day->Tracks, t_safe(p->TrackKey));
+        if (!map_has(&seenTracks, t_safe(p->TrackKey))) { day->NewTracks++; map_set_bool(&seenTracks, p->TrackKey, true); }
+
+        for (size_t ai = 0; ai < p->ArtistNames.count; ++ai) {
+            const char *name = p->ArtistNames.items[ai];
+            char *key = t_lower_utf8(name);
+            creditedPlays++;
+            ArtistAgg *a = map_get(&artistMap, key);
+            if (!a) {
+                a = xcalloc(1, sizeof(ArtistAgg));
+                a->Name = xstrdup(name);
+                map_set(&artistMap, key, a);
+            }
+            a->Plays++;
+            a->Time += p->Duration / (double)p->ArtistNames.count;
+            map_set_bool(&a->Tracks, p->TrackKey, true);
+            map_set_bool(&a->Albums, p->AlbumKey, true);
+            map_set_bool(&day->Artists, key, true);
+            if (!map_has(&seenArtists, key)) { day->NewArtists++; map_set_bool(&seenArtists, key, true); }
+            char *adKey = xfmt("%s\x01%s", key, dayKey);
+            ArtistDayAgg *ad = map_get(&artistDays, adKey);
+            if (!ad) {
+                ad = xcalloc(1, sizeof(ArtistDayAgg));
+                ad->Artist = xstrdup(name);
+                ad->Date = day->Date;
+                map_set(&artistDays, adKey, ad);
+            }
+            ad->Plays++;
+            free(adKey);
+            free(key);
+        }
+
+        const char *artistName = p->ArtistCredit;
+        if (p->ArtistNames.count > 0) artistName = p->ArtistNames.items[0];
+        AlbumAgg *album = map_get(&albumMap, p->AlbumKey);
+        if (!album) {
+            album = xcalloc(1, sizeof(AlbumAgg));
+            album->Name = xstrdup(t_safe(p->Album));
+            album->Artist = xstrdup(t_safe(p->ArtistCredit));
+            album->ArtistName = xstrdup(t_safe(artistName));
+            album->Release = xstrdup(t_safe(p->Release));
+            map_set(&albumMap, p->AlbumKey, album);
+        }
+        album->Plays++;
+        album->Time += p->Duration;
+        map_set_bool(&album->Tracks, p->TrackKey, true);
+
+        TrackAgg *track = map_get(&trackMap, p->TrackKey);
+        if (!track) {
+            track = xcalloc(1, sizeof(TrackAgg));
+            track->Key = xstrdup(t_safe(p->TrackKey));
+            track->AlbumKey = xstrdup(t_safe(p->AlbumKey));
+            track->Name = xstrdup(t_safe(p->Track));
+            track->Artist = xstrdup(t_safe(p->ArtistCredit));
+            track->ArtistName = xstrdup(t_safe(artistName));
+            track->Album = xstrdup(t_safe(p->Album));
+            track->Release = xstrdup(t_safe(p->Release));
+            track->First = p->Played;
+            track->Source = xstrdup(t_safe(p->Source));
+            track->SourceURL = xstrdup(t_safe(p->SourceURL));
+            map_set(&trackMap, p->TrackKey, track);
+        }
+        track->Plays++;
+        track->Time += p->Duration;
+        track->Last = p->Played;
+        if ((!track->Source || !*track->Source) && p->Source && *p->Source) { free(track->Source); track->Source = xstrdup(p->Source); }
+        if ((!track->SourceURL || !*track->SourceURL) && p->SourceURL && *p->SourceURL) { free(track->SourceURL); track->SourceURL = xstrdup(p->SourceURL); }
+
+        char *tdKey = xfmt("%s\x01%s", t_safe(p->TrackKey), dayKey);
+        TrackDayAgg *td = map_get(&trackDays, tdKey);
+        if (!td) {
+            td = xcalloc(1, sizeof(TrackDayAgg));
+            td->Key = xstrdup(t_safe(p->TrackKey));
+            td->Track = xstrdup(t_safe(p->Track));
+            td->Artist = xstrdup(t_safe(p->ArtistCredit));
+            td->Date = day->Date;
+            map_set(&trackDays, tdKey, td);
+        }
+        td->Plays++;
+        free(tdKey);
+
+        int wd = ((t_local_wday(p->Played)) + 6) % 7;
+        weekdayBuckets[wd].Plays++;
+        weekdayBuckets[wd].Time += p->Duration;
+        int hr = t_local_hour(p->Played);
+        hourBuckets[hr].Plays++;
+        hourBuckets[hr].Time += p->Duration;
+
+        char *monthKey = t_month_key(p->Played);
+        MonthAgg *month = map_get(&monthMap, monthKey);
+        if (!month) {
+            month = xcalloc(1, sizeof(MonthAgg));
+            month->Month = t_date_local(t_local_year(p->Played), t_local_month(p->Played), 1);
+            map_set(&monthMap, monthKey, month);
+        }
+        month->Plays++;
+        month->Time += p->Duration;
+        map_set_bool(&month->Tracks, p->TrackKey, true);
+        for (size_t ai = 0; ai < p->ArtistNames.count; ++ai) {
+            char *ak = t_lower_utf8(p->ArtistNames.items[ai]);
+            map_set_bool(&month->Artists, ak, true);
+            free(ak);
+        }
+        free(monthKey);
+
+        char *clientKey = t_lower_utf8(p->Client);
+        char *clientName = NULL;
+        if (!map_has(&seenClients, clientKey)) {
+            clientName = xstrdup(p->Client);
+            map_set_cstr(&seenClients, clientKey, clientName);
+            free(clientName);
+        }
+        ClientAgg *client = map_get(&clientMap, clientKey);
+        if (!client) {
+            client = xcalloc(1, sizeof(ClientAgg));
+            client->Name = xstrdup(map_get_cstr(&seenClients, clientKey));
+            map_set(&clientMap, clientKey, client);
+        }
+        client->Plays++;
+        client->Time += p->Duration;
+        free(clientKey);
+        free(dayKey);
+    }
+
+    Time firstLocal = plays->items[0].Played;
+    Time lastLocal = plays->items[plays->count - 1].Played;
+    Time startDate = t_date_local(t_local_year(firstLocal), t_local_month(firstLocal), t_local_day(firstLocal));
+    Time endDate = t_date_local(t_local_year(lastLocal), t_local_month(lastLocal), t_local_day(lastLocal));
+
+    TealDayStatVec days = {0};
+    for (Time d = startDate; !t_after(d, endDate); d = t_add_days(d, 1)) {
+        char *key = t_date_key(d);
+        DayAgg *agg = map_get(&dayMap, key);
+        free(key);
+        TealDayStat ds = {0};
+        ds.Date = d;
+        if (agg) {
+            ds.Plays = agg->Plays;
+            ds.Time = agg->Time;
+            ds.Artists = (int)map_count(&agg->Artists);
+            ds.Tracks = (int)map_count(&agg->Tracks);
+            ds.NewArtists = agg->NewArtists;
+            ds.NewTracks = agg->NewTracks;
+            ds.First = agg->First;
+            ds.Last = agg->Last;
+        }
+        VEC_APPEND(days, ds);
+    }
+
+    int maxDayPlays = 0;
+    for (size_t i = 0; i < days.count; ++i) if (days.items[i].Plays > maxDayPlays) maxDayPlays = days.items[i].Plays;
+    for (size_t i = 0; i < days.count; ++i) {
+        TealDayStat *ds = &days.items[i];
+        ds->Level = t_heat_level(ds->Plays, maxDayPlays);
+        char *daystr = t_go_heatday(ds->Date);
+        char *plays = t_num(ds->Plays);
+        char *dur = t_dur(ds->Time);
+        ds->Title = xfmt("%s · %s plays · %s", daystr, plays, dur);
+        free(daystr); free(plays); free(dur);
+    }
+
+    StringMap dayLookup = {0};
+    for (size_t i = 0; i < days.count; ++i) {
+        char *k = t_date_key(days.items[i].Date);
+        map_set(&dayLookup, k, &days.items[i]);
+        free(k);
+    }
+
+    int firstYear = t_local_year(startDate);
+    int lastYear = t_local_year(endDate);
+    Time nowLocal = t_now_time();
+    Time todayCivil = t_civil_utc(t_local_year(nowLocal), t_local_month(nowLocal), t_local_day(nowLocal));
+    int defaultYear = t_local_year(nowLocal);
+    if (defaultYear < firstYear || defaultYear > lastYear) defaultYear = lastYear;
+
+    TealHeatYearVec heatYears = {0};
+    for (int year = lastYear; year >= firstYear; --year) {
+        Time start = t_civil_utc(year, 1, 1);
+        Time end = t_civil_utc(year, 12, 31);
+        TealHeatCellVec cells = {0};
+        int yplays = 0, active = 0;
+        int startWeekday = ((utc_wday(start)) + 6) % 7;
+        for (int i = 0; i < startWeekday; ++i) { TealHeatCell c = {0}; c.Empty = true; VEC_APPEND(cells, c); }
+        for (Time d = start; !t_after(d, end); d.sec += 86400) {
+            if (t_after(d, todayCivil)) { TealHeatCell c = {0}; c.Empty = true; VEC_APPEND(cells, c); continue; }
+            char *key = utc_date_key(d);
+            TealDayStat *stat = map_get(&dayLookup, key);
+            if (!stat) {
+                TealHeatCell c = {0};
+                char *hd = utc_heatday(d);
+                c.Title = xfmt("%s · no plays", hd);
+                free(hd);
+                VEC_APPEND(cells, c);
+                free(key);
+                continue;
+            }
+            TealHeatCell c = {0};
+            c.Date = key;
+            c.Day = utc_day(d);
+            c.Plays = stat->Plays;
+            c.Time = stat->Time;
+            c.Level = stat->Level;
+            c.Title = xstrdup(t_safe(stat->Title));
+            VEC_APPEND(cells, c);
+            yplays += stat->Plays;
+            if (stat->Plays > 0) active++;
+        }
+        while (cells.count % 7 != 0) { TealHeatCell c = {0}; c.Empty = true; VEC_APPEND(cells, c); }
+        if (yplays == 0) {
+            for (size_t i = 0; i < cells.count; ++i) free(cells.items[i].Date), free(cells.items[i].Title);
+            free(cells.items);
+            continue;
+        }
+        TealHeatYear hy = {0};
+        hy.Year = year;
+        hy.Cells = cells;
+        hy.Weeks = (int)(cells.count / 7);
+        hy.Plays = yplays;
+        hy.Active = active;
+        hy.Default = year == defaultYear;
+        VEC_APPEND(heatYears, hy);
+    }
+    if (heatYears.count > 0) {
+        bool hasDefault = false;
+        for (size_t i = 0; i < heatYears.count; ++i) if (heatYears.items[i].Default) { hasDefault = true; break; }
+        if (!hasDefault) heatYears.items[0].Default = true;
+    }
+
+    Overview ov = {0};
+    ov.Plays = (int)plays->count;
+    ov.TotalTime = totalTime;
+    ov.UniqueArtists = (int)map_count(&artistMap);
+    ov.UniqueTracks = (int)map_count(&trackMap);
+    ov.UniqueAlbums = (int)map_count(&albumMap);
+    ov.DaysTracked = (int)days.count;
+    ov.FirstPlay = plays->items[0].Played;
+    ov.LastPlay = plays->items[plays->count - 1].Played;
+    for (size_t i = 0; i < days.count; ++i) if (days.items[i].Plays > 0) ov.ActiveDays++;
+    if (ov.DaysTracked > 0) {
+        ov.AvgPlaysPerDay = (double)ov.Plays / (double)ov.DaysTracked;
+        ov.AvgTimePerDay = ov.TotalTime / (double)ov.DaysTracked;
+    }
+    if (validDurationPlays > 0) ov.AvgTrackLength = ov.TotalTime / (double)validDurationPlays;
+    if (ov.UniqueTracks > 0) ov.ReplayRate = (double)ov.Plays / (double)ov.UniqueTracks;
+
+    ArtistStatVec artists = {0};
+    for (size_t i = 0; i < artistMap.cap; ++i) {
+        if (!artistMap.entries[i].key) continue;
+        ArtistAgg *a = artistMap.entries[i].val;
+        ArtistStat st = {0};
+        st.Name = xstrdup(t_safe(a->Name));
+        st.Plays = a->Plays;
+        st.Time = a->Time;
+        st.Tracks = (int)map_count(&a->Tracks);
+        st.Albums = (int)map_count(&a->Albums);
+        VEC_APPEND(artists, st);
+    }
+    if (artists.count > 1) qsort(artists.items, artists.count, sizeof(ArtistStat), cmp_artist_stat);
+    int maxArtistPlays = artists.count > 0 ? artists.items[0].Plays : 0;
+    for (size_t i = 0; i < artists.count; ++i) {
+        artists.items[i].Share = t_percent((double)artists.items[i].Plays, (double)creditedPlays);
+        artists.items[i].TimeShare = t_percent(artists.items[i].Time, totalTime);
+        artists.items[i].Bar = t_percent((double)artists.items[i].Plays, (double)maxArtistPlays);
+    }
+    int top5 = artists.count < 5 ? (int)artists.count : 5;
+    int top5Plays = 0;
+    for (int i = 0; i < top5; ++i) top5Plays += artists.items[i].Plays;
+    ov.Top5ArtistShare = t_percent((double)top5Plays, (double)creditedPlays);
+
+    AlbumStatVec albums = {0};
+    for (size_t i = 0; i < albumMap.cap; ++i) {
+        if (!albumMap.entries[i].key) continue;
+        AlbumAgg *a = albumMap.entries[i].val;
+        AlbumStat st = {0};
+        st.Key = xstrdup(albumMap.entries[i].key);
+        st.Name = xstrdup(t_safe(a->Name));
+        st.Artist = xstrdup(t_safe(a->Artist));
+        st.ArtistName = xstrdup(t_safe(a->ArtistName));
+        st.Release = xstrdup(t_safe(a->Release));
+        st.Plays = a->Plays;
+        st.Time = a->Time;
+        st.Tracks = (int)map_count(&a->Tracks);
+        VEC_APPEND(albums, st);
+    }
+    if (albums.count > 1) qsort(albums.items, albums.count, sizeof(AlbumStat), cmp_album_stat);
+    int maxAlbumPlays = albums.count > 0 ? albums.items[0].Plays : 0;
+    for (size_t i = 0; i < albums.count; ++i) {
+        albums.items[i].Share = t_percent((double)albums.items[i].Plays, (double)plays->count);
+        albums.items[i].TimeShare = t_percent(albums.items[i].Time, totalTime);
+        albums.items[i].Bar = t_percent((double)albums.items[i].Plays, (double)maxAlbumPlays);
+    }
+
+    TrackStatVec tracks = {0};
+    for (size_t i = 0; i < trackMap.cap; ++i) {
+        if (!trackMap.entries[i].key) continue;
+        TrackAgg *t = trackMap.entries[i].val;
+        TrackStat st = {0};
+        st.Key = xstrdup(t_safe(t->Key));
+        st.AlbumKey = xstrdup(t_safe(t->AlbumKey));
+        st.Name = xstrdup(t_safe(t->Name));
+        st.Artist = xstrdup(t_safe(t->Artist));
+        st.ArtistName = xstrdup(t_safe(t->ArtistName));
+        st.Album = xstrdup(t_safe(t->Album));
+        st.Release = xstrdup(t_safe(t->Release));
+        st.Plays = t->Plays;
+        st.Time = t->Time;
+        st.First = t->First;
+        st.Last = t->Last;
+        st.Source = xstrdup(t_safe(t->Source));
+        st.SourceURL = xstrdup(t_safe(t->SourceURL));
+        VEC_APPEND(tracks, st);
+    }
+    if (tracks.count > 1) qsort(tracks.items, tracks.count, sizeof(TrackStat), cmp_track_stat);
+    int maxTrackPlays = tracks.count > 0 ? tracks.items[0].Plays : 0;
+    for (size_t i = 0; i < tracks.count; ++i) {
+        tracks.items[i].Share = t_percent((double)tracks.items[i].Plays, (double)plays->count);
+        tracks.items[i].TimeShare = t_percent(tracks.items[i].Time, totalTime);
+        tracks.items[i].Bar = t_percent((double)tracks.items[i].Plays, (double)maxTrackPlays);
+    }
+
+    BucketVec weekdays = {0}, hours = {0}, durations = {0};
+    build_buckets(&weekdays, weekdayBuckets, 7, WEEKDAY_LABELS, WEEKDAY_FULL, (int)plays->count);
+    {
+        int max = 0;
+        for (int i = 0; i < 24; ++i) if (hourBuckets[i].Plays > max) max = hourBuckets[i].Plays;
+        for (int i = 0; i < 24; ++i) {
+            Bucket b = {0};
+            b.Label = xfmt("%02d", i);
+            b.Plays = hourBuckets[i].Plays;
+            b.Time = hourBuckets[i].Time;
+            b.Share = t_percent((double)hourBuckets[i].Plays, (double)plays->count);
+            b.Bar = t_percent((double)hourBuckets[i].Plays, (double)max);
+            b.ShowLabel = (i % 3 == 0) || (i == 23);
+            char *plays_s = t_num(hourBuckets[i].Plays);
+            char *dur = t_dur(hourBuckets[i].Time);
+            b.Title = xfmt("%02d:00–%02d:59: %s plays · %s", i, i, plays_s, dur);
+            free(plays_s); free(dur);
+            VEC_APPEND(hours, b);
+        }
+    }
+    {
+        int max = 0;
+        for (int i = 0; i < 6; ++i) if (durationBuckets[i].Plays > max) max = durationBuckets[i].Plays;
+        for (int i = 0; i < 6; ++i) {
+            Bucket b = {0};
+            b.Label = xstrdup(DURATION_LABELS[i]);
+            b.Plays = durationBuckets[i].Plays;
+            b.Time = durationBuckets[i].Time;
+            b.Share = t_percent((double)durationBuckets[i].Plays, (double)validDurationPlays);
+            b.Bar = t_percent((double)durationBuckets[i].Plays, (double)max);
+            b.ShowLabel = true;
+            char *plays_s = t_num(durationBuckets[i].Plays);
+            char *dur = t_dur(durationBuckets[i].Time);
+            b.Title = xfmt("%s: %s plays · %s", DURATION_LABELS[i], plays_s, dur);
+            free(plays_s); free(dur);
+            VEC_APPEND(durations, b);
+        }
+    }
+    MonthStatVec months = {0};
+    build_months_impl(&months, &monthMap, startDate, endDate);
+
+    ClientStatVec clients = {0};
+    for (size_t i = 0; i < clientMap.cap; ++i) {
+        if (!clientMap.entries[i].key) continue;
+        ClientAgg *c = clientMap.entries[i].val;
+        ClientStat st = {0};
+        st.Name = xstrdup(t_safe(c->Name));
+        st.Plays = c->Plays;
+        st.Time = c->Time;
+        st.Share = t_percent((double)c->Plays, (double)plays->count);
+        VEC_APPEND(clients, st);
+    }
+    if (clients.count > 1) qsort(clients.items, clients.count, sizeof(ClientStat), cmp_client_stat);
+    for (size_t i = 0; i < clients.count; ++i) {
+        clients.items[i].Color = (int)i > 5 ? 5 : (int)i;
+    }
+    ClientStatVec segments = {0};
+    if (clients.count <= 6) {
+        for (size_t i = 0; i < clients.count; ++i) { ClientStat c = clients.items[i]; c.Name = xstrdup(c.Name); VEC_APPEND(segments, c); }
+    } else {
+        for (size_t i = 0; i < 5; ++i) { ClientStat c = clients.items[i]; c.Name = xstrdup(c.Name); VEC_APPEND(segments, c); }
+        ClientStat other = {0};
+        other.Name = xfmt("Other (%zu clients)", clients.count - 5);
+        other.Color = 5;
+        for (size_t i = 5; i < clients.count; ++i) {
+            other.Plays += clients.items[i].Plays;
+            other.Time += clients.items[i].Time;
+            other.Share += clients.items[i].Share;
+        }
+        VEC_APPEND(segments, other);
+    }
+
+    // Repeats
+    RepeatStatVec repeats = {0};
+    int total_repeat = 0;
+    {
+        StringMap byTrack = {0};
+        for (size_t i = 0; i < trackDays.cap; ++i) {
+            if (!trackDays.entries[i].key) continue;
+            TrackDayAgg *day = trackDays.entries[i].val;
+            RepeatAgg *agg = agg_map_get_or_new(&byTrack, day->Key, sizeof(RepeatAgg));
+            char *dk = t_date_key(day->Date);
+            put_map_key(&agg->Days, dk);
+            free(dk);
+            if (day->Plays > agg->BestDayPlays ||
+                (day->Plays == agg->BestDayPlays && (t_is_zero(agg->BestDay) || t_before(day->Date, agg->BestDay)))) {
+                agg->BestDay = day->Date;
+                agg->BestDayPlays = day->Plays;
+            }
+            if (day->Plays > 1) { agg->RepeatDays++; agg->RepeatPlays += day->Plays - 1; }
+        }
+        for (size_t i = 0; i < byTrack.cap; ++i) {
+            if (!byTrack.entries[i].key) continue;
+            RepeatAgg *agg = byTrack.entries[i].val;
+            TrackAgg *track = map_get(&trackMap, byTrack.entries[i].key);
+            if (!track || agg->RepeatPlays == 0) continue;
+            total_repeat += agg->RepeatPlays;
+            RepeatStat r = {0};
+            r.Key = xstrdup(t_safe(track->Key));
+            r.AlbumKey = xstrdup(t_safe(track->AlbumKey));
+            r.Name = xstrdup(t_safe(track->Name));
+            r.Artist = xstrdup(t_safe(track->Artist));
+            r.ArtistName = xstrdup(t_safe(track->ArtistName));
+            r.Album = xstrdup(t_safe(track->Album));
+            r.Release = xstrdup(t_safe(track->Release));
+            r.Plays = track->Plays;
+            r.Time = track->Time;
+            r.Days = (int)map_count(&agg->Days);
+            r.RepeatDays = agg->RepeatDays;
+            r.RepeatPlays = agg->RepeatPlays;
+            r.BestDayPlays = agg->BestDayPlays;
+            r.First = track->First;
+            r.Last = track->Last;
+            r.BestDay = agg->BestDay;
+            r.Source = xstrdup(t_safe(track->Source));
+            r.SourceURL = xstrdup(t_safe(track->SourceURL));
+            VEC_APPEND(repeats, r);
+        }
+        if (repeats.count > 1) qsort(repeats.items, repeats.count, sizeof(RepeatStat), cmp_repeat_stat);
+        int max_repeat = repeats.count > 0 ? repeats.items[0].RepeatPlays : 0;
+        for (size_t i = 0; i < repeats.count; ++i) repeats.items[i].Bar = t_percent((double)repeats.items[i].RepeatPlays, (double)max_repeat);
+    }
+
+    // Highlights
+    HighlightVec highlights = {0};
+    if (artists.count > 0) {
+        ArtistStat *a = &artists.items[0];
+        char *p = t_num(a->Plays);
+        char *d = t_dur(a->Time);
+        char *pc = t_pct(a->Share);
+        char *detail = xfmt("%s plays · %s · %s of credited plays", p, d, pc);
+        add_highlight(&highlights, "Top artist", a->Name, detail, true);
+        free(p); free(d); free(pc);
+    }
+    if (tracks.count > 0) {
+        TrackStat *t = &tracks.items[0];
+        char *p = t_num(t->Plays);
+        char *d = t_dur(t->Time);
+        char *detail = xfmt("%s plays · %s · %s", p, d, t_safe(t->Artist));
+        add_highlight(&highlights, "Top track", t->Name, detail, false);
+        free(p); free(d);
+    }
+    TealDayStat busiestDay = {0}, busiestTimeDay = {0};
+    for (size_t i = 0; i < days.count; ++i) {
+        TealDayStat *d = &days.items[i];
+        if (d->Plays > busiestDay.Plays || (d->Plays == busiestDay.Plays && d->Time > busiestDay.Time)) busiestDay = *d;
+        if (d->Time > busiestTimeDay.Time || (d->Time == busiestTimeDay.Time && d->Plays > busiestTimeDay.Plays)) busiestTimeDay = *d;
+    }
+    if (busiestDay.Plays > 0) {
+        char *p = t_num(busiestDay.Plays);
+        char *v = xfmt("%s plays", p);
+        char *day = t_go_day(busiestDay.Date);
+        char *dur = t_dur(busiestDay.Time);
+        char *detail = xfmt("%s · %s", day, dur);
+        add_highlight(&highlights, "Busiest day", v, detail, false);
+        free(p); free(v); free(day); free(dur);
+    }
+    if (busiestTimeDay.Time > 0) {
+        char *v = t_dur(busiestTimeDay.Time);
+        char *day = t_go_day(busiestTimeDay.Date);
+        char *p = t_num(busiestTimeDay.Plays);
+        char *detail = xfmt("%s · %s plays", day, p);
+        add_highlight(&highlights, "Most listening in a day", v, detail, false);
+        free(v); free(day); free(p);
+    }
+    Bucket peakWeekday = {0};
+    for (size_t i = 0; i < weekdays.count; ++i) {
+        Bucket *b = &weekdays.items[i];
+        if (b->Plays > peakWeekday.Plays || (b->Plays == peakWeekday.Plays && b->Time > peakWeekday.Time)) { peakWeekday = *b; peakWeekday.Label = xstrdup(b->Label); peakWeekday.Title = xstrdup(b->Title); }
+    }
+    if (peakWeekday.Plays > 0) {
+        int idx = -1;
+        for (int i = 0; i < 7; ++i) if (strcmp(WEEKDAY_LABELS[i], peakWeekday.Label) == 0) idx = i;
+        const char *name = idx >= 0 ? WEEKDAY_FULL[idx] : peakWeekday.Label;
+        char *p = t_num(peakWeekday.Plays);
+        char *d = t_dur(peakWeekday.Time);
+        char *pc = t_pct(peakWeekday.Share);
+        char *detail = xfmt("%s plays · %s · %s", p, d, pc);
+        add_highlight(&highlights, "Peak weekday", name, detail, false);
+        free(p); free(d); free(pc);
+    }
+    Bucket peakHour = {0};
+    for (size_t i = 0; i < hours.count; ++i) {
+        Bucket *b = &hours.items[i];
+        if (b->Plays > peakHour.Plays || (b->Plays == peakHour.Plays && b->Time > peakHour.Time)) { peakHour = *b; peakHour.Label = xstrdup(b->Label); peakHour.Title = xstrdup(b->Title); }
+    }
+    if (peakHour.Plays > 0) {
+        char *val = xfmt("%s:00", t_safe(peakHour.Label));
+        char *p = t_num(peakHour.Plays);
+        char *d = t_dur(peakHour.Time);
+        char *pc = t_pct(peakHour.Share);
+        char *detail = xfmt("%s plays · %s · %s", p, d, pc);
+        add_highlight(&highlights, "Peak hour", val, detail, false);
+        free(val); free(p); free(d); free(pc);
+    }
+    int maxStreak = 0, latestStreak = 0;
+    Time maxStart = {0}, maxEnd = {0}, latestStart = {0}, latestEnd = {0};
+    streak_info(&days, &maxStreak, &maxStart, &maxEnd, &latestStreak, &latestStart, &latestEnd);
+    if (maxStreak > 0) {
+        char *n = t_num(maxStreak);
+        char *v = xfmt("%s days", n);
+        char *s = t_go_monthday(maxStart), *e = t_go_monthday(maxEnd);
+        char *detail = xfmt("%s – %s", s, e);
+        add_highlight(&highlights, "Longest streak", v, detail, false);
+        free(n); free(v); free(s); free(e);
+    }
+    if (latestStreak > 0 && latestStreak != maxStreak) {
+        char *n = t_num(latestStreak);
+        char *v = xfmt("%s days", n);
+        char *s = t_go_monthday(latestStart), *e = t_go_monthday(latestEnd);
+        char *detail = xfmt("%s – %s", s, e);
+        add_highlight(&highlights, "Latest streak", v, detail, false);
+        free(n); free(v); free(s); free(e);
+    }
+    double longestGap = 0;
+    Time gapFrom = {0}, gapTo = {0};
+    for (size_t i = 1; i < plays->count; ++i) {
+        double g = (double)(plays->items[i].Played.sec - plays->items[i - 1].Played.sec) +
+                   (double)(plays->items[i].Played.nsec - plays->items[i - 1].Played.nsec) / 1e9;
+        if (g > longestGap) {
+            longestGap = g;
+            gapFrom = plays->items[i - 1].Played;
+            gapTo = plays->items[i].Played;
+        }
+    }
+    if (longestGap > 0) {
+        char *v = t_dur(longestGap);
+        char *from = format_short_time(gapFrom), *to = format_short_time(gapTo);
+        char *detail = xfmt("%s → %s", from, to);
+        add_highlight(&highlights, "Longest gap", v, detail, false);
+        free(v); free(from); free(to);
+    }
+    if (plays->count > 0) {
+        const double sessionGap = 30 * 60;
+        Time start = plays->items[0].Played;
+        int count = 1;
+        double sessionTime = plays->items[0].Duration;
+        Time last = plays->items[0].Played;
+        Time bestStart = start; int bestCount = 1; double bestTime = sessionTime;
+        for (size_t i = 1; i < plays->count; ++i) {
+            double gap = (double)(plays->items[i].Played.sec - last.sec) + (double)(plays->items[i].Played.nsec - last.nsec) / 1e9;
+            if (gap > sessionGap) { start = plays->items[i].Played; count = 0; sessionTime = 0; }
+            count++;
+            sessionTime += plays->items[i].Duration;
+            last = plays->items[i].Played;
+            if (count > bestCount || (count == bestCount && sessionTime > bestTime)) {
+                bestStart = start; bestCount = count; bestTime = sessionTime;
+            }
+        }
+        char *n = t_num(bestCount);
+        char *v = xfmt("%s plays", n);
+        char *day = t_go_day(bestStart);
+        char *d = t_dur(bestTime);
+        char *detail = xfmt("%s · %s of music", day, d);
+        add_highlight(&highlights, "Longest session", v, detail, false);
+        free(n); free(v); free(day); free(d);
+    }
+    TrackDayAgg *bestTrackDay = NULL;
+    for (size_t i = 0; i < trackDays.cap; ++i) {
+        if (!trackDays.entries[i].key) continue;
+        TrackDayAgg *td = trackDays.entries[i].val;
+        if (!bestTrackDay || td->Plays > bestTrackDay->Plays) bestTrackDay = td;
+    }
+    if (bestTrackDay && bestTrackDay->Plays > 0) {
+        char *p = t_num(bestTrackDay->Plays);
+        char *day = t_go_day(bestTrackDay->Date);
+        char *detail = xfmt("%s plays on %s · %s", p, day, t_safe(bestTrackDay->Artist));
+        add_highlight(&highlights, "Track of the day", bestTrackDay->Track, detail, false);
+        free(p); free(day);
+    }
+    ArtistDayAgg *bestArtistDay = NULL;
+    for (size_t i = 0; i < artistDays.cap; ++i) {
+        if (!artistDays.entries[i].key) continue;
+        ArtistDayAgg *ad = artistDays.entries[i].val;
+        if (!bestArtistDay || ad->Plays > bestArtistDay->Plays) bestArtistDay = ad;
+    }
+    if (bestArtistDay && bestArtistDay->Plays > 0) {
+        char *p = t_num(bestArtistDay->Plays);
+        char *day = t_go_day(bestArtistDay->Date);
+        char *detail = xfmt("%s plays on %s", p, day);
+        add_highlight(&highlights, "Artist of the day", bestArtistDay->Artist, detail, false);
+        free(p); free(day);
+    }
+    if (longestPlay.Duration > 0) {
+        char *v = t_trackdur(longestPlay.Duration);
+        char *detail = xfmt("%s · %s", t_safe(longestPlay.Track), t_safe(longestPlay.ArtistCredit));
+        add_highlight(&highlights, "Longest track", v, detail, false);
+        free(v);
+    }
+    if (shortestPlay.Duration > 0 && strcmp(t_safe(shortestPlay.URI), t_safe(longestPlay.URI)) != 0) {
+        char *v = t_trackdur(shortestPlay.Duration);
+        char *detail = xfmt("%s · %s", t_safe(shortestPlay.Track), t_safe(shortestPlay.ArtistCredit));
+        add_highlight(&highlights, "Shortest track", v, detail, false);
+        free(v);
+    }
+
+    page->Overview = ov;
+    build_kpis(page, ov, &artists);
+    limit_artists((ArtistStatVec *)&page->TopArtists, (ArtistStatVec *)&artists, topN);
+    page->AllArtists = artists;
+    size_t alim = topN < 0 ? 0 : (size_t)topN; if (alim > albums.count) alim = albums.count;
+    page->TopAlbums.items = albums.items; page->TopAlbums.count = alim;
+    page->AllAlbums = albums;
+    size_t tlim = topN < 0 ? 0 : (size_t)topN; if (tlim > tracks.count) tlim = tracks.count;
+    page->TopTracks.items = tracks.items; page->TopTracks.count = tlim;
+    page->AllTracks = tracks;
+    size_t rlim = topN < 0 ? 0 : (size_t)topN; if (rlim > repeats.count) rlim = repeats.count;
+    page->Repeats.items = repeats.items; page->Repeats.count = rlim;
+    page->AllRepeats = repeats;
+    page->RepeatPlays = total_repeat;
+    page->Days = days;
+    page->HeatYears = heatYears;
+    page->Weekdays = weekdays;
+    page->Hours = hours;
+    page->Months = months;
+    page->Durations = durations;
+    page->Clients = clients;
+    page->ClientSegments = segments;
+    page->Highlights = highlights;
+    build_recent(&page->Recent, plays, recentN, true);
+    if (fullLog) {
+        build_recent(&page->FullLog, plays, (int)plays->count, true);
+        page->HasFullLog = page->FullLog.count > 0;
+    }
+    return page;
+}

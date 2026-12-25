@@ -556,6 +556,7 @@ typedef struct JVal {
     bool boolean;
     double number;
     char *string;
+    size_t slen;
     struct JVal **items;
     size_t len;
     size_t cap;
