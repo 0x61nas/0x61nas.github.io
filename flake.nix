@@ -106,7 +106,7 @@
             runHook preBuild
             $CC -O2 -Wall -Wextra -o tt templates_builder/tt.c
             ./tt opnshelfstats/template.html.tt > opnshelfstats_page.h
-            $CC -O2 -Wall -Wextra -I. -o opnshelfstats \
+            $CC -O2 -Wall -Wextra -I. -o opnshelfstats-bin \
               templates_builder/ops_main.c templates_builder/ops_util.c templates_builder/ops_json.c templates_builder/ops_cache.c \
               templates_builder/ops_net.c templates_builder/ops_stats.c templates_builder/ops_image.c templates_builder/ops_render.c -lm
             runHook postBuild
@@ -114,7 +114,7 @@
 
           installPhase = ''
             runHook preInstall
-            install -Dm755 opnshelfstats $out/libexec/opnshelfstats
+            install -Dm755 opnshelfstats-bin $out/libexec/opnshelfstats
             mkdir -p $out/bin
             cat > $out/bin/opnshelfstats <<EOF
             #!/bin/sh
@@ -147,7 +147,7 @@
             $CC -O2 -Wall -Wextra -o tt templates_builder/tt.c
             ./tt tealstats/template.html.tt > tealstats_page.h
             ./tt tealstats/playlist_template.html.tt > playlist_page.h
-            $CC -O2 -Wall -Wextra -I. -Itemplates_builder -o tealstats \
+            $CC -O2 -Wall -Wextra -I. -Itemplates_builder -o tealstats-bin \
               templates_builder/teal_main.c templates_builder/teal_util.c templates_builder/teal_cache.c templates_builder/teal_net.c \
               templates_builder/teal_media.c templates_builder/teal_stats.c templates_builder/teal_playlist.c templates_builder/teal_render.c \
               templates_builder/ops_util.c templates_builder/ops_json.c templates_builder/ops_image.c -lm
@@ -156,7 +156,7 @@
 
           installPhase = ''
             runHook preInstall
-            install -Dm755 tealstats $out/libexec/tealstats
+            install -Dm755 tealstats-bin $out/libexec/tealstats
             mkdir -p $out/bin
             cat > $out/bin/tealstats <<EOF
             #!/bin/sh
