@@ -3,12 +3,12 @@
 
 <head>
     <meta charset="utf-8">
-    <title>{{ .Title }} </title>
+    <title>%ESCAPED(page->Title);% </title>
     <meta name="author" content="Anas Elgarhy">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="A searchable FreeBSD system call table for the {{ .Arch }} architecture, with arguments, types and links to the manual pages.">
+    <meta name="description" content="A searchable FreeBSD system call table for the %ESCAPED(page->Arch);% architecture, with arguments, types and links to the manual pages.">
 
-    <link rel="canonical" href="{{ .PageURL }}">
+    <link rel="canonical" href="%ESCAPED(page->PageURL);%">
     <link href="screen.css" media="screen, projection" rel="stylesheet" type="text/css">
     <link href="https://fonts.googleapis.com/css?family=PT+Serif:regular,italic,bold,bolditalic" rel="stylesheet" type="text/css">
     <link href="https://fonts.googleapis.com/css?family=PT+Sans:regular,italic,bold,bolditalic" rel="stylesheet" type="text/css">
@@ -31,7 +31,7 @@
             margin: 0 auto;
         }
         header img {
-            max-width: 100%;
+            max-width: 100%PCT;%;
         }
         .tbls-filter {
             text-align: right;
@@ -44,11 +44,11 @@
         }
         .tbls-table {
             font-family: PT Sans, Helvetica Neue, Arial, sans-serif;
-            width: 100%;
+            width: 100%PCT;%;
         }
         .tbls-row {
             display: grid;
-            grid-template-columns: 8% 22% 26% 44%;
+            grid-template-columns: 8%PCT;% 22%PCT;% 26%PCT;% 44%PCT;%;
             padding: 3px 10px;
             align-items: center;
         }
@@ -66,7 +66,7 @@
         }
         .tbls-entry summary .tbls-row {
             display: inline-grid;
-            width: calc(100% - 25px);
+            width: calc(100%PCT;% - 25px);
             padding: 0 10px;
             vertical-align: middle;
         }
@@ -77,7 +77,7 @@
             padding: 10px;
         }
         .tbls-arguments table {
-            width: 100%;
+            width: 100%PCT;%;
             border: 1px solid #aaa;
             margin: 0;
             border-collapse: collapse;
@@ -187,12 +187,12 @@
         <div id="content">
             <div>
                 <article role="article">
-                    <h1 class="entry-title">Searchable FreeBSD Syscall Table <small>{{ .Arch }}</small></h1>
+                    <h1 class="entry-title">Searchable FreeBSD Syscall Table <small>%ESCAPED(page->Arch);%</small></h1>
 
-                    <p>Derived from <a href="{{ .SourceURL }}"><code>sys/kern/syscalls.master</code></a>
-                    (FreeBSD {{ .Version }}, <code>releng/{{ .Version }}</code>). The file is ABI-common, so the
+                    <p>Derived from <a href="%ESCAPED(page->SourceURL);%"><code>sys/kern/syscalls.master</code></a>
+                    (FreeBSD %ESCAPED(page->Version);%, <code>releng/%ESCAPED(page->Version);%</code>). The file is ABI-common, so the
                     syscall list is the same on every architecture; only the registers differ. See the
-                    <a href="{{ .ABIRefURL }}">{{ .ABIRefName }}</a>.</p>
+                    <a href="%ESCAPED(page->ABIRefURL);%">%ESCAPED(page->ABIRefName);%</a>.</p>
 
                     <p>This table is available for
                     <a href="/resources/freebsd/syscall-table/x86_64/"><code>X86-64</code></a>,
@@ -200,9 +200,9 @@
                     <a href="/resources/freebsd/syscall-table/riscv64/"><code>RISCV64</code></a>.</p>
 
                     <p>On FreeBSD you <em>can</em> issue syscalls directly from assembly: number in
-                    <code>{{ .SyscallReg }}</code>, arguments in
-                    {{ range $i, $r := .Registers }}{{ if $i }}, {{ end }}<code>{{ $r }}</code>{{ end }}, result in
-                    <code>{{ .ReturnReg }}</code> (carry flag set and error number in <code>{{ .ReturnReg }}</code> on
+                    <code>%ESCAPED(page->SyscallReg);%</code>, arguments in
+                    %for (size_t i_reg = 0; i_reg < page->RegistersCount; ++i_reg) {%%if (i_reg > 0) {%, %}%<code>%ESCAPED(page->Registers[i_reg]);%</code>%}%, result in
+                    <code>%ESCAPED(page->ReturnReg);%</code> (carry flag set and error number in <code>%ESCAPED(page->ReturnReg);%</code> on
                     error). <strong>Click a row</strong> for arguments and details; filter with the box below, Ctrl+F, or
                     grab the <a href="./syscalls.csv" download><code>CSV</code></a>.</p>
 
@@ -210,9 +210,9 @@
                         <p><strong>Type field values</strong> (a syscall can have more than one, separated by
                         <code>|</code>):</p>
                         <ul>
-                            {{ range .TypeLegend }}
-                            <li><span class="tbls-type">{{ .Name }}</span> &mdash; {{ .Desc }}</li>
-                            {{ end }}
+                            %for (size_t i_leg = 0; i_leg < page->TypeLegendCount; ++i_leg) { const TypeInfo *ti = &page->TypeLegend[i_leg];%
+                            <li><span class="tbls-type">%ESCAPED(ti->Name);%</span> &mdash; %ESCAPED(ti->Desc);%</li>
+                            %}%
                         </ul>
                     </div>
 
@@ -220,67 +220,67 @@
 
                     <div class="tbls-table">
                         <div class="tbls-row tbls-header">
-                            <div>{{ .SyscallReg }}</div>
+                            <div>%ESCAPED(page->SyscallReg);%</div>
                             <div>Name</div>
                             <div>Type</div>
                             <div>Manual</div>
                         </div>
 
-                        {{ $r := .Registers }}
-                        {{ range .Syscalls }}
+                        %/* $r := .Registers */%
+                        %for (size_t i_sc = 0; i_sc < page->SyscallsCount; ++i_sc) { const Syscall *sc = &page->Syscalls[i_sc];%
 
                         <details class="tbls-entry">
                             <summary>
                                 <div class="tbls-row">
-                                    <div>{{ .Number }}</div>
-                                    <div class="syscall-name">{{ if .Name }}{{ .Name }}{{ else }}<em>reserved</em>{{ end }}</div>
+                                    <div>%ESCAPED(sc->Number);%</div>
+                                    <div class="syscall-name">%if (sc->Name && sc->Name[0]) {%%ESCAPED(sc->Name);%%} else {%<em>reserved</em>%}%</div>
                                     <div class="tbls-types">
-                                        {{ range .Types }}<span class="tbls-type">{{ . }}</span> {{ end }}
+                                        %for (size_t i_ty = 0; i_ty < sc->TypesCount; ++i_ty) {%<span class="tbls-type">%ESCAPED(sc->Types[i_ty]);%</span> %}%
                                     </div>
-                                    <div>{{ if .Name }}<a href="{{ .ManURL }}" target="_blank">{{ .Name }}(2)</a>{{ end }}</div>
+                                    <div>%if (sc->Name && sc->Name[0]) {%<a href="%ESCAPED(sc->ManURL);%" target="_blank">%ESCAPED(sc->Name);%(2)</a>%}%</div>
                                 </div>
                             </summary>
 
                             <div class="tbls-arguments">
-                                {{ if .HasProto }}
-                                <p class="tbls-signature">{{ .Ret }} <strong>{{ .Entry }}</strong>( {{ .ArgsDisplay }} );</p>
-                                {{ if .Args }}
+                                %if (sc->HasProto) {%
+                                <p class="tbls-signature">%ESCAPED(sc->Ret);% <strong>%ESCAPED(sc->Entry);%</strong>( %ESCAPED(sc->ArgsDisplay);% );</p>
+                                %if (sc->ArgsCount > 0) {%
                                 <table>
                                     <tbody>
                                         <tr>
-                                            {{ range $i, $_ := .Args }}
-                                            <td><code>{{ if lt $i (len $r) }}%{{ index $r $i }}{{ else }}stack{{ end }}</code></td>
-                                            {{ end }}
+                                            %for (size_t i_arg = 0; i_arg < sc->ArgsCount; ++i_arg) {%
+                                            <td><code>%if (i_arg < page->RegistersCount) {%%PCT;%%ESCAPED(page->Registers[i_arg]);%%} else {%stack%}%</code></td>
+                                            %}%
                                         </tr>
                                         <tr>
-                                            {{ range .Args }}
-                                            <td>{{ .Type }}</td>
-                                            {{ end }}
+                                            %for (size_t i_arg2 = 0; i_arg2 < sc->ArgsCount; ++i_arg2) {%
+                                            <td>%ESCAPED(sc->Args[i_arg2].Type);%</td>
+                                            %}%
                                         </tr>
                                         <tr>
-                                            {{ range .Args }}
-                                            <td>{{ .Name }}</td>
-                                            {{ end }}
+                                            %for (size_t i_arg3 = 0; i_arg3 < sc->ArgsCount; ++i_arg3) {%
+                                            <td>%ESCAPED(sc->Args[i_arg3].Name);%</td>
+                                            %}%
                                         </tr>
                                     </tbody>
                                 </table>
-                                {{ else }}
+                                %} else {%
                                 <p class="tbls-plain">No arguments</p>
-                                {{ end }}
-                                {{ else }}
-                                <p class="tbls-plain">{{ if .Comment }}<code>{{ .Comment }}</code>{{ else }}Reserved / no further information{{ end }}</p>
-                                {{ end }}
+                                %}%
+                                %} else {%
+                                <p class="tbls-plain">%if (sc->Comment && sc->Comment[0]) {%<code>%ESCAPED(sc->Comment);%</code>%} else {%Reserved / no further information%}%</p>
+                                %}%
                                 <p class="tbls-note">
-                                    {{ if .Alias }}Alias: <code>{{ .Alias }}</code>. {{ end }}
-                                    {{ if .Condition }}Only built with <code>{{ .Condition }}</code>. {{ end }}
-                                    {{ if .Audit }}Audit event: <code>{{ .Audit }}</code>. {{ end }}
-                                    {{ if .HasProto }}Kernel entry: <code>{{ .Entry }}</code>. {{ end }}
-                                    {{ if .Name }}Manual: <a href="{{ .ManURL }}" target="_blank">{{ .Name }}(2)</a>{{ end }}
+                                    %if (sc->Alias && sc->Alias[0]) {%Alias: <code>%ESCAPED(sc->Alias);%</code>. %}%
+                                    %if (sc->Condition && sc->Condition[0]) {%Only built with <code>%ESCAPED(sc->Condition);%</code>. %}%
+                                    %if (sc->Audit && sc->Audit[0]) {%Audit event: <code>%ESCAPED(sc->Audit);%</code>. %}%
+                                    %if (sc->HasProto) {%Kernel entry: <code>%ESCAPED(sc->Entry);%</code>. %}%
+                                    %if (sc->Name && sc->Name[0]) {%Manual: <a href="%ESCAPED(sc->ManURL);%" target="_blank">%ESCAPED(sc->Name);%(2)</a>%}%
                                 </p>
                             </div>
                         </details>
 
-                        {{ end }}
+                        %}%
                     </div>
                 </article>
             </div>

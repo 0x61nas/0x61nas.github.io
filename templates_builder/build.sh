@@ -19,6 +19,7 @@ mkdir -p "$BUILD"
 "$BUILD/tt" "$ROOT/articles/index.html.tt" > "$BUILD/articles_page.h"
 "$BUILD/tt" "$ROOT/screanshots/index.html.tt" > "$BUILD/screenshots_page.h"
 "$BUILD/tt" "$ROOT/linux/syscall-table/index.html.tt" > "$BUILD/syscalls_page.h"
+"$BUILD/tt" "$ROOT/resources/freebsd/syscall-table/index.html.tt" > "$BUILD/freebsd_syscalls_page.h"
 "$BUILD/tt" "$ROOT/opnshelfstats/template.html.tt" > "$BUILD/opnshelfstats_page.h"
 "$BUILD/tt" "$ROOT/tealstats/template.html.tt" > "$BUILD/tealstats_page.h"
 "$BUILD/tt" "$ROOT/tealstats/playlist_template.html.tt" > "$BUILD/playlist_page.h"
@@ -47,6 +48,7 @@ mkdir -p "$BUILD"
   '-DDEFAULT_DIR="screanshots"' \
   -o "$BUILD/screenshots" "$SRC/manuals.c"
 "$CC" -O2 -Wall -Wextra -I"$BUILD" -o "$BUILD/syscall-table" "$SRC/syscall_table.c"
+"$CC" -O2 -Wall -Wextra -I"$BUILD" -o "$BUILD/freebsd-syscalls" "$SRC/freebsd_syscalls.c"
 "$CC" -O2 -Wall -Wextra -I"$BUILD" -o "$BUILD/opnshelfstats" \
   "$SRC/ops_main.c" "$SRC/ops_util.c" "$SRC/ops_json.c" "$SRC/ops_cache.c" \
   "$SRC/ops_net.c" "$SRC/ops_stats.c" "$SRC/ops_image.c" "$SRC/ops_render.c" -lm
@@ -64,3 +66,6 @@ cd "$ROOT"
 "$BUILD/articles" "$ROOT/articles"
 "$BUILD/screenshots" "$ROOT/screanshots"
 "$BUILD/syscall-table" "$ROOT/linux/syscall-table"
+if [ -f "$ROOT/resources/freebsd/syscall-table/syscalls.master" ]; then
+  "$BUILD/freebsd-syscalls" "$ROOT/resources/freebsd/syscall-table"
+fi
