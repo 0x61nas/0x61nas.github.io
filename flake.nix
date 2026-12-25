@@ -97,15 +97,34 @@
         let
           pkgs = nixpkgs.legacyPackages.${system};
         in
-        pkgs.buildGoModule {
+        pkgs.stdenv.mkDerivation {
           pname = "opnshelfstats";
-          version = "0.1.0";
-          src = pkgs.lib.cleanSource ./opnshelfstats;
-          vendorHash = null;
-          ldflags = [
-            "-s"
-            "-w"
-          ];
+          inherit version;
+          src = pkgs.lib.cleanSource ./.;
+
+          buildPhase = ''
+            runHook preBuild
+            $CC -O2 -Wall -Wextra -o tt templates_builder/tt.c
+            ./tt opnshelfstats/template.html.tt > opnshelfstats_page.h
+            $CC -O2 -Wall -Wextra -I. -o opnshelfstats \
+              templates_builder/ops_main.c templates_builder/ops_util.c templates_builder/ops_json.c templates_builder/ops_cache.c \
+              templates_builder/ops_net.c templates_builder/ops_stats.c templates_builder/ops_image.c templates_builder/ops_render.c -lm
+            runHook postBuild
+          '';
+
+          installPhase = ''
+            runHook preInstall
+            install -Dm755 opnshelfstats $out/libexec/opnshelfstats
+            mkdir -p $out/bin
+            cat > $out/bin/opnshelfstats <<EOF
+            #!/bin/sh
+            export PATH="${pkgs.curl}/bin:\$PATH"
+            exec $out/libexec/opnshelfstats "\$@"
+            EOF
+            chmod +x $out/bin/opnshelfstats
+            runHook postInstall
+          '';
+
           meta = with pkgs.lib; {
             description = "Generate a static Opnshelf watch-stats page with cached posters and offline data";
             mainProgram = "opnshelfstats";
@@ -154,6 +173,7 @@
             ./tt articles/index.html.tt > articles_page.h
             ./tt screanshots/index.html.tt > screenshots_page.h
             ./tt linux/syscall-table/index.html.tt > syscalls_page.h
+            ./tt opnshelfstats/template.html.tt > opnshelfstats_page.h
             $CC -O2 -Wall -Wextra -I. -o manuals-gen templates_builder/manuals.c
             $CC -O2 -Wall -Wextra -I. \
               '-DPAGE_HEADER="archive_page.h"' \
@@ -177,6 +197,9 @@
               '-DDEFAULT_DIR="screanshots"' \
               -o screenshots-gen templates_builder/manuals.c
             $CC -O2 -Wall -Wextra -I. -o syscall-table-gen templates_builder/syscall_table.c
+            $CC -O2 -Wall -Wextra -I. -o opnshelfstats-gen \
+              templates_builder/ops_main.c templates_builder/ops_util.c templates_builder/ops_json.c templates_builder/ops_cache.c \
+              templates_builder/ops_net.c templates_builder/ops_stats.c templates_builder/ops_image.c templates_builder/ops_render.c -lm
             runHook postBuild
           '';
 
@@ -189,6 +212,7 @@
             install -Dm755 articles-gen $out/bin/articles-gen
             install -Dm755 screenshots-gen $out/bin/screenshots-gen
             install -Dm755 syscall-table-gen $out/bin/syscall-table-gen
+            install -Dm755 opnshelfstats-gen $out/bin/opnshelfstats-gen
             runHook postInstall
           '';
 
@@ -269,7 +293,7 @@
         {
           default = pkgs.mkShell {
             packages = with pkgs; [
-              # Go (tealstats / opnshelfstats)
+              # Go (tealstats)
               go
               gopls
               gotools

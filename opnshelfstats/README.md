@@ -45,7 +45,11 @@ All timestamps are rendered in the chosen time zone; daily buckets and hour-of-d
 ## Quick start
 
 ```sh
-go run . -out index.html
+# Build from the repository root first
+./templates_builder/build.sh
+
+# Then run from opnshelfstats/
+../templates_builder/build/opnshelfstats -out index.html
 ```
 
 This fetches every record, resolves metadata, downloads posters into `artwork/`, writes `cache.json`, and renders `index.html`.
@@ -55,7 +59,7 @@ Subsequent runs reuse cached metadata and existing poster files. Use `-metadata-
 ### Offline rendering
 
 ```sh
-go run . -offline -out index.html
+../templates_builder/build/opnshelfstats -offline -out index.html
 ```
 
 `-offline` renders entirely from `cache.json` and the existing `artwork/` directory. It does not contact the PDS or the metadata API. If `-tz` is not passed, the time zone stored in the cache is reused.
@@ -91,10 +95,10 @@ Examples:
 
 ```sh
 # Refresh everything and rebuild the page
-go run . -metadata-refresh -artwork-refresh -out index.html
+../templates_builder/build/opnshelfstats -metadata-refresh -artwork-refresh -out index.html
 
 # A smaller page for a different repo, fixed time zone, no poster downloads
-go run . \
+../templates_builder/build/opnshelfstats \
   -repo did:plc:example \
   -tz Europe/Berlin \
   -top 10 -recent 20 \
@@ -102,7 +106,7 @@ go run . \
   -out /tmp/openshelf/index.html
 
 # Render from the checked-in cache only
-go run . -offline -out index.html
+../templates_builder/build/opnshelfstats -offline -out index.html
 ```
 
 ## Cache and artwork
@@ -122,34 +126,45 @@ Metadata failures are non-fatal: the page still renders with fallback names such
 ## Build
 
 ```sh
-go build -o openshelfstats .
-./openshelfstats -out index.html
+# From the repository root
+./templates_builder/build.sh
+./templates_builder/build/opnshelfstats -out opnshelfstats/index.html
 ```
 
-The HTML template is embedded with `//go:embed template.html`; the binary is self-contained apart from the artwork directory and cache it writes.
+The HTML template lives in `opnshelfstats/template.html.tt` and is compiled into a C header by `templates_builder/tt.c` during the build. The generator is written in C under `templates_builder/ops_*.c` and calls the `curl` command for HTTP requests.
 
-With Nix:
+With Nix (from the repository root):
 
 ```sh
-nix build
-nix run . -- -out index.html
+nix build .#opnshelfstats
+nix run .#opnshelfstats -- -out opnshelfstats/index.html
 ```
 
 ## Files
 
 ```text
 openshelfstats/
-├── main.go        CLI, identity resolution, record fetching, cache
-├── metadata.go    TMDB metadata, poster/avatar downloads
-├── stats.go       aggregation, theme extraction, template rendering
-├── template.html  embedded page, CSS, and live-status script
-├── cache.json     generated compact data cache
-├── artwork/       generated poster and avatar cache
-├── index.html     generated page
-├── go.mod
-├── flake.nix
-├── flake.lock
+├── template.html.tt  page template (compiled with templates_builder/tt.c)
+├── cache.json        generated compact data cache
+├── artwork/          generated poster and avatar cache
+├── index.html        generated page
 └── README.md
+```
+
+The generator sources live in `templates_builder/`:
+
+```text
+templates_builder/
+├── opnshelf.h     shared data model and declarations
+├── ops_main.c     CLI, defaults, validation, and orchestration
+├── ops_util.c     strings, time, time zones, paths, URLs, SHA-256, maps
+├── ops_json.c     JSON parser
+├── ops_cache.c    cache load/save
+├── ops_net.c      HTTP, identity, records, metadata, artwork
+├── ops_stats.c    aggregation, charts, heatmaps, theme selection
+├── ops_image.c    dominant-hue image sampling (stb_image)
+├── ops_render.c   template rendering and atomic page write
+└── stb_image.h    vendored image decoder
 ```
 
 ## Notes

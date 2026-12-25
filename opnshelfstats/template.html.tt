@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{.Title}}</title>
+<title>%render_esc(out, p->title);%</title>
 <meta name="description" content="A personal Opnshelf watch log: movies, shows, episodes, ratings, lists, and a bit of trivia.">
 <meta name="color-scheme" content="dark">
 <style>
@@ -45,11 +45,11 @@
   }
   a { color: inherit; text-decoration: none; }
   a:hover { color: var(--accent); }
-  img { display: block; max-width: 100%; }
+  img { display: block; max-width: 100%PCT;%; }
   code, .mono { font-family: var(--mono); }
-  .wrap { width: min(1080px, calc(100% - 40px)); margin: 0 auto; }
+  .wrap { width: min(1080px, calc(100%PCT;% - 40px)); margin: 0 auto; }
 
-  /* ---- top bar ---- */
+   
   .site-head {
     border-bottom: 1px solid var(--bg2);
     background: var(--bg0);
@@ -69,7 +69,7 @@
   .site-nav { margin-left: auto; display: flex; align-items: center; gap: 20px; font-family: var(--mono); font-size: 11px; }
   .site-nav a { color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
   .site-nav a:hover { color: var(--fg); }
-  /* ---- hero ---- */
+   
   .hero {
     display: grid; grid-template-columns: 1fr auto; gap: 30px; align-items: end;
     padding: 54px 0 34px;
@@ -92,7 +92,7 @@
   .hero-meta { text-align: right; font-family: var(--mono); font-size: 11px; line-height: 1.9; color: var(--faint); }
   .hero-meta strong { color: var(--fg1); font-weight: 500; }
 
-  /* ---- stats strip ---- */
+   
   .stats {
     display: grid; grid-template-columns: repeat(6, 1fr);
     border-top: 1px solid var(--bg2); border-bottom: 1px solid var(--bg2);
@@ -104,7 +104,7 @@
   .stat .v { font-family: var(--mono); font-size: 27px; line-height: 1.2; letter-spacing: -.04em; margin-top: 3px; color: var(--fg); }
   .stat .s { font-size: 11px; color: var(--faint); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-  /* ---- sections ---- */
+   
   .block { margin: 0 0 58px; }
   .block-head {
     display: flex; align-items: baseline; gap: 12px;
@@ -125,17 +125,17 @@
   .activity-grid .wide { grid-column: 1 / -1; }
   .activity-grid .year { grid-column: 1 / -1; }
 
-  /* ---- charts ---- */
-  .chart { width: 100%; }
+   
+  .chart { width: 100%PCT;%; }
   .bars {
     display: flex; align-items: flex-end; gap: 3px; height: 150px;
     border-bottom: 1px solid var(--bg3);
     background: repeating-linear-gradient(to top, transparent 0 36px, rgb(60 56 54 / .55) 37px);
   }
   .bars.small { height: 96px; gap: 4px; }
-  .bar { flex: 1 1 0; height: 100%; display: flex; align-items: flex-end; min-width: 1px; }
+  .bar { flex: 1 1 0; height: 100%PCT;%; display: flex; align-items: flex-end; min-width: 1px; }
   .bar .fill {
-    width: 100%; min-height: 2px; background: var(--accent);
+    width: 100%PCT;%; min-height: 2px; background: var(--accent);
     border-radius: 1px 1px 0 0; opacity: .9;
   }
   .bar:nth-child(4n+2) .fill { background: var(--accent2); }
@@ -148,30 +148,30 @@
     white-space: nowrap; overflow: hidden;
   }
 
-  /* ---- daily heatmap ---- */
+   
   .heat-panel { --heat-cell: 12px; --heat-gap: 3px; overflow: hidden; }
   .year-activity { display: grid; grid-template-columns: minmax(0, 1fr) 96px; gap: 18px; align-items: start; }
   .heat-layout { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; align-items: start; min-width: 0; }
   .heat-weekdays { display: grid; grid-template-rows: repeat(7, var(--heat-cell)); gap: var(--heat-gap); color: var(--faint); font-family: var(--mono); font-size: 8.5px; }
   .heat-weekdays span { display: flex; align-items: center; height: var(--heat-cell); }
   .heat-maps { min-width: 0; }
-  .heatmap { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, var(--heat-cell)); grid-auto-columns: minmax(0, var(--heat-cell)); gap: var(--heat-gap); width: 100%; }
+  .heatmap { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, var(--heat-cell)); grid-auto-columns: minmax(0, var(--heat-cell)); gap: var(--heat-gap); width: 100%PCT;%; }
   @media (min-width: 1000px) {
     .heatmap { grid-auto-columns: minmax(0, 1fr); }
   }
   .heatmap[hidden] { display: none; }
   .heat { width: var(--heat-cell); height: var(--heat-cell); border-radius: 2px; background: var(--bg2); }
-  .heatmap .heat { width: 100%; }
+  .heatmap .heat { width: 100%PCT;%; }
   .heat.empty { background: transparent; }
   .heat-0 { background: var(--bg2); }
-  .heat-1 { background: color-mix(in srgb, var(--accent) 24%, var(--bg2)); }
-  .heat-2 { background: color-mix(in srgb, var(--accent) 46%, var(--bg2)); }
-  .heat-3 { background: color-mix(in srgb, var(--accent) 70%, var(--bg2)); }
+  .heat-1 { background: color-mix(in srgb, var(--accent) 24%PCT;%, var(--bg2)); }
+  .heat-2 { background: color-mix(in srgb, var(--accent) 46%PCT;%, var(--bg2)); }
+  .heat-3 { background: color-mix(in srgb, var(--accent) 70%PCT;%, var(--bg2)); }
   .heat-4 { background: var(--accent); }
   .heat:not(.empty):hover { outline: 1px solid var(--fg); outline-offset: 1px; }
   .year-list { display: flex; flex-direction: column; gap: 1px; border-left: 1px solid var(--bg2); padding-left: 10px; }
   .year-btn {
-    display: flex; align-items: baseline; justify-content: space-between; gap: 6px; width: 100%;
+    display: flex; align-items: baseline; justify-content: space-between; gap: 6px; width: 100%PCT;%;
     padding: 3px 0; border: 0; background: none; cursor: pointer;
     color: var(--muted); font-family: var(--mono); font-size: 11px; text-align: left;
   }
@@ -192,17 +192,17 @@
   .hbar { display: grid; grid-template-columns: 108px 1fr 42px; gap: 10px; align-items: center; font-size: 12px; }
   .hbar .lbl { color: var(--fg1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .hbar .track { height: 7px; background: var(--bg1); border: 1px solid var(--bg2); overflow: hidden; }
-  .hbar .fill { height: 100%; background: var(--accent); opacity: .85; }
+  .hbar .fill { height: 100%PCT;%; background: var(--accent); opacity: .85; }
   .hbar .val { text-align: right; color: var(--faint); font-family: var(--mono); font-size: 11px; }
 
-  /* ---- poster cards ---- */
+   
   .posters { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 18px 14px; }
   .pcard { min-width: 0; }
   .pcard .fr {
     position: relative; aspect-ratio: 2 / 3; overflow: hidden;
     border: 1px solid var(--bg3); border-radius: 2px; background: var(--bg1);
   }
-  .pcard .fr img { width: 100%; height: 100%; object-fit: cover; }
+  .pcard .fr img { width: 100%PCT;%; height: 100%PCT;%; object-fit: cover; }
   .pcard:hover .fr { border-color: var(--accent); }
   .pcard:hover .fr img { filter: brightness(1.06); }
   .pcard .ph {
@@ -222,7 +222,7 @@
   .pcard .t { margin-top: 7px; font-size: 13px; font-weight: 600; line-height: 1.3; color: var(--fg); }
   .pcard .m { margin-top: 2px; font-size: 11px; line-height: 1.4; color: var(--faint); }
 
-  /* ---- artists ---- */
+   
   .artists { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
   .artist {
     position: relative; display: flex; flex-direction: column; align-items: center;
@@ -231,19 +231,19 @@
   }
   .artist:hover { border-color: var(--accent-line); }
   .artist .face {
-    width: 64px; height: 64px; border-radius: 50%; overflow: hidden;
+    width: 64px; height: 64px; border-radius: 50%PCT;%; overflow: hidden;
     border: 1px solid var(--bg3); background: var(--bg2);
     display: grid; place-items: center;
     font-family: var(--serif); font-size: 24px; color: var(--bg4);
   }
-  .artist .face img { width: 100%; height: 100%; object-fit: cover; }
+  .artist .face img { width: 100%PCT;%; height: 100%PCT;%; object-fit: cover; }
   .artist .name { font-size: 12.5px; font-weight: 600; line-height: 1.25; }
   .artist:hover .name { color: var(--accent); }
   .artist .meta { font-family: var(--mono); font-size: 9px; color: var(--faint); line-height: 1.5; }
   .artist .rank { position: absolute; top: 8px; left: 9px; font-family: var(--mono); font-size: 9px; color: var(--accent); }
   .artist .works { position: absolute; top: 8px; right: 9px; font-family: var(--mono); font-size: 9px; color: var(--faint); }
 
-  /* ---- recent ---- */
+   
   .recent { display: grid; grid-template-columns: 1fr 1fr; gap: 0 30px; }
   .witem {
     display: flex; gap: 12px; align-items: center;
@@ -255,7 +255,7 @@
     border: 1px solid var(--bg3); background: var(--bg1);
     display: grid; place-items: center; font-family: var(--serif); color: var(--bg4);
   }
-  .witem .thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .witem .thumb img { width: 100%PCT;%; height: 100%PCT;%; object-fit: cover; }
   .witem .body { min-width: 0; flex: 1; }
   .witem .t { font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .witem .s { font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
@@ -263,7 +263,7 @@
   .witem .d .ep { color: var(--accent); }
   .witem .d .score { color: var(--accent2); }
 
-  /* ---- ratings ---- */
+   
   .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: start; }
   .rated {
     display: grid; gap: 0; max-height: 898px; overflow-y: auto; padding-right: 8px;
@@ -283,13 +283,13 @@
     background: var(--bg1); display: grid; place-items: center;
     font-family: var(--serif); color: var(--bg4);
   }
-  .rrow .thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .rrow .thumb img { width: 100%PCT;%; height: 100%PCT;%; object-fit: cover; }
   .rrow .t { font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .rrow .s { font-size: 10.5px; color: var(--faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .rrow .score { font-family: var(--mono); font-size: 16px; color: var(--accent); white-space: nowrap; }
   .rrow .score small { color: var(--faint); font-size: 9px; font-weight: 400; }
 
-  /* ---- lists ---- */
+   
   .list-stack { display: grid; gap: 20px; }
   .listcard { border-left: 2px solid var(--accent); background: var(--bg); padding: 16px 18px 18px; }
   .listcard .lc-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
@@ -305,7 +305,7 @@
     border: 1px solid var(--bg3); background: var(--bg1);
     display: grid; place-items: center; font-family: var(--serif); font-size: 14px; color: var(--bg4);
   }
-  .listitem .lt-thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .listitem .lt-thumb img { width: 100%PCT;%; height: 100%PCT;%; object-fit: cover; }
   .listitem .lt { font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .listitem .ls { font-family: var(--mono); font-size: 9.5px; color: var(--faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .list-empty { margin: 14px 0 0; color: var(--faint); font-size: 12px; font-style: italic; }
@@ -315,7 +315,7 @@
   .chip { font-family: var(--mono); font-size: 11px; color: var(--muted); border-bottom: 1px solid var(--bg3); padding-bottom: 2px; }
   .chip:hover { color: var(--accent); border-color: var(--accent); }
 
-  /* ---- log ---- */
+   
   details.log { border-top: 1px solid var(--bg2); border-bottom: 1px solid var(--bg2); }
   details.log summary {
     cursor: pointer; list-style: none; padding: 14px 0;
@@ -326,7 +326,7 @@
   details.log summary::before { content: "+ "; color: var(--accent); }
   details.log[open] summary::before { content: "− "; }
   .tablewrap { overflow-x: auto; padding-bottom: 14px; }
-  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  table { width: 100%PCT;%; border-collapse: collapse; font-size: 12px; }
   th, td { text-align: left; padding: 6px 10px 6px 0; border-bottom: 1px solid var(--bg2); white-space: nowrap; }
   th { font-family: var(--mono); font-size: 9px; text-transform: uppercase; letter-spacing: .1em; color: var(--faint); font-weight: 500; }
   td { color: var(--fg1); }
@@ -338,7 +338,7 @@
   .empty-state p { margin: 0; color: var(--muted); font-size: 13px; }
   .empty-state code { color: var(--accent); }
 
-  /* ---- footer ---- */
+   
   footer { margin-top: 64px; border-top: 1px solid var(--bg2); padding: 26px 0 46px; }
   footer .cols { display: grid; grid-template-columns: 1.2fr 1.4fr 1.2fr; gap: 30px; }
   footer h4 { margin: 0 0 6px; font-family: var(--mono); font-size: 9px; text-transform: uppercase; letter-spacing: .12em; color: var(--faint); font-weight: 500; }
@@ -358,7 +358,7 @@
     .artists { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   }
   @media (max-width: 720px) {
-    .wrap { width: calc(100% - 28px); }
+    .wrap { width: calc(100%PCT;% - 28px); }
     .site-nav .hide-sm { display: none; }
     .hero { grid-template-columns: 1fr; gap: 18px; padding-top: 36px; }
     .hero-meta { text-align: left; }
@@ -392,7 +392,7 @@
   }
 </style>
 </head>
-<body data-pds="{{.PDS}}" data-did="{{.DID}}" style="--accent: {{.Theme.Accent}}; --accent2: {{.Theme.Accent2}}; --accent-soft: {{.Theme.Soft}}; --accent-line: {{.Theme.Line}};">
+<body data-pds="%render_esc(out, p->pds);%" data-did="%render_esc(out, p->did);%" style="--accent: %render_esc(out, p->theme.accent);%; --accent2: %render_esc(out, p->theme.accent2);%; --accent-soft: %render_esc(out, p->theme.soft);%; --accent-line: %render_esc(out, p->theme.line);%;">
 
 <header class="site-head">
   <div class="wrap">
@@ -412,39 +412,39 @@
 
   <section class="hero">
     <div class="hero-id">
-      {{if .AvatarURL}}
-      <img class="avatar" src="{{.AvatarURL}}" alt="{{.DisplayName}}">
-      {{else}}
-      <div class="avatar" aria-hidden="true">{{.Initial}}</div>
-      {{end}}
+      %if (((p->avatar_url)[0] != '\0')) {%
+      <img class="avatar" src="%render_esc(out, p->avatar_url);%" alt="%render_esc(out, p->display_name);%">
+      %} else {%
+      <div class="avatar" aria-hidden="true">%render_esc(out, p->initial);%</div>
+      %}%
       <div style="min-width:0">
-        <h1>{{.DisplayName}}</h1>
+        <h1>%render_esc(out, p->display_name);%</h1>
         <div class="handle">
-          {{if .Handle}}<a href="https://bsky.app/profile/{{.Handle}}" target="_blank" rel="noopener">@{{.Handle}}</a>{{else}}{{.DID}}{{end}}
+          %if (((p->handle)[0] != '\0')) {%<a href="https://bsky.app/profile/%render_esc(out, p->handle);%" target="_blank" rel="noopener">@%render_esc(out, p->handle);%</a>%} else {%%render_esc(out, p->did);%%}%
           <span style="color:var(--bg4)"> · </span>Opnshelf
         </div>
       </div>
     </div>
     <div class="hero-meta">
-      {{if not .FirstWatch.IsZero}}first watch <strong>{{date .FirstWatch}}</strong><br>latest <strong>{{date .LastWatch}}</strong><br>{{end}}
-      {{num .DaysWatched}} active days · {{.TZLabel}}
+      %if (!(((!p->first_watch.valid)))) {%first watch <strong>%render_tmp(out, format_date(p->first_watch));%</strong><br>latest <strong>%render_tmp(out, format_date(p->last_watch));%</strong><br>%}%
+      %render_num(out, (long long)(p->days_watched));% active days · %render_esc(out, p->tz_label);%
     </div>
   </section>
 
-  {{if .Empty}}
+  %if ((p->empty)) {%
   <div class="empty-state">
     <strong>No watch records yet.</strong>
     <p>This repo has no movie or episode watches in the cache. Run <code>openshelfstats</code> without <code>-offline</code> to fetch records.</p>
   </div>
-  {{else}}
+  %} else {%
 
   <div class="stats">
-    <div class="stat"><div class="k">Movies</div><div class="v">{{num .MovieRecords}}</div><div class="s">{{num .UniqueMovies}} unique</div></div>
-    <div class="stat"><div class="k">Episodes</div><div class="v">{{num .EpisodeRecords}}</div><div class="s">{{num .UniqueShows}} shows · {{num .UniqueSeasons}} seasons</div></div>
-    <div class="stat"><div class="k">Watch time</div><div class="v">{{hours .TotalMinutes}}</div><div class="s">{{dur .MovieMinutes}} film · {{dur .EpisodeMinutes}} tv</div></div>
-    <div class="stat"><div class="k">Ratings</div><div class="v">{{if .RatingCount}}{{printf "%.1f" .AvgRating}}{{else}}—{{end}}</div><div class="s">{{num .RatingCount}} scored · avg /10</div></div>
-    <div class="stat"><div class="k">Active days</div><div class="v">{{num .DaysWatched}}</div><div class="s">{{num .ReWatches}} re-watches</div></div>
-    <div class="stat"><div class="k">Lists</div><div class="v">{{num .ListCount}}</div><div class="s">{{num .FollowCount}} following</div></div>
+    <div class="stat"><div class="k">Movies</div><div class="v">%render_num(out, (long long)(p->movie_records));%</div><div class="s">%render_num(out, (long long)(p->unique_movies));% unique</div></div>
+    <div class="stat"><div class="k">Episodes</div><div class="v">%render_num(out, (long long)(p->episode_records));%</div><div class="s">%render_num(out, (long long)(p->unique_shows));% shows · %render_num(out, (long long)(p->unique_seasons));% seasons</div></div>
+    <div class="stat"><div class="k">Watch time</div><div class="v">%render_tmp(out, format_hours_func(p->total_minutes));%</div><div class="s">%render_tmp(out, format_duration(p->movie_minutes));% film · %render_tmp(out, format_duration(p->episode_minutes));% tv</div></div>
+    <div class="stat"><div class="k">Ratings</div><div class="v">%if ((p->rating_count != 0)) {%%render_tmp(out, format_fixed1((double)(p->avg_rating)));%%} else {%—%}%</div><div class="s">%render_num(out, (long long)(p->rating_count));% scored · avg /10</div></div>
+    <div class="stat"><div class="k">Active days</div><div class="v">%render_num(out, (long long)(p->days_watched));%</div><div class="s">%render_num(out, (long long)(p->re_watches));% re-watches</div></div>
+    <div class="stat"><div class="k">Lists</div><div class="v">%render_num(out, (long long)(p->list_count));%</div><div class="s">%render_num(out, (long long)(p->follow_count));% following</div></div>
   </div>
 
   <section class="block" id="activity">
@@ -454,26 +454,26 @@
       <p>When the watching happens. Every day on record, then months, weekdays, hours, and years.</p>
     </div>
     <div class="activity-grid">
-      {{if .HeatYears}}
+      %if (((p->heat_years).count > 0)) {%
       <div class="panel wide heat-panel">
-        <h3>Daily activity <span>{{date .FirstWatch}} – {{date .LastWatch}} · {{.TZLabel}}</span></h3>
+        <h3>Daily activity <span>%render_tmp(out, format_date(p->first_watch));% – %render_tmp(out, format_date(p->last_watch));% · %render_esc(out, p->tz_label);%</span></h3>
         <div class="year-activity">
           <div class="heat-layout">
             <div class="heat-weekdays" aria-hidden="true"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
             <div class="heat-maps">
-              {{range .HeatYears}}
-              <div class="heatmap year-map" data-year="{{.Year}}"{{if not .Default}} hidden{{end}}>
-                {{range .Cells}}{{if .Empty}}<div class="heat empty" aria-hidden="true"></div>{{else}}<div class="heat heat-{{.Level}}" title="{{.Title}}" aria-label="{{.Title}}"></div>{{end}}{{end}}
+              %for (size_t i1 = 0; i1 < p->heat_years.count; ++i1) { HeatYear *hy = &p->heat_years.items[i1];%
+              <div class="heatmap year-map" data-year="%render_long(out, (long long)(hy->year));%"%if (!((hy->is_default))) {% hidden%}%>
+                %for (size_t i2 = 0; i2 < hy->cells.count; ++i2) { HeatCell *hc = &hy->cells.items[i2];%%if ((hc->empty)) {%<div class="heat empty" aria-hidden="true"></div>%} else {%<div class="heat heat-%render_long(out, (long long)(hc->level));%" title="%render_esc(out, hc->title);%" aria-label="%render_esc(out, hc->title);%"></div>%}%%}%
               </div>
-              {{end}}
+              %}%
             </div>
           </div>
           <nav class="year-list" aria-label="Activity year">
-            {{range .HeatYears}}
-            <button type="button" class="year-btn{{if .Default}} is-active{{end}}" data-year="{{.Year}}" aria-pressed="{{if .Default}}true{{else}}false{{end}}" title="{{num .Active}} active days">
-              <span>{{.Year}}</span><small>{{num .Watches}}</small>
+            %for (size_t i3 = 0; i3 < p->heat_years.count; ++i3) { HeatYear *hy = &p->heat_years.items[i3];%
+            <button type="button" class="year-btn%if ((hy->is_default)) {% is-active%}%" data-year="%render_long(out, (long long)(hy->year));%" aria-pressed="%if ((hy->is_default)) {%true%} else {%false%}%" title="%render_num(out, (long long)(hy->active));% active days">
+              <span>%render_long(out, (long long)(hy->year));%</span><small>%render_num(out, (long long)(hy->watches));%</small>
             </button>
-            {{end}}
+            %}%
           </nav>
         </div>
         <div class="heat-legend" aria-hidden="true">
@@ -481,31 +481,31 @@
           <span class="spacer"></span>
           <span>Hover a square for the exact count.</span>
         </div>
-        {{if .Days}}
+        %if (((p->days).count > 0)) {%
         <details class="daylog">
-          <summary>Daily breakdown · {{num (len .Days)}} active days</summary>
+          <summary>Daily breakdown · %render_num(out, (long long)(((long long)(p->days).count)));% active days</summary>
           <div class="tablewrap">
             <table>
               <thead><tr><th>Date</th><th>Films</th><th>Episodes</th><th>Total</th><th>Watch time</th></tr></thead>
               <tbody>
-                {{range .Days}}
-                <tr><td>{{date .Date}}</td><td>{{num .Movies}}</td><td>{{num .Episodes}}</td><td>{{num .Total}}</td><td>{{dur .Minutes}}</td></tr>
-                {{end}}
+                %for (size_t i4 = 0; i4 < p->days.count; ++i4) { DayStat *ds = &p->days.items[i4];%
+                <tr><td>%render_tmp(out, format_date(ds->date));%</td><td>%render_num(out, (long long)(ds->movies));%</td><td>%render_num(out, (long long)(ds->episodes));%</td><td>%render_num(out, (long long)(ds->total));%</td><td>%render_tmp(out, format_duration(ds->minutes));%</td></tr>
+                %}%
               </tbody>
             </table>
           </div>
         </details>
-        {{end}}
+        %}%
       </div>
-      {{end}}
+      %}%
       <div class="panel wide">
-        <h3>Last 24 months <span>{{num .MovieRecords}} films + {{num .EpisodeRecords}} episodes</span></h3>
+        <h3>Last 24 months <span>%render_num(out, (long long)(p->movie_records));% films + %render_num(out, (long long)(p->episode_records));% episodes</span></h3>
         <div class="chart">
           <div class="bars">
-            {{range .Months}}<div class="bar" title="{{.Title}}"><div class="fill" style="{{h .Height}}"></div></div>{{end}}
+            %for (size_t i5 = 0; i5 < p->months.count; ++i5) { ChartBar *mb = &p->months.items[i5];%<div class="bar" title="%render_esc(out, mb->title);%"><div class="fill" style="%render_tmp(out, format_css_style("height", (double)(mb->height)));%"></div></div>%}%
           </div>
           <div class="labels">
-            {{range .Months}}<span>{{if .ShowLabel}}{{.Label}}{{end}}</span>{{end}}
+            %for (size_t i6 = 0; i6 < p->months.count; ++i6) { ChartBar *mb = &p->months.items[i6];%<span>%if ((mb->show_label)) {%%render_esc(out, mb->label);%%}%</span>%}%
           </div>
         </div>
       </div>
@@ -513,10 +513,10 @@
         <h3>Weekday</h3>
         <div class="chart">
           <div class="bars small">
-            {{range .Weekdays}}<div class="bar" title="{{.Title}}"><div class="fill" style="{{h .Height}}"></div></div>{{end}}
+            %for (size_t i7 = 0; i7 < p->weekdays.count; ++i7) { ChartBar *wd = &p->weekdays.items[i7];%<div class="bar" title="%render_esc(out, wd->title);%"><div class="fill" style="%render_tmp(out, format_css_style("height", (double)(wd->height)));%"></div></div>%}%
           </div>
           <div class="labels small">
-            {{range .Weekdays}}<span>{{.Label}}</span>{{end}}
+            %for (size_t i8 = 0; i8 < p->weekdays.count; ++i8) { ChartBar *wd = &p->weekdays.items[i8];%<span>%render_esc(out, wd->label);%</span>%}%
           </div>
         </div>
       </div>
@@ -524,54 +524,54 @@
         <h3>Hour of day</h3>
         <div class="chart">
           <div class="bars small">
-            {{range .Hours}}<div class="bar" title="{{.Title}}"><div class="fill" style="{{h .Height}}"></div></div>{{end}}
+            %for (size_t i9 = 0; i9 < p->hours.count; ++i9) { ChartBar *hr = &p->hours.items[i9];%<div class="bar" title="%render_esc(out, hr->title);%"><div class="fill" style="%render_tmp(out, format_css_style("height", (double)(hr->height)));%"></div></div>%}%
           </div>
           <div class="labels small">
-            {{range .Hours}}<span>{{if .ShowLabel}}{{.Label}}{{end}}</span>{{end}}
+            %for (size_t i10 = 0; i10 < p->hours.count; ++i10) { ChartBar *hr = &p->hours.items[i10];%<span>%if ((hr->show_label)) {%%render_esc(out, hr->label);%%}%</span>%}%
           </div>
         </div>
       </div>
-      {{if .Years}}
+      %if (((p->years).count > 0)) {%
       <div class="panel year">
         <h3>By year</h3>
         <div class="chart">
           <div class="bars small">
-            {{range .Years}}<div class="bar" title="{{.Title}}"><div class="fill" style="{{h .Height}}"></div></div>{{end}}
+            %for (size_t i11 = 0; i11 < p->years.count; ++i11) { ChartBar *yr = &p->years.items[i11];%<div class="bar" title="%render_esc(out, yr->title);%"><div class="fill" style="%render_tmp(out, format_css_style("height", (double)(yr->height)));%"></div></div>%}%
           </div>
           <div class="labels small">
-            {{range .Years}}<span>{{.Label}}</span>{{end}}
+            %for (size_t i12 = 0; i12 < p->years.count; ++i12) { ChartBar *yr = &p->years.items[i12];%<span>%render_esc(out, yr->label);%</span>%}%
           </div>
         </div>
       </div>
-      {{end}}
+      %}%
     </div>
   </section>
 
-  {{if .Recent}}
+  %if (((p->recent).count > 0)) {%
   <section class="block" id="recent">
     <div class="block-head">
       <span class="kicker">02</span>
       <h2>Recently watched</h2>
-      <p>The last {{num (len .Recent)}} things, newest first. Ratings are shown where they exist.</p>
+      <p>The last %render_num(out, (long long)(((long long)(p->recent).count)));% things, newest first. Ratings are shown where they exist.</p>
     </div>
     <div class="recent">
-      {{range .Recent}}
-      <a class="witem" href="{{.URL}}" target="_blank" rel="noopener">
-        <div class="thumb">{{if .Poster}}<img loading="lazy" src="{{.Poster}}" alt="">{{else}}{{.Initial}}{{end}}</div>
+      %for (size_t i13 = 0; i13 < p->recent.count; ++i13) { WatchItem *wi = &p->recent.items[i13];%
+      <a class="witem" href="%render_esc(out, wi->url);%" target="_blank" rel="noopener">
+        <div class="thumb">%if (((wi->poster)[0] != '\0')) {%<img loading="lazy" src="%render_esc(out, wi->poster);%" alt="">%} else {%%render_esc(out, wi->initial);%%}%</div>
         <div class="body">
-          <div class="t">{{.Title}}</div>
-          <div class="s">{{.Subtitle}}</div>
+          <div class="t">%render_esc(out, wi->title);%</div>
+          <div class="s">%render_esc(out, wi->subtitle);%</div>
           <div class="d">
-            <span class="ep">{{.Badge}}</span>
-            <span>{{date .When}}</span>
-            {{if .Rating}}<span class="score">{{.Rating}}/10</span>{{end}}
+            <span class="ep">%render_esc(out, wi->badge);%</span>
+            <span>%render_tmp(out, format_date(wi->when));%</span>
+            %if ((wi->rating != 0)) {%<span class="score">%render_long(out, (long long)(wi->rating));%/10</span>%}%
           </div>
         </div>
       </a>
-      {{end}}
+      %}%
     </div>
   </section>
-  {{end}}
+  %}%
 
   <section class="block" id="top">
     <div class="block-head">
@@ -579,46 +579,46 @@
       <h2>Top shelf</h2>
       <p>Most-watched shows and the films that kept coming back.</p>
     </div>
-    {{if .TopShows}}
+    %if (((p->top_shows).count > 0)) {%
     <div class="panel" style="margin-bottom:14px;">
       <h3>Shows <span>by episodes logged</span></h3>
       <div class="posters">
-        {{range $i, $show := .TopShows}}
-        <a class="pcard" href="{{$show.URL}}" target="_blank" rel="noopener">
+        %for (size_t i14 = 0; i14 < p->top_shows.count; ++i14) { ShowCard *sc = &p->top_shows.items[i14];%
+        <a class="pcard" href="%render_esc(out, sc->url);%" target="_blank" rel="noopener">
           <div class="fr">
-            <span class="ph">{{$show.Initial}}</span>
-            {{if $show.Poster}}<img loading="lazy" src="{{$show.Poster}}" alt="{{$show.Name}} poster">{{end}}
-            <span class="rank">{{num $show.Episodes}} ep</span>
+            <span class="ph">%render_esc(out, sc->initial);%</span>
+            %if (((sc->poster)[0] != '\0')) {%<img loading="lazy" src="%render_esc(out, sc->poster);%" alt="%render_esc(out, sc->name);% poster">%}%
+            <span class="rank">%render_num(out, (long long)(sc->episodes));% ep</span>
           </div>
-          <div class="t">{{$show.Name}}</div>
-          <div class="m">{{num $show.Seasons}} season{{if ne $show.Seasons 1}}s{{end}}{{if $show.Hours}} · {{$show.Hours}}{{end}}{{if $show.Vote}} · {{printf "%.1f" $show.Vote}}{{end}}</div>
+          <div class="t">%render_esc(out, sc->name);%</div>
+          <div class="m">%render_num(out, (long long)(sc->seasons));% season%if ((sc->seasons != 1)) {%s%}%%if (((sc->hours)[0] != '\0')) {% · %render_esc(out, sc->hours);%%}%%if ((sc->vote != 0)) {% · %render_tmp(out, format_fixed1((double)(sc->vote)));%%}%</div>
         </a>
-        {{end}}
+        %}%
       </div>
     </div>
-    {{end}}
-    {{if .TopMovies}}
+    %}%
+    %if (((p->top_movies).count > 0)) {%
     <div class="panel">
       <h3>Films <span>most logged, then highest rated</span></h3>
       <div class="posters">
-        {{range .TopMovies}}
-        <a class="pcard" href="{{.URL}}" target="_blank" rel="noopener">
+        %for (size_t i15 = 0; i15 < p->top_movies.count; ++i15) { MovieCard *mc = &p->top_movies.items[i15];%
+        <a class="pcard" href="%render_esc(out, mc->url);%" target="_blank" rel="noopener">
           <div class="fr">
-            <span class="ph">{{.Initial}}</span>
-            {{if .Poster}}<img loading="lazy" src="{{.Poster}}" alt="{{.Title}} poster">{{end}}
-            {{if gt .Watches 1}}<span class="rank">{{.Watches}}×</span>{{end}}
-            {{if .Rating}}<span class="stars">{{.Rating}}/10</span>{{end}}
+            <span class="ph">%render_esc(out, mc->initial);%</span>
+            %if (((mc->poster)[0] != '\0')) {%<img loading="lazy" src="%render_esc(out, mc->poster);%" alt="%render_esc(out, mc->title);% poster">%}%
+            %if ((mc->watches > 1)) {%<span class="rank">%render_long(out, (long long)(mc->watches));%×</span>%}%
+            %if ((mc->rating != 0)) {%<span class="stars">%render_long(out, (long long)(mc->rating));%/10</span>%}%
           </div>
-          <div class="t">{{.Title}}</div>
-          <div class="m">{{if .Year}}{{.Year}}{{end}}{{if .Runtime}} · {{.Runtime}}{{end}}{{if .Genres}} · {{.Genres}}{{end}}</div>
+          <div class="t">%render_esc(out, mc->title);%</div>
+          <div class="m">%if (((mc->year)[0] != '\0')) {%%render_esc(out, mc->year);%%}%%if (((mc->runtime)[0] != '\0')) {% · %render_esc(out, mc->runtime);%%}%%if (((mc->genres)[0] != '\0')) {% · %render_esc(out, mc->genres);%%}%</div>
         </a>
-        {{end}}
+        %}%
       </div>
     </div>
-    {{end}}
+    %}%
   </section>
 
-  {{if .TopArtists}}
+  %if (((p->top_artists).count > 0)) {%
   <section class="block" id="artists">
     <div class="block-head">
       <span class="kicker">04</span>
@@ -626,161 +626,161 @@
       <p>Actors and creators behind the titles I keep coming back to, ranked by distinct works watched.</p>
     </div>
     <div class="panel">
-      <h3>Top {{len .TopArtists}} <span>by works watched</span></h3>
+      <h3>Top %render_num(out, (long long)(((long long)(p->top_artists).count)));% <span>by works watched</span></h3>
       <div class="artists">
-        {{range .TopArtists}}
-        <a class="artist" href="{{.URL}}" target="_blank" rel="noopener">
-          <span class="rank">{{.Rank}}</span>
-          <span class="works">{{.Works}} works</span>
-          <span class="face">{{if .Photo}}<img loading="lazy" src="{{.Photo}}" alt="{{.Name}}">{{else}}{{.Initial}}{{end}}</span>
-          <span class="name">{{.Name}}</span>
-          <span class="meta">{{.Movies}} film{{if ne .Movies 1}}s{{end}} · {{.Shows}} show{{if ne .Shows 1}}s{{end}}<br>{{num .Watches}} watch{{if ne .Watches 1}}es{{end}}</span>
+        %for (size_t i16 = 0; i16 < p->top_artists.count; ++i16) { ArtistCard *ac = &p->top_artists.items[i16];%
+        <a class="artist" href="%render_esc(out, ac->url);%" target="_blank" rel="noopener">
+          <span class="rank">%render_long(out, (long long)(ac->rank));%</span>
+          <span class="works">%render_long(out, (long long)(ac->works));% works</span>
+          <span class="face">%if (((ac->photo)[0] != '\0')) {%<img loading="lazy" src="%render_esc(out, ac->photo);%" alt="%render_esc(out, ac->name);%">%} else {%%render_esc(out, ac->initial);%%}%</span>
+          <span class="name">%render_esc(out, ac->name);%</span>
+          <span class="meta">%render_long(out, (long long)(ac->movies));% film%if ((ac->movies != 1)) {%s%}% · %render_long(out, (long long)(ac->shows));% show%if ((ac->shows != 1)) {%s%}%<br>%render_num(out, (long long)(ac->watches));% watch%if ((ac->watches != 1)) {%es%}%</span>
         </a>
-        {{end}}
+        %}%
       </div>
     </div>
   </section>
-  {{end}}
+  %}%
 
   <section class="block" id="ratings">
     <div class="block-head">
       <span class="kicker">05</span>
       <h2>Ratings & genres</h2>
-      <p>{{num .RatingCount}} scores, {{num .MovieRecords}} film logs, {{num .EpisodeRecords}} episode logs.</p>
+      <p>%render_num(out, (long long)(p->rating_count));% scores, %render_num(out, (long long)(p->movie_records));% film logs, %render_num(out, (long long)(p->episode_records));% episode logs.</p>
     </div>
     <div class="two-col">
       <div>
-        {{if .TopRated}}
+        %if (((p->top_rated).count > 0)) {%
         <div class="rated">
-          {{range .TopRated}}
-          <a class="rrow" href="{{.URL}}" target="_blank" rel="noopener">
-            <div class="thumb">{{if .Poster}}<img loading="lazy" src="{{.Poster}}" alt="">{{else}}{{.Initial}}{{end}}</div>
+          %for (size_t i17 = 0; i17 < p->top_rated.count; ++i17) { RatedCard *rc = &p->top_rated.items[i17];%
+          <a class="rrow" href="%render_esc(out, rc->url);%" target="_blank" rel="noopener">
+            <div class="thumb">%if (((rc->poster)[0] != '\0')) {%<img loading="lazy" src="%render_esc(out, rc->poster);%" alt="">%} else {%%render_esc(out, rc->initial);%%}%</div>
             <div style="min-width:0">
-              <div class="t">{{.Title}}</div>
-              <div class="s">{{.Kind}}{{if .Subtitle}} · {{.Subtitle}}{{end}} · {{date .When}}</div>
+              <div class="t">%render_esc(out, rc->title);%</div>
+              <div class="s">%render_esc(out, rc->kind);%%if (((rc->subtitle)[0] != '\0')) {% · %render_esc(out, rc->subtitle);%%}% · %render_tmp(out, format_date(rc->when));%</div>
             </div>
-            <div class="score">{{.Rating}}<small>/10</small></div>
+            <div class="score">%render_long(out, (long long)(rc->rating));%<small>/10</small></div>
           </a>
-          {{end}}
+          %}%
         </div>
-        {{end}}
+        %}%
       </div>
       <div>
         <div class="panel" style="margin-bottom:12px;">
           <h3>Distribution</h3>
           <div class="hbars">
-            {{range .Ratings}}
+            %for (size_t i18 = 0; i18 < p->ratings.count; ++i18) { RatingBar *rb = &p->ratings.items[i18];%
             <div class="hbar">
-              <span class="lbl">{{.Rating}} / 10</span>
-              <div class="track"><div class="fill" style="{{w .Width}}"></div></div>
-              <span class="val">{{num .Count}}</span>
+              <span class="lbl">%render_long(out, (long long)(rb->rating));% / 10</span>
+              <div class="track"><div class="fill" style="%render_tmp(out, format_css_style("width", (double)(rb->width)));%"></div></div>
+              <span class="val">%render_num(out, (long long)(rb->count));%</span>
             </div>
-            {{end}}
+            %}%
           </div>
         </div>
-        {{if .GenreChart}}
+        %if (((p->genre_chart).count > 0)) {%
         <div class="panel" style="margin-bottom:12px;">
           <h3>Top genres <span>by watch count</span></h3>
           <div class="chart">
             <div class="bars small">
-              {{range .GenreChart}}<div class="bar" title="{{.Title}}"><div class="fill" style="{{h .Height}}"></div></div>{{end}}
+              %for (size_t i19 = 0; i19 < p->genre_chart.count; ++i19) { ChartBar *gc = &p->genre_chart.items[i19];%<div class="bar" title="%render_esc(out, gc->title);%"><div class="fill" style="%render_tmp(out, format_css_style("height", (double)(gc->height)));%"></div></div>%}%
             </div>
             <div class="labels small">
-              {{range .GenreChart}}<span>{{.Label}}</span>{{end}}
+              %for (size_t i20 = 0; i20 < p->genre_chart.count; ++i20) { ChartBar *gc = &p->genre_chart.items[i20];%<span>%render_esc(out, gc->label);%</span>%}%
             </div>
           </div>
         </div>
-        {{end}}
-        {{if .Genres}}
+        %}%
+        %if (((p->genres).count > 0)) {%
         <div class="panel">
           <h3>Genres watched</h3>
           <div class="hbars">
-            {{range .Genres}}
+            %for (size_t i21 = 0; i21 < p->genres.count; ++i21) { GenreBar *gb = &p->genres.items[i21];%
             <div class="hbar">
-              <span class="lbl">{{.Name}}</span>
-              <div class="track"><div class="fill" style="{{w .Width}}"></div></div>
-              <span class="val">{{num .Count}}</span>
+              <span class="lbl">%render_esc(out, gb->name);%</span>
+              <div class="track"><div class="fill" style="%render_tmp(out, format_css_style("width", (double)(gb->width)));%"></div></div>
+              <span class="val">%render_num(out, (long long)(gb->count));%</span>
             </div>
-            {{end}}
+            %}%
           </div>
         </div>
-        {{end}}
+        %}%
       </div>
     </div>
   </section>
 
-  {{if or .Lists .Follows}}
+  %if ((((p->lists).count > 0) || ((p->follows).count > 0))) {%
   <section class="block" id="library">
     <div class="block-head">
       <span class="kicker">06</span>
       <h2>Library</h2>
       <p>Lists keep the queue; follows keep the company.</p>
     </div>
-    {{if .Lists}}
+    %if (((p->lists).count > 0)) {%
     <div class="list-stack">
-      {{range .Lists}}
+      %for (size_t i22 = 0; i22 < p->lists.count; ++i22) { ListView *lv = &p->lists.items[i22];%
       <div class="listcard">
         <div class="lc-head">
-          <h3>{{.Name}}</h3>
-          {{if .IsDefault}}<span class="default">default</span>{{end}}
-          <span class="count">{{len .Items}}{{if .More}} + {{.More}}{{end}} item{{if ne (len .Items) 1}}s{{end}}</span>
+          <h3>%render_esc(out, lv->name);%</h3>
+          %if ((lv->is_default)) {%<span class="default">default</span>%}%
+          <span class="count">%render_num(out, (long long)(((long long)(lv->items).count)));%%if ((lv->more != 0)) {% + %render_long(out, (long long)(lv->more));%%}% item%if ((((long long)(lv->items).count) != 1)) {%s%}%</span>
         </div>
-        {{if .Description}}<p class="desc">{{.Description}}</p>{{end}}
-        {{if .Items}}
+        %if (((lv->description)[0] != '\0')) {%<p class="desc">%render_esc(out, lv->description);%</p>%}%
+        %if (((lv->items).count > 0)) {%
         <div class="list-items">
-          {{range .Items}}
-          <a class="listitem" href="{{.URL}}" target="_blank" rel="noopener">
-            <div class="lt-thumb">{{if .Poster}}<img loading="lazy" src="{{.Poster}}" alt="">{{else}}{{.Initial}}{{end}}</div>
+          %for (size_t i23 = 0; i23 < lv->items.count; ++i23) { ListItemView *li = &lv->items.items[i23];%
+          <a class="listitem" href="%render_esc(out, li->url);%" target="_blank" rel="noopener">
+            <div class="lt-thumb">%if (((li->poster)[0] != '\0')) {%<img loading="lazy" src="%render_esc(out, li->poster);%" alt="">%} else {%%render_esc(out, li->initial);%%}%</div>
             <div style="min-width:0">
-              <div class="lt">{{.Title}}</div>
-              <div class="ls">{{.Kind}}{{if .Subtitle}} · {{.Subtitle}}{{end}}</div>
+              <div class="lt">%render_esc(out, li->title);%</div>
+              <div class="ls">%render_esc(out, li->kind);%%if (((li->subtitle)[0] != '\0')) {% · %render_esc(out, li->subtitle);%%}%</div>
             </div>
           </a>
-          {{end}}
+          %}%
         </div>
-        {{if .More}}<p class="list-more">+ {{.More}} more not shown</p>{{end}}
-        {{else}}
+        %if ((lv->more != 0)) {%<p class="list-more">+ %render_long(out, (long long)(lv->more));% more not shown</p>%}%
+        %} else {%
         <p class="list-empty">Nothing in this list yet.</p>
-        {{end}}
+        %}%
       </div>
-      {{end}}
+      %}%
     </div>
-    {{end}}
-    {{if .Follows}}
+    %}%
+    %if (((p->follows).count > 0)) {%
     <div class="chips">
-      {{range .Follows}}
-      <a class="chip" href="{{if .Handle}}https://bsky.app/profile/{{.Handle}}{{else}}https://bsky.app/profile/{{.DID}}{{end}}" target="_blank" rel="noopener">@{{if .Handle}}{{.Handle}}{{else}}{{.DID}}{{end}}</a>
-      {{end}}
+      %for (size_t i24 = 0; i24 < p->follows.count; ++i24) { FollowView *fv = &p->follows.items[i24];%
+      <a class="chip" href="%if (((fv->handle)[0] != '\0')) {%https://bsky.app/profile/%render_esc(out, fv->handle);%%} else {%https://bsky.app/profile/%render_esc(out, fv->did);%%}%" target="_blank" rel="noopener">@%if (((fv->handle)[0] != '\0')) {%%render_esc(out, fv->handle);%%} else {%%render_esc(out, fv->did);%%}%</a>
+      %}%
     </div>
-    {{end}}
+    %}%
   </section>
-  {{end}}
+  %}%
 
-  {{if .Log}}
+  %if (((p->log).count > 0)) {%
   <section class="block" id="log">
     <details class="log">
-      <summary>Full watch log · {{num (len .Log)}} records</summary>
+      <summary>Full watch log · %render_num(out, (long long)(((long long)(p->log).count)));% records</summary>
       <div class="tablewrap">
         <table>
           <thead><tr><th>Date</th><th>Type</th><th>Title</th><th>Detail</th><th>Rating</th></tr></thead>
           <tbody>
-            {{range .Log}}
+            %for (size_t i25 = 0; i25 < p->log.count; ++i25) { WatchItem *wi2 = &p->log.items[i25];%
             <tr>
-              <td>{{datetime .When}}</td>
-              <td>{{.Badge}}</td>
-              <td><a href="{{.URL}}" target="_blank" rel="noopener">{{.Title}}</a></td>
-              <td class="wrap">{{.Subtitle}}</td>
-              <td>{{if .Rating}}{{.Rating}}/10{{else}}—{{end}}</td>
+              <td>%render_tmp(out, format_datetime(wi2->when));%</td>
+              <td>%render_esc(out, wi2->badge);%</td>
+              <td><a href="%render_esc(out, wi2->url);%" target="_blank" rel="noopener">%render_esc(out, wi2->title);%</a></td>
+              <td class="wrap">%render_esc(out, wi2->subtitle);%</td>
+              <td>%if ((wi2->rating != 0)) {%%render_long(out, (long long)(wi2->rating));%/10%} else {%—%}%</td>
             </tr>
-            {{end}}
+            %}%
           </tbody>
         </table>
       </div>
     </details>
   </section>
-  {{end}}
+  %}%
 
-  {{end}}
+  %}%
 </main>
 
 <footer>
@@ -788,24 +788,24 @@
     <div class="cols">
       <div>
         <h4>Generated</h4>
-        <p>{{datetime .GeneratedAt}}</p>
-        <p>{{.TZLabel}}</p>
-        <p>{{.AppName}} {{.AppVersion}}</p>
+        <p>%render_tmp(out, format_datetime(p->generated_at));%</p>
+        <p>%render_esc(out, p->tz_label);%</p>
+        <p>%render_esc(out, p->app_name);% %render_esc(out, p->app_version);%</p>
       </div>
       <div>
         <h4>Repo</h4>
-        <p>{{if .Handle}}@{{.Handle}}{{else}}{{.DID}}{{end}}</p>
-        {{if .DID}}<p class="mono" style="word-break:break-all">{{.DID}}</p>{{end}}
-        <p class="mono" style="word-break:break-all">{{.PDS}}</p>
+        <p>%if (((p->handle)[0] != '\0')) {%@%render_esc(out, p->handle);%%} else {%%render_esc(out, p->did);%%}%</p>
+        %if (((p->did)[0] != '\0')) {%<p class="mono" style="word-break:break-all">%render_esc(out, p->did);%</p>%}%
+        <p class="mono" style="word-break:break-all">%render_esc(out, p->pds);%</p>
       </div>
       <div>
         <h4>Data</h4>
-        <p>synced {{datetime .SyncedAt}}</p>
-        {{range $name, $count := .Collections}}<p><span class="mono">{{$name}}</span> · {{num $count}}</p>{{end}}
+        <p>synced %render_tmp(out, format_datetime(p->synced_at));%</p>
+        %for (size_t i26 = 0; i26 < p->collection_key_count; ++i26) { const char *name = p->collection_keys[i26]; long long count = 0; map_get_int(&p->collections, name, &count);%<p><span class="mono">%render_esc(out, name);%</span> · %render_num(out, (long long)(count));%</p>%}%
       </div>
     </div>
     <p class="fine">
-      {{if .Skipped}}{{num .Skipped}} records skipped · {{end}}{{if .Estimated}}{{num .Estimated}} timestamps estimated · {{end}}metadata &amp; artwork from TMDB · <a href="https://opnshelf.xyz" target="_blank" rel="noopener">opnshelf.xyz</a> · <a href="https://bsky.app/profile/{{if .Handle}}{{.Handle}}{{else}}{{.DID}}{{end}}" target="_blank" rel="noopener">bluesky</a>
+      %if ((p->skipped != 0)) {%%render_num(out, (long long)(p->skipped));% records skipped · %}%%if ((p->estimated != 0)) {%%render_num(out, (long long)(p->estimated));% timestamps estimated · %}%metadata &amp; artwork from TMDB · <a href="https://opnshelf.xyz" target="_blank" rel="noopener">opnshelf.xyz</a> · <a href="https://bsky.app/profile/%if (((p->handle)[0] != '\0')) {%%render_esc(out, p->handle);%%} else {%%render_esc(out, p->did);%%}%" target="_blank" rel="noopener">bluesky</a>
     </p>
   </div>
 </footer>
