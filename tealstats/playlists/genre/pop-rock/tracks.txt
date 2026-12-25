@@ -20,26 +20,26 @@
 | so american | Olivia Rodrigo | GUTS (spilled)
 | pretty isn’t pretty | Olivia Rodrigo | GUTS
 | traitor | Olivia Rodrigo | SOUR
+| what’s wrong with me | Olivia Rodrigo & Robert Smith | you seem pretty sad for a girl so in love
 | stupid song | Olivia Rodrigo | you seem pretty sad for a girl so in love
 | Teen Idle | MARINA | Electra Heart
-| what’s wrong with me | Olivia Rodrigo & Robert Smith | you seem pretty sad for a girl so in love
 | jealousy, jealousy | Olivia Rodrigo | SOUR
 | Better Place | Rachel Platten | Wildfire
 | Close To You | Gracie Abrams | The Secret of Us
 | ballad of a homeschooled girl | Olivia Rodrigo | GUTS
 | Bejeweled | Taylor Swift | Midnights
+| the cure | Olivia Rodrigo | you seem pretty sad for a girl so in love
 | You’re Not Sorry (Taylor’s Version) | Taylor Swift | Fearless (Taylor's Version)
 | Forget | MARINA | Froot
+| Speechless | Rachel Platten | Wildfire
 | Maroon | Taylor Swift | Midnights
 | Savages | MARINA | Froot
 | I Love You, I'm Sorry | Gracie Abrams | The Secret of Us
-| the cure | Olivia Rodrigo | you seem pretty sad for a girl so in love
 | Blue | MARINA | Froot
 | u + me = <3 | Olivia Rodrigo | you seem pretty sad for a girl so in love
 | maggots for brains | Olivia Rodrigo | you seem pretty sad for a girl so in love
 | Hits Different | Taylor Swift | Midnights
 | drop dead | Olivia Rodrigo | you seem pretty sad for a girl so in love
-| Speechless | Rachel Platten | Wildfire
 | Beating Me Up | Rachel Platten | Wildfire
 | Love Story (Taylor’s Version) | Taylor Swift | Fearless (Taylor's Version)
 | Risk | Gracie Abrams | The Secret of Us
@@ -49,4 +49,4 @@
 | I'm a Ruin | MARINA | Froot
 | BUTTERFLY | MARINA | PRINCESS OF POWER
 | Astronauts | Rachel Platten | Wildfire
-| I Can Do It With a Broken Heart | Taylor Swift | THE TORTURED POETS DEPARTMENT
+| HELLO KITTY | MARINA | PRINCESS OF POWER
