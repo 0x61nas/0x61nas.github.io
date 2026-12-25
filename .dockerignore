@@ -1,0 +1,10 @@
+.git
+.direnv
+.env
+result
+result-*
+templates_builder/build/
+*_page.h
+anashs/anashs
+tealstats/tealstats
+opnshelfstats/opnshelfstats
