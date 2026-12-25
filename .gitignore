@@ -2,4 +2,4 @@ syscalls.master
 .direnv/
 result*
 .env
-src_build/build/
+templates_builder/build/
