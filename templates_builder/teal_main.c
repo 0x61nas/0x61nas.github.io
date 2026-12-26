@@ -369,6 +369,71 @@ static bool apply_writes_batch(TealHttp *hc, const char *pds, const char *repo,
     return ok;
 }
 
+static bool update_cache_durations(const char *cachePath, const DurationFix *fixes,
+                                   int nfixes, bool cacheOnly, bool quiet,
+                                   int *updated_out, char **err_out)
+{
+    if (updated_out) *updated_out = 0;
+    if (!t_file_exists(cachePath)) {
+        if (cacheOnly) {
+            if (err_out) *err_out = xfmt("cache file not found: %s", cachePath);
+            return false;
+        }
+        if (!quiet) fprintf(stderr, "cache: %s not found, skipping local cache update\n", cachePath);
+        return true;
+    }
+    TealDataCache *cd = NULL;
+    char *cerr = NULL;
+    if (!teal_cache_load(cachePath, &cd, &cerr)) {
+        if (cacheOnly) {
+            if (err_out) *err_out = xfmt("cache: update %s: %s", cachePath, cerr ? cerr : "error");
+            free(cerr);
+            return false;
+        }
+        if (!quiet) fprintf(stderr, "cache: update %s: %s\n", cachePath, cerr ? cerr : "error");
+        free(cerr);
+        return true;
+    }
+    if (!quiet) fprintf(stderr, "cache: updating durations in %s\n", cachePath);
+    StringMap playByURI = {0};
+    for (size_t pi = 0; pi < cd->Plays.count; ++pi) {
+        const char *u = t_safe(cd->Plays.items[pi].URI);
+        if (*u) map_set(&playByURI, u, (void *)(intptr_t)(pi + 1));
+    }
+    int upd = 0, invalid = 0;
+    for (int fi = 0; fi < nfixes; ++fi) {
+        void *slot = map_get(&playByURI, fixes[fi].URI);
+        if (!slot) continue;
+        size_t pi = (size_t)((intptr_t)slot - 1);
+        Play *p = &cd->Plays.items[pi];
+        double duration = (double)fixes[fi].Duration;
+        if (p->Duration == duration) continue;
+        if (!(p->Duration > 0 && p->Duration <= 86400)) invalid++;
+        p->Duration = duration;
+        upd++;
+    }
+    for (size_t i = 0; i < playByURI.cap; ++i) free(playByURI.entries[i].key);
+    free(playByURI.entries);
+    if (upd == 0) return true;
+    cd->Meta.InvalidDurations -= invalid;
+    if (cd->Meta.InvalidDurations < 0) cd->Meta.InvalidDurations = 0;
+    cd->Meta.SyncedAt = t_now_time();
+    char *sverr = NULL;
+    if (!teal_cache_save(cachePath, cd, &sverr)) {
+        if (cacheOnly) {
+            if (err_out) *err_out = xfmt("cache: update %s: %s", cachePath, sverr ? sverr : "error");
+            free(sverr);
+            return false;
+        }
+        if (!quiet) fprintf(stderr, "cache: update %s: %s\n", cachePath, sverr ? sverr : "error");
+        free(sverr);
+        return true;
+    }
+    if (updated_out) *updated_out = upd;
+    if (!quiet) fprintf(stderr, "cache: updated durations in %s\n", cachePath);
+    return true;
+}
+
 static bool run_fix_durations(int argc, char **argv, char **err_out)
 {
     void *ctx = flag_c_new("tealstats fix-durations");
@@ -532,96 +597,47 @@ static bool run_fix_durations(int argc, char **argv, char **err_out)
         return true;
     }
 
-    if (!dryRun && !cacheOnly) {
-    AtSession sess = {0};
-    char *serr = NULL;
-    if (!atproto_create_session(&hc, pds, *handleTrim ? handleTrim : handle, passTrim, &sess, &serr)) {
-        if (err_out) *err_out = xfmt("login: %s", serr ? serr : "failed");
-        return false;
-    }
-    if (sess.DID && *sess.DID) { free(did); did = xstrdup(sess.DID); }
-    if (!quiet) {
-        const char *who = (sess.Handle && *sess.Handle) ? sess.Handle : ((resolvedHandle && *resolvedHandle) ? resolvedHandle : did);
-        fprintf(stderr, "logged in as %s\n", who);
-    }
-    int totalBatches = (nfixes + batchSize - 1) / batchSize;
-    int updated = 0;
-    for (int batch = 0; batch < totalBatches; ++batch) {
-        int s = batch * batchSize;
-        int e = s + batchSize;
-        if (e > nfixes) e = nfixes;
-        char *berr = NULL;
-        if (!apply_writes_batch(&hc, pds, did, &sess, collection, fixes, s, e, &berr)) {
-            if (err_out) *err_out = xfmt("update records %d-%d: %s", s + 1, e, berr ? berr : "failed");
-            free(berr);
-            at_session_free(&sess);
+    if (!cacheOnly) {
+        AtSession sess = {0};
+        char *serr = NULL;
+        if (!atproto_create_session(&hc, pds, *handleTrim ? handleTrim : handle, passTrim, &sess, &serr)) {
+            if (err_out) *err_out = xfmt("login: %s", serr ? serr : "failed");
             return false;
         }
-        updated += e - s;
-        int batchDone = updated / batchSize;
-        if (!quiet && (batchDone % 10 == 0 || updated >= nfixes)) {
-            fprintf(stderr, "fix-durations: updated %d/%d records\n", updated, nfixes);
+        if (sess.DID && *sess.DID) { free(did); did = xstrdup(sess.DID); }
+        if (!quiet) {
+            const char *who = (sess.Handle && *sess.Handle) ? sess.Handle : ((resolvedHandle && *resolvedHandle) ? resolvedHandle : did);
+            fprintf(stderr, "logged in as %s\n", who);
         }
-    }
-    at_session_free(&sess);
-    }
-    int cacheUpdated = 0;
-    char *cerr = NULL;
-    if (!t_file_exists(cachePath)) {
-        if (cacheOnly) {
-            if (err_out) *err_out = xfmt("cache file not found: %s", cachePath);
-            return false;
-        }
-        if (!quiet) fprintf(stderr, "cache: %s not found, skipping local cache update\n", cachePath);
-    } else {
-        TealDataCache *cd = NULL;
-        if (!teal_cache_load(cachePath, &cd, &cerr)) {
-            if (cacheOnly) {
-                if (err_out) *err_out = xfmt("cache: update %s: %s", cachePath, cerr ? cerr : "error");
-                free(cerr);
+        int totalBatches = (nfixes + batchSize - 1) / batchSize;
+        int updated = 0;
+        for (int batch = 0; batch < totalBatches; ++batch) {
+            int s = batch * batchSize;
+            int e = s + batchSize;
+            if (e > nfixes) e = nfixes;
+            char *berr = NULL;
+            if (!apply_writes_batch(&hc, pds, did, &sess, collection, fixes, s, e, &berr)) {
+                if (err_out) *err_out = xfmt("update records %d-%d: %s", s + 1, e, berr ? berr : "failed");
+                free(berr);
+                at_session_free(&sess);
                 return false;
             }
-            if (!quiet) fprintf(stderr, "cache: update %s: %s\n", cachePath, cerr ? cerr : "error");
-            free(cerr);
-        } else {
-            if (!quiet) fprintf(stderr, "cache: updating durations in %s\n", cachePath);
-            StringMap playByURI = {0};
-            for (size_t pi = 0; pi < cd->Plays.count; ++pi) {
-                const char *u = t_safe(cd->Plays.items[pi].URI);
-                if (*u) map_set(&playByURI, u, (void *)(intptr_t)(pi + 1));
-            }
-            int upd = 0;
-            for (int fi = 0; fi < nfixes; ++fi) {
-                void *slot = map_get(&playByURI, fixes[fi].URI);
-                if (!slot) continue;
-                size_t pi = (size_t)((intptr_t)slot - 1);
-                cd->Plays.items[pi].Duration = (double)fixes[fi].Duration;
-                upd++;
-            }
-            if (upd > 0) {
-                cd->Meta.InvalidDurations -= upd;
-                if (cd->Meta.InvalidDurations < 0) cd->Meta.InvalidDurations = 0;
-                cd->Meta.SyncedAt = t_now_time();
-                char *sverr = NULL;
-                if (!teal_cache_save(cachePath, cd, &sverr)) {
-                    if (cacheOnly) {
-                        if (err_out) *err_out = xfmt("cache: update %s: %s", cachePath, sverr ? sverr : "error");
-                        free(sverr);
-                        return false;
-                    }
-                    if (!quiet) fprintf(stderr, "cache: update %s: %s\n", cachePath, sverr ? sverr : "error");
-                    free(sverr);
-                } else {
-                    cacheUpdated = upd;
-                    if (!quiet) fprintf(stderr, "cache: updated durations in %s\n", cachePath);
-                }
+            updated += e - s;
+            int batchDone = updated / batchSize;
+            if (!quiet && (batchDone % 10 == 0 || updated >= nfixes)) {
+                fprintf(stderr, "fix-durations: updated %d/%d records\n", updated, nfixes);
             }
         }
+        at_session_free(&sess);
+    }
+    int cacheUpdated = 0;
+    if (!update_cache_durations(cachePath, fixes, nfixes, cacheOnly, quiet, &cacheUpdated, err_out)) {
+        return false;
     }
     if (!quiet) {
         if (cacheOnly) {
             if (cacheUpdated > 0) fprintf(stderr, "fix-durations: updated %d durations in %s (not pushed to PDS)\n", cacheUpdated, cachePath);
-            else fprintf(stderr, "fix-durations: no matching plays updated in %s (not pushed to PDS)\n", cachePath);
+            else fprintf(stderr, "fix-durations: no durations needed updating in %s (not pushed to PDS)\n", cachePath);
         } else {
             fprintf(stderr, "fix-durations: updated %d records\n", nfixes);
         }
