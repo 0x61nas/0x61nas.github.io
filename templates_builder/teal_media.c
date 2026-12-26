@@ -321,8 +321,9 @@ static bool lastfm_check_api(TealHttp *hc, const char *key, const LastfmCandidat
     return exists;
 }
 
-static bool lastfm_check_page(TealHttp *hc, const LastfmCandidate *c, bool *known, char **err)
+static bool lastfm_check_page(TealHttp *hc, const LastfmCandidate *c, bool *known, bool *blocked, char **err)
 {
+    *blocked = false;
     StringMap headers = {0};
     map_set_cstr(&headers, "Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8");
     map_set_cstr(&headers, "Accept-Language", "en-US,en;q=0.9");
@@ -336,15 +337,21 @@ static bool lastfm_check_page(TealHttp *hc, const LastfmCandidate *c, bool *know
     if (status == 0) { if (err) *err = e; else free(e); free(body.data); return false; }
     free(e);
     if (status == 404) { free(body.data); *known = true; return false; }
-    if (status == 403 || status == 406 || status == 429) { free(body.data); *known = false; return false; }
+    if (status == 403 || status == 406 || status == 429) {
+        free(body.data);
+        *known = false;
+        *blocked = true;
+        return false;
+    }
     if (!ok && (status < 200 || status >= 300)) { free(body.data); if (err) *err = xfmt("Last.fm: HTTP %d", status); return false; }
     char *html = body.data ? body.data : xstrdup("");
     // body may contain NUL; use length; assume text
     char *title = html_title(html);
     bool exists = false;
     *known = false;
-    if (strstr(title, "Client Challenge") || strstr(title, "Rate Limited") || strstr(title, "Access Denied")) {
+    if (strstr(title, "Client Challenge") || strstr(title, "Rate Limited") || strstr(title, "Access Denied") || strstr(title, "RateLimited")) {
         *known = false;
+        *blocked = true;
     } else if (strstr(title, "Page Not Found") || strstr(title, "404 Not Found")) {
         *known = true; exists = false;
     } else if (strstr(html, "rel=\"canonical\"") || strstr(title, "Last.fm")) {
@@ -355,17 +362,18 @@ static bool lastfm_check_page(TealHttp *hc, const LastfmCandidate *c, bool *know
     return exists;
 }
 
-static bool lastfm_check(TealHttp *hc, LastfmConfig *cfg, const LastfmCandidate *c, bool *known, char **err)
+static bool lastfm_check(TealHttp *hc, LastfmConfig *cfg, const LastfmCandidate *c, bool *known, bool *blocked, char **err)
 {
     bool exists = false;
     *known = false;
+    *blocked = false;
     if (cfg->APIKey && *cfg->APIKey) {
         char *e = NULL;
         exists = lastfm_check_api(hc, cfg->APIKey, c, known, &e);
         if (*known) { if (err) *err = e; else free(e); return exists; }
         free(e);
     }
-    return lastfm_check_page(hc, c, known, err);
+    return lastfm_check_page(hc, c, known, blocked, err);
 }
 
 static StringMap *build_lastfm_links(TealPageData *page, StringMap *checked, StringMap *cached)
@@ -424,6 +432,7 @@ bool teal_resolve_lastfm(TealHttp *hc, LastfmConfig *cfg, TealPageData *page, La
     if (page->Empty) return true;
     LastfmCandidateVec cands = build_lastfm_candidates(page);
     StringMap checked = {0};
+    int consecutive_unknown = 0;
     for (size_t i = 0; i < cands.count; ++i) {
         LastfmCandidate *c = &cands.items[i];
         bool found = false;
@@ -434,16 +443,26 @@ bool teal_resolve_lastfm(TealHttp *hc, LastfmConfig *cfg, TealPageData *page, La
             continue;
         }
         if (cfg->Offline) continue;
-        bool known = false;
+        bool known = false, blocked = false;
         char *e = NULL;
-        bool exists = lastfm_check(hc, cfg, c, &known, &e);
+        bool exists = lastfm_check(hc, cfg, c, &known, &blocked, &e);
         if (e && !cfg->Quiet) fprintf(stderr, "lastfm: %s: %s\n", c->URL, e);
         free(e);
-        if (!known) result->Unknown++;
-        else {
+        if (!known) {
+            result->Unknown++;
+            consecutive_unknown++;
+        } else {
+            consecutive_unknown = 0;
             map_set_bool(&checked, c->URL, exists);
             map_set_bool(cfg->Known, c->URL, exists);
             if (exists) result->Verified++; else result->Missing++;
+        }
+        if (blocked || consecutive_unknown >= 5) {
+            if (!cfg->Quiet) {
+                fprintf(stderr, "lastfm: stopping checks after %zu/%zu links: Last.fm is rate limiting or challenging page requests; keeping cached links\n",
+                        i + 1, cands.count);
+            }
+            break;
         }
         if (!cfg->Quiet && (i + 1) % 10 == 0 && i + 1 < cands.count) {
             fprintf(stderr, "lastfm: checked %zu/%zu links (%d verified, %d missing, %d unknown)\n",
