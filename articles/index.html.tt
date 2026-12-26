@@ -6,6 +6,7 @@
 		<title>Anas's Articles</title>
 		<link href="../assets/style/colors/gruvbox.css" rel="stylesheet">
 		<link href="style.css" rel="stylesheet">
+	<link rel="alternate" type="application/rss+xml" title="Anas's Articles" href="/feed.xml">
 	</head>
 	<body>
 		<main>

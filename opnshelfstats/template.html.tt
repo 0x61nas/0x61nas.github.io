@@ -391,6 +391,7 @@
     html { scroll-behavior: auto; }
   }
 </style>
+<link rel="alternate" type="application/rss+xml" title="Anas's Articles" href="/feed.xml">
 </head>
 <body data-pds="%render_esc(out, p->pds);%" data-did="%render_esc(out, p->did);%" style="--accent: %render_esc(out, p->theme.accent);%; --accent2: %render_esc(out, p->theme.accent2);%; --accent-soft: %render_esc(out, p->theme.soft);%; --accent-line: %render_esc(out, p->theme.line);%;">
 

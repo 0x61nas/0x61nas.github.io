@@ -9,6 +9,7 @@
 %</title>
 <link rel="stylesheet" href="%teal_out_esc(out, pl->CSSPath);
 %">
+<link rel="alternate" type="application/rss+xml" title="Anas's Articles" href="/feed.xml">
 </head>
 <body>
 <header class="playlist-topbar">

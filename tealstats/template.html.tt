@@ -530,6 +530,7 @@ footer a:hover { text-decoration: underline; }
 %<style id="artwork-theme">%teal_out_raw(out, p->ThemeCSS);
 %</style>%}
 %
+<link rel="alternate" type="application/rss+xml" title="Anas's Articles" href="/feed.xml">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
