@@ -8,9 +8,9 @@
     "tz": "Africa/Cairo",
     "status_collection": "fm.teal.actor.status",
     "status_rkey": "self",
-    "record_count": 49235,
+    "record_count": 49239,
     "invalid_durations": 47569,
-    "synced_at": "2026-12-26T20:27:28.261921347+02:00",
+    "synced_at": "2026-12-26T22:00:15.385829948+02:00",
     "toolkit_mode": "youtube",
     "toolkit_imported": 210,
     "rocksky_scrobble_count": 1628
@@ -76560,7 +76560,11 @@
     {"uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n5lhhybfr22s", "track": "trk-36f309e272ca5c2c37e57af9ef699a52", "album": "alb-44a8efa904f5c112c038f8f06d6c43c5", "duration": 173, "played": "2026-12-26T17:47:33.516+02:00", "client": "multi-scrobbler/0.21.7"},
     {"uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n5lhn746lc2s", "track": "trk-b1f5cabc2d6e83e7ccc15c599f390761", "album": "alb-b1f5cabc2d6e83e7ccc15c599f390761", "duration": 195, "played": "2026-12-26T17:50:28.457+02:00", "client": "multi-scrobbler/0.21.7"},
     {"uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n5lhswoxqk2s", "track": "trk-4d0611457baf2d010bba06722cc7a65f", "album": "alb-ad0530adf1edc36764154f2b91b8f453", "duration": 221, "played": "2026-12-26T17:53:40.962+02:00", "client": "multi-scrobbler/0.21.7"},
-    {"uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n5lhzkgoyc2s", "track": "trk-3065ac9677a12b64171dffefbbbea847", "album": "alb-346db3bc91e7601e2334f55c7b3eb5fc", "duration": 339, "played": "2026-12-26T17:57:22.989+02:00", "client": "multi-scrobbler/0.21.7"}
+    {"uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n5lhzkgoyc2s", "track": "trk-3065ac9677a12b64171dffefbbbea847", "album": "alb-346db3bc91e7601e2334f55c7b3eb5fc", "duration": 339, "played": "2026-12-26T17:57:22.989+02:00", "client": "multi-scrobbler/0.21.7"},
+    {"uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n5lqgx3snk2s", "track": "trk-11f14598b441c10ca542874aafeefb00", "album": "alb-146d7a460161633baa1a6145aa8cef08", "duration": 191, "played": "2026-12-26T20:28:02.406+02:00", "client": "multi-scrobbler/0.21.7"},
+    {"uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n5lqoeocwc2s", "track": "trk-36f65774e3891bf0072dd72d9f22bdca", "album": "alb-e95240f31d4df9d0583c9189d5c6b613", "duration": 245, "played": "2026-12-26T20:32:11.525+02:00", "client": "multi-scrobbler/0.21.7"},
+    {"uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n5lqvjl7fs2s", "track": "trk-37fd75c7dad43b3d9fe143e88b9a97aa", "album": "alb-a7d2e7f9da64e6be1696d9e1d4679689", "duration": 179, "played": "2026-12-26T20:36:11.547+02:00", "client": "multi-scrobbler/0.21.7"},
+    {"uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/fm.teal.feed.play/3n5lr2rusbk2s", "track": "trk-d0d9084a6de881a2bc28044ace25b2dd", "album": "alb-d0d9084a6de881a2bc28044ace25b2dd", "duration": 237, "played": "2026-12-26T20:39:08.022+02:00", "client": "multi-scrobbler/0.21.7"}
   ],
   "lyrics": {
     "trk-02665ac1193e97482512d0e395a34368": {"trackKey": "so american\u0000olivia rodrigo", "track": "so american", "artist": "Olivia Rodrigo", "album": "GUTS (spilled)", "lines": ["Drivin' on the right-side road", "He says I'm pretty wearin' his clothes", "And he's got hands that make hell seem cold", "Feet on the dashboard, he's like a poem I wish I wrote", "I wish I wrote", "When he laughs at all my jokes", "And he says I'm so American", "Oh God, it's just not fair of him", "To make me feel this much", "I'll go anywhere he goes", "And he says I'm so American", "Oh God, I'm gonna marry him", "If he keeps this shit up", "I might just be in lo-lo-lo-lo-lo-lo-lo-lo-lo-lo-lo-love", "God, I'm so boring and I'm so rude", "Can't have a conversation if it's not all about you", "The way you dress and the books you read", "I really love my bed, but, man, it's hard to sleep when he's with me", "When he's with me", "When he laughs at all my jokes", "And he says I'm so American", "Oh God, it's just not fair of him", "To make me feel this much", "I'll go anywhere he goes", "And he says I'm so American", "Oh God, I'm gonna marry him", "If he keeps this shit up", "I might just be in lo-lo-lo-lo-lo-lo-lo-lo-love", "I apologize if it's a little too much, just a little too soon", "But if the conversation ever were to come up", "I don't wanna assume this stuff", "But ain't it love?", "Think I'm in love", "When he laughs at all my jokes", "And he says I'm so American", "Oh God, it's just not fair of him", "To make me feel this much", "I'll go anywhere he goes", "And he says I'm so American", "Oh God, I'm gonna marry him", "If he keeps this shit up", "I might just be in lo-lo-lo-lo-lo-lo-lo-lo-lo-lo-lo-love", "(Okay, come on, ah) Stop it, ah"], "source": "Jellyfin", "sourceId": "e842add66773b0db3ebda5a43ef0cf8f", "checkedAt": "2026-12-11T13:41:11.199041001+02:00"},
