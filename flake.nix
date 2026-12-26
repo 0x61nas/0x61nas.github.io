@@ -148,7 +148,7 @@
             ./tt tealstats/template.html.tt > tealstats_page.h
             ./tt tealstats/playlist_template.html.tt > playlist_page.h
             $CC -O2 -Wall -Wextra -I. -Itemplates_builder -o tealstats-bin \
-              templates_builder/teal_main.c templates_builder/teal_util.c templates_builder/teal_cache.c templates_builder/teal_net.c \
+              templates_builder/teal_main.c templates_builder/atproto.c templates_builder/teal_util.c templates_builder/teal_cache.c templates_builder/teal_net.c \
               templates_builder/teal_media.c templates_builder/teal_stats.c templates_builder/teal_playlist.c templates_builder/teal_render.c \
               templates_builder/ops_util.c templates_builder/ops_json.c templates_builder/ops_image.c -lm
             runHook postBuild

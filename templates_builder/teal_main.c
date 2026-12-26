@@ -1,4 +1,4 @@
-#include "teal.h"
+#include "atproto.h"
 #include <glob.h>
 #include <unistd.h>
 #include <libgen.h>
@@ -418,168 +418,18 @@ static bool record_duration_seconds(const JVal *obj, double *out)
     return false;
 }
 
-static char *rkey_from_uri(const char *uri)
-{
-    if (!uri) return xstrdup("");
-    char *t = trim_alloc(uri);
-    char *slash = strrchr(t, '/');
-    if (!slash || slash[1] == '\0') { free(t); return xstrdup(""); }
-    char *out = xstrdup(slash + 1);
-    free(t);
-    return out;
-}
-
-typedef struct RawRecord { char *URI; JVal *Value; } RawRecord;
-typedef struct RawRecordVec { RawRecord *items; size_t count, cap; } RawRecordVec;
-
-static bool list_raw_records(TealHttp *hc, const char *pds, const char *repo, const char *collection, bool quiet, RawRecordVec *out, char **err)
-{
-    char *basepds = trim_alloc(pds);
-    size_t bl = strlen(basepds);
-    while (bl > 0 && basepds[bl-1] == '/') basepds[--bl] = '\0';
-    char *base = xfmt("%s/xrpc/com.atproto.repo.listRecords", basepds);
-    free(basepds);
-    StringMap seen = {0};
-    char *cursor = xstrdup("");
-    bool ok = true;
-    for (int page = 0; ; ++page) {
-        char *qrepo = url_query_escape(repo);
-        char *qcoll = url_query_escape(collection);
-        Buffer url = {0};
-        buf_fmt(&url, "%s?repo=%s&collection=%s&limit=100", base, qrepo, qcoll);
-        free(qrepo); free(qcoll);
-        if (*cursor) { char *qc = url_query_escape(cursor); buf_fmt(&url, "&cursor=%s", qc); free(qc); }
-        JVal *resp = NULL;
-        char *e = NULL;
-        if (!teal_get_json(hc, url.data ? url.data : base, "application/json", NULL, &resp, &e)) {
-            if (err) *err = xfmt("GET %s: %s", url.data ? url.data : base, e ? e : "request failed");
-            free(e); free(url.data);
-            ok = false; break;
-        }
-        free(url.data);
-        const JVal *records = j_get(resp, "records");
-        size_t n = j_len(records);
-        for (size_t i = 0; i < n; ++i) {
-            const JVal *rec = j_at(records, i);
-            if (!rec || rec->type != J_OBJECT) continue;
-            const char *uri = j_str(rec, "uri");
-            bool dup = false;
-            if (*uri) {
-                if (map_has(&seen, uri)) dup = true;
-                else map_set_bool(&seen, uri, true);
-            }
-            if (dup) continue;
-            const JVal *val = j_get(rec, "value");
-            // deep copy value by serializing and reparsing
-            Buffer vb = {0};
-            json_write_jval(&vb, val);
-            char *jerr = NULL;
-            JVal *copy = json_parse(vb.data ? vb.data : "null", vb.len, &jerr);
-            free(vb.data); free(jerr);
-            RawRecord rr = {0};
-            rr.URI = xstrdup(uri);
-            rr.Value = copy;
-            if (out->count == out->cap) { out->cap = out->cap ? out->cap * 2 : 256; out->items = realloc(out->items, out->cap * sizeof(RawRecord)); }
-            out->items[out->count++] = rr;
-        }
-        if (!quiet && (page % 25 == 0 || n < 100)) {
-            fprintf(stderr, "records: listed %zu...\n", out->count);
-        }
-        const char *next = j_str(resp, "cursor");
-        bool done = !*next || strcmp(next, cursor) == 0 || n == 0;
-        if (!done) { free(cursor); cursor = xstrdup(next); }
-        teal_json_free(resp);
-        if (done) break;
-    }
-    free(cursor); free(base);
-    return ok;
-}
-
-typedef struct AtSession { char *AccessJwt; char *RefreshJwt; char *Handle; char *DID; } AtSession;
-
-static bool create_at_session(TealHttp *hc, const char *pds, const char *handle, const char *password, AtSession *sess, char **err)
-{
-    char *bp = trim_alloc(pds);
-    size_t bl = strlen(bp);
-    while (bl > 0 && bp[bl-1] == '/') bp[--bl] = '\0';
-    char *endpoint = xfmt("%s/xrpc/com.atproto.server.createSession", bp);
-    free(bp);
-    Buffer body = {0};
-    buf_cstr(&body, "{\"identifier\":");
-    t_json_write_string(&body, handle);
-    buf_cstr(&body, ",\"password\":");
-    t_json_write_string(&body, password);
-    buf_char(&body, '}');
-    Buffer resp = {0};
-    int status = 0;
-    char *e = NULL;
-    bool ok = teal_http_post(hc, endpoint, body.data, NULL, &resp, &status, &e);
-    free(body.data); free(endpoint);
-    if (!ok) { if (err) *err = e ? e : xstrdup("request failed"); else free(e); free(resp.data); return false; }
-    char *jerr = NULL;
-    JVal *root = json_parse(resp.data ? resp.data : "", resp.len, &jerr);
-    free(resp.data);
-    if (!root) { if (err) *err = xfmt("decode response: %s", jerr ? jerr : "parse error"); free(jerr); return false; }
-    free(jerr);
-    sess->AccessJwt = xstrdup(j_str(root, "accessJwt"));
-    sess->RefreshJwt = xstrdup(j_str(root, "refreshJwt"));
-    sess->Handle = xstrdup(j_str(root, "handle"));
-    sess->DID = xstrdup(j_str(root, "did"));
-    teal_json_free(root);
-    if (!*sess->AccessJwt || !*sess->RefreshJwt) {
-        if (err) *err = xstrdup("PDS returned no session tokens");
-        return false;
-    }
-    return true;
-}
-
-static bool refresh_at_session(TealHttp *hc, const char *pds, AtSession *sess, char **err)
-{
-    char *bp = trim_alloc(pds);
-    size_t bl = strlen(bp);
-    while (bl > 0 && bp[bl-1] == '/') bp[--bl] = '\0';
-    char *endpoint = xfmt("%s/xrpc/com.atproto.server.refreshSession", bp);
-    free(bp);
-    StringMap headers = {0};
-    char *auth = xfmt("Bearer %s", sess->RefreshJwt);
-    map_set_cstr(&headers, "Authorization", auth);
-    Buffer resp = {0};
-    int status = 0;
-    char *e = NULL;
-    bool ok = teal_http_post(hc, endpoint, NULL, &headers, &resp, &status, &e);
-    free(auth); free(endpoint);
-    if (!ok) { if (err) *err = e ? e : xstrdup("request failed"); else free(e); free(resp.data); return false; }
-    char *jerr = NULL;
-    JVal *root = json_parse(resp.data ? resp.data : "", resp.len, &jerr);
-    free(resp.data);
-    if (!root) { if (err) *err = xfmt("decode response: %s", jerr ? jerr : "parse error"); free(jerr); return false; }
-    free(jerr);
-    const char *aj = j_str(root, "accessJwt");
-    if (!*aj) { teal_json_free(root); if (err) *err = xstrdup("PDS returned no access token while refreshing session"); return false; }
-    free(sess->AccessJwt); sess->AccessJwt = xstrdup(aj);
-    const char *rj = j_str(root, "refreshJwt");
-    if (*rj) { free(sess->RefreshJwt); sess->RefreshJwt = xstrdup(rj); }
-    const char *hd = j_str(root, "handle");
-    if (*hd) { free(sess->Handle); sess->Handle = xstrdup(hd); }
-    const char *dd = j_str(root, "did");
-    if (*dd) { free(sess->DID); sess->DID = xstrdup(dd); }
-    teal_json_free(root);
-    return true;
-}
 
 static bool apply_writes_batch(TealHttp *hc, const char *pds, const char *repo,
                                AtSession *sess, const char *collection,
                                const DurationFix *fixes, int start, int end, char **err)
 {
-    char *bp = trim_alloc(pds);
-    size_t bl = strlen(bp);
-    while (bl > 0 && bp[bl-1] == '/') bp[--bl] = '\0';
-    char *endpoint = xfmt("%s/xrpc/com.atproto.repo.applyWrites", bp);
-    free(bp);
     Buffer body = {0};
     buf_cstr(&body, "{\"repo\":");
     t_json_write_string(&body, repo);
-    buf_cstr(&body, ",\"validate\":true,\"writes\":[");
+    // fm.teal.feed.play is a public lexicon, but PDS hosts may not know it.
+    // Disable server-side validation so applyWrites does not reject the
+    // record type with "Unknown lexicon type".
+    buf_cstr(&body, ",\"validate\":false,\"writes\":[");
     for (int i = start; i < end; ++i) {
         if (i > start) buf_char(&body, ',');
         buf_cstr(&body, "{\"$type\":\"com.atproto.repo.applyWrites#update\",\"collection\":");
@@ -591,38 +441,9 @@ static bool apply_writes_batch(TealHttp *hc, const char *pds, const char *repo,
         buf_char(&body, '}');
     }
     buf_cstr(&body, "]}");
-    char *last_err = NULL;
-    for (int attempt = 0; attempt < 2; ++attempt) {
-        StringMap headers = {0};
-        char *auth = xfmt("Bearer %s", sess->AccessJwt);
-        map_set_cstr(&headers, "Authorization", auth);
-        Buffer resp = {0};
-        int status = 0;
-        char *e = NULL;
-        bool ok = teal_http_post(hc, endpoint, body.data, &headers, &resp, &status, &e);
-        free(resp.data); free(auth);
-        for (size_t hi = 0; hi < headers.cap; ++hi) {
-            if (headers.entries[hi].key) { free(headers.entries[hi].key); if (headers.entries[hi].val) free(headers.entries[hi].val); }
-        }
-        free(headers.entries);
-        if (ok) { free(body.data); free(endpoint); return true; }
-        free(last_err);
-        last_err = e;
-        if (status == 401 && attempt == 0) {
-            char *rerr = NULL;
-            if (!refresh_at_session(hc, pds, sess, &rerr)) {
-                if (err) *err = xfmt("refresh session: %s", rerr ? rerr : "failed");
-                free(rerr); free(last_err); free(body.data); free(endpoint);
-                return false;
-            }
-            continue;
-        }
-        break;
-    }
-    if (err) *err = last_err ? last_err : xstrdup("request failed");
-    else free(last_err);
-    free(body.data); free(endpoint);
-    return false;
+    bool ok = atproto_post_authed(hc, pds, sess, "com.atproto.repo.applyWrites", body.data, err);
+    free(body.data);
+    return ok;
 }
 
 static bool run_fix_durations(int argc, char **argv, char **err_out)
@@ -692,9 +513,9 @@ static bool run_fix_durations(int argc, char **argv, char **err_out)
         else fprintf(stderr, "using %s on %s\n", did, pds);
     }
 
-    RawRecordVec records = {0};
+    AtRepoRecordVec records = {0};
     char *rerr = NULL;
-    if (!list_raw_records(&hc, pds, did, collection, quiet, &records, &rerr)) {
+    if (!atproto_fetch_collection_records(&hc, pds, did, collection, quiet, &records, &rerr)) {
         if (err_out) *err_out = rerr;
         return false;
     }
@@ -722,7 +543,7 @@ static bool run_fix_durations(int argc, char **argv, char **err_out)
             // distinguish absent from zero via map_has
             if (!map_has(&trackDurations, trackID)) { stats.Unmatched++; free(trackID); continue; }
         }
-        char *rkey = rkey_from_uri(records.items[ri].URI);
+        char *rkey = xstrdup(records.items[ri].RKey ? records.items[ri].RKey : "");
         if (!*rkey) { stats.Unmatched++; free(trackID); free(rkey); continue; }
         jval_set_duration(obj, (double)secs);
         DurationFix f = {0};
@@ -757,7 +578,7 @@ static bool run_fix_durations(int argc, char **argv, char **err_out)
 
     AtSession sess = {0};
     char *serr = NULL;
-    if (!create_at_session(&hc, pds, *handleTrim ? handleTrim : handle, passTrim, &sess, &serr)) {
+    if (!atproto_create_session(&hc, pds, *handleTrim ? handleTrim : handle, passTrim, &sess, &serr)) {
         if (err_out) *err_out = xfmt("login: %s", serr ? serr : "failed");
         return false;
     }

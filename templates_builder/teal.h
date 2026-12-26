@@ -793,8 +793,6 @@ bool teal_http_post(TealHttp *hc, const char *url, const char *body_json, const 
 bool teal_get_json(TealHttp *hc, const char *url, const char *accept, const StringMap *headers, JVal **out, char **err);
 bool teal_get_json_headers(TealHttp *hc, const char *url, const StringMap *headers, JVal **out, char **err);
 bool teal_get_json_no_retry(TealHttp *hc, const char *url, JVal **out, int *status, StringMap *rh, char **err);
-bool teal_resolve_identity(TealHttp *hc, const char *repo, const char *pds_override,
-                           char **did, char **handle, char **pds, char **err);
 bool teal_fetch_plays(TealHttp *hc, const char *pds, const char *repo, const char *collection,
                       int max_records, bool quiet, StringMap *stop_at,
                       PlayVec **plays, int *skipped, int *invalid_durations, char **err);
@@ -803,7 +801,6 @@ bool teal_fetch_toolkit_use(TealHttp *hc, const char *pds, const char *repo, boo
 RockskyVec *teal_fetch_rocksky(TealHttp *hc, const char *pds, const char *repo, bool quiet, char **err);
 void teal_mark_imported_plays(PlayVec *plays, const RockskyVec *scrobbles, const char *mode);
 StringMap *teal_enrich_youtube(TealHttp *hc, PlayVec *plays, StringMap *cache, bool quiet);
-void teal_parse_at_uri(const char *raw, char **repo, char **collection, char **err);
 void teal_stable_sort_plays(PlayVec *v);
 
 typedef struct ArtworkConfig {

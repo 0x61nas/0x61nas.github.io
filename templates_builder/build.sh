@@ -59,7 +59,7 @@ mkdir -p "$BUILD"
   "$SRC/ops_main.c" "$SRC/ops_util.c" "$SRC/ops_json.c" "$SRC/ops_cache.c" \
   "$SRC/ops_net.c" "$SRC/ops_stats.c" "$SRC/ops_image.c" "$SRC/ops_render.c" -lm
 "$CC" -O2 -Wall -Wextra -I"$SRC" -I"$BUILD" -o "$BUILD/tealstats" \
-  "$SRC/teal_main.c" "$SRC/teal_util.c" "$SRC/teal_cache.c" "$SRC/teal_net.c" \
+  "$SRC/teal_main.c" "$SRC/atproto.c" "$SRC/teal_util.c" "$SRC/teal_cache.c" "$SRC/teal_net.c" \
   "$SRC/teal_media.c" "$SRC/teal_stats.c" "$SRC/teal_playlist.c" "$SRC/teal_render.c" \
   "$SRC/ops_util.c" "$SRC/ops_json.c" "$SRC/ops_image.c" -lm
 
