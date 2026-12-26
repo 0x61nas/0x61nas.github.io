@@ -464,7 +464,8 @@ static bool run_fix_durations(int argc, char **argv, char **err_out)
         return false;
     }
     if (!quiet) {
-        if (resolvedHandle && *resolvedHandle) fprintf(stderr, "using @%s (%s) on %s\n", resolvedHandle, did, pds);
+        if (cacheOnly) fprintf(stderr, "repo: %s on %s (cache-only: no login, no PDS writes)\n", did, pds);
+        else if (resolvedHandle && *resolvedHandle) fprintf(stderr, "using @%s (%s) on %s\n", resolvedHandle, did, pds);
         else fprintf(stderr, "using %s on %s\n", did, pds);
     }
 
@@ -583,14 +584,19 @@ static bool run_fix_durations(int argc, char **argv, char **err_out)
             if (!quiet) fprintf(stderr, "cache: update %s: %s\n", cachePath, cerr ? cerr : "error");
             free(cerr);
         } else {
+            if (!quiet) fprintf(stderr, "cache: updating durations in %s\n", cachePath);
+            StringMap playByURI = {0};
+            for (size_t pi = 0; pi < cd->Plays.count; ++pi) {
+                const char *u = t_safe(cd->Plays.items[pi].URI);
+                if (*u) map_set(&playByURI, u, (void *)(intptr_t)(pi + 1));
+            }
             int upd = 0;
             for (int fi = 0; fi < nfixes; ++fi) {
-                for (size_t pi = 0; pi < cd->Plays.count; ++pi) {
-                    if (strcmp(t_safe(cd->Plays.items[pi].URI), fixes[fi].URI) == 0) {
-                        cd->Plays.items[pi].Duration = (double)fixes[fi].Duration;
-                        upd++;
-                    }
-                }
+                void *slot = map_get(&playByURI, fixes[fi].URI);
+                if (!slot) continue;
+                size_t pi = (size_t)((intptr_t)slot - 1);
+                cd->Plays.items[pi].Duration = (double)fixes[fi].Duration;
+                upd++;
             }
             if (upd > 0) {
                 cd->Meta.InvalidDurations -= upd;
