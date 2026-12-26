@@ -1,4 +1,5 @@
 #include "atproto.h"
+#include <unistd.h>
 
 /* ---------------- AT Protocol paths and identity ---------------- */
 
@@ -984,15 +985,140 @@ static bool atproto_download_repo_car(TealHttp *hc, const char *pds, const char 
     return true;
 }
 
+static char *car_cache_dir(void)
+{
+    const char *override = getenv("TEALSTATS_CAR_CACHE");
+    if (override && *override) return xstrdup(override);
+    const char *xdg = getenv("XDG_CACHE_HOME");
+    if (xdg && *xdg) return t_path_join(xdg, "tealstats");
+    const char *home = getenv("HOME");
+    if (home && *home) {
+        char *cache = t_path_join(home, ".cache");
+        char *dir = t_path_join(cache, "tealstats");
+        free(cache);
+        return dir;
+    }
+    return xstrdup("/tmp/tealstats-cache");
+}
+
+static void car_cache_paths(const char *did, char **car_out, char **rev_out)
+{
+    char *id = t_cache_id("repo", did ? did : "");
+    char *dir = car_cache_dir();
+    char *base = t_path_join(dir, id);
+    free(id); free(dir);
+    if (car_out) *car_out = xfmt("%s.car", base);
+    if (rev_out) *rev_out = xfmt("%s.rev", base);
+    free(base);
+}
+
+static char *fetch_repo_revision(TealHttp *hc, const char *pds, const char *did)
+{
+    char *base = atproto_xrpc_url(pds, "com.atproto.sync.getLatestCommit");
+    char *qdid = url_query_escape(did);
+    char *url = xfmt("%s?did=%s", base, qdid);
+    free(base); free(qdid);
+    JVal *root = NULL;
+    char *e = NULL;
+    bool ok = teal_get_json(hc, url, NULL, NULL, &root, &e);
+    free(url);
+    if (!ok) { free(e); return xstrdup(""); }
+    const char *rev = j_str(root, "rev");
+    if (!*rev) rev = j_str(root, "cid");
+    char *out = xstrdup(rev);
+    teal_json_free(root);
+    return out;
+}
+
+static bool read_cached_car(const char *car_path, const char *rev_path, const char *rev, Buffer *out)
+{
+    size_t rlen = 0;
+    char *saved = t_read_file(rev_path, &rlen);
+    if (!saved) return false;
+    char *trimmed = trim_dup(saved);
+    free(saved);
+    bool match = strcmp(trimmed, rev) == 0;
+    free(trimmed);
+    if (!match) return false;
+    size_t clen = 0;
+    char *data = t_read_file(car_path, &clen);
+    if (!data) return false;
+    if (clen == 0) { free(data); return false; }
+    out->data = data;
+    out->len = clen;
+    out->cap = clen;
+    return true;
+}
+
+static void store_cached_car(const char *car_path, const char *rev_path, const char *rev,
+                             const Buffer *car, bool quiet)
+{
+    char *e = NULL;
+    if (!t_write_atomic(car_path, car->data, car->len, &e)) {
+        if (!quiet) fprintf(stderr, "repo: save CAR cache: %s\n", e ? e : "error");
+        free(e);
+        return;
+    }
+    free(e); e = NULL;
+    if (!t_write_atomic(rev_path, rev, strlen(rev), &e)) {
+        if (!quiet) fprintf(stderr, "repo: save CAR revision: %s\n", e ? e : "error");
+        free(e);
+    }
+}
+
+static void remove_car_cache(const char *did)
+{
+    char *car_path = NULL, *rev_path = NULL;
+    car_cache_paths(did, &car_path, &rev_path);
+    unlink(car_path);
+    unlink(rev_path);
+    free(car_path);
+    free(rev_path);
+}
+
+static bool atproto_fetch_repo_car(TealHttp *hc, const char *pds, const char *did,
+                                   bool allow_cache_read, bool quiet,
+                                   Buffer *car_out, bool *from_cache, char **err)
+{
+    *from_cache = false;
+    char *rev = fetch_repo_revision(hc, pds, did);
+    char *car_path = NULL, *rev_path = NULL;
+    if (*rev) car_cache_paths(did, &car_path, &rev_path);
+    if (allow_cache_read && *rev && read_cached_car(car_path, rev_path, rev, car_out)) {
+        *from_cache = true;
+        free(rev); free(car_path); free(rev_path);
+        return true;
+    }
+    if (!atproto_download_repo_car(hc, pds, did, car_out, err)) {
+        free(rev); free(car_path); free(rev_path);
+        return false;
+    }
+    if (*rev) store_cached_car(car_path, rev_path, rev, car_out, quiet);
+    free(rev); free(car_path); free(rev_path);
+    return true;
+}
+
 bool atproto_fetch_collection_records(TealHttp *hc, const char *pds, const char *did,
                                       const char *collection, bool quiet,
                                       AtRepoRecordVec *out, char **err)
 {
     Buffer car = {0};
-    if (!atproto_download_repo_car(hc, pds, did, &car, err)) return false;
-    if (!quiet) fprintf(stderr, "repo: downloaded CAR (%zu bytes)\n", car.len);
+    bool from_cache = false;
+    if (!atproto_fetch_repo_car(hc, pds, did, true, quiet, &car, &from_cache, err)) return false;
+    if (!quiet) fprintf(stderr, "repo: %s CAR (%zu bytes)\n", from_cache ? "cached" : "downloaded", car.len);
     bool ok = atproto_records_from_car((const unsigned char *)car.data, car.len, did,
                                        collection, quiet, out, err);
+    if (!ok && from_cache) {
+        if (err && *err) { free(*err); *err = NULL; }
+        remove_car_cache(did);
+        free(car.data);
+        memset(&car, 0, sizeof(car));
+        if (!atproto_fetch_repo_car(hc, pds, did, false, quiet, &car, &from_cache, err)) return false;
+        if (!quiet) fprintf(stderr, "repo: downloaded CAR (%zu bytes)\n", car.len);
+        ok = atproto_records_from_car((const unsigned char *)car.data, car.len, did,
+                                      collection, quiet, out, err);
+    }
+    if (!ok) remove_car_cache(did);
     free(car.data);
     return ok;
 }
