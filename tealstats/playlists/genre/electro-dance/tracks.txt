@@ -8,9 +8,9 @@
 | Play | K-391 | Play
 | Born To Run | Jim Yosef | Born To Run
 | Disco Ninja | NIVIRO | Disco Ninja
+| The Labyrinth | NIVIRO | The Labyrinth (single)
 | Night & Day | NIVIRO | Night & Day
 | Battlecry (Heart of Courage) | Jim Yosef | Battlecry (Heart of Courage)
-| The Labyrinth | NIVIRO | The Labyrinth (single)
 | Dancefloor Dreamer | NIVIRO | Dancefloor Dreamer
 | Getaway | Syn Cole | Getaway
 | Nineties Kids | NIVIRO | Nineties Kids
@@ -23,8 +23,8 @@
 | On & On | Cartoon | On & On
 | By Your Side | Mike Perry | By Your Side
 | Vision pt. II | Lost Sky | Vision pt. II
-| Earth | K-391 | Earth
 | Heroes Tonight | Janji | Heroes Tonight
+| Earth | K-391 | Earth
 | Full Moon | Jim Yosef | Full Moon
 | Storm Chaser | Jim Yosef | Storm Chaser
 | Linked | Jim Yosef | Linked
@@ -36,12 +36,13 @@
 | Carousel | Jim Yosef | Carousel
 | Magic | K-391 | Magic
 | Diamond | NIVIRO | Diamond
+| Flares | NIVIRO | Flares
 | Afraid | The Neighbourhood | I Love You.
 | Thunderstorm | Jim Yosef | Thunderstorm
 | Alegria - Extended Mix | NIVIRO | Alegria
 | Orphic Night | NIVIRO | Orphic Night
 | Down The Line | Mike Perry | Down The Line
-| Flares | NIVIRO | Flares
+| Memes | NIVIRO | Memes (single)
 | Into the Sky | Jim Yosef | Into the Sky
 | By Our Side | Elektronomia | By Our Side
 | Where We Started | Jex | Where We Started
@@ -49,4 +50,3 @@
 | If I Ruled The World | Mike Perry | If I Ruled The World
 | DANCERS IN THE DARK | K-391 | DANCERS IN THE DARK
 | GO - Sped Up Edit | K-391 | GO
-| GO | K-391 | GO
