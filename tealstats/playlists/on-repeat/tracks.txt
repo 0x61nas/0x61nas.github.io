@@ -20,10 +20,10 @@
 | All The Things She Said | t.A.T.u. | 200 KM/H In The Wrong Lane (10th Anniversary Edition)
 | Toca Me | KYANU | Toca Me
 | All the Things She Said 2020 (STEEL Remix) | DJ Gollum | All the Things She Said 2020 (STEEL Remix)
-| Now Or Never Now | Metric | Art Of Doubt
+| Now Or Never Now | Metric | Art of Doubt
 | ZOMBIE | FLØRE | Codeing mode
 | love is embarrassing | Olivia Rodrigo | GUTS
-| One Night in Tokyo | Beast In Black | Dark Connection
+| One Night In Tokyo | Beast In Black | Dark Connection
 | Love The Way You Lie (Part III Original Demo) | Skylar Grey | The Buried Sessions of Skylar Grey
 | Ahkeelak Khoofy | Hamza Namira | Mawloud Sanat 80
 | Ignite | K-391, Alan Walker, Julie Bergan | Ignite
@@ -36,10 +36,10 @@
 | Sometimes I Wanna Cry :( | Sarina | Sometimes I Wanna Cry :(
 | stupid song | Olivia Rodrigo | you seem pretty sad for a girl so in love
 | Welcome to the Club (Nightcore Edit) | Manian | Nightcore
-| Do It | Gjan | Do It
+| Do It | GJan | Do It
 | Go to Hell | Beast In Black | Berserker
 | good 4 u | Olivia Rodrigo | SOUR
-| Underline The Black | Metric | Art Of Doubt
+| Underline The Black | Metric | Art of Doubt
 | The Story Of Us | Taylor Swift | Speak Now
 | Help I'm Alive (Twelves Remix) | Metric | Fantasies
 | Lucid Dream | Owl City | Cinematic
@@ -49,6 +49,7 @@
 | Matwhashneesh | Cairokee | Roma
 | Old money bitch | underscores | Wallsocket
 | Ana Negm | Cairokee | Roma
+| maggots for brains | Olivia Rodrigo | you seem pretty sad for a girl so in love
 | Miss Americana & The Heartbreak Prince | Taylor Swift | Lover
 | drop dead | Olivia Rodrigo | you seem pretty sad for a girl so in love
 | Live it Out | Metric | Live It Out
@@ -59,4 +60,3 @@
 | Stand By You | Rachel Platten | Wildfire
 | I Am Not A Robot | Marina & The Diamonds | The Family Jewels 2010
 | Rootless | Marina & The Diamonds | The Family Jewels 2010
-| True Believer | Beast In Black | From Hell With Love
