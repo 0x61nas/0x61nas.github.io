@@ -1,5 +1,6 @@
 #define _GNU_SOURCE
 #include "opnshelf.h"
+#include "atproto.h"
 #include <unistd.h>
 #include <sys/types.h>
 #include <sys/wait.h>
@@ -17,12 +18,6 @@ static const char *all_collections[] = {
     "xyz.opnshelf.profile",
     "xyz.opnshelf.rating",
 };
-
-static void oom(void)
-{
-    fprintf(stderr, "out of memory\n");
-    exit(1);
-}
 
 static bool mkdir_p(const char *path)
 {
@@ -299,265 +294,6 @@ static JVal *http_get_json(HttpClient *hc, const char *url, char **err)
     return root;
 }
 
-// ---------------------------------------------------------------------------
-// Identity
-// ---------------------------------------------------------------------------
-
-static char *resolve_handle(HttpClient *hc, const char *handle, char **err)
-{
-    const char *candidates[] = {
-        "https://public.api.bsky.app/xrpc/com.atproto.identity.resolveHandle",
-        "https://bsky.social/xrpc/com.atproto.identity.resolveHandle",
-    };
-    char *last = NULL;
-    for (size_t i = 0; i < 2; ++i) {
-        char *escaped = url_query_escape(handle);
-        char *u = xfmt("%s?handle=%s", candidates[i], escaped);
-        free(escaped);
-        char *e = NULL;
-        JVal *root = http_get_json(hc, u, &e);
-        free(u);
-        if (root == NULL) {
-            free(last);
-            last = e ? e : xstrdup("request failed");
-            continue;
-        }
-        const char *did = j_str(root, "did");
-        if (starts_with(did, "did:")) return xstrdup(did);
-        free(last);
-        last = xfmt("unexpected DID \"%s\"", did);
-    }
-    if (err) *err = xfmt("resolve handle \"%s\": %s", handle, last ? last : "request failed");
-    free(last);
-    return NULL;
-}
-
-static JVal *fetch_did_document(HttpClient *hc, const char *did, char **err)
-{
-    char *u = NULL;
-    if (starts_with(did, "did:plc:")) {
-        char *esc = url_path_escape(did);
-        u = xfmt("https://plc.directory/%s", esc);
-        free(esc);
-    } else if (starts_with(did, "did:web:")) {
-        const char *host = did + strlen("did:web:");
-        if (host[0] == '\0' || strpbrk(host, "/?#") != NULL) {
-            if (err) *err = xfmt("unsupported did:web identifier \"%s\"", did);
-            return NULL;
-        }
-        u = xfmt("https://%s/.well-known/did.json", host);
-    } else {
-        if (err) *err = xfmt("unsupported DID method in \"%s\"", did);
-        return NULL;
-    }
-    JVal *doc = http_get_json(hc, u, err);
-    free(u);
-    return doc;
-}
-
-static char *find_pds(const JVal *doc)
-{
-    const JVal *services = j_get(doc, "service");
-    size_t n = j_len(services);
-    char *fallback = xstrdup("");
-    for (size_t i = 0; i < n; ++i) {
-        const JVal *svc = j_at(services, i);
-        const char *id = j_str(svc, "id");
-        const char *type = j_str(svc, "type");
-        if (ends_with(id, "#atproto_pds") || strcmp(type, "AtprotoPersonalDataServer") == 0) {
-            const char *endpoint = j_str(svc, "serviceEndpoint");
-            if (endpoint[0]) {
-                free(fallback);
-                return xstrdup(endpoint);
-            }
-            free(fallback);
-            fallback = xstrdup(endpoint);
-        }
-    }
-    return fallback;
-}
-
-bool resolve_identity(HttpClient *hc, const char *repo_raw, const char *pds_override_raw,
-                      char **out_did, char **out_handle, char **out_pds, char **err)
-{
-    char *repo = trim_dup(repo_raw);
-    if (repo[0] == '@') {
-        memmove(repo, repo + 1, strlen(repo));
-    }
-    if (repo[0] == '\0') {
-        if (err) *err = xstrdup("empty repo");
-        free(repo);
-        return false;
-    }
-    char *override = trim_dup(pds_override_raw);
-    size_t on = strlen(override);
-    while (on > 0 && override[on - 1] == '/') override[--on] = '\0';
-
-    char *did = NULL;
-    char *handle = xstrdup("");
-    if (starts_with(repo, "did:")) {
-        did = xstrdup(repo);
-    } else {
-        free(handle);
-        handle = xstrdup(repo);
-        char *e = NULL;
-        did = resolve_handle(hc, handle, &e);
-        if (did == NULL) {
-            if (err) *err = e ? e : xstrdup("resolve handle failed");
-            else free(e);
-            free(repo); free(handle); free(override);
-            return false;
-        }
-    }
-
-    char *doc_err = NULL;
-    JVal *doc = fetch_did_document(hc, did, &doc_err);
-    if (doc == NULL) {
-        if (override[0] == '\0') {
-            if (err) *err = xfmt("resolve DID document for %s: %s", did, doc_err ? doc_err : "unknown error");
-            free(doc_err); free(repo); free(handle); free(did); free(override);
-            return false;
-        }
-        *out_did = did;
-        *out_handle = handle;
-        *out_pds = override;
-        free(doc_err); free(repo);
-        return true;
-    }
-    if (handle[0] == '\0') {
-        const JVal *aka = j_get(doc, "alsoKnownAs");
-        for (size_t i = 0; i < j_len(aka); ++i) {
-            const char *s = j_string_value(j_at(aka, i));
-            if (s && starts_with(s, "at://")) {
-                free(handle);
-                handle = xstrdup(s + 5);
-                break;
-            }
-        }
-    }
-    if (override[0] != '\0') {
-        *out_did = did;
-        *out_handle = handle;
-        *out_pds = override;
-        free(repo);
-        return true;
-    }
-    char *pds = find_pds(doc);
-    if (pds[0] == '\0') {
-        if (err) *err = xfmt("DID document for %s has no atproto PDS service", did);
-        free(pds); free(repo); free(handle); free(did); free(override);
-        return false;
-    }
-    size_t pn = strlen(pds);
-    while (pn > 0 && pds[pn - 1] == '/') pds[--pn] = '\0';
-    *out_did = did;
-    *out_handle = handle;
-    *out_pds = pds;
-    free(repo);
-    free(override);
-    return true;
-}
-
-char *handle_for_did(HttpClient *hc, const char *did)
-{
-    char *e = NULL;
-    JVal *doc = fetch_did_document(hc, did, &e);
-    free(e);
-    if (doc == NULL) return xstrdup("");
-    const JVal *aka = j_get(doc, "alsoKnownAs");
-    for (size_t i = 0; i < j_len(aka); ++i) {
-        const char *s = j_string_value(j_at(aka, i));
-        if (s && starts_with(s, "at://")) return xstrdup(s + 5);
-    }
-    return xstrdup("");
-}
-
-// ---------------------------------------------------------------------------
-// AT Protocol collections
-// ---------------------------------------------------------------------------
-
-typedef struct {
-    const char *uri;
-    const JVal *value;
-} AtRecord;
-
-typedef struct {
-    AtRecord *items;
-    size_t count;
-    size_t cap;
-} AtRecordVec;
-
-static void at_push(AtRecordVec *v, AtRecord r)
-{
-    if (v->count == v->cap) {
-        v->cap = v->cap ? v->cap * 2 : 16;
-        v->items = realloc(v->items, v->cap * sizeof(AtRecord));
-        if (v->items == NULL) oom();
-    }
-    v->items[v->count++] = r;
-}
-
-static bool fetch_collection(HttpClient *hc, const char *pds, const char *repo,
-                             const char *collection, int max_records, bool quiet,
-                             AtRecordVec *out, char **err)
-{
-    char *trimmed_pds = trim_right_slashes(pds);
-    char *base = xfmt("%s/xrpc/com.atproto.repo.listRecords", trimmed_pds);
-    free(trimmed_pds);
-    char *cursor = xstrdup("");
-    StringMap seen = {0};
-    for (int page = 0;; page++) {
-        char *repo_e = url_query_escape(repo);
-        char *coll_e = url_query_escape(collection);
-        Buffer q = {0};
-        buf_fmt(&q, "collection=%s", coll_e);
-        if (cursor[0]) {
-            char *cur_e = url_query_escape(cursor);
-            buf_fmt(&q, "&cursor=%s", cur_e);
-            free(cur_e);
-        }
-        buf_fmt(&q, "&limit=100&repo=%s", repo_e);
-        free(repo_e); free(coll_e);
-        char *url = xfmt("%s?%s", base, q.data ? q.data : "");
-        free(q.data);
-
-        char *e = NULL;
-        JVal *root = http_get_json(hc, url, &e);
-        free(url);
-        if (root == NULL) {
-            if (err) *err = e ? e : xstrdup("request failed");
-            else free(e);
-            free(base); free(cursor);
-            return false;
-        }
-        const JVal *records = j_get(root, "records");
-        size_t n = j_len(records);
-        if (n == 0) break;
-        for (size_t i = 0; i < n; ++i) {
-            const JVal *rec = j_at(records, i);
-            const char *uri = j_str(rec, "uri");
-            if (uri[0]) {
-                if (map_has(&seen, uri)) continue;
-                map_set(&seen, uri, (void *)1);
-            }
-            AtRecord ar = { .uri = uri, .value = j_get(rec, "value") };
-            at_push(out, ar);
-            if (max_records > 0 && out->count >= (size_t)max_records) break;
-        }
-        const char *next_cursor = j_str(root, "cursor");
-        if (!quiet && (page % 5 == 0 || n < 100)) {
-            fprintf(stderr, "  %s: %zu records...\n", collection, out->count);
-        }
-        if (max_records > 0 && out->count >= (size_t)max_records) break;
-        if (next_cursor[0] == '\0' || strcmp(next_cursor, cursor) == 0) break;
-        free(cursor);
-        cursor = xstrdup(next_cursor);
-    }
-    free(base);
-    free(cursor);
-    return true;
-}
-
 static void stable_sort_movies(MovieWatchVec *v)
 {
     for (size_t i = 1; i < v->count; ++i) {
@@ -652,19 +388,22 @@ bool fetch_collections(HttpClient *hc, const char *pds, const char *did, int max
     for (size_t ci = 0; ci < sizeof(all_collections) / sizeof(all_collections[0]); ++ci) {
         const char *collection = all_collections[ci];
         if (!quiet) fprintf(stderr, "fetching %s\n", collection);
-        AtRecordVec records = {0};
+        AtRepoRecordVec records = {0};
         char *e = NULL;
-        if (!fetch_collection(hc, pds, did, collection, max_records, quiet, &records, &e)) {
+        if (!atproto_fetch_collection_records(hc, pds, did, collection, quiet, &records, &e)) {
             if (err) *err = xfmt("fetch %s: %s", collection, e ? e : "request failed");
             else free(e);
-            free(records.items);
+            atproto_records_free(&records);
             return false;
         }
-        map_set_int(counts, collection, (long long)records.count);
-        for (size_t i = 0; i < records.count; ++i) {
-            const AtRecord *rec = &records.items[i];
-            const JVal *v = rec->value;
-            const char *uri = rec->uri ? rec->uri : "";
+        atproto_records_sort_rkey_desc(&records);
+        size_t record_count = records.count;
+        if (max_records > 0 && record_count > (size_t)max_records) record_count = (size_t)max_records;
+        map_set_int(counts, collection, (long long)record_count);
+        for (size_t i = 0; i < record_count; ++i) {
+            const AtRepoRecord *rec = &records.items[i];
+            const JVal *v = rec->Value;
+            const char *uri = rec->URI ? rec->URI : "";
             if (strcmp(collection, "xyz.opnshelf.movie") == 0) {
                 const char *movie_id = j_str(v, "movieId");
                 char *tr = trim_dup(movie_id);
@@ -825,7 +564,7 @@ bool fetch_collections(HttpClient *hc, const char *pds, const char *did, int max
                 fetched->profile = p;
             }
         }
-        free(records.items);
+        atproto_records_free(&records);
     }
 
     if (!quiet) {
@@ -1365,7 +1104,7 @@ bool enrich_cache(HttpClient *hc, DataCache *cache, EnrichOptions *opts, char **
         char *trimmed = trim_dup(f->handle);
         if (trimmed[0] == '\0') {
             free(f->handle);
-            f->handle = handle_for_did(hc, f->subject_did);
+            f->handle = atproto_handle_for_did(hc, f->subject_did);
         }
         free(trimmed);
     }

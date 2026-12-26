@@ -163,6 +163,21 @@ bool teal_resolve_identity(TealHttp *hc, const char *repo, const char *pds_overr
     return true;
 }
 
+char *atproto_handle_for_did(TealHttp *hc, const char *did)
+{
+    JVal *doc = NULL;
+    char *e = NULL;
+    if (!fetch_did_document(hc, did, &doc, &e)) { free(e); return xstrdup(""); }
+    const JVal *aka = j_get(doc, "alsoKnownAs");
+    char *out = xstrdup("");
+    for (size_t i = 0; i < j_len(aka); ++i) {
+        const char *s = j_string_value(j_at(aka, i));
+        if (s && starts_with(s, "at://")) { free(out); out = xstrdup(s + 5); break; }
+    }
+    teal_json_free(doc);
+    return out;
+}
+
 /* ---------------- sessions and authenticated calls ---------------- */
 
 void at_session_free(AtSession *sess)
@@ -191,7 +206,7 @@ static JVal *post_for_json(TealHttp *hc, const char *url, const char *body,
 {
     Buffer resp = {0};
     char *e = NULL;
-    bool ok = teal_http_post(hc, url, body, headers, &resp, NULL, &e);
+    bool ok = teal_http_post(hc, url, body, headers, &resp, NULL, NULL, false, &e);
     if (!ok) {
         free(resp.data);
         if (err) *err = e ? e : xstrdup("request failed");
@@ -271,7 +286,7 @@ bool atproto_post_authed(TealHttp *hc, const char *pds, AtSession *sess,
         Buffer resp = {0};
         int status = 0;
         char *e = NULL;
-        bool ok = teal_http_post(hc, url, body_json, &headers, &resp, &status, &e);
+        bool ok = teal_http_post(hc, url, body_json, &headers, &resp, &status, NULL, false, &e);
         free(resp.data);
         free_headers(&headers);
         if (ok) { free(url); free(last_err); return true; }
@@ -559,9 +574,43 @@ static void jval_append(JVal *v, char *key, JVal *item)
     v->len++;
 }
 
+static char *cid_to_base32(const unsigned char *data, size_t len)
+{
+    static const char alphabet[] = "abcdefghijklmnopqrstuvwxyz234567";
+    size_t cap = 1 + ((len * 8 + 4) / 5);
+    char *out = malloc(cap + 1);
+    if (!out) { fprintf(stderr, "out of memory\n"); exit(1); }
+    out[0] = 'b';
+    size_t pos = 1;
+    unsigned acc = 0;
+    int bits = 0;
+    for (size_t i = 0; i < len; ++i) {
+        acc = (acc << 8) | data[i];
+        bits += 8;
+        while (bits >= 5) {
+            bits -= 5;
+            out[pos++] = alphabet[(acc >> bits) & 31];
+        }
+    }
+    if (bits > 0) out[pos++] = alphabet[(acc << (5 - bits)) & 31];
+    out[pos] = '\0';
+    return out;
+}
+
 static JVal *cbor_to_jval(const CborVal *cb, char **err)
 {
     if (!cb) return NULL;
+    if (cb->kind == CBOR_CID) {
+        JVal *v = xcalloc(1, sizeof(*v));
+        v->type = J_OBJECT;
+        char *cid = cid_to_base32((const unsigned char *)cb->data, cb->data_len);
+        JVal *link = xcalloc(1, sizeof(*link));
+        link->type = J_STRING;
+        link->string = cid;
+        link->slen = strlen(cid);
+        jval_append(v, xstrdup("$link"), link);
+        return v;
+    }
     if (cb->kind == CBOR_UINT || cb->kind == CBOR_NINT || cb->kind == CBOR_FLOAT) {
         JVal *v = xcalloc(1, sizeof(*v));
         v->type = J_NUMBER;
@@ -1098,29 +1147,136 @@ static bool atproto_fetch_repo_car(TealHttp *hc, const char *pds, const char *di
     return true;
 }
 
+static JVal *jval_clone(const JVal *src)
+{
+    if (!src) return NULL;
+    JVal *v = xcalloc(1, sizeof(*v));
+    v->type = src->type;
+    v->boolean = src->boolean;
+    v->number = src->number;
+    if (src->type == J_STRING) {
+        v->string = xstrndup(src->string ? src->string : "", src->slen);
+        v->slen = src->slen;
+    } else if (src->type == J_ARRAY || src->type == J_OBJECT) {
+        for (size_t i = 0; i < src->len; ++i) {
+            char *key = src->type == J_OBJECT ? xstrdup(src->keys[i]) : NULL;
+            JVal *item = jval_clone(src->items[i]);
+            jval_append(v, key, item);
+        }
+    }
+    return v;
+}
+
+static bool atproto_list_collection_records(TealHttp *hc, const char *pds, const char *did,
+                                             const char *collection, bool quiet,
+                                             AtRepoRecordVec *out, char **err)
+{
+    char *trimmed = trim_right_slashes(pds ? pds : "");
+    char *base = xfmt("%s/xrpc/com.atproto.repo.listRecords", trimmed);
+    free(trimmed);
+    StringMap seen = {0};
+    char *cursor = xstrdup("");
+    bool ok = false;
+    for (int page = 0;; ++page) {
+        char *repo_e = url_query_escape(did);
+        char *coll_e = url_query_escape(collection);
+        Buffer q = {0};
+        buf_fmt(&q, "repo=%s&collection=%s&limit=100", repo_e, coll_e);
+        if (cursor[0]) {
+            char *cur_e = url_query_escape(cursor);
+            buf_fmt(&q, "&cursor=%s", cur_e);
+            free(cur_e);
+        }
+        free(repo_e); free(coll_e);
+        char *url = xfmt("%s?%s", base, q.data ? q.data : "");
+        free(q.data);
+        JVal *root = NULL;
+        char *e = NULL;
+        if (!teal_get_json(hc, url, NULL, NULL, &root, &e)) {
+            free(url);
+            if (err) *err = e ? e : xstrdup("request failed"); else free(e);
+            goto done;
+        }
+        free(url);
+        const JVal *records = j_get(root, "records");
+        size_t n = j_len(records);
+        if (n == 0) { teal_json_free(root); break; }
+        for (size_t i = 0; i < n; ++i) {
+            const JVal *rec = j_at(records, i);
+            const char *uri = j_str(rec, "uri");
+            if (*uri) {
+                if (map_has(&seen, uri)) continue;
+                map_set(&seen, uri, (void *)1);
+            }
+            const char *slash = strrchr(uri, '/');
+            AtRepoRecord ar = {
+                .URI = xstrdup(uri),
+                .RKey = slash ? xstrdup(slash + 1) : xstrdup(""),
+                .Value = jval_clone(j_get(rec, "value")),
+            };
+            VEC_APPEND(*out, ar);
+        }
+        if (!quiet && (page % 5 == 0 || n < 100)) {
+            fprintf(stderr, "  %s: %zu records...\n", collection, out->count);
+        }
+        const char *next = j_str(root, "cursor");
+        bool stop = !*next || strcmp(next, cursor) == 0;
+        if (!stop) { free(cursor); cursor = xstrdup(next); }
+        teal_json_free(root);
+        if (stop) break;
+    }
+    ok = true;
+
+done:
+    free(base);
+    free(cursor);
+    for (size_t i = 0; i < seen.cap; ++i) free(seen.entries[i].key);
+    free(seen.entries);
+    if (!ok) atproto_records_free(out);
+    return ok;
+}
+
 bool atproto_fetch_collection_records(TealHttp *hc, const char *pds, const char *did,
                                       const char *collection, bool quiet,
                                       AtRepoRecordVec *out, char **err)
 {
     Buffer car = {0};
     bool from_cache = false;
-    if (!atproto_fetch_repo_car(hc, pds, did, true, quiet, &car, &from_cache, err)) return false;
-    if (!quiet) fprintf(stderr, "repo: %s CAR (%zu bytes)\n", from_cache ? "cached" : "downloaded", car.len);
-    bool ok = atproto_records_from_car((const unsigned char *)car.data, car.len, did,
-                                       collection, quiet, out, err);
-    if (!ok && from_cache) {
-        if (err && *err) { free(*err); *err = NULL; }
-        remove_car_cache(did);
-        free(car.data);
-        memset(&car, 0, sizeof(car));
-        if (!atproto_fetch_repo_car(hc, pds, did, false, quiet, &car, &from_cache, err)) return false;
-        if (!quiet) fprintf(stderr, "repo: downloaded CAR (%zu bytes)\n", car.len);
+    char *car_err = NULL;
+    bool ok = false;
+    bool fetched = atproto_fetch_repo_car(hc, pds, did, true, quiet, &car, &from_cache, &car_err);
+    if (fetched) {
+        if (!quiet) fprintf(stderr, "repo: %s CAR (%zu bytes)\n", from_cache ? "cached" : "downloaded", car.len);
         ok = atproto_records_from_car((const unsigned char *)car.data, car.len, did,
-                                      collection, quiet, out, err);
+                                      collection, quiet, out, &car_err);
+        if (!ok && from_cache) {
+            free(car_err); car_err = NULL;
+            remove_car_cache(did);
+            free(car.data);
+            memset(&car, 0, sizeof(car));
+            fetched = atproto_fetch_repo_car(hc, pds, did, false, quiet, &car, &from_cache, &car_err);
+            if (fetched) {
+                if (!quiet) fprintf(stderr, "repo: downloaded CAR (%zu bytes)\n", car.len);
+                ok = atproto_records_from_car((const unsigned char *)car.data, car.len, did,
+                                              collection, quiet, out, &car_err);
+            }
+        }
+        if (!ok) remove_car_cache(did);
+        free(car.data);
     }
-    if (!ok) remove_car_cache(did);
-    free(car.data);
-    return ok;
+    if (ok) { free(car_err); return true; }
+    if (!quiet) fprintf(stderr, "full fetch: CAR failed (%s); falling back to listRecords\n", car_err ? car_err : "error");
+    free(car_err);
+    AtRepoRecordVec fallback = {0};
+    char *list_err = NULL;
+    if (!atproto_list_collection_records(hc, pds, did, collection, quiet, &fallback, &list_err)) {
+        if (err) *err = list_err; else free(list_err);
+        return false;
+    }
+    atproto_records_free(out);
+    *out = fallback;
+    if (err) *err = NULL;
+    return true;
 }
 
 void atproto_records_free(AtRepoRecordVec *records)
@@ -1133,4 +1289,17 @@ void atproto_records_free(AtRepoRecordVec *records)
     }
     free(records->items);
     memset(records, 0, sizeof(*records));
+}
+
+static int atproto_record_rkey_desc(const void *a, const void *b)
+{
+    const AtRepoRecord *ra = a;
+    const AtRepoRecord *rb = b;
+    return strcmp(rb->RKey ? rb->RKey : "", ra->RKey ? ra->RKey : "");
+}
+
+void atproto_records_sort_rkey_desc(AtRepoRecordVec *records)
+{
+    if (!records || records->count < 2) return;
+    qsort(records->items, records->count, sizeof(AtRepoRecord), atproto_record_rkey_desc);
 }

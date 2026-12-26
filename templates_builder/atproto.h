@@ -27,6 +27,8 @@ bool atproto_fetch_collection_records(TealHttp *hc, const char *pds, const char 
                                       const char *collection, bool quiet,
                                       AtRepoRecordVec *out, char **err);
 void atproto_records_free(AtRepoRecordVec *records);
+void atproto_records_sort_rkey_desc(AtRepoRecordVec *records);
+char *atproto_handle_for_did(TealHttp *hc, const char *did);
 
 void teal_parse_at_uri(const char *raw, char **repo, char **collection, char **err);
 bool teal_resolve_identity(TealHttp *hc, const char *repo, const char *pds_override,

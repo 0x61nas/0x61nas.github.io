@@ -774,22 +774,20 @@ bool teal_artwork_cache_load(const char *dir, StringMap *entries, char **err);
 bool teal_artwork_cache_save(const char *dir, const StringMap *entries, char **err);
 bool teal_lyrics_load_map(const JVal *obj, StringMap *out);
 bool teal_genres_load(const JVal *obj, GenreCache **out);
-void teal_json_free(JVal *v);
 
 /* ---------- net ---------- */
-typedef struct TealHttp {
-    double timeout_secs;
-} TealHttp;
 
 struct HttpResult {
     Buffer body;
     int status;
     StringMap headers;
 };
+void teal_sleep_seconds(double seconds);
+char *teal_shell_quote(const char *s);
 bool teal_http_get(TealHttp *hc, const char *url, const char *accept, const StringMap *headers,
                    const char *user_agent, bool retry, Buffer *body, int *status, StringMap *resp_headers, char **err);
 bool teal_http_post(TealHttp *hc, const char *url, const char *body_json, const StringMap *headers,
-                    Buffer *resp, int *status, char **err);
+                    Buffer *resp, int *status_out, StringMap *resp_headers, bool retry_rate_limit, char **err);
 bool teal_get_json(TealHttp *hc, const char *url, const char *accept, const StringMap *headers, JVal **out, char **err);
 bool teal_get_json_headers(TealHttp *hc, const char *url, const StringMap *headers, JVal **out, char **err);
 bool teal_get_json_no_retry(TealHttp *hc, const char *url, JVal **out, int *status, StringMap *rh, char **err);

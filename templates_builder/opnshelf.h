@@ -454,9 +454,10 @@ typedef struct {
     bool art_enabled;
 } PageOptions;
 
-typedef struct {
+typedef struct TealHttp {
     double timeout_secs;
-} HttpClient;
+} TealHttp;
+typedef TealHttp HttpClient;
 
 typedef struct {
     MovieWatchVec movies;
@@ -573,6 +574,7 @@ const JVal *j_at(const JVal *val, size_t index);
 const char *j_string_value(const JVal *val);
 double j_number_value(const JVal *val);
 const JVal *j_field_at(const JVal *obj, size_t index, const char **key);
+void teal_json_free(JVal *v);
 
 // Cache.
 DataCache *cache_new_empty(void);
@@ -582,9 +584,6 @@ bool cache_save(const char *path, DataCache *cache, char **err);
 // Networking and metadata.
 bool http_fetch(HttpClient *hc, const char *url, const char *accept, Buffer *body,
                 char **content_type, int *status, char **err);
-bool resolve_identity(HttpClient *hc, const char *repo, const char *pds_override,
-                      char **did, char **handle, char **pds, char **err);
-char *handle_for_did(HttpClient *hc, const char *did);
 bool fetch_collections(HttpClient *hc, const char *pds, const char *did, int max_records,
                        bool quiet, Fetched *fetched, StringMap *counts, int *skipped,
                        int *estimated, char **err);

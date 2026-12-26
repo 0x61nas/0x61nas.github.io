@@ -1,5 +1,6 @@
 #define _GNU_SOURCE
 #include "opnshelf.h"
+#include "atproto.h"
 #include <unistd.h>
 
 #define FLAG_IMPLEMENTATION
@@ -143,41 +144,6 @@ static Time time_now(void)
     return (Time){ .sec = (int64_t)ts.tv_sec, .nsec = (int32_t)ts.tv_nsec, .valid = true };
 }
 
-static bool parse_at_uri(const char *raw, char **repo_out, char **collection_out, char **err)
-{
-    char *trimmed = trim_dup(raw);
-    if (!starts_with(trimmed, "at://")) {
-        if (err) *err = xfmt("invalid AT-URI \"%s\": must start with at://", trimmed);
-        free(trimmed);
-        return false;
-    }
-    const char *rest = trimmed + 5;
-    const char *slash = strchr(rest, '/');
-    if (slash == NULL) {
-        if (err) *err = xfmt("invalid AT-URI \"%s\": expected at://repo/collection", trimmed);
-        free(trimmed);
-        return false;
-    }
-    char *raw0 = xstrndup(rest, (size_t)(slash - rest));
-    char *p0 = trim_dup(raw0);
-    free(raw0);
-    const char *second = slash + 1;
-    const char *slash2 = strchr(second, '/');
-    size_t len1 = slash2 ? (size_t)(slash2 - second) : strlen(second);
-    char *raw1 = xstrndup(second, len1);
-    char *p1 = trim_dup(raw1);
-    free(raw1);
-    if (p0[0] == '\0' || p1[0] == '\0') {
-        if (err) *err = xfmt("invalid AT-URI \"%s\": expected at://repo/collection", trimmed);
-        free(p0); free(p1); free(trimmed);
-        return false;
-    }
-    if (repo_out) *repo_out = xstrdup(p0);
-    if (collection_out) *collection_out = xstrdup(p1);
-    free(p0); free(p1); free(trimmed);
-    return true;
-}
-
 static char *zone_name_at(Time t)
 {
     time_t sec = (time_t)t.sec;
@@ -265,9 +231,10 @@ static int run(CliOptions *o)
             char *at_repo = NULL;
             char *at_coll = NULL;
             char *at_err = NULL;
-            if (!parse_at_uri(o->at, &at_repo, &at_coll, &at_err)) {
-                fprintf(stderr, "%s: %s\n", APP_NAME, at_err ? at_err : "invalid AT-URI");
-                free(at_err); free(repo); free(at_trim); free(prefix); free(tz_name);
+            teal_parse_at_uri(o->at, &at_repo, &at_coll, &at_err);
+            if (at_err) {
+                fprintf(stderr, "%s: %s\n", APP_NAME, at_err);
+                free(at_err); free(at_repo); free(at_coll); free(repo); free(at_trim); free(prefix); free(tz_name);
                 free(cache_path); free(out_dir); free(art_dir);
                 return 1;
             }
@@ -282,7 +249,7 @@ static int run(CliOptions *o)
             return 1;
         }
         char *did = NULL, *handle = NULL, *pds = NULL, *id_err = NULL;
-        if (!resolve_identity(&hc, repo, o->pds, &did, &handle, &pds, &id_err)) {
+        if (!teal_resolve_identity(&hc, repo, o->pds, &did, &handle, &pds, &id_err)) {
             fprintf(stderr, "%s: %s\n", APP_NAME, id_err ? id_err : "identity resolution failed");
             free(id_err); free(repo); free(prefix); free(tz_name); free(cache_path); free(out_dir); free(art_dir);
             return 1;

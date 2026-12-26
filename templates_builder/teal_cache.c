@@ -1088,20 +1088,5 @@ void teal_store_artwork_metadata(PlayVec *plays, const StringMap *entries)
     }
 }
 
-void teal_json_free(JVal *v)
-{
-    if (!v) return;
-    if (v->type == J_STRING) free(v->string);
-    if (v->type == J_ARRAY || v->type == J_OBJECT) {
-        for (size_t i = 0; i < v->len; ++i) {
-            if (v->type == J_OBJECT) free(v->keys[i]);
-            teal_json_free(v->items[i]);
-        }
-        free(v->items);
-        if (v->type == J_OBJECT) free(v->keys);
-    }
-    free(v);
-}
-
 void teal_cache_free(TealDataCache *c) { (void)c; }
 void teal_page_free(TealPageData *p) { (void)p; }
