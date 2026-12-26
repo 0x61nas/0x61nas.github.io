@@ -803,10 +803,8 @@ static void clone_lyrics_map(const StringMap *in, StringMap *out)
 static bool fetch_jellyfin_lyrics(TealHttp *hc, LyricsConfig *cfg, const LyricTopTrack *track, LyricsRecord **out, char **err)
 {
     *out = NULL;
-    const char *url_raw = cfg->JellyfinURL ? cfg->JellyfinURL : "";
-    char *base = trim_right_slashes(url_raw);
+    char *base = t_jellyfin_base_url(cfg->JellyfinURL);
     if (!*base) { free(base); return true; }
-    if (!strstr(base, "://")) { char *tmp = xfmt("https://%s", base); free(base); base = tmp; }
     StringMap headers = {0};
     map_set_cstr(&headers, "X-Emby-Token", cfg->JellyfinKey ? cfg->JellyfinKey : "");
     char *item_id = NULL, *item_name = NULL, *item_album = NULL;
@@ -1384,10 +1382,8 @@ static bool fetch_jf_items(TealHttp *hc, const char *base, const StringMap *head
 
 static JfGenreLibrary *fetch_jf_library(TealHttp *hc, GenreConfig *cfg, char **err)
 {
-    const char *raw = cfg->JellyfinURL ? cfg->JellyfinURL : "";
-    char *base = trim_right_slashes(raw);
+    char *base = t_jellyfin_base_url(cfg->JellyfinURL);
     if (!*base) { free(base); return NULL; }
-    if (!strstr(base, "://")) { char *tmp = xfmt("https://%s", base); free(base); base = tmp; }
     StringMap headers = {0};
     map_set_cstr(&headers, "X-Emby-Token", cfg->JellyfinKey ? cfg->JellyfinKey : "");
     JfGenreItemVec audio = {0};

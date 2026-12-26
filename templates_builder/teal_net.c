@@ -1046,9 +1046,8 @@ static ArtworkHit lookup_youtube_artwork(ArtworkConfig *cfg, ArtworkRequest *req
 static ArtworkHit lookup_jellyfin_artwork(TealHttp *hc, ArtworkConfig *cfg, ArtworkRequest *req)
 {
     ArtworkHit hit = {0};
-    char *base = trim_right_slashes(cfg->JellyfinURL ? cfg->JellyfinURL : "");
+    char *base = t_jellyfin_base_url(cfg->JellyfinURL);
     if (!*base) { free(base); return hit; }
-    if (!strstr(base, "://")) { char *tmp = xfmt("https://%s", base); free(base); base = tmp; }
     StringMap headers = {0};
     map_set_cstr(&headers, "X-Emby-Token", cfg->JellyfinKey ? cfg->JellyfinKey : "");
     const char *item_type = req->IsTrack ? "Audio" : "MusicAlbum";

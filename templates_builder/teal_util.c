@@ -729,6 +729,20 @@ bool map_get_bool(const StringMap *m, const char *key, bool *found)
 }
 void map_set_owned(StringMap *m, const char *key, void *val) { map_set(m, key, val); }
 
+/* Jellyfin base URL: trim whitespace/slashes, default to http:// when bare */
+char *t_jellyfin_base_url(const char *url)
+{
+    char *trimmed = t_trim_chars(url ? url : "", " \t\r\n");
+    char *base = trim_right_slashes(trimmed);
+    free(trimmed);
+    if (*base && !strstr(base, "://")) {
+        char *tmp = xfmt("http://%s", base);
+        free(base);
+        base = tmp;
+    }
+    return base;
+}
+
 /* Last.fm URL/key helpers */
 char *t_lastfm_artist_key(const char *name)
 {

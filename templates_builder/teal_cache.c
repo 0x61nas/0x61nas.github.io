@@ -695,7 +695,11 @@ bool teal_cache_save(const char *path, TealDataCache *c, char **err)
         FS(); jkv_str(&b, "uri", p->URI, false);
         char *tid = t_track_cache_id(p->TrackKey); FS(); jkv_str(&b, "track", tid, false); free(tid);
         if (str_nonempty(p->AlbumKey)) { char *aid = t_album_cache_id(p->AlbumKey); FS(); jkv_str(&b, "album", aid, false); free(aid); }
-        if (p->Duration > 0) { FS(); js(&b, "duration"); buf_cstr(&b, ": "); char *dur = t_float(p->Duration, 0); if (p->Duration == (double)(long long)p->Duration) { free(dur); dur = t_num((long long)p->Duration); } buf_cstr(&b, dur); free(dur); }
+        if (p->Duration > 0) {
+            FS();
+            if (p->Duration == (double)(long long)p->Duration) jkv_int(&b, "duration", (long long)p->Duration, false);
+            else jkv_num(&b, "duration", p->Duration, false);
+        }
         FS(); js(&b, "played"); buf_cstr(&b, ": "); char *iso = t_go_iso(p->Played); js(&b, iso); free(iso);
         if (str_nonempty(p->Client)) { FS(); jkv_str(&b, "client", p->Client, false); }
         #undef FS

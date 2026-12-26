@@ -724,6 +724,7 @@ double t_clamp(double v, double lo, double hi);
 void t_json_write_string(Buffer *b, const char *s);
 void t_json_indent(Buffer *b, int depth);
 char *t_json_map_strings(const StringMap *m);
+char *t_jellyfin_base_url(const char *url);
 char *t_lastfm_artist_key(const char *name);
 char *t_lastfm_album_key(const char *credit, const char *album);
 char *t_lastfm_track_key(const char *credit, const char *album, const char *track);

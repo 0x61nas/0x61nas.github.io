@@ -951,6 +951,7 @@ static bool run_main(int argc, char **argv, char **err_out)
             if (err_out) *err_out = xfmt("load -cache %c%s%c: %s", '"', cachePath, '"', cacheErr ? cacheErr : "error");
             return false;
         }
+        if (!quietFlag) fprintf(stderr, "warning: ignoring cache %s: %s\n", cachePath, cacheErr ? cacheErr : "error");
         data = teal_cache_new_empty();
         free(cacheErr);
         cacheErr = NULL;
