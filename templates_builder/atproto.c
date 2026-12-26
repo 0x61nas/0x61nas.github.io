@@ -1,10 +1,8 @@
 #include "atproto.h"
 
-#include <inttypes.h>
-
 /* ---------------- AT Protocol paths and identity ---------------- */
 
-char *atproto_xrpc_url(const char *pds, const char *method)
+static char *atproto_xrpc_url(const char *pds, const char *method)
 {
     char *base = trim_right_slashes(pds ? pds : "");
     char *url = xfmt("%s/xrpc/%s", base, method ? method : "");
@@ -17,14 +15,14 @@ void teal_parse_at_uri(const char *raw, char **repo, char **collection, char **e
     *repo = NULL; *collection = NULL;
     char *t = trim_dup(raw ? raw : "");
     if (!starts_with(t, "at://")) {
-        if (err) *err = xfmt("invalid AT-URI %q: must start with at://", t);
+        if (err) *err = xfmt("invalid AT-URI '%s': must start with at://", t);
         free(t);
         return;
     }
     const char *rest = t + 5;
     const char *slash = strchr(rest, '/');
     if (!slash) {
-        if (err) *err = xfmt("invalid AT-URI %q: expected at://repo/collection", t);
+        if (err) *err = xfmt("invalid AT-URI '%s': expected at://repo/collection", t);
         free(t);
         return;
     }
@@ -35,7 +33,7 @@ void teal_parse_at_uri(const char *raw, char **repo, char **collection, char **e
     char *c = slash2 ? xstrndup(rest2, (size_t)(slash2 - rest2)) : xstrdup(rest2);
     char *ct = trim_dup(c); free(c);
     if (!*rt || !*ct) {
-        if (err) *err = xfmt("invalid AT-URI %q: expected at://repo/collection", t);
+        if (err) *err = xfmt("invalid AT-URI '%s': expected at://repo/collection", t);
         free(t); free(rt); free(ct);
         return;
     }
@@ -60,11 +58,11 @@ static bool resolve_handle(TealHttp *hc, const char *handle, char **did, char **
         const char *d = j_str(root, "did");
         if (starts_with(d, "did:")) { *did = xstrdup(d); teal_json_free(root); free(u); free(last); return true; }
         free(last);
-        last = xfmt("unexpected DID %q", d);
+        last = xfmt("unexpected DID '%s'", d);
         teal_json_free(root);
         free(u);
     }
-    if (err) *err = xfmt("resolve handle %q: %s", handle, last ? last : "unknown error");
+    if (err) *err = xfmt("resolve handle '%s': %s", handle, last ? last : "unknown error");
     free(last);
     return false;
 }
@@ -79,12 +77,12 @@ static bool fetch_did_document(TealHttp *hc, const char *did, JVal **out, char *
     } else if (starts_with(did, "did:web:")) {
         const char *host = did + 8;
         if (!*host || strpbrk(host, "/?#")) {
-            if (err) *err = xfmt("unsupported did:web identifier %q", did);
+            if (err) *err = xfmt("unsupported did:web identifier '%s'", did);
             return false;
         }
         u = xfmt("https://%s/.well-known/did.json", host);
     } else {
-        if (err) *err = xfmt("unsupported DID method in %q", did);
+        if (err) *err = xfmt("unsupported DID method in '%s'", did);
         return false;
     }
     char *e = NULL;
@@ -123,7 +121,7 @@ bool teal_resolve_identity(TealHttp *hc, const char *repo, const char *pds_overr
     } else {
         free(handle); handle = xstrdup(r);
         char *e = NULL;
-        if (!resolve_handle(hc, handle, &did, &e)) { free(r); free(handle); if (err) *err = e; else free(e); return false; }
+        if (!resolve_handle(hc, handle, &did, &e)) { free(r); free(handle); free(pds_ov); if (err) *err = e; else free(e); return false; }
     }
     free(r);
     JVal *doc = NULL;
@@ -187,6 +185,30 @@ static void free_headers(StringMap *headers)
     memset(headers, 0, sizeof(*headers));
 }
 
+static JVal *post_for_json(TealHttp *hc, const char *url, const char *body,
+                           const StringMap *headers, char **err)
+{
+    Buffer resp = {0};
+    char *e = NULL;
+    bool ok = teal_http_post(hc, url, body, headers, &resp, NULL, &e);
+    if (!ok) {
+        free(resp.data);
+        if (err) *err = e ? e : xstrdup("request failed");
+        else free(e);
+        return NULL;
+    }
+    char *jerr = NULL;
+    JVal *root = json_parse(resp.data ? resp.data : "", resp.len, &jerr);
+    free(resp.data);
+    if (!root) {
+        if (err) *err = xfmt("decode response: %s", jerr ? jerr : "parse error");
+        free(jerr);
+        return NULL;
+    }
+    free(jerr);
+    return root;
+}
+
 bool atproto_create_session(TealHttp *hc, const char *pds, const char *handle,
                             const char *password, AtSession *sess, char **err)
 {
@@ -197,18 +219,10 @@ bool atproto_create_session(TealHttp *hc, const char *pds, const char *handle,
     buf_cstr(&body, ",\"password\":");
     t_json_write_string(&body, password);
     buf_char(&body, '}');
-    Buffer resp = {0};
-    int status = 0;
-    char *e = NULL;
-    bool ok = teal_http_post(hc, endpoint, body.data, NULL, &resp, &status, &e);
+    JVal *root = post_for_json(hc, endpoint, body.data, NULL, err);
     free(body.data);
     free(endpoint);
-    if (!ok) { if (err) *err = e ? e : xstrdup("request failed"); else free(e); free(resp.data); return false; }
-    char *jerr = NULL;
-    JVal *root = json_parse(resp.data ? resp.data : "", resp.len, &jerr);
-    free(resp.data);
-    if (!root) { if (err) *err = xfmt("decode response: %s", jerr ? jerr : "parse error"); free(jerr); return false; }
-    free(jerr);
+    if (!root) return false;
     at_session_free(sess);
     sess->AccessJwt = xstrdup(j_str(root, "accessJwt"));
     sess->RefreshJwt = xstrdup(j_str(root, "refreshJwt"));
@@ -223,25 +237,15 @@ bool atproto_create_session(TealHttp *hc, const char *pds, const char *handle,
     return true;
 }
 
-bool atproto_refresh_session(TealHttp *hc, const char *pds, AtSession *sess, char **err)
+static bool atproto_refresh_session(TealHttp *hc, const char *pds, AtSession *sess, char **err)
 {
     char *endpoint = atproto_xrpc_url(pds, "com.atproto.server.refreshSession");
     StringMap headers = {0};
-    char *auth = xfmt("Bearer %s", sess->RefreshJwt ? sess->RefreshJwt : "");
-    map_set_cstr(&headers, "Authorization", auth);
-    Buffer resp = {0};
-    int status = 0;
-    char *e = NULL;
-    bool ok = teal_http_post(hc, endpoint, NULL, &headers, &resp, &status, &e);
-    free(auth);
+    map_set_owned(&headers, "Authorization", xfmt("Bearer %s", sess->RefreshJwt ? sess->RefreshJwt : ""));
+    JVal *root = post_for_json(hc, endpoint, NULL, &headers, err);
     free_headers(&headers);
     free(endpoint);
-    if (!ok) { if (err) *err = e ? e : xstrdup("request failed"); else free(e); free(resp.data); return false; }
-    char *jerr = NULL;
-    JVal *root = json_parse(resp.data ? resp.data : "", resp.len, &jerr);
-    free(resp.data);
-    if (!root) { if (err) *err = xfmt("decode response: %s", jerr ? jerr : "parse error"); free(jerr); return false; }
-    free(jerr);
+    if (!root) return false;
     const char *aj = j_str(root, "accessJwt");
     if (!*aj) { teal_json_free(root); if (err) *err = xstrdup("PDS returned no access token while refreshing session"); return false; }
     free(sess->AccessJwt); sess->AccessJwt = xstrdup(aj);
@@ -262,14 +266,12 @@ bool atproto_post_authed(TealHttp *hc, const char *pds, AtSession *sess,
     char *last_err = NULL;
     for (int attempt = 0; attempt < 2; ++attempt) {
         StringMap headers = {0};
-        char *auth = xfmt("Bearer %s", sess->AccessJwt ? sess->AccessJwt : "");
-        map_set_cstr(&headers, "Authorization", auth);
+        map_set_owned(&headers, "Authorization", xfmt("Bearer %s", sess->AccessJwt ? sess->AccessJwt : ""));
         Buffer resp = {0};
         int status = 0;
         char *e = NULL;
         bool ok = teal_http_post(hc, url, body_json, &headers, &resp, &status, &e);
         free(resp.data);
-        free(auth);
         free_headers(&headers);
         if (ok) { free(url); free(last_err); return true; }
         free(last_err);
@@ -451,7 +453,7 @@ static CborVal *cbor_parse_value(const unsigned char *buf, size_t end, size_t *p
         return v;
     }
     if (major == 4) {
-        if (arg > (uint64_t)(end - *pos) + 1) { cbor_fail(err, "invalid CBOR array length"); return NULL; }
+        if (arg > (uint64_t)(end - *pos)) { cbor_fail(err, "invalid CBOR array length"); return NULL; }
         CborVal *v = cbor_new(CBOR_ARRAY);
         v->items = arg ? xcalloc((size_t)arg, sizeof(CborVal *)) : NULL;
         for (uint64_t i = 0; i < arg; ++i) {
@@ -462,7 +464,7 @@ static CborVal *cbor_parse_value(const unsigned char *buf, size_t end, size_t *p
         return v;
     }
     if (major == 5) {
-        if (arg > (uint64_t)(end - *pos) + 1) { cbor_fail(err, "invalid CBOR map length"); return NULL; }
+        if (arg > (uint64_t)(end - *pos) / 2) { cbor_fail(err, "invalid CBOR map length"); return NULL; }
         CborVal *v = cbor_new(CBOR_MAP);
         v->pairs = arg ? xcalloc((size_t)arg, sizeof(CborPair)) : NULL;
         for (uint64_t i = 0; i < arg; ++i) {
@@ -714,14 +716,13 @@ static bool car_index_blocks(const unsigned char *car, size_t len, size_t start,
         size_t block_start = pos;
         size_t block_end = pos + (size_t)block_len;
         size_t cpos = block_start;
-        uint64_t version = 0, codec = 0, hash_code = 0, digest_len = 0;
-        if (!car_read_varint(car, block_end, &cpos, &version, err) ||
-            !car_read_varint(car, block_end, &cpos, &codec, err) ||
-            !car_read_varint(car, block_end, &cpos, &hash_code, err) ||
+        uint64_t ignored = 0, digest_len = 0;
+        if (!car_read_varint(car, block_end, &cpos, &ignored, err) ||
+            !car_read_varint(car, block_end, &cpos, &ignored, err) ||
+            !car_read_varint(car, block_end, &cpos, &ignored, err) ||
             !car_read_varint(car, block_end, &cpos, &digest_len, err)) {
             return false;
         }
-        (void)version; (void)codec; (void)hash_code;
         if (digest_len > (uint64_t)(block_end - cpos)) {
             cbor_fail(err, "truncated CID in CAR block");
             return false;
@@ -757,6 +758,55 @@ static bool car_walk_fail(CarWalk *walk, char *msg)
     if (!walk->err) walk->err = msg;
     else free(msg);
     return false;
+}
+
+static bool car_record_from_entry(CarWalk *walk, const Buffer *key, const CborVal *vv)
+{
+    char *rkey = xstrndup(key->data + walk->collection_len + 1,
+                          key->len - walk->collection_len - 1);
+    const unsigned char *vcid = NULL;
+    size_t vclen = 0;
+    if (!cbor_cid_bytes(vv, &vcid, &vclen)) {
+        free(rkey);
+        return car_walk_fail(walk, xstrdup("record link is not a CID"));
+    }
+    char *vhex = cid_to_hex(vcid, vclen);
+    CarBlock *rec_block = map_get(walk->blocks, vhex);
+    free(vhex);
+    if (!rec_block) {
+        char *msg = xfmt("CAR is missing record block for %.16s", rkey);
+        free(rkey);
+        return car_walk_fail(walk, msg);
+    }
+    size_t rpos = 0;
+    char *rerr = NULL;
+    CborVal *rec_cbor = cbor_parse_value(rec_block->body, rec_block->len, &rpos, &rerr);
+    if (!rec_cbor) {
+        char *msg = xfmt("parse record %s: %s", rkey, rerr ? rerr : "error");
+        free(rerr);
+        free(rkey);
+        return car_walk_fail(walk, msg);
+    }
+    if (rec_cbor->kind != CBOR_MAP) {
+        cbor_free(rec_cbor);
+        free(rkey);
+        return true;
+    }
+    char *jerr = NULL;
+    JVal *value = cbor_to_jval(rec_cbor, &jerr);
+    cbor_free(rec_cbor);
+    if (!value) {
+        char *msg = xfmt("decode record %s: %s", rkey, jerr ? jerr : "error");
+        free(jerr);
+        free(rkey);
+        return car_walk_fail(walk, msg);
+    }
+    AtRepoRecord rec = {0};
+    rec.URI = xfmt("at://%s/%s/%s", walk->did, walk->collection, rkey);
+    rec.RKey = rkey;
+    rec.Value = value;
+    VEC_APPEND(*walk->records, rec);
+    return true;
 }
 
 static bool car_walk_node(CarWalk *walk, const char *node_hex)
@@ -817,70 +867,24 @@ static bool car_walk_node(CarWalk *walk, const char *node_hex)
             if (key.len >= walk->collection_len + 1 &&
                 memcmp(key.data, walk->collection, walk->collection_len) == 0 &&
                 key.data[walk->collection_len] == '/') {
-                char *rkey = xstrndup(key.data + walk->collection_len + 1,
-                                      key.len - walk->collection_len - 1);
-                const unsigned char *vcid = NULL;
-                size_t vclen = 0;
-                char *vhex = NULL;
-                if (!cbor_cid_bytes(vv, &vcid, &vclen)) {
-                    free(rkey);
-                    ok = car_walk_fail(walk, xstrdup("record link is not a CID"));
-                    break;
-                }
-                vhex = cid_to_hex(vcid, vclen);
-                CarBlock *rec_block = map_get(walk->blocks, vhex);
-                free(vhex);
-                if (!rec_block) {
-                    char *msg = xfmt("CAR is missing record block for %.16s", key.data + walk->collection_len + 1);
-                    free(rkey);
-                    ok = car_walk_fail(walk, msg);
-                    break;
-                }
-                size_t rpos = 0;
-                char *rerr = NULL;
-                CborVal *rec_cbor = cbor_parse_value(rec_block->body, rec_block->len, &rpos, &rerr);
-                if (!rec_cbor) {
-                    char *msg = xfmt("parse record %s: %s", rkey, rerr ? rerr : "error");
-                    free(rerr);
-                    free(rkey);
-                    ok = car_walk_fail(walk, msg);
-                    break;
-                }
-                if (rec_cbor->kind == CBOR_MAP) {
-                    char *jerr = NULL;
-                    JVal *value = cbor_to_jval(rec_cbor, &jerr);
-                    if (!value) {
-                        char *msg = xfmt("decode record %s: %s", rkey, jerr ? jerr : "error");
-                        free(jerr);
-                        free(rkey);
-                        cbor_free(rec_cbor);
-                        ok = car_walk_fail(walk, msg);
-                        break;
-                    }
-                    AtRepoRecord rec = {0};
-                    rec.URI = xfmt("at://%s/%s/%s", walk->did, walk->collection, rkey);
-                    rec.RKey = rkey;
-                    rec.Value = value;
-                    VEC_APPEND(*walk->records, rec);
-                } else {
-                    free(rkey);
-                }
-                cbor_free(rec_cbor);
+                ok = car_record_from_entry(walk, &key, vv);
             }
-
-            const CborVal *right = cbor_map_get(ent, "t");
-            if (ok && right && right->kind != CBOR_NULL) {
-                const unsigned char *tcid = NULL;
-                size_t tclen = 0;
-                if (!cbor_cid_bytes(right, &tcid, &tclen)) {
-                    ok = car_walk_fail(walk, xstrdup("MST right link is not a CID"));
-                } else {
-                    char *thex = cid_to_hex(tcid, tclen);
-                    ok = car_walk_node(walk, thex);
-                    free(thex);
+            if (ok) {
+                const CborVal *right = cbor_map_get(ent, "t");
+                if (right && right->kind != CBOR_NULL) {
+                    const unsigned char *tcid = NULL;
+                    size_t tclen = 0;
+                    if (!cbor_cid_bytes(right, &tcid, &tclen)) {
+                        ok = car_walk_fail(walk, xstrdup("MST right link is not a CID"));
+                    } else {
+                        char *thex = cid_to_hex(tcid, tclen);
+                        ok = car_walk_node(walk, thex);
+                        free(thex);
+                    }
                 }
             }
             free(key.data);
+            if (!ok) break;
         }
         free(prev.data);
     }
@@ -888,9 +892,9 @@ static bool car_walk_node(CarWalk *walk, const char *node_hex)
     return ok;
 }
 
-bool atproto_records_from_car(const unsigned char *car, size_t len, const char *did,
-                              const char *collection, bool quiet,
-                              AtRepoRecordVec *out, char **err)
+static bool atproto_records_from_car(const unsigned char *car, size_t len, const char *did,
+                                     const char *collection, bool quiet,
+                                     AtRepoRecordVec *out, char **err)
 {
     size_t blocks_start = 0;
     char *root_hex = NULL;
@@ -944,12 +948,8 @@ bool atproto_records_from_car(const unsigned char *car, size_t len, const char *
     walk.records = out;
 
     bool ok = car_walk_node(&walk, data_hex);
-    if (!ok) {
-        if (err) *err = walk.err ? walk.err : xstrdup("CAR traversal failed");
-        else free(walk.err);
-    } else {
-        free(walk.err);
-    }
+    if (!ok && err) *err = walk.err ? walk.err : xstrdup("CAR traversal failed");
+    else free(walk.err);
     if (!quiet) {
         fprintf(stderr, "repo: parsed %zu MST nodes, %zu keys, %zu records in %s\n",
                 walk.nodes, walk.keys, out->count, collection);
@@ -957,11 +957,12 @@ bool atproto_records_from_car(const unsigned char *car, size_t len, const char *
     free(data_hex);
     free_key_map(&visited);
     free_block_map(&blocks);
+    if (!ok) atproto_records_free(out);
     return ok;
 }
 
-bool atproto_download_repo_car(TealHttp *hc, const char *pds, const char *did,
-                               Buffer *car_out, char **err)
+static bool atproto_download_repo_car(TealHttp *hc, const char *pds, const char *did,
+                                      Buffer *car_out, char **err)
 {
     char *base = atproto_xrpc_url(pds, "com.atproto.sync.getRepo");
     char *qdid = url_query_escape(did);
@@ -969,10 +970,9 @@ bool atproto_download_repo_car(TealHttp *hc, const char *pds, const char *did,
     free(base);
     free(qdid);
     Buffer body = {0};
-    int status = 0;
     char *e = NULL;
     bool ok = teal_http_get(hc, url, "application/vnd.ipld.car", NULL, NULL, true,
-                            &body, &status, NULL, &e);
+                            &body, NULL, NULL, &e);
     free(url);
     if (!ok) {
         if (err) *err = e ? e : xstrdup("CAR request failed");

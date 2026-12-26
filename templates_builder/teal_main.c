@@ -597,6 +597,7 @@ static bool run_fix_durations(int argc, char **argv, char **err_out)
         if (!apply_writes_batch(&hc, pds, did, &sess, collection, fixes, s, e, &berr)) {
             if (err_out) *err_out = xfmt("update records %d-%d: %s", s + 1, e, berr ? berr : "failed");
             free(berr);
+            at_session_free(&sess);
             return false;
         }
         updated += e - s;
@@ -605,6 +606,7 @@ static bool run_fix_durations(int argc, char **argv, char **err_out)
             fprintf(stderr, "fix-durations: updated %d/%d records\n", updated, nfixes);
         }
     }
+    at_session_free(&sess);
     char *cerr = NULL;
     if (!t_file_exists(cachePath)) {
         if (!quiet) fprintf(stderr, "cache: %s not found, skipping local cache update\n", cachePath);

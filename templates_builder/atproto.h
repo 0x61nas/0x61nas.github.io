@@ -19,17 +19,10 @@ typedef struct AtRepoRecord {
 VEC_DECL(AtRepoRecordVec, AtRepoRecord);
 
 void at_session_free(AtSession *sess);
-char *atproto_xrpc_url(const char *pds, const char *method);
 bool atproto_create_session(TealHttp *hc, const char *pds, const char *handle,
                             const char *password, AtSession *sess, char **err);
-bool atproto_refresh_session(TealHttp *hc, const char *pds, AtSession *sess, char **err);
 bool atproto_post_authed(TealHttp *hc, const char *pds, AtSession *sess,
                          const char *method, const char *body_json, char **err);
-bool atproto_download_repo_car(TealHttp *hc, const char *pds, const char *did,
-                               Buffer *car_out, char **err);
-bool atproto_records_from_car(const unsigned char *car, size_t len, const char *did,
-                              const char *collection, bool quiet,
-                              AtRepoRecordVec *out, char **err);
 bool atproto_fetch_collection_records(TealHttp *hc, const char *pds, const char *did,
                                       const char *collection, bool quiet,
                                       AtRepoRecordVec *out, char **err);
