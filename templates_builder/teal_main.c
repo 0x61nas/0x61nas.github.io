@@ -1,7 +1,11 @@
+#define _GNU_SOURCE
 #include "atproto.h"
 #include <glob.h>
 #include <unistd.h>
 #include <libgen.h>
+#define FLAG_IMPLEMENTATION
+#include "flag.h"
+#include "cli_flags.h"
 
 #define APP_NAME "tealstats"
 #define APP_VERSION "0.5.0"
@@ -83,22 +87,7 @@ static char *env_first(const char *k1, const char *k2)
     return xstrdup("");
 }
 
-/* ---------------- flag parsing ---------------- */
-typedef enum { F_STR, F_INT, F_BOOL, F_DUR } FType;
-typedef struct FlagDef {
-    const char *name;
-    FType type;
-    void *ptr;
-    bool set;
-} FlagDef;
-
-static bool parse_bool_value(const char *s, bool *out)
-{
-    if (!strcmp(s, "1") || !strcmp(s, "t") || !strcmp(s, "T") || !strcmp(s, "true") || !strcmp(s, "TRUE") || !strcmp(s, "True")) { *out = true; return true; }
-    if (!strcmp(s, "0") || !strcmp(s, "f") || !strcmp(s, "F") || !strcmp(s, "false") || !strcmp(s, "FALSE") || !strcmp(s, "False")) { *out = false; return true; }
-    return false;
-}
-
+/* ---------------- flag and duration helpers ---------------- */
 static bool parse_duration_seconds(const char *s, double *out)
 {
     if (!s || !*s) return false;
@@ -128,79 +117,13 @@ static bool parse_duration_seconds(const char *s, double *out)
     return true;
 }
 
-static bool parse_flags(int argc, char **argv, FlagDef *defs, size_t ndefs, int *start_out, char **err)
+static void print_usage(void *ctx, FILE *stream, bool main_cmd)
 {
-    int start = 1;
-    if (argc > 1 && strcmp(argv[1], "--") == 0) start = 2;
-    for (int i = start; i < argc; ++i) {
-        const char *arg = argv[i];
-        if (strcmp(arg, "--") == 0) break;
-        if (arg[0] != '-' || arg[1] == '\0') break;
-        const char *name = arg + 1;
-        if (*name == '-') name++;
-        const char *eq = strchr(name, '=');
-        char *nm = eq ? xstrndup(name, (size_t)(eq - name)) : xstrdup(name);
-        FlagDef *def = NULL;
-        for (size_t j = 0; j < ndefs; ++j) {
-            if (strcmp(defs[j].name, nm) == 0) { def = &defs[j]; break; }
-        }
-        if (!def) {
-            if (strcmp(nm, "h") == 0 || strcmp(nm, "help") == 0) {
-                fprintf(stderr, "Usage of %s:\n", APP_NAME);
-                for (size_t j = 0; j < ndefs; ++j) fprintf(stderr, "  -%s\n", defs[j].name);
-                free(nm);
-                exit(0);
-            }
-            if (err) *err = xfmt("flag provided but not defined: -%s", nm);
-            free(nm);
-            return false;
-        }
-        def->set = true;
-        if (def->type == F_BOOL) {
-            bool val = true;
-            if (eq) {
-                if (!parse_bool_value(eq + 1, &val)) {
-                    if (err) *err = xfmt("invalid boolean value %c%s%c for -%s: parse error", '"', eq + 1, '"', nm);
-                    free(nm); return false;
-                }
-            }
-            *(bool *)def->ptr = val;
-            free(nm);
-            continue;
-        }
-        const char *valstr = NULL;
-        if (eq) valstr = eq + 1;
-        else {
-            if (i + 1 >= argc) {
-                if (err) *err = xfmt("flag needs an argument: -%s", nm);
-                free(nm); return false;
-            }
-            valstr = argv[++i];
-        }
-        if (def->type == F_STR) {
-            char *s = xstrdup(valstr);
-            free(*(char **)def->ptr);
-            *(char **)def->ptr = s;
-        } else if (def->type == F_INT) {
-            char *end = NULL;
-            long long v = strtoll(valstr, &end, 10);
-            if (!end || *end != '\0' || end == valstr) {
-                if (err) *err = xfmt("invalid value %c%s%c for flag -%s: parse error", '"', valstr, '"', nm);
-                free(nm); return false;
-            }
-            *(int *)def->ptr = (int)v;
-        } else if (def->type == F_DUR) {
-            double secs = 0;
-            if (!parse_duration_seconds(valstr, &secs)) {
-                if (err) *err = xfmt("invalid value %c%s%c for flag -%s: parse error", '"', valstr, '"', nm);
-                free(nm); return false;
-            }
-            *(double *)def->ptr = secs;
-        }
-        free(nm);
+    cli_print_usage(ctx, stream);
+    if (main_cmd) {
+        fprintf(stream, "\nSubcommands:\n"
+                        "    fix-durations    Repair missing play durations from a Spotify export\n");
     }
-    if (start_out) *start_out = start;
-    return true;
 }
 
 /* ---------------- fix-durations helpers ---------------- */
@@ -448,41 +371,72 @@ static bool apply_writes_batch(TealHttp *hc, const char *pds, const char *repo,
 
 static bool run_fix_durations(int argc, char **argv, char **err_out)
 {
-    char *spotifyDir = env_first("SPOTIFY_EXPORT_DIR", "SPOTIFY_DIR");
-    char *handle = env_first("BSKY_HANDLE", "ATP_HANDLE");
-    char *appPassword = env_first("BSKY_APP_PASSWORD", "ATP_APP_PASSWORD");
-    char *repoFlag = xstrdup(DEFAULT_REPO);
-    char *collFlag = xstrdup(DEFAULT_COLLECTION);
-    char *pdsFlag = xstrdup("");
-    char *cachePath = xstrdup("cache.json");
+    void *ctx = flag_c_new("tealstats fix-durations");
+    bool help = false, short_help = false;
+    char *spotifyDirFlag = NULL, *handleFlag = NULL, *appPasswordFlag = NULL;
+    char *repoFlag = NULL, *collFlag = NULL, *pdsFlag = NULL, *cachePath = NULL;
     bool dryRun = false, quiet = false;
-    int batchSize = 200, workers = 8;
+    uint64_t batchSizeParsed = 200, workersParsed = 8;
+    int batchSize = 200;
+    char *timeoutStr = NULL;
     double timeout = DEFAULT_HTTP_TIMEOUT;
-    FlagDef defs[] = {
-        {"spotify-dir", F_STR, &spotifyDir, false},
-        {"handle", F_STR, &handle, false},
-        {"app-password", F_STR, &appPassword, false},
-        {"repo", F_STR, &repoFlag, false},
-        {"collection", F_STR, &collFlag, false},
-        {"pds", F_STR, &pdsFlag, false},
-        {"cache", F_STR, &cachePath, false},
-        {"dry-run", F_BOOL, &dryRun, false},
-        {"batch-size", F_INT, &batchSize, false},
-        {"workers", F_INT, &workers, false},
-        {"timeout", F_DUR, &timeout, false},
-        {"quiet", F_BOOL, &quiet, false},
+
+    flag_c_str_var(ctx, &spotifyDirFlag, "spotify-dir", NULL, "Spotify export directory (or SPOTIFY_EXPORT_DIR / SPOTIFY_DIR)");
+    flag_c_str_var(ctx, &handleFlag, "handle", NULL, "AT Protocol handle for login (or BSKY_HANDLE / ATP_HANDLE)");
+    flag_c_str_var(ctx, &appPasswordFlag, "app-password", NULL, "AT Protocol app password for login (or BSKY_APP_PASSWORD / ATP_APP_PASSWORD)");
+    flag_c_str_var(ctx, &repoFlag, "repo", DEFAULT_REPO, "Repo DID or handle");
+    flag_c_str_var(ctx, &collFlag, "collection", DEFAULT_COLLECTION, "Collection NSID");
+    flag_c_str_var(ctx, &pdsFlag, "pds", NULL, "PDS base URL (resolved from the DID document when empty)");
+    flag_c_str_var(ctx, &cachePath, "cache", "cache.json", "JSON data cache file to update");
+    flag_c_bool_var(ctx, &dryRun, "dry-run", false, "Show matches without logging in or writing records");
+    flag_c_uint64_var(ctx, &batchSizeParsed, "batch-size", 200, "Records per applyWrites batch (1-200)");
+    flag_c_uint64_var(ctx, &workersParsed, "workers", 8, "Worker count (accepted for compatibility; updates run sequentially)");
+    flag_c_str_var(ctx, &timeoutStr, "timeout", "30s", "Per-request HTTP timeout (for example 30s, 2m)");
+    flag_c_bool_var(ctx, &quiet, "quiet", false, "Suppress progress output");
+    flag_c_bool_var(ctx, &help, "help", false, "Show this help message and exit");
+    flag_c_bool_var(ctx, &short_help, "h", false, "Short form of -help");
+
+    CliBoolFlag bools[] = {
+        {"dry-run", &dryRun}, {"quiet", &quiet}, {"help", &help}, {"h", &short_help},
     };
-    char *perr = NULL;
-    int start = 1;
-    if (!parse_flags(argc, argv, defs, sizeof(defs)/sizeof(defs[0]), &start, &perr)) {
-        if (err_out) *err_out = perr;
+    static const char *const value_flags[] = {
+        "spotify-dir", "handle", "app-password", "repo", "collection", "pds",
+        "cache", "batch-size", "workers", "timeout",
+    };
+    char *parse_err = NULL;
+    bool ok = cli_flag_parse(ctx, argc > 0 ? argc - 1 : 0, argv + 1,
+                             bools, sizeof(bools) / sizeof(bools[0]),
+                             value_flags, sizeof(value_flags) / sizeof(value_flags[0]),
+                             &parse_err);
+    if (!ok) {
+        char *msg = parse_err ? parse_err : cli_flag_error_text(ctx);
+        if (err_out) *err_out = msg; else free(msg);
+        flag_c_free(ctx);
         return false;
     }
+    if (help || short_help) {
+        print_usage(ctx, stdout, false);
+        flag_c_free(ctx);
+        exit(0);
+    }
+    flag_c_free(ctx);
+    if (!spotifyDirFlag) spotifyDirFlag = env_first("SPOTIFY_EXPORT_DIR", "SPOTIFY_DIR");
+    if (!handleFlag) handleFlag = env_first("BSKY_HANDLE", "ATP_HANDLE");
+    if (!appPasswordFlag) appPasswordFlag = env_first("BSKY_APP_PASSWORD", "ATP_APP_PASSWORD");
+    if (!pdsFlag) pdsFlag = "";
+    char *spotifyDir = spotifyDirFlag;
+    char *handle = handleFlag;
+    char *appPassword = appPasswordFlag;
+    if (!parse_duration_seconds(timeoutStr, &timeout)) {
+        if (err_out) *err_out = xfmt("invalid value \"%s\" for flag -timeout: parse error", timeoutStr);
+        return false;
+    }
+    if (batchSizeParsed < 1 || batchSizeParsed > 200) { if (err_out) *err_out = xstrdup("-batch-size must be between 1 and 200"); return false; }
+    if (workersParsed < 1 || workersParsed > INT_MAX) { if (err_out) *err_out = xstrdup("-workers must be at least 1"); return false; }
+    batchSize = (int)batchSizeParsed;
     char *dir = trim_alloc(spotifyDir);
     if (!*dir) { if (err_out) *err_out = xstrdup("missing -spotify-dir (or SPOTIFY_EXPORT_DIR)"); free(dir); return false; }
     if (timeout <= 0) { if (err_out) *err_out = xstrdup("-timeout must be greater than zero"); free(dir); return false; }
-    if (batchSize < 1 || batchSize > 200) { if (err_out) *err_out = xstrdup("-batch-size must be between 1 and 200"); free(dir); return false; }
-    if (workers < 1) { if (err_out) *err_out = xstrdup("-workers must be at least 1"); free(dir); return false; }
     char *collection = trim_alloc(collFlag);
     if (!*collection) { if (err_out) *err_out = xstrdup("-collection must not be empty"); free(dir); free(collection); return false; }
     char *handleTrim = trim_alloc(handle);
@@ -658,93 +612,122 @@ static char *tz_label_now(Time now)
     return out;
 }
 
-static bool flag_was_set(const FlagDef *defs, size_t n, const char *name)
-{
-    for (size_t i = 0; i < n; ++i) if (strcmp(defs[i].name, name) == 0) return defs[i].set;
-    return false;
-}
-
 static bool run_main(int argc, char **argv, char **err_out)
 {
-    char *atFlag = xstrdup("");
-    char *repoFlag = xstrdup(DEFAULT_REPO);
-    char *collFlag = xstrdup(DEFAULT_COLLECTION);
-    char *pdsFlag = xstrdup("");
-    char *outFlag = xstrdup("index.html");
-    char *tzFlag = xstrdup("Local");
-    char *titleFlag = xstrdup("");
+    void *ctx = flag_c_new(APP_NAME);
+    bool help = false, short_help = false;
+    char *atFlag = NULL, *repoFlag = NULL, *collFlag = NULL, *pdsFlag = NULL;
+    char *outFlag = NULL, *tzFlag = NULL, *titleFlag = NULL;
+    uint64_t topParsed = 15, recentParsed = 30, maxParsed = 0, lyricsTopParsed = 20;
     int topFlag = 15, recentFlag = 30, maxFlag = 0, lyricsTopFlag = 20;
     bool fullLogFlag = false, incremental = true, fullFetch = false, quietFlag = false, versionFlag = false;
     bool liveFlag = true;
-    char *statusColl = xstrdup(DEFAULT_STATUS_COLL);
-    char *statusRKey = xstrdup(DEFAULT_STATUS_RKEY);
+    char *statusCollFlag = NULL, *statusRKeyFlag = NULL;
     bool offlineFlag = false;
-    char *cacheFlag = xstrdup("");
+    char *cacheFlag = NULL;
     bool lastfmFlag = true, lastfmRefresh = false;
-    char *lastfmAPIKey = env_first("LASTFM_API_KEY", "LASTFM_KEY");
+    char *lastfmKeyFlag = NULL;
     bool artworkFlag = true, artworkRefresh = false, tryMissigArt = false, tryMissingArt = false, dynamicTheme = true;
-    char *artworkDirFlag = xstrdup("");
-    char *jellyfinURL = env_or("JELLYFIN_URL", "");
-    char *jellyfinKey = env_first("JELLYFIN_API_KEY", "JELLYFIN_TOKEN");
+    char *artworkDirFlag = NULL;
+    char *jellyfinURLFlag = NULL, *jellyfinKeyFlag = NULL;
     bool lyricsFlag = true, lyricsRefresh = false, playlistsFlag = true, daylistRefresh = false, daylistRebuild = false, genreRefresh = false, youtubeFlag = false;
-    char *playlistsDirF = xstrdup("");
-    char *audioDBKey = env_or("THEAUDIODB_API_KEY", "123");
-    char *discogsToken = env_or("DISCOGS_TOKEN", "");
+    char *playlistsDirF = NULL;
+    char *audioDBKeyFlag = NULL, *discogsTokenFlag = NULL;
+    char *timeoutStr = NULL;
     double timeoutFlag = DEFAULT_HTTP_TIMEOUT;
-    FlagDef defs[] = {
-        {"at", F_STR, &atFlag, false},
-        {"repo", F_STR, &repoFlag, false},
-        {"collection", F_STR, &collFlag, false},
-        {"pds", F_STR, &pdsFlag, false},
-        {"out", F_STR, &outFlag, false},
-        {"tz", F_STR, &tzFlag, false},
-        {"title", F_STR, &titleFlag, false},
-        {"top", F_INT, &topFlag, false},
-        {"recent", F_INT, &recentFlag, false},
-        {"full-log", F_BOOL, &fullLogFlag, false},
-        {"max-records", F_INT, &maxFlag, false},
-        {"incremental", F_BOOL, &incremental, false},
-        {"full-fetch", F_BOOL, &fullFetch, false},
-        {"timeout", F_DUR, &timeoutFlag, false},
-        {"quiet", F_BOOL, &quietFlag, false},
-        {"version", F_BOOL, &versionFlag, false},
-        {"live", F_BOOL, &liveFlag, false},
-        {"status-collection", F_STR, &statusColl, false},
-        {"status-rkey", F_STR, &statusRKey, false},
-        {"offline", F_BOOL, &offlineFlag, false},
-        {"cache", F_STR, &cacheFlag, false},
-        {"lastfm", F_BOOL, &lastfmFlag, false},
-        {"lastfm-api-key", F_STR, &lastfmAPIKey, false},
-        {"lastfm-refresh", F_BOOL, &lastfmRefresh, false},
-        {"artwork", F_BOOL, &artworkFlag, false},
-        {"artwork-dir", F_STR, &artworkDirFlag, false},
-        {"artwork-refresh", F_BOOL, &artworkRefresh, false},
-        {"try-missig-art", F_BOOL, &tryMissigArt, false},
-        {"try-missing-art", F_BOOL, &tryMissingArt, false},
-        {"dynamic-theme", F_BOOL, &dynamicTheme, false},
-        {"jellyfin-url", F_STR, &jellyfinURL, false},
-        {"jellyfin-api-key", F_STR, &jellyfinKey, false},
-        {"lyrics", F_BOOL, &lyricsFlag, false},
-        {"lyrics-top", F_INT, &lyricsTopFlag, false},
-        {"lyrics-refresh", F_BOOL, &lyricsRefresh, false},
-        {"playlists", F_BOOL, &playlistsFlag, false},
-        {"playlists-dir", F_STR, &playlistsDirF, false},
-        {"daylist-refresh", F_BOOL, &daylistRefresh, false},
-        {"daylist-rebuild-all", F_BOOL, &daylistRebuild, false},
-        {"genre-refresh", F_BOOL, &genreRefresh, false},
-        {"youtube", F_BOOL, &youtubeFlag, false},
-        {"audiodb-key", F_STR, &audioDBKey, false},
-        {"discogs-token", F_STR, &discogsToken, false},
+
+    flag_c_str_var(ctx, &atFlag, "at", NULL, "AT-URI, e.g. at://did:plc:.../fm.teal.feed.play");
+    flag_c_str_var(ctx, &repoFlag, "repo", DEFAULT_REPO, "Repo DID or handle");
+    flag_c_str_var(ctx, &collFlag, "collection", DEFAULT_COLLECTION, "Collection NSID");
+    flag_c_str_var(ctx, &pdsFlag, "pds", NULL, "PDS base URL (resolved from the DID document when empty)");
+    flag_c_str_var(ctx, &outFlag, "out", "index.html", "Output HTML file");
+    flag_c_str_var(ctx, &tzFlag, "tz", NULL, "IANA time zone for display and daily buckets (default \"Local\"; offline uses cached time zone)");
+    flag_c_str_var(ctx, &titleFlag, "title", NULL, "Page title (default: automatic)");
+    flag_c_uint64_var(ctx, &topParsed, "top", 15, "Rows in the top artist/album/track lists");
+    flag_c_uint64_var(ctx, &recentParsed, "recent", 30, "Recent plays shown in the table");
+    flag_c_bool_var(ctx, &fullLogFlag, "full-log", false, "Include every play in a collapsible table");
+    flag_c_uint64_var(ctx, &maxParsed, "max-records", 0, "Maximum records to fetch; 0 means all");
+    flag_c_bool_var(ctx, &incremental, "incremental", true, "Only fetch records newer than the cached plays");
+    flag_c_bool_var(ctx, &fullFetch, "full-fetch", false, "Ignore the incremental shortcut and read the whole collection");
+    flag_c_str_var(ctx, &timeoutStr, "timeout", "30s", "Per-request HTTP timeout (for example 30s, 2m)");
+    flag_c_bool_var(ctx, &quietFlag, "quiet", false, "Suppress progress output");
+    flag_c_bool_var(ctx, &versionFlag, "version", false, "Print the version and exit");
+    flag_c_bool_var(ctx, &liveFlag, "live", true, "Include the live now-playing widget");
+    flag_c_str_var(ctx, &statusCollFlag, "status-collection", NULL, "Collection holding the now-playing record (default fm.teal.actor.status)");
+    flag_c_str_var(ctx, &statusRKeyFlag, "status-rkey", NULL, "Record key of the now-playing record (default self)");
+    flag_c_bool_var(ctx, &offlineFlag, "offline", false, "Generate from the JSON cache without fetching the AT collection");
+    flag_c_str_var(ctx, &cacheFlag, "cache", NULL, "JSON data cache file (default <output dir>/cache.json)");
+    flag_c_bool_var(ctx, &lastfmFlag, "lastfm", true, "Link artist, album, and track names to Last.fm when they exist");
+    flag_c_str_var(ctx, &lastfmKeyFlag, "lastfm-api-key", NULL, "Last.fm API key (or LASTFM_API_KEY / LASTFM_KEY)");
+    flag_c_bool_var(ctx, &lastfmRefresh, "lastfm-refresh", false, "Re-check every cached Last.fm link");
+    flag_c_bool_var(ctx, &artworkFlag, "artwork", true, "Fetch and cache album/track covers");
+    flag_c_str_var(ctx, &artworkDirFlag, "artwork-dir", NULL, "Artwork cache directory (default <output dir>/artwork)");
+    flag_c_bool_var(ctx, &artworkRefresh, "artwork-refresh", false, "Re-check covers that were previously marked missing");
+    flag_c_bool_var(ctx, &tryMissigArt, "try-missig-art", false, "Retry only missing covers now (alias: -try-missing-art)");
+    flag_c_bool_var(ctx, &tryMissingArt, "try-missing-art", false, "Alias for -try-missig-art");
+    flag_c_bool_var(ctx, &dynamicTheme, "dynamic-theme", true, "Derive theme colors from the latest month's top track artwork");
+    flag_c_str_var(ctx, &jellyfinURLFlag, "jellyfin-url", NULL, "Jellyfin base URL for artwork fallback (or JELLYFIN_URL)");
+    flag_c_str_var(ctx, &jellyfinKeyFlag, "jellyfin-api-key", NULL, "Jellyfin API key (or JELLYFIN_API_KEY / JELLYFIN_TOKEN)");
+    flag_c_bool_var(ctx, &lyricsFlag, "lyrics", true, "Build the page-wide lyric backdrop from Jellyfin lyrics");
+    flag_c_uint64_var(ctx, &lyricsTopParsed, "lyrics-top", 20, "Number of top tracks to read lyrics from");
+    flag_c_bool_var(ctx, &lyricsRefresh, "lyrics-refresh", false, "Re-fetch cached lyrics");
+    flag_c_bool_var(ctx, &playlistsFlag, "playlists", true, "Generate static playlist pages under <output dir>/playlists");
+    flag_c_str_var(ctx, &playlistsDirF, "playlists-dir", NULL, "Playlist output directory (default <output dir>/playlists)");
+    flag_c_bool_var(ctx, &daylistRefresh, "daylist-refresh", false, "Regenerate today's Daylist page and tracks.txt");
+    flag_c_bool_var(ctx, &daylistRebuild, "daylist-rebuild-all", false, "Generate or overwrite Daylists for every active historical date");
+    flag_c_bool_var(ctx, &genreRefresh, "genre-refresh", false, "Re-check cached genre metadata (online runs)");
+    flag_c_bool_var(ctx, &youtubeFlag, "youtube", false, "Look up YouTube-imported tracks with yt-dlp");
+    flag_c_str_var(ctx, &audioDBKeyFlag, "audiodb-key", NULL, "TheAudioDB API key (or THEAUDIODB_API_KEY; default 123)");
+    flag_c_str_var(ctx, &discogsTokenFlag, "discogs-token", NULL, "Discogs token (or DISCOGS_TOKEN); Discogs is skipped when empty");
+    flag_c_bool_var(ctx, &help, "help", false, "Show this help message and exit");
+    flag_c_bool_var(ctx, &short_help, "h", false, "Short form of -help");
+
+    CliBoolFlag bools[] = {
+        {"full-log", &fullLogFlag}, {"incremental", &incremental}, {"full-fetch", &fullFetch},
+        {"quiet", &quietFlag}, {"version", &versionFlag}, {"live", &liveFlag},
+        {"offline", &offlineFlag}, {"lastfm", &lastfmFlag}, {"lastfm-refresh", &lastfmRefresh},
+        {"artwork", &artworkFlag}, {"artwork-refresh", &artworkRefresh},
+        {"try-missig-art", &tryMissigArt}, {"try-missing-art", &tryMissingArt},
+        {"dynamic-theme", &dynamicTheme}, {"lyrics", &lyricsFlag},
+        {"lyrics-refresh", &lyricsRefresh}, {"playlists", &playlistsFlag},
+        {"daylist-refresh", &daylistRefresh}, {"daylist-rebuild-all", &daylistRebuild},
+        {"genre-refresh", &genreRefresh}, {"youtube", &youtubeFlag},
+        {"help", &help}, {"h", &short_help},
     };
-    char *perr = NULL;
-    int start = 1;
-    if (!parse_flags(argc, argv, defs, sizeof(defs)/sizeof(defs[0]), &start, &perr)) {
-        if (err_out) *err_out = perr;
+    static const char *const value_flags[] = {
+        "at", "repo", "collection", "pds", "out", "tz", "title", "top", "recent",
+        "max-records", "timeout", "status-collection", "status-rkey", "cache",
+        "lastfm-api-key", "artwork-dir", "jellyfin-url", "jellyfin-api-key",
+        "lyrics-top", "playlists-dir", "audiodb-key", "discogs-token",
+    };
+    char *parse_err = NULL;
+    bool ok = cli_flag_parse(ctx, argc > 0 ? argc - 1 : 0, argv + 1,
+                             bools, sizeof(bools) / sizeof(bools[0]),
+                             value_flags, sizeof(value_flags) / sizeof(value_flags[0]),
+                             &parse_err);
+    if (!ok) {
+        char *msg = parse_err ? parse_err : cli_flag_error_text(ctx);
+        if (err_out) *err_out = msg; else free(msg);
+        flag_c_free(ctx);
+        return false;
+    }
+    if (help || short_help) {
+        print_usage(ctx, stdout, true);
+        flag_c_free(ctx);
+        exit(0);
+    }
+    flag_c_free(ctx);
+    if (versionFlag) { printf("%s %s\n", APP_NAME, APP_VERSION); return true; }
+    char *lastfmAPIKey = lastfmKeyFlag ? lastfmKeyFlag : env_first("LASTFM_API_KEY", "LASTFM_KEY");
+    char *jellyfinURL = jellyfinURLFlag ? jellyfinURLFlag : env_or("JELLYFIN_URL", "");
+    char *jellyfinKey = jellyfinKeyFlag ? jellyfinKeyFlag : env_first("JELLYFIN_API_KEY", "JELLYFIN_TOKEN");
+    char *audioDBKey = audioDBKeyFlag ? audioDBKeyFlag : env_or("THEAUDIODB_API_KEY", "123");
+    char *discogsToken = discogsTokenFlag ? discogsTokenFlag : env_or("DISCOGS_TOKEN", "");
+    if (!parse_duration_seconds(timeoutStr, &timeoutFlag)) {
+        if (err_out) *err_out = xfmt("invalid value \"%s\" for flag -timeout: parse error", timeoutStr);
         return false;
     }
     bool tryMissing = tryMissigArt || tryMissingArt;
-    #define WAS_SET(nm) flag_was_set(defs, sizeof(defs)/sizeof(defs[0]), nm)
-    if (versionFlag) { printf("%s %s\n", APP_NAME, APP_VERSION); return true; }
     if (tryMissing && offlineFlag) { if (err_out) *err_out = xstrdup("-try-missig-art cannot be used with -offline"); return false; }
     if (tryMissing && !artworkFlag) { if (err_out) *err_out = xstrdup("-try-missig-art requires -artwork=true"); return false; }
     if (tryMissing && !quietFlag) {
@@ -752,12 +735,18 @@ static bool run_main(int argc, char **argv, char **err_out)
         if (!*ju || !*jk) fprintf(stderr, "try-missig-art: Jellyfin is not configured; retrying with online sources only\n");
         free(ju); free(jk);
     }
-    if (topFlag < 1) { if (err_out) *err_out = xstrdup("-top must be at least 1"); return false; }
-    if (recentFlag < 0) { if (err_out) *err_out = xstrdup("-recent must be zero or greater"); return false; }
-    if (maxFlag < 0) { if (err_out) *err_out = xstrdup("-max-records must be zero or greater"); return false; }
-    if (lyricsTopFlag < 1) { if (err_out) *err_out = xstrdup("-lyrics-top must be at least 1"); return false; }
+    if (topParsed < 1 || topParsed > INT_MAX) { if (err_out) *err_out = xstrdup("-top must be at least 1"); return false; }
+    if (recentParsed > INT_MAX) { if (err_out) *err_out = xstrdup("-recent must be zero or greater"); return false; }
+    if (maxParsed > INT_MAX) { if (err_out) *err_out = xstrdup("-max-records must be zero or greater"); return false; }
+    if (lyricsTopParsed < 1 || lyricsTopParsed > INT_MAX) { if (err_out) *err_out = xstrdup("-lyrics-top must be at least 1"); return false; }
+    topFlag = (int)topParsed;
+    recentFlag = (int)recentParsed;
+    maxFlag = (int)maxParsed;
+    lyricsTopFlag = (int)lyricsTopParsed;
     if (!playlistsFlag && (daylistRefresh || daylistRebuild)) { if (err_out) *err_out = xstrdup("-daylist-refresh and -daylist-rebuild-all require -playlists=true"); return false; }
     if (timeoutFlag <= 0) { if (err_out) *err_out = xstrdup("-timeout must be greater than zero"); return false; }
+    if (!titleFlag) titleFlag = "";
+    if (!pdsFlag) pdsFlag = "";
 
     char *cachePath = trim_alloc(cacheFlag);
     if (!*cachePath) {
@@ -782,21 +771,21 @@ static bool run_main(int argc, char **argv, char **err_out)
     PlayVec cachedPlays = data->Plays;
 
     char *tzName = NULL;
-    if (offlineFlag && !WAS_SET("tz") && data->Meta.TZ && *data->Meta.TZ) tzName = xstrdup(data->Meta.TZ);
-    else tzName = xstrdup(tzFlag);
+    if (offlineFlag && !tzFlag && data->Meta.TZ && *data->Meta.TZ) tzName = xstrdup(data->Meta.TZ);
+    else tzName = xstrdup(tzFlag ? tzFlag : "Local");
     char *tzErr = NULL;
     if (!tz_set_location(tzName, &tzErr)) {
         if (err_out) *err_out = xfmt("invalid -tz %c%s%c: %s", '"', tzName, '"', tzErr ? tzErr : "unknown time zone");
         return false;
     }
 
-    char *liveCollection = trim_alloc(statusColl);
-    char *liveRKey = trim_alloc(statusRKey);
+    char *liveCollection = trim_alloc(statusCollFlag ? statusCollFlag : DEFAULT_STATUS_COLL);
+    char *liveRKey = trim_alloc(statusRKeyFlag ? statusRKeyFlag : DEFAULT_STATUS_RKEY);
     if (offlineFlag) {
-        if (!WAS_SET("status-collection") && data->Meta.StatusCollection && *data->Meta.StatusCollection) {
+        if (!statusCollFlag && data->Meta.StatusCollection && *data->Meta.StatusCollection) {
             free(liveCollection); liveCollection = trim_alloc(data->Meta.StatusCollection);
         }
-        if (!WAS_SET("status-rkey") && data->Meta.StatusRKey && *data->Meta.StatusRKey) {
+        if (!statusRKeyFlag && data->Meta.StatusRKey && *data->Meta.StatusRKey) {
             free(liveRKey); liveRKey = trim_alloc(data->Meta.StatusRKey);
         }
     }

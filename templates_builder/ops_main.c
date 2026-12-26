@@ -2,6 +2,10 @@
 #include "opnshelf.h"
 #include <unistd.h>
 
+#define FLAG_IMPLEMENTATION
+#include "flag.h"
+#include "cli_flags.h"
+
 #define APP_NAME "opnshelfstats"
 #define APP_VERSION "0.1.0"
 #define DEFAULT_REPO "did:plc:3bccblko4lpuzhhpootcbhqm"
@@ -33,261 +37,100 @@ typedef struct {
     bool tz_set;
 } CliOptions;
 
-static void print_usage(FILE *f)
+static void print_usage(void *ctx, FILE *f)
 {
-    fprintf(f,
-        "Usage of %s:\n"
-        "  -api string\n"
-        "    \tOpnshelf metadata API base URL (default \"%s\")\n"
-        "  -artists int\n"
-        "    \tnumber of most-watched artists to show (default 10)\n"
-        "  -artwork\n"
-        "    \tdownload and cache posters (default true)\n"
-        "  -artwork-dir string\n"
-        "    \tartwork cache directory (default: <output dir>/artwork)\n"
-        "  -artwork-refresh\n"
-        "    \tre-check posters that were previously marked missing\n"
-        "  -at string\n"
-        "    \tAT-URI, e.g. at://did:plc:.../xyz.opnshelf.movie\n"
-        "  -cache string\n"
-        "    \tJSON data cache file (default: <output dir>/cache.json)\n"
-        "  -dynamic-theme\n"
-        "    \tpick a Gruvbox accent from the top poster's dominant hue (default true)\n"
-        "  -full-log\n"
-        "    \tinclude every watch in a collapsible table\n"
-        "  -max-records int\n"
-        "    \tmaximum records to fetch per collection (0 = all)\n"
-        "  -metadata-refresh\n"
-        "    \tre-fetch every TMDB metadata record\n"
-        "  -offline\n"
-        "    \tgenerate from the JSON cache without fetching records\n"
-        "  -out string\n"
-        "    \toutput HTML file (default \"index.html\")\n"
-        "  -pds string\n"
-        "    \tPDS base URL (resolved from the DID document when empty)\n"
-        "  -quiet\n"
-        "    \tsuppress progress output\n"
-        "  -recent int\n"
-        "    \tnumber of recent watches to show (default 30)\n"
-        "  -repo string\n"
-        "    \trepo DID or handle (default \"%s\")\n"
-        "  -timeout duration\n"
-        "    \tper-request HTTP timeout (default 30s)\n"
-        "  -title string\n"
-        "    \tpage title\n"
-        "  -top int\n"
-        "    \tnumber of rows in top lists (default 15)\n"
-        "  -tz string\n"
-        "    \tIANA time zone for display and daily buckets (default \"Local\")\n"
-        "  -version\n"
-        "    \tprint version and exit\n",
-        APP_NAME, DEFAULT_API, DEFAULT_REPO);
+    cli_print_usage(ctx, f);
 }
 
-static bool parse_bool_value(const char *s, bool *out)
+static void set_default_string(char **value)
 {
-    if (strcmp(s, "1") == 0 || strcmp(s, "t") == 0 || strcmp(s, "T") == 0 ||
-        strcmp(s, "true") == 0 || strcmp(s, "TRUE") == 0 || strcmp(s, "True") == 0) {
-        *out = true;
-        return true;
-    }
-    if (strcmp(s, "0") == 0 || strcmp(s, "f") == 0 || strcmp(s, "F") == 0 ||
-        strcmp(s, "false") == 0 || strcmp(s, "FALSE") == 0 || strcmp(s, "False") == 0) {
-        *out = false;
-        return true;
-    }
-    return false;
-}
-
-static bool parse_int_value(const char *s, int *out)
-{
-    char *end = NULL;
-    errno = 0;
-    long v = strtol(s, &end, 0);
-    if (end == s || *end != '\0' || errno == ERANGE || v < INT_MIN || v > INT_MAX) return false;
-    *out = (int)v;
-    return true;
-}
-
-static bool parse_flag_value(const char *name, const char *value, CliOptions *o, char **err)
-{
-    if (strcmp(name, "at") == 0) { free(o->at); o->at = xstrdup(value); return true; }
-    if (strcmp(name, "repo") == 0) { free(o->repo); o->repo = xstrdup(value); return true; }
-    if (strcmp(name, "pds") == 0) { free(o->pds); o->pds = xstrdup(value); return true; }
-    if (strcmp(name, "api") == 0) { free(o->api); o->api = xstrdup(value); return true; }
-    if (strcmp(name, "out") == 0) { free(o->out); o->out = xstrdup(value); return true; }
-    if (strcmp(name, "tz") == 0) { free(o->tz); o->tz = xstrdup(value); o->tz_set = true; return true; }
-    if (strcmp(name, "title") == 0) { free(o->title); o->title = xstrdup(value); return true; }
-    if (strcmp(name, "cache") == 0) { free(o->cache); o->cache = xstrdup(value); return true; }
-    if (strcmp(name, "artwork-dir") == 0) { free(o->artwork_dir); o->artwork_dir = xstrdup(value); return true; }
-    if (strcmp(name, "top") == 0) {
-        if (!parse_int_value(value, &o->top)) { *err = xfmt("parse error"); return false; }
-        return true;
-    }
-    if (strcmp(name, "artists") == 0) {
-        if (!parse_int_value(value, &o->artists)) { *err = xfmt("parse error"); return false; }
-        return true;
-    }
-    if (strcmp(name, "recent") == 0) {
-        if (!parse_int_value(value, &o->recent)) { *err = xfmt("parse error"); return false; }
-        return true;
-    }
-    if (strcmp(name, "max-records") == 0) {
-        if (!parse_int_value(value, &o->max_records)) { *err = xfmt("parse error"); return false; }
-        return true;
-    }
-    if (strcmp(name, "full-log") == 0) {
-        if (!parse_bool_value(value, &o->full_log)) { *err = xfmt("parse error"); return false; }
-        return true;
-    }
-    if (strcmp(name, "quiet") == 0) {
-        if (!parse_bool_value(value, &o->quiet)) { *err = xfmt("parse error"); return false; }
-        return true;
-    }
-    if (strcmp(name, "version") == 0) {
-        if (!parse_bool_value(value, &o->version)) { *err = xfmt("parse error"); return false; }
-        return true;
-    }
-    if (strcmp(name, "offline") == 0) {
-        if (!parse_bool_value(value, &o->offline)) { *err = xfmt("parse error"); return false; }
-        return true;
-    }
-    if (strcmp(name, "artwork") == 0) {
-        if (!parse_bool_value(value, &o->artwork)) { *err = xfmt("parse error"); return false; }
-        return true;
-    }
-    if (strcmp(name, "artwork-refresh") == 0) {
-        if (!parse_bool_value(value, &o->artwork_refresh)) { *err = xfmt("parse error"); return false; }
-        return true;
-    }
-    if (strcmp(name, "metadata-refresh") == 0) {
-        if (!parse_bool_value(value, &o->metadata_refresh)) { *err = xfmt("parse error"); return false; }
-        return true;
-    }
-    if (strcmp(name, "dynamic-theme") == 0) {
-        if (!parse_bool_value(value, &o->dynamic_theme)) { *err = xfmt("parse error"); return false; }
-        return true;
-    }
-    if (strcmp(name, "timeout") == 0) {
-        int64_t ns = 0;
-        if (!parse_duration_ns(value, &ns)) { *err = xfmt("time: invalid duration %s", value); return false; }
-        o->timeout_ns = ns;
-        return true;
-    }
-    *err = xfmt("flag provided but not defined: -%s", name);
-    return false;
-}
-
-static bool is_bool_flag(const char *name)
-{
-    return strcmp(name, "full-log") == 0 || strcmp(name, "quiet") == 0 ||
-           strcmp(name, "version") == 0 || strcmp(name, "offline") == 0 ||
-           strcmp(name, "artwork") == 0 || strcmp(name, "artwork-refresh") == 0 ||
-           strcmp(name, "metadata-refresh") == 0 || strcmp(name, "dynamic-theme") == 0;
-}
-
-static bool is_string_flag(const char *name)
-{
-    return strcmp(name, "at") == 0 || strcmp(name, "repo") == 0 || strcmp(name, "pds") == 0 ||
-           strcmp(name, "api") == 0 || strcmp(name, "out") == 0 || strcmp(name, "tz") == 0 ||
-           strcmp(name, "title") == 0 || strcmp(name, "cache") == 0 ||
-           strcmp(name, "artwork-dir") == 0 || strcmp(name, "timeout") == 0;
-}
-
-static bool is_int_flag(const char *name)
-{
-    return strcmp(name, "top") == 0 || strcmp(name, "artists") == 0 ||
-           strcmp(name, "recent") == 0 || strcmp(name, "max-records") == 0;
+    if (!*value) *value = "";
 }
 
 // Returns 0 on success, 2 for usage errors, 3 for -h/-help.
 static int parse_args(int argc, char **argv, CliOptions *o)
 {
-    o->at = xstrdup("");
-    o->repo = xstrdup(DEFAULT_REPO);
-    o->pds = xstrdup("");
-    o->api = xstrdup(DEFAULT_API);
-    o->out = xstrdup("index.html");
-    o->tz = xstrdup("Local");
-    o->title = xstrdup("");
-    o->top = 15;
-    o->artists = 10;
-    o->recent = 30;
-    o->full_log = false;
-    o->max_records = 0;
-    o->timeout_ns = 30LL * 1000000000LL;
-    o->quiet = false;
-    o->version = false;
-    o->offline = false;
-    o->cache = xstrdup("");
-    o->artwork = true;
-    o->artwork_dir = xstrdup("");
-    o->artwork_refresh = false;
-    o->metadata_refresh = false;
-    o->dynamic_theme = true;
-    o->tz_set = false;
+    void *ctx = flag_c_new(APP_NAME);
+    bool help = false, short_help = false;
+    uint64_t top = 15, artists = 10, recent = 30, max_records = 0;
+    char *timeout_str = NULL;
+    char *tz_flag = NULL;
 
-    for (int i = 1; i < argc; ++i) {
-        char *arg = argv[i];
-        if (arg[0] != '-' || arg[1] == '\0') break;
-        char *name = arg + 1;
-        if (*name == '-') name++;
-        if (*name == '\0') break;
-        char *eq = strchr(name, '=');
-        char *name_copy = eq ? xstrndup(name, (size_t)(eq - name)) : xstrdup(name);
-        if (strcmp(name_copy, "h") == 0 || strcmp(name_copy, "help") == 0) {
-            free(name_copy);
-            print_usage(stderr);
-            return 3;
-        }
-        bool known = is_bool_flag(name_copy) || is_string_flag(name_copy) || is_int_flag(name_copy);
-        if (!known) {
-            fprintf(stderr, "flag provided but not defined: -%s\n", name_copy);
-            free(name_copy);
-            print_usage(stderr);
-            return 2;
-        }
-        const char *value = NULL;
-        char *value_alloc = NULL;
-        if (is_bool_flag(name_copy)) {
-            if (eq) {
-                value = eq + 1;
-            } else {
-                value = "true";
-            }
-        } else if (eq) {
-            value = eq + 1;
-        } else {
-            if (i + 1 >= argc) {
-                fprintf(stderr, "flag needs an argument: -%s\n", name_copy);
-                free(name_copy);
-                print_usage(stderr);
-                return 2;
-            }
-            value = argv[++i];
-        }
-        char *err = NULL;
-        if (!parse_flag_value(name_copy, value, o, &err)) {
-            if (err && starts_with(err, "flag provided")) {
-                fprintf(stderr, "%s\n", err);
-                print_usage(stderr);
-            } else if (is_int_flag(name_copy)) {
-                fprintf(stderr, "invalid value \"%s\" for flag -%s: parse error\n", value, name_copy);
-                print_usage(stderr);
-            } else if (strcmp(name_copy, "timeout") == 0) {
-                fprintf(stderr, "invalid value \"%s\" for flag -timeout: %s\n", value, err ? err : "parse error");
-                print_usage(stderr);
-            } else {
-                fprintf(stderr, "invalid value \"%s\" for flag -%s: parse error\n", value, name_copy);
-                print_usage(stderr);
-            }
-            free(err);
-            free(value_alloc);
-            free(name_copy);
-            return 2;
-        }
-        free(name_copy);
+    flag_c_str_var(ctx, &o->at, "at", NULL, "AT-URI, e.g. at://did:plc:.../xyz.opnshelf.movie");
+    flag_c_str_var(ctx, &o->repo, "repo", DEFAULT_REPO, "Repo DID or handle");
+    flag_c_str_var(ctx, &o->pds, "pds", NULL, "PDS base URL (resolved from the DID document when empty)");
+    flag_c_str_var(ctx, &o->api, "api", DEFAULT_API, "Opnshelf metadata API base URL");
+    flag_c_str_var(ctx, &o->out, "out", "index.html", "Output HTML file");
+    flag_c_str_var(ctx, &tz_flag, "tz", NULL, "IANA time zone for display and daily buckets (default \"Local\")");
+    flag_c_str_var(ctx, &o->title, "title", NULL, "Page title");
+    flag_c_uint64_var(ctx, &top, "top", 15, "Number of rows/cards in top lists");
+    flag_c_uint64_var(ctx, &artists, "artists", 10, "Number of most-watched artists to show");
+    flag_c_uint64_var(ctx, &recent, "recent", 30, "Number of recent watches to show");
+    flag_c_bool_var(ctx, &o->full_log, "full-log", false, "Include every watch in a collapsible table");
+    flag_c_uint64_var(ctx, &max_records, "max-records", 0, "Maximum records to fetch per collection (0 = all)");
+    flag_c_str_var(ctx, &timeout_str, "timeout", "30s", "Per-request HTTP timeout (for example 30s, 2m)");
+    flag_c_bool_var(ctx, &o->quiet, "quiet", false, "Suppress progress output");
+    flag_c_bool_var(ctx, &o->version, "version", false, "Print version and exit");
+    flag_c_bool_var(ctx, &o->offline, "offline", false, "Render from the JSON cache without fetching records");
+    flag_c_str_var(ctx, &o->cache, "cache", NULL, "JSON data cache file (default <output dir>/cache.json)");
+    flag_c_bool_var(ctx, &o->artwork, "artwork", true, "Download and cache posters");
+    flag_c_str_var(ctx, &o->artwork_dir, "artwork-dir", NULL, "Artwork cache directory (default <output dir>/artwork)");
+    flag_c_bool_var(ctx, &o->artwork_refresh, "artwork-refresh", false, "Re-check posters that were previously marked missing");
+    flag_c_bool_var(ctx, &o->metadata_refresh, "metadata-refresh", false, "Re-fetch every TMDB metadata record");
+    flag_c_bool_var(ctx, &o->dynamic_theme, "dynamic-theme", true, "Pick a Gruvbox accent from the top poster's dominant hue");
+    flag_c_bool_var(ctx, &help, "help", false, "Show this help message and exit");
+    flag_c_bool_var(ctx, &short_help, "h", false, "Short form of -help");
+
+    CliBoolFlag bools[] = {
+        {"full-log", &o->full_log}, {"quiet", &o->quiet}, {"version", &o->version},
+        {"offline", &o->offline}, {"artwork", &o->artwork},
+        {"artwork-refresh", &o->artwork_refresh}, {"metadata-refresh", &o->metadata_refresh},
+        {"dynamic-theme", &o->dynamic_theme}, {"help", &help}, {"h", &short_help},
+    };
+    static const char *const value_flags[] = {
+        "at", "repo", "pds", "api", "out", "tz", "title", "top", "artists",
+        "recent", "max-records", "timeout", "cache", "artwork-dir",
+    };
+    char *parse_err = NULL;
+    bool ok = cli_flag_parse(ctx, argc > 0 ? argc - 1 : 0, argv + 1,
+                             bools, sizeof(bools) / sizeof(bools[0]),
+                             value_flags, sizeof(value_flags) / sizeof(value_flags[0]),
+                             &parse_err);
+    if (!ok) {
+        char *msg = parse_err ? parse_err : cli_flag_error_text(ctx);
+        fprintf(stderr, "%s: %s\n", APP_NAME, msg);
+        free(msg);
+        print_usage(ctx, stderr);
+        flag_c_free(ctx);
+        return 2;
     }
+    if (help || short_help) {
+        print_usage(ctx, stdout);
+        flag_c_free(ctx);
+        return 3;
+    }
+    if (top > INT_MAX || artists > INT_MAX || recent > INT_MAX || max_records > INT_MAX) {
+        fprintf(stderr, "%s: numeric flag value is too large\n", APP_NAME);
+        flag_c_free(ctx);
+        return 2;
+    }
+    o->top = (int)top;
+    o->artists = (int)artists;
+    o->recent = (int)recent;
+    o->max_records = (int)max_records;
+    if (!parse_duration_ns(timeout_str, &o->timeout_ns)) {
+        fprintf(stderr, "%s: invalid value \"%s\" for flag -timeout: parse error\n", APP_NAME, timeout_str);
+        flag_c_free(ctx);
+        return 2;
+    }
+    set_default_string(&o->at);
+    set_default_string(&o->pds);
+    set_default_string(&o->title);
+    set_default_string(&o->cache);
+    set_default_string(&o->artwork_dir);
+    o->tz_set = tz_flag != NULL;
+    o->tz = tz_flag ? tz_flag : "Local";
+    flag_c_free(ctx);
     return 0;
 }
 
