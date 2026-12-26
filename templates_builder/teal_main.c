@@ -375,7 +375,7 @@ static bool run_fix_durations(int argc, char **argv, char **err_out)
     bool help = false, short_help = false;
     char *spotifyDirFlag = NULL, *handleFlag = NULL, *appPasswordFlag = NULL;
     char *repoFlag = NULL, *collFlag = NULL, *pdsFlag = NULL, *cachePath = NULL;
-    bool dryRun = false, quiet = false;
+    bool dryRun = false, cacheOnly = false, quiet = false;
     uint64_t batchSizeParsed = 200, workersParsed = 8;
     int batchSize = 200;
     char *timeoutStr = NULL;
@@ -389,6 +389,7 @@ static bool run_fix_durations(int argc, char **argv, char **err_out)
     flag_c_str_var(ctx, &pdsFlag, "pds", NULL, "PDS base URL (resolved from the DID document when empty)");
     flag_c_str_var(ctx, &cachePath, "cache", "cache.json", "JSON data cache file to update");
     flag_c_bool_var(ctx, &dryRun, "dry-run", false, "Show matches without logging in or writing records");
+    flag_c_bool_var(ctx, &cacheOnly, "cache-only", false, "Update cache.json only without logging in or writing records to the PDS");
     flag_c_uint64_var(ctx, &batchSizeParsed, "batch-size", 200, "Records per applyWrites batch (1-200)");
     flag_c_uint64_var(ctx, &workersParsed, "workers", 8, "Worker count (accepted for compatibility; updates run sequentially)");
     flag_c_str_var(ctx, &timeoutStr, "timeout", "30s", "Per-request HTTP timeout (for example 30s, 2m)");
@@ -397,7 +398,7 @@ static bool run_fix_durations(int argc, char **argv, char **err_out)
     flag_c_bool_var(ctx, &short_help, "h", false, "Short form of -help");
 
     CliBoolFlag bools[] = {
-        {"dry-run", &dryRun}, {"quiet", &quiet}, {"help", &help}, {"h", &short_help},
+        {"dry-run", &dryRun}, {"cache-only", &cacheOnly}, {"quiet", &quiet}, {"help", &help}, {"h", &short_help},
     };
     static const char *const value_flags[] = {
         "spotify-dir", "handle", "app-password", "repo", "collection", "pds",
@@ -441,7 +442,7 @@ static bool run_fix_durations(int argc, char **argv, char **err_out)
     if (!*collection) { if (err_out) *err_out = xstrdup("-collection must not be empty"); free(dir); free(collection); return false; }
     char *handleTrim = trim_alloc(handle);
     char *passTrim = trim_alloc(appPassword);
-    if (!dryRun) {
+    if (!dryRun && !cacheOnly) {
         if (!*handleTrim) { if (err_out) *err_out = xstrdup("missing -handle (or BSKY_HANDLE) for applying updates"); free(dir); free(collection); free(handleTrim); free(passTrim); return false; }
         if (!*passTrim) { if (err_out) *err_out = xstrdup("missing -app-password (or BSKY_APP_PASSWORD) for applying updates"); free(dir); free(collection); free(handleTrim); free(passTrim); return false; }
     }
@@ -530,6 +531,7 @@ static bool run_fix_durations(int argc, char **argv, char **err_out)
         return true;
     }
 
+    if (!dryRun && !cacheOnly) {
     AtSession sess = {0};
     char *serr = NULL;
     if (!atproto_create_session(&hc, pds, *handleTrim ? handleTrim : handle, passTrim, &sess, &serr)) {
@@ -561,12 +563,23 @@ static bool run_fix_durations(int argc, char **argv, char **err_out)
         }
     }
     at_session_free(&sess);
+    }
+    int cacheUpdated = 0;
     char *cerr = NULL;
     if (!t_file_exists(cachePath)) {
+        if (cacheOnly) {
+            if (err_out) *err_out = xfmt("cache file not found: %s", cachePath);
+            return false;
+        }
         if (!quiet) fprintf(stderr, "cache: %s not found, skipping local cache update\n", cachePath);
     } else {
         TealDataCache *cd = NULL;
         if (!teal_cache_load(cachePath, &cd, &cerr)) {
+            if (cacheOnly) {
+                if (err_out) *err_out = xfmt("cache: update %s: %s", cachePath, cerr ? cerr : "error");
+                free(cerr);
+                return false;
+            }
             if (!quiet) fprintf(stderr, "cache: update %s: %s\n", cachePath, cerr ? cerr : "error");
             free(cerr);
         } else {
@@ -585,15 +598,28 @@ static bool run_fix_durations(int argc, char **argv, char **err_out)
                 cd->Meta.SyncedAt = t_now_time();
                 char *sverr = NULL;
                 if (!teal_cache_save(cachePath, cd, &sverr)) {
+                    if (cacheOnly) {
+                        if (err_out) *err_out = xfmt("cache: update %s: %s", cachePath, sverr ? sverr : "error");
+                        free(sverr);
+                        return false;
+                    }
                     if (!quiet) fprintf(stderr, "cache: update %s: %s\n", cachePath, sverr ? sverr : "error");
                     free(sverr);
-                } else if (!quiet) {
-                    fprintf(stderr, "cache: updated durations in %s\n", cachePath);
+                } else {
+                    cacheUpdated = upd;
+                    if (!quiet) fprintf(stderr, "cache: updated durations in %s\n", cachePath);
                 }
             }
         }
     }
-    if (!quiet) fprintf(stderr, "fix-durations: updated %d records\n", nfixes);
+    if (!quiet) {
+        if (cacheOnly) {
+            if (cacheUpdated > 0) fprintf(stderr, "fix-durations: updated %d durations in %s (not pushed to PDS)\n", cacheUpdated, cachePath);
+            else fprintf(stderr, "fix-durations: no matching plays updated in %s (not pushed to PDS)\n", cachePath);
+        } else {
+            fprintf(stderr, "fix-durations: updated %d records\n", nfixes);
+        }
+    }
     return true;
 }
 

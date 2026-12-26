@@ -182,9 +182,12 @@ BSKY_APP_PASSWORD='xxxx-xxxx-xxxx-xxxx' \
   import, so all records and repaired durations are read back from the PDS.
 
 Use `-dry-run` to print matching counts and sample changes without logging in
-or writing anything. Changes are applied by default. Other flags:
-`-collection`, `-pds`, `-repo` (for dry-run without a handle), `-batch-size`
-(1–200, default 200), `-workers` (default 8), `-timeout`, and `-quiet`.
+or writing anything. Use `-cache-only` to update matching durations in the local
+cache file without logging in or pushing any changes to the PDS. Changes are
+applied to both the PDS and the cache by default. Other flags:
+`-collection`, `-pds`, `-repo` (for dry-run or cache-only without a handle),
+`-batch-size` (1–200, default 200), `-workers` (default 8), `-timeout`, and
+`-quiet`.
 
 ## Generated playlists
 
