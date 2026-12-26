@@ -111,13 +111,16 @@ static char *artwork_theme_css(double hue, double sat, double hue2, double sat2)
 
 void teal_apply_artwork_theme(TealPageData *page, ArtworkResult *result, const PlayVec *plays)
 {
-    (void)result; (void)plays;
+    (void)plays;
     size_t n = page->TopTracks.count;
     if (n > 12) n = 12;
     for (size_t i = 0; i < n; ++i) {
         TrackStat *play = &page->TopTracks.items[i];
-        const char *path = t_safe(play->Artwork);
-        if (!*path) continue;
+        const char *path = NULL;
+        if (result && play->AlbumKey) path = map_get_cstr(&result->LocalPaths, play->AlbumKey);
+        if ((!path || !*path) && result && play->Key) path = map_get_cstr(&result->LocalPaths, play->Key);
+        if (!path || !*path) path = play->Artwork;
+        if (!path || !*path) continue;
         double hue, sat, hue2, sat2;
         if (!teal_extract_artwork_theme(path, &hue, &sat, &hue2, &sat2)) continue;
         free(page->ThemeCSS); page->ThemeCSS = artwork_theme_css(hue, sat, hue2, sat2);
