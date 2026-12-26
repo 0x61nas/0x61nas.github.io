@@ -306,6 +306,23 @@ static TrackRecord *parse_track(const JVal *o, const char *key)
     return t;
 }
 
+void teal_apply_youtube_cache(const StringMap *youtube, PlayVec *plays)
+{
+    if (!youtube || !plays) return;
+    for (size_t i = 0; i < plays->count; ++i) {
+        Play *p = &plays->items[i];
+        if (!t_equal_fold(p->Source, "youtube")) continue;
+        if (!p->TrackKey || !*p->TrackKey) continue;
+        YtMeta *m = map_get(youtube, p->TrackKey);
+        if (!m || m->Missing) continue;
+        if ((!p->SourceURL || !*p->SourceURL) && m->URL && *m->URL) {
+            free(p->SourceURL);
+            p->SourceURL = xstrdup(m->URL);
+        }
+        if (p->Duration <= 0 && m->Duration > 0) p->Duration = m->Duration;
+    }
+}
+
 typedef struct CachedPlay {
     char *URI;
     char *TrackID;
@@ -384,6 +401,7 @@ static void expand_cache(TealDataCache *file)
         if (!play.Album) play.Album = xstrdup("");
         VEC_APPEND(cache->Plays, play);
     }
+    teal_apply_youtube_cache(&cache->YouTube, &cache->Plays);
     cache->Known = *teal_known_from_cache(cache);
     file->Plays.count = 0;
     file->Artists = (StringMap){0};
@@ -905,6 +923,7 @@ TealDataCache *teal_cache_build(TealCacheMeta meta, PlayVec *plays, StringMap *l
         out->YouTube = old->YouTube;
         out->Genres = teal_genre_clone(old->Genres);
     }
+    teal_apply_youtube_cache(&out->YouTube, &out->Plays);
     for (size_t pi = 0; pi < plays->count; ++pi) {
         Play *p = &plays->items[pi];
         const char *firstArtist = p->ArtistCredit;

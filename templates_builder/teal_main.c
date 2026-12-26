@@ -1081,6 +1081,7 @@ static bool run_main(int argc, char **argv, char **err_out)
         if (rockskyItems && rockskyItems->count > 0 && toolkitInfo.Mode && *toolkitInfo.Mode) {
             teal_mark_imported_plays(&plays, rockskyItems, toolkitInfo.Mode);
         }
+        teal_apply_youtube_cache(&data->YouTube, &plays);
         if (youtubeFlag && toolkitInfo.Mode && t_equal_fold(toolkitInfo.Mode, "youtube")) {
             ytMetaByAlbum = teal_enrich_youtube(&hc, &plays, &data->YouTube, quietFlag);
         }

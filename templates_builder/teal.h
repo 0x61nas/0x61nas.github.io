@@ -761,6 +761,7 @@ TealDataCache *teal_cache_build(TealCacheMeta meta, PlayVec *plays, StringMap *l
                             StringMap *artwork, TealDataCache *old);
 void teal_merge_cached_metadata(PlayVec *plays, const PlayVec *cached);
 PlayVec *teal_merge_incremental_plays(const PlayVec *cached, const PlayVec *fresh);
+void teal_apply_youtube_cache(const StringMap *youtube, PlayVec *plays);
 void teal_store_artwork_metadata(PlayVec *plays, const StringMap *entries);
 GenreCache *teal_genre_new(void);
 GenreCache *teal_genre_clone(const GenreCache *c);
