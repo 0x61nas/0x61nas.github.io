@@ -1,5 +1,6 @@
 #define _GNU_SOURCE
 #include "teal.h"
+#include "atproto.h"
 #include <sys/types.h>
 #include <sys/wait.h>
 #include <dirent.h>
@@ -436,13 +437,78 @@ static char *clean_artists_join(const JVal *artists, StrVec *names_out)
 
 void teal_stable_sort_plays(PlayVec *v);
 
+static bool play_from_record_value(const char *uri, const JVal *val,
+                                   int *skipped, int *invalid, Play *out)
+{
+    if (!val || val->type != J_OBJECT) { (*skipped)++; return false; }
+    const char *pt = j_str(val, "playedTime");
+    char *pt_trim = trim_dup(pt);
+    Time played = {0};
+    bool ok_time = parse_time_rfc3339(pt_trim, &played);
+    free(pt_trim);
+    if (!ok_time) { (*skipped)++; return false; }
+    double duration = j_num(val, "duration", 0);
+    if (duration <= 0 || duration > 86400) { (*invalid)++; duration = 0; }
+    Play p = {0};
+    p.URI = xstrdup(uri);
+    p.ArtistCredit = clean_artists_join(j_get(val, "artists"), &p.ArtistNames);
+    char *track = clean_space(j_str(val, "trackName"));
+    if (!*track) { free(track); track = xstrdup("(untitled)"); }
+    p.Track = track;
+    char *release = clean_space(j_str(val, "releaseName"));
+    p.Release = release;
+    p.Album = *release ? xstrdup(release) : xfmt("%s (single)", track);
+    char *client = clean_space(j_str(val, "submissionClientAgent"));
+    if (!*client) { free(client); client = xstrdup("Unknown client"); }
+    p.Client = client;
+    p.Duration = duration;
+    p.Played = played;
+    char *lt = t_lower_utf8(track);
+    char *la = t_lower_utf8(p.ArtistCredit);
+    char *lal = t_lower_utf8(p.Album);
+    p.TrackKey = xfmt("%s\x01%s", lt, la);
+    p.AlbumKey = xfmt("%s\x01%s", lal, la);
+    free(lt); free(la); free(lal);
+    *out = p;
+    return true;
+}
+
+static int repo_record_rkey_desc(const void *a, const void *b)
+{
+    const AtRepoRecord *ra = a;
+    const AtRepoRecord *rb = b;
+    return strcmp(rb->RKey ? rb->RKey : "", ra->RKey ? ra->RKey : "");
+}
+
 bool teal_fetch_plays(TealHttp *hc, const char *pds, const char *repo, const char *collection,
                       int max_records, bool quiet, StringMap *stop_at,
                       PlayVec **plays_out, int *skipped_out, int *invalid_out, char **err)
 {
-    char *base = xfmt("%s/xrpc/com.atproto.repo.listRecords", trim_right_slashes(pds));
     PlayVec *plays = xcalloc(1, sizeof(PlayVec));
     int skipped = 0, invalid = 0;
+    if (!stop_at && max_records <= 0) {
+        AtRepoRecordVec records = {0};
+        char *cerr = NULL;
+        if (atproto_fetch_collection_records(hc, pds, repo, collection, quiet, &records, &cerr)) {
+            if (records.count > 1) qsort(records.items, records.count, sizeof(AtRepoRecord), repo_record_rkey_desc);
+            for (size_t i = 0; i < records.count; ++i) {
+                Play p = {0};
+                if (!play_from_record_value(records.items[i].URI, records.items[i].Value, &skipped, &invalid, &p)) continue;
+                VEC_APPEND(*plays, p);
+            }
+            atproto_records_free(&records);
+            if (!quiet) fprintf(stderr, "fetched %zu records...\n", plays->count);
+            teal_stable_sort_plays(plays);
+            *plays_out = plays;
+            if (skipped_out) *skipped_out = skipped;
+            if (invalid_out) *invalid_out = invalid;
+            return true;
+        }
+        atproto_records_free(&records);
+        if (!quiet) fprintf(stderr, "full fetch: CAR failed (%s); falling back to listRecords\n", cerr ? cerr : "error");
+        free(cerr);
+    }
+    char *base = xfmt("%s/xrpc/com.atproto.repo.listRecords", trim_right_slashes(pds));
     StringMap seen = {0};
     char *cursor = xstrdup("");
     bool done = false;
@@ -479,36 +545,8 @@ bool teal_fetch_plays(TealHttp *hc, const char *pds, const char *repo, const cha
                 }
             }
             if (stop) { done = true; break; }
-            const JVal *val = j_get(rec, "value");
-            if (!val || val->type != J_OBJECT) { skipped++; continue; }
-            const char *pt = j_str(val, "playedTime");
-            char *pt_trim = trim_dup(pt);
-            Time played = {0};
-            bool ok_time = parse_time_rfc3339(pt_trim, &played);
-            free(pt_trim);
-            if (!ok_time) { skipped++; continue; }
-            double duration = j_num(val, "duration", 0);
-            if (duration <= 0 || duration > 86400) { invalid++; duration = 0; }
             Play p = {0};
-            p.URI = xstrdup(uri);
-            p.ArtistCredit = clean_artists_join(j_get(val, "artists"), &p.ArtistNames);
-            char *track = clean_space(j_str(val, "trackName"));
-            if (!*track) { free(track); track = xstrdup("(untitled)"); }
-            p.Track = track;
-            char *release = clean_space(j_str(val, "releaseName"));
-            p.Release = release;
-            p.Album = *release ? xstrdup(release) : xfmt("%s (single)", track);
-            char *client = clean_space(j_str(val, "submissionClientAgent"));
-            if (!*client) { free(client); client = xstrdup("Unknown client"); }
-            p.Client = client;
-            p.Duration = duration;
-            p.Played = played;
-            char *lt = t_lower_utf8(track);
-            char *la = t_lower_utf8(p.ArtistCredit);
-            char *lal = t_lower_utf8(p.Album);
-            p.TrackKey = xfmt("%s\x01%s", lt, la);
-            p.AlbumKey = xfmt("%s\x01%s", lal, la);
-            free(lt); free(la); free(lal);
+            if (!play_from_record_value(uri, j_get(rec, "value"), &skipped, &invalid, &p)) continue;
             VEC_APPEND(*plays, p);
             if (max_records > 0 && (int)plays->count >= max_records) { done = true; break; }
         }
