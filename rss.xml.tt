@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+	<channel>
+		<title>Anas's Articles</title>
+		<link>https://thatsillyman.win/</link>
+		<description>Articles by Anas Elgarhy</description>
+		<language>en</language>
+		<atom:link href="https://thatsillyman.win/feed.xml" rel="self" type="application/rss+xml"/>
+%for (size_t i = 0; i < items_count; ++i) {%
+%const FeedItem *item = &items[i];%
+		<item>
+			<title>%ESCAPED(item->title);%</title>
+			<link>%ESCAPED(item->link);%</link>
+			<guid>%ESCAPED(item->link);%</guid>
+			<pubDate>%ESCAPED(item->pub_date);%</pubDate>
+		</item>
+%}%
+	</channel>
+</rss>

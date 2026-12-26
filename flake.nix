@@ -194,6 +194,7 @@
             ./tt articles/index.html.tt > articles_page.h
             ./tt screanshots/index.html.tt > screenshots_page.h
             ./tt tree/index.html.tt > tree_page.h
+            ./tt rss.xml.tt > rss_page.h
             ./tt linux/syscall-table/index.html.tt > syscalls_page.h
             ./tt resources/freebsd/syscall-table/index.html.tt > freebsd_syscalls_page.h
             ./tt resources/openbsd/syscall-table/index.html.tt > openbsd_page.h
@@ -221,6 +222,7 @@
               '-DDEFAULT_DIR="screanshots"' \
               -o screenshots-gen templates_builder/manuals.c
             $CC -O2 -Wall -Wextra -I. -o tree-gen templates_builder/tree.c
+            $CC -O2 -Wall -Wextra -I. -o rss-gen templates_builder/rss.c
             $CC -O2 -Wall -Wextra -I. -o syscall-table-gen templates_builder/syscall_table.c
             $CC -O2 -Wall -Wextra -I. -o freebsd-syscalls-gen templates_builder/freebsd_syscalls.c
             $CC -O2 -Wall -Wextra -I. -o openbsd-syscalls-gen templates_builder/openbsd_syscalls.c
@@ -239,6 +241,7 @@
             install -Dm755 articles-gen $out/bin/articles-gen
             install -Dm755 screenshots-gen $out/bin/screenshots-gen
             install -Dm755 tree-gen $out/bin/tree-gen
+            install -Dm755 rss-gen $out/bin/rss-gen
             install -Dm755 syscall-table-gen $out/bin/syscall-table-gen
             install -Dm755 freebsd-syscalls-gen $out/bin/freebsd-syscalls-gen
             install -Dm755 openbsd-syscalls-gen $out/bin/openbsd-syscalls-gen

@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+	<channel>
+		<title>Anas's Articles</title>
+		<link>https://thatsillyman.win/</link>
+		<description>Articles by Anas Elgarhy</description>
+		<language>en</language>
+		<atom:link href="https://thatsillyman.win/feed.xml" rel="self" type="application/rss+xml"/>
+
+
+		<item>
+			<title>Java Dorble-Brace Initialization</title>
+			<link>https://thatsillyman.win/articles/java-cool-initialization/</link>
+			<guid>https://thatsillyman.win/articles/java-cool-initialization/</guid>
+			<pubDate>Thu, 10 Apr 2025 00:00:00 +0000</pubDate>
+		</item>
+
+
+		<item>
+			<title>Fixing Java Comments</title>
+			<link>https://thatsillyman.win/articles/fix-the-java-lexer/</link>
+			<guid>https://thatsillyman.win/articles/fix-the-java-lexer/</guid>
+			<pubDate>Wed, 09 Apr 2025 00:00:00 +0000</pubDate>
+		</item>
+
+
+		<item>
+			<title>Java Cute Comment</title>
+			<link>https://thatsillyman.win/articles/java-comments-r-cute/</link>
+			<guid>https://thatsillyman.win/articles/java-comments-r-cute/</guid>
+			<pubDate>Tue, 08 Apr 2025 00:00:00 +0000</pubDate>
+		</item>
+
+
+		<item>
+			<title>Garbage Collection</title>
+			<link>https://thatsillyman.win/articles/garbage-collection-intro/</link>
+			<guid>https://thatsillyman.win/articles/garbage-collection-intro/</guid>
+			<pubDate>Tue, 24 Jan 2023 00:00:00 +0000</pubDate>
+		</item>
+
+
+		<item>
+			<title>Primary Data Types in C/C++</title>
+			<link>https://thatsillyman.win/articles/cpp-primary-data-types/</link>
+			<guid>https://thatsillyman.win/articles/cpp-primary-data-types/</guid>
+			<pubDate>Sun, 22 Jan 2023 00:00:00 +0000</pubDate>
+		</item>
+
+	</channel>
+</rss>
