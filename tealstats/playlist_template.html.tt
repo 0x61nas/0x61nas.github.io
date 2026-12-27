@@ -78,7 +78,7 @@
             <th>Artist</th>
             <th>Album</th>
             <th>Why it is here</th>
-            <th class="num">Time</th>
+            <th class="num">Length</th>
             <th>Last played</th>
           </tr>
         </thead>
@@ -109,7 +109,7 @@
 %</td>
             <td class="muted">%teal_out_esc(out, dot_2->Detail);
 %</td>
-            <td class="num">%teal_out_esc(out, dot_2->TimeLabel);
+            <td class="num">%teal_out_esc(out, dot_2->LengthLabel);
 %</td>
             <td class="muted">%teal_out_esc(out, dot_2->LastLabel);
 %</td>

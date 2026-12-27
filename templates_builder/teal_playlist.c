@@ -46,6 +46,7 @@ static PlaylistTrackData new_ptd(const Play *p)
     d.Source = xstrdup(p->Source ? p->Source : "");
     d.SourceURL = xstrdup(p->SourceURL ? p->SourceURL : "");
     d.TrackLastFM = xstrdup(p->TrackLastFM ? p->TrackLastFM : "");
+    if (p->Duration > 0 && p->Duration <= 86400) d.Duration = p->Duration;
     return d;
 }
 
@@ -68,10 +69,17 @@ static PlaylistTrackData *playlist_accumulator(StringMap *accs, const Play *p)
     return d;
 }
 
+static void note_play_length(PlaylistTrackData *d, const Play *p)
+{
+    if (p->Duration <= 0 || p->Duration > 86400) return;
+    if (!d->Last.valid || t_after(p->Played, d->Last)) d->Duration = p->Duration;
+}
+
 static void add_play_to_data(PlaylistTrackData *d, const Play *p)
 {
     d->Plays++;
     d->Time += p->Duration;
+    note_play_length(d, p);
     if (!d->Last.valid || t_after(p->Played, d->Last)) d->Last = p->Played;
     char *key = t_date_key(p->Played);
     map_set_bool(&d->Days, key, true);
@@ -207,6 +215,7 @@ static PtdVec build_daylist(const PlayVec *plays, Time date, Time now, int limit
             if (!a) { a = xcalloc(1, sizeof(DayAggWrap)); a->track = xcalloc(1, sizeof(PlaylistTrackData)); *a->track = new_ptd(p); map_set(&accs, p->TrackKey, a); }
             a->track->DayPlays++;
             a->totalSec += p->Duration;
+            note_play_length(a->track, p);
             if (!a->track->Last.valid || t_after(p->Played, a->track->Last)) a->track->Last = p->Played;
             char *dk = t_date_key(p->Played); map_set_bool(&a->track->Days, dk, true); free(dk);
             if (!latest_day.valid || t_after(p->Played, latest_day)) {
@@ -245,6 +254,7 @@ static PtdVec build_daylist(const PlayVec *plays, Time date, Time now, int limit
         if (!a) { a = xcalloc(1, sizeof(DayAggWrap)); a->track = xcalloc(1, sizeof(PlaylistTrackData)); *a->track = new_ptd(p); map_set(&accs, p->TrackKey, a); }
         a->prior++;
         a->totalSec += p->Duration;
+        note_play_length(a->track, p);
         if (!a->track->Last.valid || t_after(p->Played, a->track->Last)) a->track->Last = p->Played;
         char *dk = t_date_key(p->Played); map_set_bool(&a->track->Days, dk, true); free(dk);
         const char *ppk, *ppl;
@@ -515,8 +525,8 @@ static PlaylistTrackVec convert_playlist_tracks(const PtdVec *data, const char *
         t.URL = playlist_track_url(d, links);
         t.Artwork = playlist_artwork_url(page_dir, art_dir, entries, d->AlbumKey, d->Key);
         t.Plays = d->Plays;
-        t.Time = d->Time;
-        t.TimeLabel = t_dur(d->Time);
+        t.Length = d->Duration;
+        t.LengthLabel = t_dur(d->Duration);
         t.Detail = xstrdup(d->Detail ? d->Detail : "");
         t.Last = d->Last;
         t.LastLabel = t_go_date(d->Last);
@@ -535,7 +545,7 @@ static Playlist make_playlist(const char *kind, const char *slug, const char *ti
     pl.Tracks = convert_playlist_tracks(data, ld, cfg->ArtworkDir, &cfg->ArtworkEntries, &cfg->LastFMLinks);
     double total = 0; bool has_art = false;
     for (size_t i = 0; i < pl.Tracks.count; ++i) {
-        total += pl.Tracks.items[i].Time;
+        total += pl.Tracks.items[i].Length;
         if (pl.Tracks.items[i].Artwork && *pl.Tracks.items[i].Artwork) has_art = true;
     }
     pl.Kind = xstrdup(kind);

@@ -2,12 +2,13 @@
 | Track | Artist | Album
 | Anti-Hero | Taylor Swift | Midnights
 | Animal | Vicetone | Legacy
+| Not Gonna Get Us (Dave Aude's Extension 119 Vocal Edit) | t.A.T.u. | Not Gonna Get Us
 | Fight Song | Rachel Platten | Fight Song
 | love is embarrassing | Olivia Rodrigo | GUTS
 | good 4 u | Olivia Rodrigo | SOUR
 | ALIEN | FLØRE | ALIEN
-| Mess It Up | Gracie Abrams | Mess It Up
 | Fantasy (Tricky Disco) | W&W | Fantasy (Tricky Disco)
+| Mess It Up | Gracie Abrams | Mess It Up
 | ZOMBIE | FLØRE | ZOMBIE
 | One Night In Tokyo | Beast In Black | Dark Connection
 | That’s So True | Gracie Abrams | The Secret of Us
@@ -49,4 +50,3 @@
 | Teeth | 5 Seconds of Summer | CALM
 | My One & Only | Nightcore Berlin | My One & Only
 | Shake Your Body | Quickdrop | Shake Your Body
-| They Don't Care About Us | Beast In Black | Dark Connection

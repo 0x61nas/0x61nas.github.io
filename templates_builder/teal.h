@@ -407,8 +407,8 @@ typedef struct PlaylistTrack {
     char *URL;
     char *Artwork;
     int Plays;
-    double Time;
-    char *TimeLabel;
+    double Length;
+    char *LengthLabel;
     char *Detail;
     Time Last;
     char *LastLabel;
@@ -447,6 +447,7 @@ typedef struct PlaylistTrackData {
     char *TrackLastFM;
     int Plays;
     double Time;
+    double Duration;
     Time Last;
     StringMap Days;
     int DayPlays;

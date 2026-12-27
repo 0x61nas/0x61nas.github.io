@@ -197,8 +197,10 @@ with `-playlists-dir`). Each playlist page also has a sibling `tracks.txt`
 with a `# Playlist title` header, a column-header row, and one row per track in
 playlist order. Rows use `|` as the field separator by default; if `|` occurs in
 the playlist title or track/artist/album text, a different separator absent from
-the text is chosen. Every non-comment row starts with the chosen separator,
-followed by the `Track`, `Artist`, and `Album` fields separated by it.
+  the text is chosen. Every non-comment row starts with the chosen separator,
+  followed by the `Track`, `Artist`, and `Album` fields separated by it.
+  Playlist pages show each track's reported length and total runtime, using its
+  most recent valid play duration.
 
 - **On Repeat** — up to 60 tracks ranked by plays during the latest 30 days of
   cached listening history (anchored to the newest play, so offline runs are
