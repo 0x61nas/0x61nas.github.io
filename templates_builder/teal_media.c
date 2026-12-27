@@ -27,6 +27,11 @@ static LinkRateGate g_lastfm_gate = { .mu = PTHREAD_MUTEX_INITIALIZER, .interval
 static LinkRateGate g_audiodb_gate = { .mu = PTHREAD_MUTEX_INITIALIZER, .interval = 1.0 };
 static LinkRateGate g_itunes_gate = { .mu = PTHREAD_MUTEX_INITIALIZER, .interval = 1.0 };
 
+#define TEAL_LINK_BUDGET_SECONDS 15.0
+#define TEAL_LINK_PROVIDER_FAILURES 1
+#define TEAL_JELLYFIN_LIBRARY_THRESHOLD 2000
+#define TEAL_GENRE_FALLBACK_BUDGET_SECONDS 10.0
+
 static double link_mono_now(void)
 {
     struct timespec ts;
@@ -280,22 +285,79 @@ static LastfmCandidate make_track_candidate_credit(const char *credit, const cha
     return c;
 }
 
+static void push_artist_candidate(LastfmCandidateVec *out, StringMap *seen, const char *name)
+{
+    char *n = clean_space(name ? name : "");
+    if (*n) cand_push(out, seen, make_artist_candidate(n));
+    free(n);
+}
+
+static void push_album_candidate(LastfmCandidateVec *out, StringMap *seen,
+                                 const char *credit, const char *artist, const char *release)
+{
+    char *r = clean_space(release ? release : "");
+    if (*r) cand_push(out, seen, make_album_candidate_credit(credit, artist, r));
+    free(r);
+}
+
+static void push_track_candidate(LastfmCandidateVec *out, StringMap *seen,
+                                 const char *credit, const char *artist, const char *release, const char *track)
+{
+    char *t = clean_space(track ? track : "");
+    if (*t) cand_push(out, seen, make_track_candidate_credit(credit, artist, release, t));
+    free(t);
+}
+
 static LastfmCandidateVec build_lastfm_candidates(TealPageData *page)
 {
     LastfmCandidateVec out = {0};
     StringMap seen = {0};
-    for (size_t i = 0; i < page->AllArtists.count; ++i) cand_push(&out, &seen, make_artist_candidate(page->AllArtists.items[i].Name));
-    for (size_t i = 0; i < page->AllAlbums.count; ++i) {
-        AlbumStat *a = &page->AllAlbums.items[i];
-        cand_push(&out, &seen, make_artist_candidate(a->ArtistName));
-        if (a->Release && *trim_dup(a->Release)) { char *r = clean_space(a->Release); cand_push(&out, &seen, make_album_candidate_credit(a->Artist, a->ArtistName, r)); free(r); }
+
+    /* Featured content first: these links are the ones the page shows first, and
+       they are also the candidates that should win a limited lookup budget. */
+    for (size_t i = 0; i < page->TopArtists.count; ++i)
+        push_artist_candidate(&out, &seen, page->TopArtists.items[i].Name);
+    for (size_t i = 0; i < page->TopAlbums.count; ++i) {
+        AlbumStat *a = &page->TopAlbums.items[i];
+        push_artist_candidate(&out, &seen, a->ArtistName);
+        push_album_candidate(&out, &seen, a->Artist, a->ArtistName, a->Release);
     }
+    for (size_t i = 0; i < page->TopTracks.count; ++i) {
+        TrackStat *t = &page->TopTracks.items[i];
+        push_artist_candidate(&out, &seen, t->ArtistName);
+        push_track_candidate(&out, &seen, t->Artist, t->ArtistName, t->Release, t->Name);
+        push_album_candidate(&out, &seen, t->Artist, t->ArtistName, t->Release);
+    }
+    for (size_t i = 0; i < page->Recent.count; ++i) {
+        PlayRow *r = &page->Recent.items[i];
+        push_artist_candidate(&out, &seen, r->ArtistName);
+        push_track_candidate(&out, &seen, r->Artist, r->ArtistName, r->Release, r->Track);
+        push_album_candidate(&out, &seen, r->Artist, r->ArtistName, r->Release);
+    }
+    for (size_t i = 0; i < page->Repeats.count; ++i) {
+        RepeatStat *r = &page->Repeats.items[i];
+        push_artist_candidate(&out, &seen, r->ArtistName);
+        push_track_candidate(&out, &seen, r->Artist, r->ArtistName, r->Release, r->Name);
+        push_album_candidate(&out, &seen, r->Artist, r->ArtistName, r->Release);
+    }
+
+    /* Complete tables: resolved progressively across runs as previous results
+       are cached. */
     for (size_t i = 0; i < page->AllTracks.count; ++i) {
         TrackStat *t = &page->AllTracks.items[i];
-        cand_push(&out, &seen, make_artist_candidate(t->ArtistName));
-        cand_push(&out, &seen, make_track_candidate_credit(t->Artist, t->ArtistName, t->Release, t->Name));
-        if (t->Release && *trim_dup(t->Release)) cand_push(&out, &seen, make_album_candidate_credit(t->Artist, t->ArtistName, t->Release));
+        push_track_candidate(&out, &seen, t->Artist, t->ArtistName, t->Release, t->Name);
+        push_album_candidate(&out, &seen, t->Artist, t->ArtistName, t->Release);
+        push_artist_candidate(&out, &seen, t->ArtistName);
     }
+    for (size_t i = 0; i < page->AllAlbums.count; ++i) {
+        AlbumStat *a = &page->AllAlbums.items[i];
+        push_artist_candidate(&out, &seen, a->ArtistName);
+        push_album_candidate(&out, &seen, a->Artist, a->ArtistName, a->Release);
+    }
+    for (size_t i = 0; i < page->AllArtists.count; ++i)
+        push_artist_candidate(&out, &seen, page->AllArtists.items[i].Name);
+    for (size_t i = 0; i < seen.cap; ++i) free(seen.entries[i].key);
+    free(seen.entries);
     return out;
 }
 
@@ -388,10 +450,16 @@ static bool lastfm_check_page(TealHttp *hc, const LastfmCandidate *c, bool *know
     bool ok = teal_http_get(hc, c->URL, NULL, &headers, "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36", false, &body, &status, NULL, &e);
     for (size_t i = 0; i < headers.cap; ++i) if (headers.entries[i].key) { free(headers.entries[i].key); if (headers.entries[i].val) free(headers.entries[i].val); }
     free(headers.entries);
-    if (status == 0) { if (err) *err = e; else free(e); free(body.data); return false; }
+    if (status == 0) {
+        if (err) *err = e; else free(e);
+        free(body.data);
+        *known = false;
+        *blocked = true;
+        return false;
+    }
     free(e);
     if (status == 404) { free(body.data); *known = true; return false; }
-    if (status == 403 || status == 406 || status == 429) {
+    if (status == 401 || status == 403 || status == 406 || status == 408 || status == 425 || status == 429 || status >= 500) {
         free(body.data);
         *known = false;
         *blocked = true;
@@ -439,6 +507,38 @@ static bool is_lastfm_url(const char *url)
     return url && (strstr(url, "//www.last.fm/") || strstr(url, "//last.fm/"));
 }
 
+/* Single-attempt JSON request for link providers. The caller tracks repeated
+   provider failures, so a down or rate-limited provider is skipped quickly
+   instead of retrying with long backoff for every candidate. Request-specific
+   4xx answers do not count as a provider outage. */
+static JVal *link_get_json(TealHttp *hc, const char *url, const StringMap *headers, bool *failed)
+{
+    Buffer body = {0};
+    int status = 0;
+    char *e = NULL;
+    bool ok = teal_http_get(hc, url, "application/json", headers, "tealstats/0.5.0",
+                            false, &body, &status, NULL, &e);
+    if (!ok) {
+        if (failed) {
+            *failed = status == 0 || status == 401 || status == 403 || status == 408 ||
+                      status == 425 || status == 429 || status >= 500;
+        }
+        free(e);
+        free(body.data);
+        return NULL;
+    }
+    free(e);
+    char *jerr = NULL;
+    JVal *root = json_parse(body.data ? body.data : "", body.len, &jerr);
+    free(jerr);
+    free(body.data);
+    if (!root) {
+        if (failed) *failed = true;
+        return NULL;
+    }
+    return root;
+}
+
 static JVal *lb_recording_search(TealHttp *hc, const char *query, bool *failed)
 {
     if (!query || !*query) return NULL;
@@ -446,11 +546,10 @@ static JVal *lb_recording_search(TealHttp *hc, const char *query, bool *failed)
     char *url = xfmt("https://labs.api.listenbrainz.org/recording-search/json?query=%s", eq);
     free(eq);
     JVal *root = NULL;
-    char *e = NULL;
     link_gate_wait(&g_lb_gate);
-    bool ok = teal_get_json(hc, url, NULL, NULL, &root, &e);
-    free(url); free(e);
-    if (!ok || !root) { if (failed) *failed = true; return NULL; }
+    root = link_get_json(hc, url, NULL, failed);
+    free(url);
+    if (!root) return NULL;
     if (root->type != J_ARRAY) { teal_json_free(root); return NULL; }
     return root;
 }
@@ -473,11 +572,10 @@ static char *lb_artist_url(TealHttp *hc, const LastfmCandidate *c, bool *failed)
         char *url = xfmt("https://api.listenbrainz.org/1/metadata/recording/?recording_mbids=%s&inc=artist", eq);
         free(eq);
         JVal *meta = NULL;
-        char *e = NULL;
         link_gate_wait(&g_lb_gate);
-        bool ok = teal_get_json(hc, url, NULL, NULL, &meta, &e);
-        free(url); free(e);
-        if (!ok || !meta) { if (failed) *failed = true; break; }
+        meta = link_get_json(hc, url, NULL, failed);
+        free(url);
+        if (!meta) break;
         const JVal *rec = j_get(meta, rid);
         if (!rec || rec->type != J_OBJECT) { teal_json_free(meta); continue; }
         const JVal *artists = j_get(j_get(rec, "artist"), "artists");
@@ -605,15 +703,14 @@ static char *discogs_lookup(TealHttp *hc, LastfmConfig *cfg, const LastfmCandida
     char *auth = xfmt("Discogs token=%s", token); free(token);
     map_set_cstr(&headers, "Authorization", auth); free(auth);
     JVal *root = NULL;
-    char *e = NULL;
     link_gate_wait(&g_discogs_gate);
-    bool ok = teal_get_json_headers(hc, url, &headers, &root, &e);
-    free(url); free(e);
+    root = link_get_json(hc, url, &headers, failed);
+    free(url);
     for (size_t i = 0; i < headers.cap; ++i) {
         if (headers.entries[i].key) { free(headers.entries[i].key); if (headers.entries[i].val) free(headers.entries[i].val); }
     }
     free(headers.entries);
-    if (!ok || !root) { if (failed) *failed = true; return NULL; }
+    if (!root) return NULL;
     const JVal *results = j_get(root, "results");
     double best = 0;
     char *best_url = NULL;
@@ -674,11 +771,9 @@ static JVal *musicbrainz_search(TealHttp *hc, const char *entity, const char *qu
     char *url = xfmt("https://musicbrainz.org/ws/2/%s/?query=%s&fmt=json&limit=5", entity, eq);
     free(eq);
     JVal *root = NULL;
-    char *e = NULL;
     link_gate_wait(&g_mb_gate);
-    bool ok = teal_get_json(hc, url, NULL, NULL, &root, &e);
-    free(url); free(e);
-    if (!ok || !root) { if (failed) *failed = true; return NULL; }
+    root = link_get_json(hc, url, NULL, failed);
+    free(url);
     return root;
 }
 
@@ -858,7 +953,8 @@ typedef enum LinkOutcome {
     LINK_OUT_VERIFIED_LASTFM,
     LINK_OUT_CACHED,
     LINK_OUT_MISSING,
-    LINK_OUT_UNKNOWN
+    LINK_OUT_UNKNOWN,
+    LINK_OUT_SKIPPED
 } LinkOutcome;
 
 typedef struct LinkJob {
@@ -883,7 +979,14 @@ typedef struct LinkWork {
     int consecutive_unknown;
     bool lastfm_blocked;
     bool provider_blocked[3];
+    int provider_failures[3];
+    double deadline;
 } LinkWork;
+
+static bool link_budget_exhausted(LinkWork *w)
+{
+    return w->deadline > 0 && link_mono_now() >= w->deadline;
+}
 
 static bool link_provider_is_blocked(LinkWork *w, LinkProvider p)
 {
@@ -893,45 +996,89 @@ static bool link_provider_is_blocked(LinkWork *w, LinkProvider p)
     return blocked;
 }
 
-static bool link_provider_block(LinkWork *w, LinkProvider p)
+static bool link_provider_record(LinkWork *w, LinkProvider p, bool failed)
 {
-    bool first = false;
+    bool newly_blocked = false;
     pthread_mutex_lock(&w->mu);
-    if (!w->provider_blocked[p]) {
-        w->provider_blocked[p] = true;
-        first = true;
+    if (failed) {
+        if (!w->provider_blocked[p]) {
+            w->provider_failures[p]++;
+            if (w->provider_failures[p] >= TEAL_LINK_PROVIDER_FAILURES) {
+                w->provider_blocked[p] = true;
+                newly_blocked = true;
+            }
+        }
+    } else {
+        w->provider_failures[p] = 0;
     }
     pthread_mutex_unlock(&w->mu);
-    return first;
+    return newly_blocked;
+}
+
+static TealHttp link_http_copy(LinkWork *w)
+{
+    TealHttp h = { .timeout_secs = 30.0 };
+    if (w->hc) h = *w->hc;
+    if (w->deadline > 0) {
+        double rem = w->deadline - link_mono_now();
+        if (rem < 0.25) rem = 0.25;
+        if (h.timeout_secs <= 0 || rem < h.timeout_secs) h.timeout_secs = rem;
+    }
+    return h;
 }
 
 static void link_job_run(LinkWork *w, LinkJob *job)
 {
-    TealHttp *hc = w->hc;
     LastfmConfig *cfg = w->cfg;
     LastfmCandidate *c = job->cand;
+    if (link_budget_exhausted(w)) {
+        job->outcome = LINK_OUT_SKIPPED;
+        return;
+    }
     char *url = NULL;
     bool failed = false;
     if (!link_provider_is_blocked(w, LINK_PROVIDER_LB)) {
-        url = listenbrainz_lookup(hc, c, &failed);
-        if (failed && link_provider_block(w, LINK_PROVIDER_LB) && !cfg->Quiet) {
+        TealHttp lhc = link_http_copy(w);
+        url = listenbrainz_lookup(&lhc, c, &failed);
+        if (!url && failed && link_budget_exhausted(w)) {
+            job->outcome = LINK_OUT_SKIPPED;
+            return;
+        }
+        if (link_provider_record(w, LINK_PROVIDER_LB, failed) && !cfg->Quiet) {
             fprintf(stderr, "links: ListenBrainz unavailable; skipping its lookups for remaining links\n");
         }
-        failed = false;
+    }
+    if (!url && link_budget_exhausted(w)) {
+        job->outcome = LINK_OUT_SKIPPED;
+        return;
     }
     if (!url && !link_provider_is_blocked(w, LINK_PROVIDER_DISCOGS)) {
-        url = discogs_lookup(hc, cfg, c, &failed);
-        if (failed && link_provider_block(w, LINK_PROVIDER_DISCOGS) && !cfg->Quiet) {
+        failed = false;
+        TealHttp lhc = link_http_copy(w);
+        url = discogs_lookup(&lhc, cfg, c, &failed);
+        if (!url && failed && link_budget_exhausted(w)) {
+            job->outcome = LINK_OUT_SKIPPED;
+            return;
+        }
+        if (link_provider_record(w, LINK_PROVIDER_DISCOGS, failed) && !cfg->Quiet) {
             fprintf(stderr, "links: Discogs unavailable; skipping its lookups for remaining links\n");
         }
-        failed = false;
+    }
+    if (!url && link_budget_exhausted(w)) {
+        job->outcome = LINK_OUT_SKIPPED;
+        return;
     }
     if (!url && !link_provider_is_blocked(w, LINK_PROVIDER_MB)) {
-        url = musicbrainz_lookup(hc, c, &failed);
-        if (failed && link_provider_block(w, LINK_PROVIDER_MB) && !cfg->Quiet) {
+        failed = false;
+        TealHttp lhc = link_http_copy(w);
+        url = musicbrainz_lookup(&lhc, c, &failed);
+        if (!url && failed && link_budget_exhausted(w)) {
+            job->outcome = LINK_OUT_SKIPPED;
+            return;
+        }
+        if (link_provider_record(w, LINK_PROVIDER_MB, failed) && !cfg->Quiet) {
             fprintf(stderr, "links: MusicBrainz unavailable; skipping its lookups for remaining links\n");
         }
-        failed = false;
     }
     if (url && *url) {
         job->url = url;
@@ -944,27 +1091,41 @@ static void link_job_run(LinkWork *w, LinkJob *job)
         job->outcome = LINK_OUT_CACHED;
         return;
     }
+    if (link_budget_exhausted(w)) {
+        job->outcome = LINK_OUT_SKIPPED;
+        return;
+    }
     pthread_mutex_lock(&w->mu);
     bool blocked = w->lastfm_blocked;
     pthread_mutex_unlock(&w->mu);
     if (blocked) {
-        job->outcome = LINK_OUT_NONE;
+        job->outcome = LINK_OUT_SKIPPED;
         return;
     }
     link_gate_wait(&g_lastfm_gate);
+    if (link_budget_exhausted(w)) {
+        job->outcome = LINK_OUT_SKIPPED;
+        return;
+    }
     pthread_mutex_lock(&w->mu);
     blocked = w->lastfm_blocked;
     pthread_mutex_unlock(&w->mu);
     if (blocked) {
-        job->outcome = LINK_OUT_NONE;
+        job->outcome = LINK_OUT_SKIPPED;
         return;
     }
     bool known = false, page_blocked = false;
     char *e = NULL;
-    bool exists = lastfm_check(hc, cfg, c, &known, &page_blocked, &e);
-    if (e && !cfg->Quiet) fprintf(stderr, "lastfm: %s: %s\n", c->URL, e);
+    TealHttp lhc = link_http_copy(w);
+    bool exists = lastfm_check(&lhc, cfg, c, &known, &page_blocked, &e);
+    bool budget_cut = link_budget_exhausted(w);
+    if (e && !cfg->Quiet && !budget_cut) fprintf(stderr, "lastfm: %s: %s\n", c->URL, e);
     free(e);
     if (!known) {
+        if (budget_cut) {
+            job->outcome = LINK_OUT_SKIPPED;
+            return;
+        }
         bool announce = false;
         pthread_mutex_lock(&w->mu);
         w->consecutive_unknown++;
@@ -1008,7 +1169,7 @@ bool teal_resolve_lastfm(TealHttp *hc, LastfmConfig *cfg, TealPageData *page, La
     LastfmCandidateVec cands = build_lastfm_candidates(page);
     StringMap resolved = {0};
     LinkJob *jobs = NULL;
-    size_t job_count = 0, job_cap = 0, pre_done = 0;
+    size_t job_count = 0, job_cap = 0;
     for (size_t i = 0; i < cands.count; ++i) {
         LastfmCandidate *c = &cands.items[i];
         const char *cached_raw = map_get_cstr(cfg->CachedLinks, c->CacheKey);
@@ -1021,7 +1182,6 @@ bool teal_resolve_lastfm(TealHttp *hc, LastfmConfig *cfg, TealPageData *page, La
             } else {
                 map_set_cstr(&resolved, c->URL, "");
             }
-            pre_done++;
             free(cached);
             continue;
         }
@@ -1030,14 +1190,12 @@ bool teal_resolve_lastfm(TealHttp *hc, LastfmConfig *cfg, TealPageData *page, La
         if (!cfg->Refresh && *cached && (!cached_is_lastfm || cfg->CacheVersion >= 4)) {
             set_resolved_link(&resolved, cfg->Known, c->URL, cached);
             result->Cached++;
-            pre_done++;
             free(cached);
             continue;
         }
         if (!cfg->Refresh && !*cached && cfg->CacheVersion >= 4 && found && !known_cached) {
             map_set_cstr(&resolved, c->URL, "");
             result->Cached++;
-            pre_done++;
             free(cached);
             continue;
         }
@@ -1048,7 +1206,10 @@ bool teal_resolve_lastfm(TealHttp *hc, LastfmConfig *cfg, TealPageData *page, La
         jobs[job_count++] = (LinkJob){ .cand = c, .cached = cached, .cached_is_lastfm = cached_is_lastfm };
     }
     if (job_count > 0) {
-        LinkWork work = { .hc = hc, .cfg = cfg, .jobs = jobs, .mu = PTHREAD_MUTEX_INITIALIZER };
+        LinkWork work = {
+            .hc = hc, .cfg = cfg, .jobs = jobs, .mu = PTHREAD_MUTEX_INITIALIZER,
+            .deadline = link_mono_now() + TEAL_LINK_BUDGET_SECONDS,
+        };
         int workers = cfg->Workers > 0 ? cfg->Workers : TEAL_DEFAULT_WORKERS;
         teal_parallel_for(job_count, workers, link_job_worker, &work);
         pthread_mutex_destroy(&work.mu);
@@ -1060,23 +1221,24 @@ bool teal_resolve_lastfm(TealHttp *hc, LastfmConfig *cfg, TealPageData *page, La
                 case LINK_OUT_CACHED: result->Cached++; break;
                 case LINK_OUT_MISSING: result->Missing++; break;
                 case LINK_OUT_UNKNOWN: result->Unknown++; break;
+                case LINK_OUT_SKIPPED: result->Skipped++; break;
                 case LINK_OUT_NONE: break;
             }
-            set_resolved_link(&resolved, cfg->Known, job->cand->URL, job->url);
+            if (job->outcome == LINK_OUT_VERIFIED_NEW || job->outcome == LINK_OUT_VERIFIED_LASTFM ||
+                job->outcome == LINK_OUT_CACHED || job->outcome == LINK_OUT_MISSING) {
+                set_resolved_link(&resolved, cfg->Known, job->cand->URL, job->url);
+            }
             free(job->url);
             free(job->cached);
-            size_t checked = pre_done + i + 1;
-            if (!cfg->Quiet && checked % 10 == 0 && checked < cands.count) {
-                fprintf(stderr, "links: checked %zu/%zu (%d verified, %d cached, %d missing, %d unknown)\n",
-                        checked, cands.count, result->Verified, result->Cached, result->Missing, result->Unknown);
-            }
         }
         free(jobs);
     }
+    for (size_t i = 0; i < cands.count; ++i) cand_free(cands.items[i]);
+    free(cands.items);
     result->Links = *build_lastfm_links(page, &resolved, cfg->CachedLinks);
     if (!cfg->Quiet) {
-        fprintf(stderr, "links: %zu links (%d verified, %d cached, %d missing, %d unknown)\n",
-                map_count(&result->Links), result->Verified, result->Cached, result->Missing, result->Unknown);
+        fprintf(stderr, "links: %zu links (%d verified, %d cached, %d missing, %d unknown, %d skipped)\n",
+                map_count(&result->Links), result->Verified, result->Cached, result->Missing, result->Unknown, result->Skipped);
     }
     return true;
 }
@@ -1733,12 +1895,6 @@ typedef struct GenreTrack {
 } GenreTrack;
 typedef struct GenreTrackVec { GenreTrack *items; size_t count, cap; } GenreTrackVec;
 
-static void strvec_push_unique(StrVec *v, const char *s)
-{
-    for (size_t i = 0; i < v->count; ++i) if (strcmp(v->items[i], s) == 0) return;
-    VEC_APPEND(*v, xstrdup(s));
-}
-
 char *t_clean_genre_list_strs(char **items, size_t n, size_t *count_out)
 {
     StringMap seen = {0};
@@ -1865,40 +2021,12 @@ static GenreRecord *genre_record_make(const char *name, const StrVec *genres, co
     return r;
 }
 
-static void store_track_genres(GenreCache *entries, const GenreTrack *tr, const StrVec *genres, const char *source, const char *source_id)
-{
-    GenreRecord *r = genre_record_make(tr->Name, genres, source, source_id, false);
-    map_set(&entries->Tracks, tr->TrackID, r);
-}
-
-static void apply_genre_inherit(GenreCache *entries, const GenreTrack *tr, int *cached_or_fallback, bool jellyfin_count)
-{
-    StrVec g = {0};
-    const char *src = "", *sid = "";
-    if (teal_genre_for(entries, "", tr->AlbumID, &tr->ArtistIDs, &g, &src, &sid)) {
-        store_track_genres(entries, tr, &g, src, sid);
-        if (jellyfin_count) {
-            if (strcasestr(src, "jellyfin") == src) (*cached_or_fallback)++;
-            else (*cached_or_fallback)++;
-        }
-        for (size_t i = 0; i < g.count; ++i) free(g.items[i]);
-        free(g.items);
-        return;
-    }
-    *cached_or_fallback += 0;
-}
-
-/* Jellyfin genre library */
+/* Jellyfin genres */
 typedef struct JfGenreItem {
     char *ID, *Name, *Album, *AlbumArtist;
     StrVec Artists, Genres;
 } JfGenreItem;
 typedef struct JfGenreItemVec { JfGenreItem *items; size_t count, cap; } JfGenreItemVec;
-typedef struct JfGenreLibrary {
-    StringMap audioByTitle; // key -> JfGenreItemVec*
-    StringMap albumByTitle;
-    StringMap artistByName;
-} JfGenreLibrary;
 
 static const char *jf_artist(const JfGenreItem *it)
 {
@@ -1907,39 +2035,33 @@ static const char *jf_artist(const JfGenreItem *it)
     return "";
 }
 
-static JfGenreItem *jf_add_item(JfGenreLibrary *lib, StringMap *index, JfGenreItem item)
+static bool jf_get_json(TealHttp *hc, const char *url, const StringMap *headers, JVal **out, char **err)
 {
-    if (item.Genres.count == 0) return NULL;
-    char *key = t_normalize_art_name(item.Name);
-    if (!*key) { free(key); return NULL; }
-    JfGenreItemVec *vec = map_get(index, key);
-    if (!vec) { vec = xcalloc(1, sizeof(JfGenreItemVec)); map_set(index, key, vec); }
-    free(key);
-    if (vec->count == vec->cap) { vec->cap = vec->cap ? vec->cap * 2 : 8; vec->items = realloc(vec->items, vec->cap * sizeof(JfGenreItem)); }
-    vec->items[vec->count++] = item;
-    (void)lib;
-    return &vec->items[vec->count - 1];
+    Buffer body = {0};
+    char *e = NULL;
+    bool ok = teal_http_get(hc, url, "application/json", headers, "tealstats/0.5.0", false, &body, NULL, NULL, &e);
+    if (!ok) {
+        if (err) *err = e ? e : xstrdup("request failed");
+        else free(e);
+        free(body.data);
+        return false;
+    }
+    free(e);
+    char *jerr = NULL;
+    JVal *root = json_parse(body.data ? body.data : "", body.len, &jerr);
+    free(body.data);
+    if (!root) {
+        if (err) *err = xfmt("decode %s: %s", url, jerr ? jerr : "parse error");
+        free(jerr);
+        return false;
+    }
+    free(jerr);
+    *out = root;
+    return true;
 }
 
-static JVal *jf_get_page(TealHttp *hc, const char *base, const StringMap *headers, const char *item_type, int start, int *raw_n, int *total_n, char **err)
+static void jf_collect_items(const JVal *root, JfGenreItemVec *out)
 {
-    char *et = url_query_escape(item_type);
-    char *u = xfmt("%s/Items?Fields=Genres%%2CAlbum%%2CArtists%%2CAlbumArtist&IncludeItemTypes=%s&Limit=1000&Recursive=true&StartIndex=%d", base, et, start);
-    free(et);
-    JVal *root = NULL;
-    bool ok = teal_get_json_headers(hc, u, headers, &root, err);
-    free(u);
-    if (!ok) return NULL;
-    *raw_n = (int)j_len(j_get(root, "Items"));
-    *total_n = (int)j_int(root, "TotalRecordCount", 0);
-    return root;
-}
-
-static bool fetch_jf_items(TealHttp *hc, const char *base, const StringMap *headers, const char *item_type, JfGenreItemVec *out, char **err)
-{
-    int raw_first = 0, total = 0;
-    JVal *root = jf_get_page(hc, base, headers, item_type, 0, &raw_first, &total, err);
-    if (!root) return false;
     const JVal *items = j_get(root, "Items");
     for (size_t i = 0; i < j_len(items); ++i) {
         const JVal *it = j_at(items, i);
@@ -1961,6 +2083,70 @@ static bool fetch_jf_items(TealHttp *hc, const char *base, const StringMap *head
         item.Genres = genres;
         VEC_APPEND(*out, item);
     }
+}
+
+static void jf_free_item_fields(JfGenreItem *it)
+{
+    free(it->ID); free(it->Name); free(it->Album); free(it->AlbumArtist);
+    for (size_t j = 0; j < it->Artists.count; ++j) free(it->Artists.items[j]);
+    free(it->Artists.items);
+    for (size_t j = 0; j < it->Genres.count; ++j) free(it->Genres.items[j]);
+    free(it->Genres.items);
+    memset(it, 0, sizeof(*it));
+}
+
+static void jf_free_items(JfGenreItemVec *items)
+{
+    for (size_t i = 0; i < items->count; ++i) jf_free_item_fields(&items->items[i]);
+    free(items->items);
+    items->items = NULL; items->count = 0; items->cap = 0;
+}
+
+typedef struct JfGenreLibrary {
+    StringMap audioByTitle;
+    StringMap albumByTitle;
+    StringMap artistByName;
+} JfGenreLibrary;
+
+static JfGenreItem *jf_add_item(StringMap *index, JfGenreItem item)
+{
+    if (item.Genres.count == 0) { jf_free_item_fields(&item); return NULL; }
+    char *key = t_normalize_art_name(item.Name);
+    if (!*key) { free(key); jf_free_item_fields(&item); return NULL; }
+    JfGenreItemVec *vec = map_get(index, key);
+    if (!vec) { vec = xcalloc(1, sizeof(JfGenreItemVec)); map_set(index, key, vec); }
+    free(key);
+    if (vec->count == vec->cap) {
+        vec->cap = vec->cap ? vec->cap * 2 : 8;
+        vec->items = realloc(vec->items, vec->cap * sizeof(JfGenreItem));
+    }
+    vec->items[vec->count++] = item;
+    return &vec->items[vec->count - 1];
+}
+
+static JVal *jf_get_page(TealHttp *hc, const char *base, const StringMap *headers,
+                         const char *item_type, int start, int *raw_n, int *total_n, char **err)
+{
+    char *et = url_query_escape(item_type);
+    char *u = xfmt("%s/Items?Fields=Genres%%2CAlbum%%2CArtists%%2CAlbumArtist&IncludeItemTypes=%s&Limit=1000&Recursive=true&StartIndex=%d",
+                   base, et, start);
+    free(et);
+    JVal *root = NULL;
+    bool ok = jf_get_json(hc, u, headers, &root, err);
+    free(u);
+    if (!ok) return NULL;
+    *raw_n = (int)j_len(j_get(root, "Items"));
+    *total_n = (int)j_int(root, "TotalRecordCount", 0);
+    return root;
+}
+
+static bool fetch_jf_items(TealHttp *hc, const char *base, const StringMap *headers,
+                           const char *item_type, JfGenreItemVec *out, char **err)
+{
+    int raw_first = 0, total = 0;
+    JVal *root = jf_get_page(hc, base, headers, item_type, 0, &raw_first, &total, err);
+    if (!root) return false;
+    jf_collect_items(root, out);
     teal_json_free(root);
     if (raw_first <= 0 || total <= raw_first) return true;
     int step = raw_first;
@@ -1968,66 +2154,81 @@ static bool fetch_jf_items(TealHttp *hc, const char *base, const StringMap *head
         int rn = 0, tn = 0;
         JVal *r2 = jf_get_page(hc, base, headers, item_type, start, &rn, &tn, err);
         if (!r2) return false;
-        const JVal *its = j_get(r2, "Items");
-        for (size_t i = 0; i < j_len(its); ++i) {
-            const JVal *it = j_at(its, i);
-            StrVec rawg = {0};
-            const JVal *ga = j_get(it, "Genres");
-            for (size_t j = 0; j < j_len(ga); ++j) { const char *s = j_string_value(j_at(ga, j)); if (s) VEC_APPEND(rawg, xstrdup(s)); }
-            StrVec genres = {0};
-            clean_genre_vec(&rawg, &genres);
-            for (size_t j = 0; j < rawg.count; ++j) free(rawg.items[j]);
-            free(rawg.items);
-            if (genres.count == 0) continue;
-            JfGenreItem item = {0};
-            item.ID = xstrdup(j_str(it, "Id"));
-            item.Name = xstrdup(j_str(it, "Name"));
-            item.Album = xstrdup(j_str(it, "Album"));
-            item.AlbumArtist = xstrdup(j_str(it, "AlbumArtist"));
-            const JVal *aa = j_get(it, "Artists");
-            for (size_t j = 0; j < j_len(aa); ++j) { const char *s = j_string_value(j_at(aa, j)); if (s) VEC_APPEND(item.Artists, xstrdup(s)); }
-            item.Genres = genres;
-            VEC_APPEND(*out, item);
-        }
+        jf_collect_items(r2, out);
         teal_json_free(r2);
     }
-    // dedupe by ID retaining order
     StringMap seen = {0};
     size_t w = 0;
     for (size_t i = 0; i < out->count; ++i) {
-        if (out->items[i].ID && *out->items[i].ID) {
-            if (map_has(&seen, out->items[i].ID)) continue;
-            map_set_bool(&seen, out->items[i].ID, true);
+        JfGenreItem *it = &out->items[i];
+        if (it->ID && *it->ID) {
+            if (map_has(&seen, it->ID)) { jf_free_item_fields(it); continue; }
+            map_set_bool(&seen, it->ID, true);
         }
-        out->items[w++] = out->items[i];
+        out->items[w++] = *it;
     }
     out->count = w;
+    for (size_t i = 0; i < seen.cap; ++i) free(seen.entries[i].key);
+    free(seen.entries);
     return true;
+}
+
+static void free_header_map_local(StringMap *m)
+{
+    for (size_t i = 0; i < m->cap; ++i) {
+        if (m->entries[i].key) free(m->entries[i].key);
+        free(m->entries[i].val);
+    }
+    free(m->entries);
+    memset(m, 0, sizeof(*m));
+}
+
+static void jf_free_library(JfGenreLibrary *lib)
+{
+    if (!lib) return;
+    StringMap *maps[3] = { &lib->audioByTitle, &lib->albumByTitle, &lib->artistByName };
+    for (size_t m = 0; m < 3; ++m) {
+        for (size_t i = 0; i < maps[m]->cap; ++i) {
+            if (!maps[m]->entries[i].key) continue;
+            free(maps[m]->entries[i].key);
+            JfGenreItemVec *vec = maps[m]->entries[i].val;
+            if (vec) { jf_free_items(vec); free(vec); }
+        }
+        free(maps[m]->entries);
+    }
+    free(lib);
 }
 
 static JfGenreLibrary *fetch_jf_library(TealHttp *hc, GenreConfig *cfg, char **err)
 {
-    char *base = t_jellyfin_base_url(cfg->JellyfinURL);
+    char *base = t_jellyfin_base_url(cfg->JellyfinURL ? cfg->JellyfinURL : "");
     if (!*base) { free(base); return NULL; }
     StringMap headers = {0};
     map_set_cstr(&headers, "X-Emby-Token", cfg->JellyfinKey ? cfg->JellyfinKey : "");
-    JfGenreItemVec audio = {0};
-    if (!fetch_jf_items(hc, base, &headers, "Audio", &audio, err)) { free(base); return NULL; }
-    JfGenreItemVec albums = {0}, artists = {0};
+    JfGenreItemVec audio = {0}, albums = {0}, artists = {0};
+    if (!fetch_jf_items(hc, base, &headers, "Audio", &audio, err)) {
+        jf_free_items(&audio);
+        free_header_map_local(&headers);
+        free(base);
+        return NULL;
+    }
     char *ignored = NULL;
     fetch_jf_items(hc, base, &headers, "MusicAlbum", &albums, &ignored);
     free(ignored); ignored = NULL;
     fetch_jf_items(hc, base, &headers, "MusicArtist", &artists, &ignored);
     free(ignored);
     JfGenreLibrary *lib = xcalloc(1, sizeof(JfGenreLibrary));
-    for (size_t i = 0; i < audio.count; ++i) jf_add_item(lib, &lib->audioByTitle, audio.items[i]);
-    for (size_t i = 0; i < albums.count; ++i) jf_add_item(lib, &lib->albumByTitle, albums.items[i]);
-    for (size_t i = 0; i < artists.count; ++i) jf_add_item(lib, &lib->artistByName, artists.items[i]);
+    for (size_t i = 0; i < audio.count; ++i) jf_add_item(&lib->audioByTitle, audio.items[i]);
+    for (size_t i = 0; i < albums.count; ++i) jf_add_item(&lib->albumByTitle, albums.items[i]);
+    for (size_t i = 0; i < artists.count; ++i) jf_add_item(&lib->artistByName, artists.items[i]);
+    free(audio.items); free(albums.items); free(artists.items);
+    free_header_map_local(&headers);
     free(base);
     return lib;
 }
 
-static void jf_match(const JfGenreLibrary *lib, const GenreTrack *tr, GenreRecord **track_out, GenreRecord **parent_out, const char **parent_kind)
+static void jf_match_library(const JfGenreLibrary *lib, const GenreTrack *tr,
+                             GenreRecord **track_out, GenreRecord **parent_out, const char **parent_kind)
 {
     *track_out = NULL; *parent_out = NULL; *parent_kind = "";
     char *nt = t_normalize_art_name(tr->Name);
@@ -2089,6 +2290,327 @@ static void jf_match(const JfGenreLibrary *lib, const GenreTrack *tr, GenreRecor
     }
 }
 
+static bool jf_search_items(TealHttp *hc, const char *base, const StringMap *headers,
+                            const char *item_type, const char *term, JfGenreItemVec *out, char **err)
+{
+    if (!term || !*term) return true;
+    char *et = url_query_escape(item_type);
+    char *q = url_query_escape(term);
+    char *u = xfmt("%s/Items?Fields=Genres%%2CAlbum%%2CArtists%%2CAlbumArtist&IncludeItemTypes=%s&Limit=50&Recursive=true&SearchTerm=%s", base, et, q);
+    free(et); free(q);
+    JVal *root = NULL;
+    bool ok = jf_get_json(hc, u, headers, &root, err);
+    free(u);
+    if (!ok) return false;
+    jf_collect_items(root, out);
+    teal_json_free(root);
+    return true;
+}
+
+static JfGenreItem *jf_pick_audio(JfGenreItemVec *items, const GenreTrack *tr)
+{
+    double best = 0;
+    JfGenreItem *best_item = NULL;
+    for (size_t i = 0; i < items->count; ++i) {
+        JfGenreItem *it = &items->items[i];
+        if (it->Genres.count == 0) continue;
+        double score = 0.72 * t_art_name_score(tr->Name, it->Name) +
+            0.23 * t_art_name_score(tr->Artist, jf_artist(it)) +
+            0.05 * t_art_name_score(tr->Release, it->Album);
+        if (score < 0.62 || score <= best) continue;
+        best = score; best_item = it;
+    }
+    return best_item;
+}
+
+static JfGenreItem *jf_pick_album(JfGenreItemVec *items, const GenreTrack *tr)
+{
+    double best = 0;
+    JfGenreItem *best_item = NULL;
+    for (size_t i = 0; i < items->count; ++i) {
+        JfGenreItem *it = &items->items[i];
+        if (it->Genres.count == 0) continue;
+        double score = 0.75 * t_art_name_score(tr->Release, it->Name) +
+            0.25 * t_art_name_score(tr->Artist, jf_artist(it));
+        if (score < 0.6 || score <= best) continue;
+        best = score; best_item = it;
+    }
+    return best_item;
+}
+
+static JfGenreItem *jf_pick_artist(JfGenreItemVec *items, const GenreTrack *tr)
+{
+    double best = 0;
+    JfGenreItem *best_item = NULL;
+    for (size_t i = 0; i < items->count; ++i) {
+        JfGenreItem *it = &items->items[i];
+        if (it->Genres.count == 0) continue;
+        double score = t_art_name_score(tr->Artist, it->Name);
+        if (score < 0.82 || score <= best) continue;
+        best = score; best_item = it;
+    }
+    return best_item;
+}
+
+typedef struct JfSearchTask {
+    const GenreTrack *tr;
+    int kind; /* 0 = audio, 1 = album, 2 = artist */
+    bool matched;
+    StrVec genres;
+    char *source_id;
+} JfSearchTask;
+
+typedef struct JfSearchWork {
+    TealHttp *hc;
+    const char *base;
+    const StringMap *headers;
+    JfSearchTask *tasks;
+    pthread_mutex_t mu;
+    bool unavailable;
+    char *err;
+} JfSearchWork;
+
+static void jf_search_task_worker(void *ctx, size_t index)
+{
+    JfSearchWork *w = ctx;
+    JfSearchTask *t = &w->tasks[index];
+    pthread_mutex_lock(&w->mu);
+    bool blocked = w->unavailable;
+    pthread_mutex_unlock(&w->mu);
+    if (blocked) return;
+    const GenreTrack *tr = t->tr;
+    const char *term = t->kind == 0 ? tr->Name : t->kind == 1 ? tr->Release : tr->Artist;
+    if (!term || !*term) return;
+    const char *type = t->kind == 0 ? "Audio" : t->kind == 1 ? "MusicAlbum" : "MusicArtist";
+    JfGenreItemVec items = {0};
+    char *e = NULL;
+    if (!jf_search_items(w->hc, w->base, w->headers, type, term, &items, &e)) {
+        pthread_mutex_lock(&w->mu);
+        if (!w->unavailable) {
+            w->unavailable = true;
+            w->err = e;
+            e = NULL;
+        }
+        pthread_mutex_unlock(&w->mu);
+        free(e);
+        jf_free_items(&items);
+        return;
+    }
+    JfGenreItem *best = t->kind == 0 ? jf_pick_audio(&items, tr) :
+                        t->kind == 1 ? jf_pick_album(&items, tr) :
+                                       jf_pick_artist(&items, tr);
+    if (best) {
+        t->matched = true;
+        t->source_id = xstrdup(best->ID);
+        for (size_t i = 0; i < best->Genres.count; ++i) VEC_APPEND(t->genres, xstrdup(best->Genres.items[i]));
+    }
+    jf_free_items(&items);
+}
+
+static void jf_result_clear(JfSearchTask *t)
+{
+    t->matched = false;
+    for (size_t i = 0; i < t->genres.count; ++i) free(t->genres.items[i]);
+    free(t->genres.items);
+    t->genres.items = NULL; t->genres.count = 0; t->genres.cap = 0;
+    free(t->source_id);
+    t->source_id = NULL;
+}
+
+static void shallow_map_free(StringMap *m)
+{
+    for (size_t i = 0; i < m->cap; ++i) free(m->entries[i].key);
+    free(m->entries);
+    memset(m, 0, sizeof(*m));
+}
+
+static const char *jf_artist_group_key(const GenreTrack *tr)
+{
+    return (tr->ArtistID && *tr->ArtistID) ? tr->ArtistID : tr->Artist;
+}
+
+static void append_genre_track(GenreTrackVec *v, const GenreTrack *tr)
+{
+    if (v->count == v->cap) {
+        v->cap = v->cap ? v->cap * 2 : 32;
+        v->items = realloc(v->items, v->cap * sizeof(GenreTrack));
+    }
+    v->items[v->count++] = *tr;
+}
+
+static void resolve_jellyfin_genres(TealHttp *hc, GenreConfig *cfg, const GenreTrackVec *needs,
+                                    GenreCache *entries, GenreTrackVec *unresolved, int *jellyfin_count)
+{
+    char *base = t_jellyfin_base_url(cfg->JellyfinURL ? cfg->JellyfinURL : "");
+    if (!*base) {
+        free(base);
+        for (size_t i = 0; i < needs->count; ++i) append_genre_track(unresolved, &needs->items[i]);
+        return;
+    }
+    if (needs->count >= TEAL_JELLYFIN_LIBRARY_THRESHOLD) {
+        char *jerr = NULL;
+        JfGenreLibrary *lib = fetch_jf_library(hc, cfg, &jerr);
+        if (lib) {
+            for (size_t i = 0; i < needs->count; ++i) {
+                const GenreTrack *tr = &needs->items[i];
+                GenreRecord *track_rec = NULL, *parent = NULL; const char *parent_kind = "";
+                jf_match_library(lib, tr, &track_rec, &parent, &parent_kind);
+                if (track_rec && track_rec->Genres.count > 0) {
+                    map_set(&entries->Tracks, tr->TrackID, track_rec);
+                    if (strcmp(parent_kind, "album") == 0 && tr->AlbumID && *tr->AlbumID) map_set(&entries->Albums, tr->AlbumID, parent);
+                    else if (strcmp(parent_kind, "artist") == 0 && tr->ArtistID && *tr->ArtistID) map_set(&entries->Artists, tr->ArtistID, parent);
+                    (*jellyfin_count)++;
+                    continue;
+                }
+                append_genre_track(unresolved, tr);
+            }
+            jf_free_library(lib);
+        } else {
+            if (!cfg->Quiet) fprintf(stderr, "genres: Jellyfin library: %s\n", jerr ? jerr : "error");
+            for (size_t i = 0; i < needs->count; ++i) append_genre_track(unresolved, &needs->items[i]);
+        }
+        free(jerr);
+        free(base);
+        return;
+    }
+    StringMap headers = {0};
+    map_set_cstr(&headers, "X-Emby-Token", cfg->JellyfinKey ? cfg->JellyfinKey : "");
+    int workers = cfg->Workers > 0 ? cfg->Workers : TEAL_DEFAULT_WORKERS;
+    JfSearchWork work = { .hc = hc, .base = base, .headers = &headers, .mu = PTHREAD_MUTEX_INITIALIZER };
+
+    GenreTrackVec after_tracks = {0};
+    JfSearchTask *tasks = xcalloc(needs->count ? needs->count : 1, sizeof(*tasks));
+    for (size_t i = 0; i < needs->count; ++i) {
+        tasks[i].tr = &needs->items[i];
+        tasks[i].kind = 0;
+    }
+    work.tasks = tasks;
+    teal_parallel_for(needs->count, workers, jf_search_task_worker, &work);
+    for (size_t i = 0; i < needs->count; ++i) {
+        const GenreTrack *tr = &needs->items[i];
+        JfSearchTask *t = &tasks[i];
+        if (t->matched) {
+            GenreRecord *rec = genre_record_make(tr->Name, &t->genres, "Jellyfin", t->source_id, false);
+            map_set(&entries->Tracks, tr->TrackID, rec);
+            (*jellyfin_count)++;
+        } else {
+            append_genre_track(&after_tracks, tr);
+        }
+        jf_result_clear(t);
+    }
+    free(tasks);
+
+    GenreTrackVec after_album = {0};
+    if (!work.unavailable && after_tracks.count > 0) {
+        GenreTrackVec album_reps = {0};
+        StringMap seen = {0};
+        for (size_t i = 0; i < after_tracks.count; ++i) {
+            const GenreTrack *tr = &after_tracks.items[i];
+            if (!tr->Release || !*tr->Release) continue;
+            const char *key = (tr->AlbumID && *tr->AlbumID) ? tr->AlbumID : tr->Release;
+            if (map_has(&seen, key)) continue;
+            map_set_bool(&seen, key, true);
+            append_genre_track(&album_reps, tr);
+        }
+        JfSearchTask *album_tasks = xcalloc(album_reps.count ? album_reps.count : 1, sizeof(*album_tasks));
+        for (size_t i = 0; i < album_reps.count; ++i) {
+            album_tasks[i].tr = &album_reps.items[i];
+            album_tasks[i].kind = 1;
+        }
+        work.tasks = album_tasks;
+        teal_parallel_for(album_reps.count, workers, jf_search_task_worker, &work);
+        StringMap album_match = {0};
+        for (size_t i = 0; i < album_reps.count; ++i) {
+            JfSearchTask *t = &album_tasks[i];
+            if (!t->matched) continue;
+            const GenreTrack *tr = t->tr;
+            const char *key = (tr->AlbumID && *tr->AlbumID) ? tr->AlbumID : tr->Release;
+            GenreRecord *parent = genre_record_make(tr->Release, &t->genres, "Jellyfin", t->source_id, false);
+            map_set(&entries->Albums, key, parent);
+            map_set(&album_match, key, t);
+        }
+        for (size_t i = 0; i < after_tracks.count; ++i) {
+            const GenreTrack *tr = &after_tracks.items[i];
+            const char *key = (tr->AlbumID && *tr->AlbumID) ? tr->AlbumID : (tr->Release ? tr->Release : "");
+            JfSearchTask *t = map_get(&album_match, key);
+            if (t) {
+                GenreRecord *rec = genre_record_make(tr->Name, &t->genres, "Jellyfin", t->source_id, false);
+                map_set(&entries->Tracks, tr->TrackID, rec);
+                (*jellyfin_count)++;
+            } else {
+                append_genre_track(&after_album, tr);
+            }
+        }
+        shallow_map_free(&album_match);
+        for (size_t i = 0; i < album_reps.count; ++i) jf_result_clear(&album_tasks[i]);
+        free(album_tasks);
+        free(album_reps.items);
+        shallow_map_free(&seen);
+    } else {
+        for (size_t i = 0; i < after_tracks.count; ++i) append_genre_track(&after_album, &after_tracks.items[i]);
+    }
+    free(after_tracks.items);
+
+    if (!work.unavailable && after_album.count > 0) {
+        GenreTrackVec artist_reps = {0};
+        StringMap seen = {0};
+        for (size_t i = 0; i < after_album.count; ++i) {
+            const GenreTrack *tr = &after_album.items[i];
+            if (!tr->Artist || !*tr->Artist) continue;
+            const char *key = jf_artist_group_key(tr);
+            if (map_has(&seen, key)) continue;
+            map_set_bool(&seen, key, true);
+            append_genre_track(&artist_reps, tr);
+        }
+        JfSearchTask *artist_tasks = xcalloc(artist_reps.count ? artist_reps.count : 1, sizeof(*artist_tasks));
+        for (size_t i = 0; i < artist_reps.count; ++i) {
+            artist_tasks[i].tr = &artist_reps.items[i];
+            artist_tasks[i].kind = 2;
+        }
+        work.tasks = artist_tasks;
+        teal_parallel_for(artist_reps.count, workers, jf_search_task_worker, &work);
+        StringMap artist_match = {0};
+        for (size_t i = 0; i < artist_reps.count; ++i) {
+            JfSearchTask *t = &artist_tasks[i];
+            if (!t->matched) continue;
+            const GenreTrack *tr = t->tr;
+            const char *key = jf_artist_group_key(tr);
+            GenreRecord *parent = genre_record_make(tr->Artist, &t->genres, "Jellyfin", t->source_id, false);
+            map_set(&entries->Artists, key, parent);
+            map_set(&artist_match, key, t);
+        }
+        for (size_t i = 0; i < after_album.count; ++i) {
+            const GenreTrack *tr = &after_album.items[i];
+            const char *key = (tr->Artist && *tr->Artist) ? jf_artist_group_key(tr) : "";
+            JfSearchTask *t = map_get(&artist_match, key);
+            if (t) {
+                GenreRecord *rec = genre_record_make(tr->Name, &t->genres, "Jellyfin", t->source_id, false);
+                map_set(&entries->Tracks, tr->TrackID, rec);
+                (*jellyfin_count)++;
+            } else {
+                append_genre_track(unresolved, tr);
+            }
+        }
+        shallow_map_free(&artist_match);
+        for (size_t i = 0; i < artist_reps.count; ++i) jf_result_clear(&artist_tasks[i]);
+        free(artist_tasks);
+        free(artist_reps.items);
+        shallow_map_free(&seen);
+    } else {
+        for (size_t i = 0; i < after_album.count; ++i) append_genre_track(unresolved, &after_album.items[i]);
+    }
+    free(after_album.items);
+    if (!cfg->Quiet && work.err) fprintf(stderr, "genres: Jellyfin: %s\n", work.err);
+    free(work.err);
+    pthread_mutex_destroy(&work.mu);
+    free(base);
+    for (size_t i = 0; i < headers.cap; ++i) {
+        free(headers.entries[i].key);
+        free(headers.entries[i].val);
+    }
+    free(headers.entries);
+}
+
 /* Genre fallback providers */
 typedef struct GenreGate { pthread_mutex_t mu; StringMap until; } GenreGate;
 static GenreGate genre_gate = { .mu = PTHREAD_MUTEX_INITIALIZER };
@@ -2127,30 +2649,55 @@ static LinkRateGate *genre_provider_gate(const char *provider)
 
 typedef struct GenreFetchResult { bool ok; bool transient; JVal *root; char *err; } GenreFetchResult;
 
+static _Thread_local double t_genre_deadline = 0;
+
+static bool genre_deadline_passed(void)
+{
+    return t_genre_deadline > 0 && link_mono_now() >= t_genre_deadline;
+}
+
 static GenreFetchResult genre_fetch_json(GenreConfig *cfg, const char *provider, const char *url)
 {
     (void)cfg;
     GenreFetchResult out = {0};
+    if (genre_deadline_passed()) {
+        out.transient = true;
+        out.err = xstrdup("genre lookup budget exhausted");
+        return out;
+    }
     double wait = gate_remaining(provider);
     if (wait > 0) { out.transient = true; out.err = xfmt("%s: genre provider cooling down (%.0fs remaining)", provider, wait); return out; }
     link_gate_wait(genre_provider_gate(provider));
     wait = gate_remaining(provider);
     if (wait > 0) { out.transient = true; out.err = xfmt("%s: genre provider cooling down (%.0fs remaining)", provider, wait); return out; }
+    if (genre_deadline_passed()) {
+        out.transient = true;
+        out.err = xstrdup("genre lookup budget exhausted");
+        return out;
+    }
+    TealHttp ghc = { .timeout_secs = 30.0 };
+    if (t_genre_deadline > 0) {
+        double rem = t_genre_deadline - link_mono_now();
+        if (rem < 0.25) rem = 0.25;
+        ghc.timeout_secs = rem;
+    }
     Buffer body = {0};
     int status = 0;
     StringMap rh = {0};
     char *e = NULL;
-    bool ok = teal_http_get(NULL, url, "application/json", NULL, "tealstats/0.5.0", false, &body, &status, &rh, &e);
+    bool ok = teal_http_get(&ghc, url, "application/json", NULL, "tealstats/0.5.0", false, &body, &status, &rh, &e);
     if (!ok) {
         out.err = e ? e : xstrdup("request failed");
-        out.transient = (status == 429 || status == 0);
-        if (status == 429) {
-            const char *ra = map_get_cstr(&rh, "retry-after");
+        bool provider_failure = status == 0 || status == 401 || status == 403 || status == 408 ||
+                                status == 425 || status == 429 || status >= 500;
+        out.transient = provider_failure;
+        if (provider_failure) {
             double delay = 30.0;
-            if (ra && *ra) { long v = atol(ra); if (v > 0) delay = (double)v; }
+            if (status == 429) {
+                const char *ra = map_get_cstr(&rh, "retry-after");
+                if (ra && *ra) { long v = atol(ra); if (v > 0) delay = (double)v; }
+            }
             gate_cooldown(provider, delay);
-        } else if (status == 0) {
-            gate_cooldown(provider, 30.0);
         }
         free(body.data);
         return out;
@@ -2159,13 +2706,19 @@ static GenreFetchResult genre_fetch_json(GenreConfig *cfg, const char *provider,
     char *jerr = NULL;
     JVal *root = json_parse(body.data ? body.data : "", body.len, &jerr);
     free(body.data);
-    if (!root) { out.err = xfmt("decode %s: %s", url, jerr ? jerr : "parse error"); free(jerr); return out; }
+    if (!root) {
+        out.err = xfmt("decode %s: %s", url, jerr ? jerr : "parse error");
+        out.transient = true;
+        gate_cooldown(provider, 30.0);
+        free(jerr);
+        return out;
+    }
     out.ok = true;
     out.root = root;
     return out;
 }
 
-typedef struct FallbackResult { StrVec genres; char *source; char *source_id; bool ok; bool transient; char *err; } FallbackResult;
+typedef struct FallbackResult { StrVec genres; char *source; char *source_id; bool ok; bool transient; bool skipped; char *err; } FallbackResult;
 
 static FallbackResult lookup_audiodb_artist(GenreConfig *cfg, const char *artist)
 {
@@ -2337,18 +2890,45 @@ typedef struct GenreTaskWork {
     GenreConfig *cfg;
     const GenreTrackVec *list;
     FallbackResult *results;
+    double deadline;
 } GenreTaskWork;
+
+static void fallback_result_clear(FallbackResult *r)
+{
+    for (size_t i = 0; i < r->genres.count; ++i) free(r->genres.items[i]);
+    free(r->genres.items);
+    free(r->source);
+    free(r->source_id);
+    free(r->err);
+    memset(r, 0, sizeof(*r));
+}
 
 static void genre_artist_task_worker(void *ctx, size_t index)
 {
     GenreTaskWork *w = ctx;
-    w->results[index] = lookup_fallback_artist(w->cfg, &w->list->items[index]);
+    if (w->deadline > 0 && link_mono_now() >= w->deadline) {
+        w->results[index].skipped = true;
+        return;
+    }
+    t_genre_deadline = w->deadline;
+    FallbackResult r = lookup_fallback_artist(w->cfg, &w->list->items[index]);
+    t_genre_deadline = 0;
+    if (r.genres.count == 0 && w->deadline > 0 && link_mono_now() >= w->deadline) r.skipped = true;
+    w->results[index] = r;
 }
 
 static void genre_album_task_worker(void *ctx, size_t index)
 {
     GenreTaskWork *w = ctx;
-    w->results[index] = lookup_fallback_album(w->cfg, &w->list->items[index]);
+    if (w->deadline > 0 && link_mono_now() >= w->deadline) {
+        w->results[index].skipped = true;
+        return;
+    }
+    t_genre_deadline = w->deadline;
+    FallbackResult r = lookup_fallback_album(w->cfg, &w->list->items[index]);
+    t_genre_deadline = 0;
+    if (r.genres.count == 0 && w->deadline > 0 && link_mono_now() >= w->deadline) r.skipped = true;
+    w->results[index] = r;
 }
 
 static int genre_worker_count(const GenreConfig *cfg)
@@ -2356,7 +2936,9 @@ static int genre_worker_count(const GenreConfig *cfg)
     return cfg->Workers > 0 ? cfg->Workers : TEAL_DEFAULT_WORKERS;
 }
 
-static void run_genre_artist_tasks(GenreConfig *cfg, GenreCache *entries, const GenreTrackVec *tasks, int *fallback_count, int *missing_count)
+static void run_genre_artist_tasks(GenreConfig *cfg, GenreCache *entries, const GenreTrackVec *tasks,
+                                   int *fallback_count, int *missing_count,
+                                   double deadline, StringMap *skipped_artist_ids)
 {
     // tasks sorted stable by plays desc; they are built in unresolved order; sort copy
     GenreTrackVec list = {0};
@@ -2373,11 +2955,16 @@ static void run_genre_artist_tasks(GenreConfig *cfg, GenreCache *entries, const 
         list.items[j] = cur;
     }
     FallbackResult *results = xcalloc(list.count, sizeof(*results));
-    GenreTaskWork work = { .cfg = cfg, .list = &list, .results = results };
+    GenreTaskWork work = { .cfg = cfg, .list = &list, .results = results, .deadline = deadline };
     teal_parallel_for(list.count, genre_worker_count(cfg), genre_artist_task_worker, &work);
     for (size_t i = 0; i < list.count; ++i) {
         GenreTrack *tr = &list.items[i];
         FallbackResult r = results[i];
+        if (r.skipped) {
+            if (tr->ArtistID && *tr->ArtistID) map_set_bool(skipped_artist_ids, tr->ArtistID, true);
+            fallback_result_clear(&r);
+            continue;
+        }
         if (!r.ok) {
             if (!cfg->Quiet && !r.transient && r.err) fprintf(stderr, "genres: %s: %s\n", t_safe(tr->Artist), r.err);
             free(r.err);
@@ -2385,16 +2972,15 @@ static void run_genre_artist_tasks(GenreConfig *cfg, GenreCache *entries, const 
         }
         GenreRecord *rec = genre_record_make(tr->Artist, &r.genres, r.source, r.source_id, r.genres.count == 0);
         map_set(&entries->Artists, tr->ArtistID, rec);
-        free(r.err); free(r.source); free(r.source_id);
-        for (size_t j = 0; j < r.genres.count; ++j) free(r.genres.items[j]);
-        free(r.genres.items);
+        fallback_result_clear(&r);
     }
     free(results);
     free(list.items);
     (void)fallback_count; (void)missing_count;
 }
 
-static void run_genre_album_tasks(GenreConfig *cfg, GenreCache *entries, const GenreTrackVec *tasks)
+static void run_genre_album_tasks(GenreConfig *cfg, GenreCache *entries, const GenreTrackVec *tasks,
+                                  double deadline, StringMap *skipped_album_ids)
 {
     GenreTrackVec list = {0};
     for (size_t i = 0; i < tasks->count; ++i) {
@@ -2409,11 +2995,16 @@ static void run_genre_album_tasks(GenreConfig *cfg, GenreCache *entries, const G
         list.items[j] = cur;
     }
     FallbackResult *results = xcalloc(list.count, sizeof(*results));
-    GenreTaskWork work = { .cfg = cfg, .list = &list, .results = results };
+    GenreTaskWork work = { .cfg = cfg, .list = &list, .results = results, .deadline = deadline };
     teal_parallel_for(list.count, genre_worker_count(cfg), genre_album_task_worker, &work);
     for (size_t i = 0; i < list.count; ++i) {
         GenreTrack *tr = &list.items[i];
         FallbackResult r = results[i];
+        if (r.skipped) {
+            if (tr->AlbumID && *tr->AlbumID) map_set_bool(skipped_album_ids, tr->AlbumID, true);
+            fallback_result_clear(&r);
+            continue;
+        }
         if (!r.ok) {
             if (!cfg->Quiet && !r.transient && r.err) fprintf(stderr, "genres: %s — %s: %s\n", t_safe(tr->Artist), t_safe(tr->Release), r.err);
             free(r.err);
@@ -2421,9 +3012,7 @@ static void run_genre_album_tasks(GenreConfig *cfg, GenreCache *entries, const G
         }
         GenreRecord *rec = genre_record_make(tr->Release, &r.genres, r.source, r.source_id, r.genres.count == 0);
         map_set(&entries->Albums, tr->AlbumID, rec);
-        free(r.err); free(r.source); free(r.source_id);
-        for (size_t j = 0; j < r.genres.count; ++j) free(r.genres.items[j]);
-        free(r.genres.items);
+        fallback_result_clear(&r);
     }
     free(results);
     free(list.items);
@@ -2474,35 +3063,19 @@ GenreResult teal_resolve_genres(TealHttp *hc, GenreConfig *cfg, const PlayVec *p
         needs.items[needs.count++] = *tr;
     }
     if (needs.count == 0) { free(needs.items); return result; }
-    JfGenreLibrary *lib = NULL;
-    if (cfg->JellyfinURL && *trim_dup(cfg->JellyfinURL) && cfg->JellyfinKey && *trim_dup(cfg->JellyfinKey)) {
-        char *jerr = NULL;
-        lib = fetch_jf_library(hc, cfg, &jerr);
-        if (!lib && !cfg->Quiet) fprintf(stderr, "genres: Jellyfin library: %s\n", jerr ? jerr : "error");
-        free(jerr);
-    }
     GenreTrackVec unresolved = {0};
-    if (lib) {
-        for (size_t i = 0; i < needs.count; ++i) {
-            GenreTrack *tr = &needs.items[i];
-            GenreRecord *track_rec = NULL, *parent = NULL; const char *parent_kind = "";
-            jf_match(lib, tr, &track_rec, &parent, &parent_kind);
-            if (track_rec && track_rec->Genres.count > 0) {
-                map_set(&result.Entries->Tracks, tr->TrackID, track_rec);
-                if (strcmp(parent_kind, "album") == 0) map_set(&result.Entries->Albums, tr->AlbumID, parent);
-                else if (strcmp(parent_kind, "artist") == 0) map_set(&result.Entries->Artists, tr->ArtistID, parent);
-                result.Jellyfin++;
-                continue;
-            }
-            if (unresolved.count == unresolved.cap) { unresolved.cap = unresolved.cap ? unresolved.cap * 2 : 32; unresolved.items = realloc(unresolved.items, unresolved.cap * sizeof(GenreTrack)); }
-            unresolved.items[unresolved.count++] = *tr;
-        }
+    char *jellyfinURL = trim_dup(cfg->JellyfinURL ? cfg->JellyfinURL : "");
+    char *jellyfinKey = trim_dup(cfg->JellyfinKey ? cfg->JellyfinKey : "");
+    bool jellyfinConfigured = *jellyfinURL && *jellyfinKey;
+    free(jellyfinURL);
+    free(jellyfinKey);
+    if (jellyfinConfigured) {
+        resolve_jellyfin_genres(hc, cfg, &needs, result.Entries, &unresolved, &result.Jellyfin);
     } else {
-        for (size_t i = 0; i < needs.count; ++i) {
-            if (unresolved.count == unresolved.cap) { unresolved.cap = unresolved.cap ? unresolved.cap * 2 : 32; unresolved.items = realloc(unresolved.items, unresolved.cap * sizeof(GenreTrack)); }
-            unresolved.items[unresolved.count++] = needs.items[i];
-        }
+        for (size_t i = 0; i < needs.count; ++i) append_genre_track(&unresolved, &needs.items[i]);
     }
+    StringMap skipped_artists = {0}, skipped_albums = {0};
+    double fallback_deadline = link_mono_now() + TEAL_GENRE_FALLBACK_BUDGET_SECONDS;
     if (unresolved.count > 0) {
         GenreTrackVec artist_tasks = {0};
         StringMap seen_artist = {0};
@@ -2515,8 +3088,10 @@ GenreResult teal_resolve_genres(TealHttp *hc, GenreConfig *cfg, const PlayVec *p
             if (artist_tasks.count == artist_tasks.cap) { artist_tasks.cap = artist_tasks.cap ? artist_tasks.cap * 2 : 32; artist_tasks.items = realloc(artist_tasks.items, artist_tasks.cap * sizeof(GenreTrack)); }
             artist_tasks.items[artist_tasks.count++] = *tr;
         }
+        shallow_map_free(&seen_artist);
         if (artist_tasks.count > 0) {
-            run_genre_artist_tasks(cfg, result.Entries, &artist_tasks, &result.Fallback, &result.Missing);
+            run_genre_artist_tasks(cfg, result.Entries, &artist_tasks, &result.Fallback, &result.Missing,
+                                   fallback_deadline, &skipped_artists);
         }
         GenreTrackVec album_needs = {0};
         for (size_t i = 0; i < unresolved.count; ++i) {
@@ -2547,8 +3122,9 @@ GenreResult teal_resolve_genres(TealHttp *hc, GenreConfig *cfg, const PlayVec *p
             if (album_tasks.count == album_tasks.cap) { album_tasks.cap = album_tasks.cap ? album_tasks.cap * 2 : 32; album_tasks.items = realloc(album_tasks.items, album_tasks.cap * sizeof(GenreTrack)); }
             album_tasks.items[album_tasks.count++] = *tr;
         }
+        shallow_map_free(&seen_album);
         if (album_tasks.count > 0) {
-            run_genre_album_tasks(cfg, result.Entries, &album_tasks);
+            run_genre_album_tasks(cfg, result.Entries, &album_tasks, fallback_deadline, &skipped_albums);
         }
         free(album_tasks.items);
         free(album_needs.items);
@@ -2573,6 +3149,14 @@ GenreResult teal_resolve_genres(TealHttp *hc, GenreConfig *cfg, const PlayVec *p
             continue;
         }
         free(g.items);
+        bool deferred = false;
+        if (tr->AlbumID && *tr->AlbumID && map_has(&skipped_albums, tr->AlbumID)) deferred = true;
+        for (size_t j = 0; !deferred && j < tr->ArtistIDs.count; ++j)
+            if (map_has(&skipped_artists, tr->ArtistIDs.items[j])) deferred = true;
+        if (deferred) {
+            result.Missing++;
+            continue;
+        }
         GenreRecord *miss = xcalloc(1, sizeof(GenreRecord));
         miss->Name = xstrdup(t_safe(tr->Name));
         miss->Missing = true;
@@ -2589,6 +3173,9 @@ GenreResult teal_resolve_genres(TealHttp *hc, GenreConfig *cfg, const PlayVec *p
         for (size_t j = 0; j < g.count; ++j) free(g.items[j]);
         free(g.items);
     }
+    shallow_map_free(&marked);
+    shallow_map_free(&skipped_artists);
+    shallow_map_free(&skipped_albums);
     free(unresolved.items);
     free(needs.items);
     return result;

@@ -223,11 +223,12 @@ the playlist title or track/artist/album text, a different separator absent from
   `playlists/daylist/tracks.txt` are relative symlinks to the newest dated files.
 - **Genre Mixes** — up to 12 genre mixes by listening time, each ranked up to
   50 tracks. Genres come from the configured Jellyfin library first, matched
-  against audio, album, and artist items; online runs fill gaps from TheAudioDB
-  and iTunes. Answers are cached in `cache.json` under `genres`, so offline runs
-  reuse them. Genre lookups run in parallel with `-workers` workers while
-  keeping provider rate limits. Pass `-genre-refresh` to re-check cached genre
-  labels.
+  per track by searching audio items, then albums, then artists; online runs
+  fill gaps from TheAudioDB and iTunes. Answers are cached in `cache.json` under
+  `genres`, so offline runs reuse them. Genre lookups run in parallel with
+  `-workers` workers while keeping provider rate limits; a failing or
+  rate-limited provider cools down instead of being retried for every
+  remaining track. Pass `-genre-refresh` to re-check cached genre labels.
 
 ```text
 playlists/
@@ -415,8 +416,11 @@ album, and track records in the JSON data cache. Link lookups run in parallel
 with `-workers` workers. Shared provider rate limits are still kept. If a
 provider is unavailable or Last.fm returns a rate limit or challenge, further
 lookups to that source are skipped for the rest of the run while the other
-sources are kept. Later runs, including `-offline`, reuse cached answers.
-`-lastfm-refresh` re-checks cached URLs.
+sources are kept. Unresolved uncached names are also retried later instead of
+being cached as missing. Each run limits online link lookups to a short time
+budget, prioritizing the featured tables and recent plays; links already in the
+cache stay available for skipped names. Later runs, including `-offline`, reuse
+cached answers. `-lastfm-refresh` re-checks cached URLs.
 
 Set `-lastfm-api-key` or `LASTFM_API_KEY` to use the official Last.fm API. The
 API rejects some keys with `Pro Required`, and the public pages sometimes answer

@@ -865,6 +865,7 @@ typedef struct LastfmResult {
     int Cached;
     int Missing;
     int Unknown;
+    int Skipped;
 } LastfmResult;
 
 bool teal_resolve_lastfm(TealHttp *hc, LastfmConfig *cfg, TealPageData *page, LastfmResult *result);
