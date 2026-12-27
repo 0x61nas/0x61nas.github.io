@@ -882,6 +882,7 @@ typedef struct GenreConfig {
     bool Offline;
     bool Refresh;
     bool Quiet;
+    int Workers;
 } GenreConfig;
 GenreResult teal_resolve_genres(TealHttp *hc, GenreConfig *cfg, const PlayVec *plays, GenreCache *cached);
 

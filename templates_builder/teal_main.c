@@ -1115,6 +1115,7 @@ static bool run_main(int argc, char **argv, char **err_out)
         gcfg.Offline = offlineFlag;
         gcfg.Refresh = genreRefresh && !offlineFlag;
         gcfg.Quiet = quietFlag;
+        gcfg.Workers = workersFlag;
         GenreResult gres = teal_resolve_genres(&hc, &gcfg, &plays, data->Genres);
         genreEntries = gres.Entries ? gres.Entries : teal_genre_new();
         if (!quietFlag) {

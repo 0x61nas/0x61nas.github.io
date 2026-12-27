@@ -101,7 +101,7 @@ nix develop
 | `-audiodb-key` | `$THEAUDIODB_API_KEY` or `123` | TheAudioDB API key |
 | `-discogs-token` | `$DISCOGS_TOKEN` | Optional Discogs token for links and artwork; Discogs is skipped without it |
 | `-timeout` | `30s` | Per-request HTTP timeout |
-| `-workers` | `8` | Parallel workers for artwork and external link lookups (1-64); provider rate limits are kept |
+| `-workers` | `8` | Parallel workers for artwork, external link, and genre lookups (1-64); provider rate limits are kept |
 | `-quiet` | `false` | Suppress progress output |
 | `-version` | — | Print the version and exit |
 
@@ -225,7 +225,9 @@ the playlist title or track/artist/album text, a different separator absent from
   50 tracks. Genres come from the configured Jellyfin library first, matched
   against audio, album, and artist items; online runs fill gaps from TheAudioDB
   and iTunes. Answers are cached in `cache.json` under `genres`, so offline runs
-  reuse them. Pass `-genre-refresh` to re-check cached genre labels.
+  reuse them. Genre lookups run in parallel with `-workers` workers while
+  keeping provider rate limits. Pass `-genre-refresh` to re-check cached genre
+  labels.
 
 ```text
 playlists/

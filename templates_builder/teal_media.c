@@ -24,6 +24,8 @@ static LinkRateGate g_lb_gate = { .mu = PTHREAD_MUTEX_INITIALIZER, .interval = 0
 static LinkRateGate g_discogs_gate = { .mu = PTHREAD_MUTEX_INITIALIZER, .interval = 1.0 };
 static LinkRateGate g_mb_gate = { .mu = PTHREAD_MUTEX_INITIALIZER, .interval = 1.0 };
 static LinkRateGate g_lastfm_gate = { .mu = PTHREAD_MUTEX_INITIALIZER, .interval = 0.5 };
+static LinkRateGate g_audiodb_gate = { .mu = PTHREAD_MUTEX_INITIALIZER, .interval = 1.0 };
+static LinkRateGate g_itunes_gate = { .mu = PTHREAD_MUTEX_INITIALIZER, .interval = 1.0 };
 
 static double link_mono_now(void)
 {
@@ -2041,28 +2043,39 @@ static void jf_match(const JfGenreLibrary *lib, const GenreTrack *tr, GenreRecor
 }
 
 /* Genre fallback providers */
-typedef struct GenreGate { StringMap until; } GenreGate;
-static GenreGate *genre_gate;
+typedef struct GenreGate { pthread_mutex_t mu; StringMap until; } GenreGate;
+static GenreGate genre_gate = { .mu = PTHREAD_MUTEX_INITIALIZER };
 
 static double gate_remaining(const char *provider)
 {
-    if (!genre_gate) return 0;
-    Time *until = map_get(&genre_gate->until, provider);
-    if (!until) return 0;
-    double rem = t_since_seconds(*until);
-    // t_since_seconds past is positive; want until - now = -t_since_seconds
-    rem = -rem;
-    return rem > 0 ? rem : 0;
+    pthread_mutex_lock(&genre_gate.mu);
+    Time *until = map_get(&genre_gate.until, provider);
+    double rem = 0;
+    if (until) {
+        rem = t_since_seconds(*until);
+        // t_since_seconds past is positive; want until - now = -t_since_seconds
+        rem = -rem;
+        if (rem < 0) rem = 0;
+    }
+    pthread_mutex_unlock(&genre_gate.mu);
+    return rem;
 }
 static void gate_cooldown(const char *provider, double delay)
 {
-    if (!genre_gate) genre_gate = xcalloc(1, sizeof(GenreGate));
     if (delay <= 0) return;
     if (delay > 30.0) delay = 30.0;
     Time now = t_now_time();
     Time until = t_add_seconds(now, delay);
-    Time *cur = map_get(&genre_gate->until, provider);
-    if (!cur || time_less(*cur, until)) { Time *cp = xcalloc(1, sizeof(Time)); *cp = until; map_set(&genre_gate->until, provider, cp); }
+    pthread_mutex_lock(&genre_gate.mu);
+    Time *cur = map_get(&genre_gate.until, provider);
+    if (!cur || time_less(*cur, until)) { Time *cp = xcalloc(1, sizeof(Time)); *cp = until; map_set(&genre_gate.until, provider, cp); }
+    pthread_mutex_unlock(&genre_gate.mu);
+}
+
+static LinkRateGate *genre_provider_gate(const char *provider)
+{
+    if (provider && strcmp(provider, "iTunes") == 0) return &g_itunes_gate;
+    return &g_audiodb_gate;
 }
 
 typedef struct GenreFetchResult { bool ok; bool transient; JVal *root; char *err; } GenreFetchResult;
@@ -2072,6 +2085,9 @@ static GenreFetchResult genre_fetch_json(GenreConfig *cfg, const char *provider,
     (void)cfg;
     GenreFetchResult out = {0};
     double wait = gate_remaining(provider);
+    if (wait > 0) { out.transient = true; out.err = xfmt("%s: genre provider cooling down (%.0fs remaining)", provider, wait); return out; }
+    link_gate_wait(genre_provider_gate(provider));
+    wait = gate_remaining(provider);
     if (wait > 0) { out.transient = true; out.err = xfmt("%s: genre provider cooling down (%.0fs remaining)", provider, wait); return out; }
     Buffer body = {0};
     int status = 0;
@@ -2268,6 +2284,29 @@ static FallbackResult lookup_fallback_album(GenreConfig *cfg, const GenreTrack *
     return it;
 }
 
+typedef struct GenreTaskWork {
+    GenreConfig *cfg;
+    const GenreTrackVec *list;
+    FallbackResult *results;
+} GenreTaskWork;
+
+static void genre_artist_task_worker(void *ctx, size_t index)
+{
+    GenreTaskWork *w = ctx;
+    w->results[index] = lookup_fallback_artist(w->cfg, &w->list->items[index]);
+}
+
+static void genre_album_task_worker(void *ctx, size_t index)
+{
+    GenreTaskWork *w = ctx;
+    w->results[index] = lookup_fallback_album(w->cfg, &w->list->items[index]);
+}
+
+static int genre_worker_count(const GenreConfig *cfg)
+{
+    return cfg->Workers > 0 ? cfg->Workers : TEAL_DEFAULT_WORKERS;
+}
+
 static void run_genre_artist_tasks(GenreConfig *cfg, GenreCache *entries, const GenreTrackVec *tasks, int *fallback_count, int *missing_count)
 {
     // tasks sorted stable by plays desc; they are built in unresolved order; sort copy
@@ -2276,6 +2315,7 @@ static void run_genre_artist_tasks(GenreConfig *cfg, GenreCache *entries, const 
         if (list.count == list.cap) { list.cap = list.cap ? list.cap * 2 : 16; list.items = realloc(list.items, list.cap * sizeof(GenreTrack)); }
         list.items[list.count++] = tasks->items[i];
     }
+    if (list.count == 0) { free(list.items); return; }
     // stable insertion sort descending Plays
     for (size_t i = 1; i < list.count; ++i) {
         GenreTrack cur = list.items[i];
@@ -2283,9 +2323,12 @@ static void run_genre_artist_tasks(GenreConfig *cfg, GenreCache *entries, const 
         while (j > 0 && cur.Plays > list.items[j - 1].Plays) { list.items[j] = list.items[j - 1]; j--; }
         list.items[j] = cur;
     }
+    FallbackResult *results = xcalloc(list.count, sizeof(*results));
+    GenreTaskWork work = { .cfg = cfg, .list = &list, .results = results };
+    teal_parallel_for(list.count, genre_worker_count(cfg), genre_artist_task_worker, &work);
     for (size_t i = 0; i < list.count; ++i) {
         GenreTrack *tr = &list.items[i];
-        FallbackResult r = lookup_fallback_artist(cfg, tr);
+        FallbackResult r = results[i];
         if (!r.ok) {
             if (!cfg->Quiet && !r.transient && r.err) fprintf(stderr, "genres: %s: %s\n", t_safe(tr->Artist), r.err);
             free(r.err);
@@ -2297,6 +2340,7 @@ static void run_genre_artist_tasks(GenreConfig *cfg, GenreCache *entries, const 
         for (size_t j = 0; j < r.genres.count; ++j) free(r.genres.items[j]);
         free(r.genres.items);
     }
+    free(results);
     free(list.items);
     (void)fallback_count; (void)missing_count;
 }
@@ -2308,15 +2352,19 @@ static void run_genre_album_tasks(GenreConfig *cfg, GenreCache *entries, const G
         if (list.count == list.cap) { list.cap = list.cap ? list.cap * 2 : 16; list.items = realloc(list.items, list.cap * sizeof(GenreTrack)); }
         list.items[list.count++] = tasks->items[i];
     }
+    if (list.count == 0) { free(list.items); return; }
     for (size_t i = 1; i < list.count; ++i) {
         GenreTrack cur = list.items[i];
         size_t j = i;
         while (j > 0 && cur.Plays > list.items[j - 1].Plays) { list.items[j] = list.items[j - 1]; j--; }
         list.items[j] = cur;
     }
+    FallbackResult *results = xcalloc(list.count, sizeof(*results));
+    GenreTaskWork work = { .cfg = cfg, .list = &list, .results = results };
+    teal_parallel_for(list.count, genre_worker_count(cfg), genre_album_task_worker, &work);
     for (size_t i = 0; i < list.count; ++i) {
         GenreTrack *tr = &list.items[i];
-        FallbackResult r = lookup_fallback_album(cfg, tr);
+        FallbackResult r = results[i];
         if (!r.ok) {
             if (!cfg->Quiet && !r.transient && r.err) fprintf(stderr, "genres: %s — %s: %s\n", t_safe(tr->Artist), t_safe(tr->Release), r.err);
             free(r.err);
@@ -2328,6 +2376,7 @@ static void run_genre_album_tasks(GenreConfig *cfg, GenreCache *entries, const G
         for (size_t j = 0; j < r.genres.count; ++j) free(r.genres.items[j]);
         free(r.genres.items);
     }
+    free(results);
     free(list.items);
 }
 
