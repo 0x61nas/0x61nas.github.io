@@ -11,7 +11,7 @@
 #define TEAL_DEFAULT_STATUS_RKEY "self"
 #define TEAL_TOOLKIT_USE_COLL "click.croft.toolkit.use"
 #define TEAL_ROCKSKY_SCROBBLE_COLL "app.rocksky.scrobble"
-#define TEAL_DATA_CACHE_VERSION 3
+#define TEAL_DATA_CACHE_VERSION 4
 #define TEAL_RECORDS_PER_PAGE 100
 
 VEC_DECL(PlayVec, struct Play);
@@ -846,11 +846,13 @@ void teal_apply_lyrics(TealPageData *page, LyricsResult *result);
 
 typedef struct LastfmConfig {
     char *APIKey;
+    char *DiscogsToken;
     StringMap *Known;
     StringMap *CachedLinks;
     bool Offline;
     bool Refresh;
     bool Quiet;
+    int CacheVersion;
 } LastfmConfig;
 
 typedef struct LastfmResult {

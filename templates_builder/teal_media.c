@@ -142,6 +142,9 @@ StringMap *teal_cached_lastfm_link_map(const PlayVec *plays)
         const Play *p = &plays->items[i];
         if (p->ArtistLastFM && *p->ArtistLastFM) {
             char *k = t_lastfm_artist_key(p->ArtistCredit); map_set_cstr(links, k, p->ArtistLastFM); free(k);
+            if (p->ArtistNames.count > 0) {
+                char *kn = t_lastfm_artist_key(p->ArtistNames.items[0]); map_set_cstr(links, kn, p->ArtistLastFM); free(kn);
+            }
         }
         if (p->AlbumLastFM && *p->AlbumLastFM) {
             char *k = t_lastfm_album_key(p->ArtistCredit, p->Release); map_set_cstr(links, k, p->AlbumLastFM); free(k);
@@ -177,6 +180,7 @@ StringMap *teal_cached_lastfm_links(const PlayVec *plays)
 typedef struct LastfmCandidate {
     char *Kind;
     char *URL;
+    char *CacheKey;
     char *Artist;
     char *Album;
     char *Track;
@@ -184,10 +188,15 @@ typedef struct LastfmCandidate {
 } LastfmCandidate;
 typedef struct LastfmCandidateVec { LastfmCandidate *items; size_t count, cap; } LastfmCandidateVec;
 
+static void cand_free(LastfmCandidate c)
+{
+    free(c.Kind); free(c.URL); free(c.CacheKey); free(c.Artist); free(c.Album); free(c.Track); free(c.Method);
+}
+
 static void cand_push(LastfmCandidateVec *v, StringMap *seen, LastfmCandidate c)
 {
     char *key = xfmt("%s\x01%s", c.Kind, c.URL);
-    if (map_has(seen, key)) { free(key); free(c.Kind); free(c.URL); free(c.Artist); free(c.Album); free(c.Track); free(c.Method); return; }
+    if (map_has(seen, key)) { free(key); cand_free(c); return; }
     map_set_bool(seen, key, true); free(key);
     if (v->count == v->cap) { v->cap = v->cap ? v->cap * 2 : 64; v->items = realloc(v->items, v->cap * sizeof(LastfmCandidate)); }
     v->items[v->count++] = c;
@@ -198,31 +207,35 @@ static LastfmCandidate make_artist_candidate(const char *name)
     char *cs = clean_space(name ? name : "");
     char *url = t_lastfm_artist_url(cs);
     LastfmCandidate c = {0};
-    c.Kind = xstrdup("artist"); c.URL = url; c.Artist = xstrdup(cs); c.Method = xstrdup("artist.getInfo");
+    c.Kind = xstrdup("artist"); c.URL = url; c.CacheKey = t_lastfm_artist_key(cs);
+    c.Artist = xstrdup(cs); c.Method = xstrdup("artist.getInfo");
     free(cs);
     return c;
 }
-static LastfmCandidate make_album_candidate(const char *artist, const char *album)
+static LastfmCandidate make_album_candidate_credit(const char *credit, const char *artist, const char *album)
 {
+    char *cc = clean_space(credit && *credit ? credit : (artist ? artist : ""));
     char *ca = clean_space(artist ? artist : "");
     char *cb = clean_space(album ? album : "");
     LastfmCandidate c = {0};
-    c.Kind = xstrdup("album"); c.URL = t_lastfm_album_url(ca, cb); c.Artist = xstrdup(ca);
-    c.Album = xstrdup(cb); c.Method = xstrdup("album.getInfo");
-    free(ca); free(cb);
+    c.Kind = xstrdup("album"); c.URL = t_lastfm_album_url(ca, cb); c.CacheKey = t_lastfm_album_key(cc, cb);
+    c.Artist = xstrdup(ca); c.Album = xstrdup(cb); c.Method = xstrdup("album.getInfo");
+    free(cc); free(ca); free(cb);
     return c;
 }
-static LastfmCandidate make_track_candidate(const char *artist, const char *album, const char *track)
+static LastfmCandidate make_track_candidate_credit(const char *credit, const char *artist, const char *album, const char *track)
 {
+    char *cc = clean_space(credit && *credit ? credit : (artist ? artist : ""));
     char *ca = clean_space(artist ? artist : "");
     char *cb = clean_space(album ? album : "");
     char *ct = clean_space(track ? track : "");
     LastfmCandidate c = {0};
     c.Kind = xstrdup("track"); c.URL = t_lastfm_track_url(ca, cb, ct);
+    c.CacheKey = t_lastfm_track_key(cc, cb, ct);
     c.Artist = xstrdup(ca); c.Track = xstrdup(ct);
     if (*cb) c.Album = xstrdup(cb);
     c.Method = xstrdup("track.getInfo");
-    free(ca); free(cb); free(ct);
+    free(cc); free(ca); free(cb); free(ct);
     return c;
 }
 
@@ -234,13 +247,13 @@ static LastfmCandidateVec build_lastfm_candidates(TealPageData *page)
     for (size_t i = 0; i < page->AllAlbums.count; ++i) {
         AlbumStat *a = &page->AllAlbums.items[i];
         cand_push(&out, &seen, make_artist_candidate(a->ArtistName));
-        if (a->Release && *trim_dup(a->Release)) { char *r = clean_space(a->Release); cand_push(&out, &seen, make_album_candidate(a->ArtistName, r)); free(r); }
+        if (a->Release && *trim_dup(a->Release)) { char *r = clean_space(a->Release); cand_push(&out, &seen, make_album_candidate_credit(a->Artist, a->ArtistName, r)); free(r); }
     }
     for (size_t i = 0; i < page->AllTracks.count; ++i) {
         TrackStat *t = &page->AllTracks.items[i];
         cand_push(&out, &seen, make_artist_candidate(t->ArtistName));
-        cand_push(&out, &seen, make_track_candidate(t->ArtistName, t->Release, t->Name));
-        if (t->Release && *trim_dup(t->Release)) cand_push(&out, &seen, make_album_candidate(t->ArtistName, t->Release));
+        cand_push(&out, &seen, make_track_candidate_credit(t->Artist, t->ArtistName, t->Release, t->Name));
+        if (t->Release && *trim_dup(t->Release)) cand_push(&out, &seen, make_album_candidate_credit(t->Artist, t->ArtistName, t->Release));
     }
     return out;
 }
@@ -376,26 +389,392 @@ static bool lastfm_check(TealHttp *hc, LastfmConfig *cfg, const LastfmCandidate 
     return lastfm_check_page(hc, c, known, blocked, err);
 }
 
-static StringMap *build_lastfm_links(TealPageData *page, StringMap *checked, StringMap *cached)
+/* ========================================================================== */
+/* External music links: ListenBrainz, Discogs, MusicBrainz, Last.fm          */
+/* ========================================================================== */
+
+static bool is_lastfm_url(const char *url)
+{
+    return url && (strstr(url, "//www.last.fm/") || strstr(url, "//last.fm/"));
+}
+
+static JVal *lb_recording_search(TealHttp *hc, const char *query)
+{
+    if (!query || !*query) return NULL;
+    char *eq = url_query_escape(query);
+    char *url = xfmt("https://labs.api.listenbrainz.org/recording-search/json?query=%s", eq);
+    free(eq);
+    JVal *root = NULL;
+    char *e = NULL;
+    bool ok = teal_get_json(hc, url, NULL, NULL, &root, &e);
+    free(url); free(e);
+    teal_sleep_seconds(0.1);
+    if (!ok || !root) return NULL;
+    if (root->type != J_ARRAY) { teal_json_free(root); return NULL; }
+    return root;
+}
+
+static char *lb_artist_url(TealHttp *hc, const LastfmCandidate *c)
+{
+    if (!c->Artist || !*c->Artist) return NULL;
+    JVal *root = lb_recording_search(hc, c->Artist);
+    if (!root) return NULL;
+    char *out = NULL;
+    int tried = 0;
+    for (size_t i = 0; i < j_len(root) && tried < 2; ++i) {
+        const JVal *it = j_at(root, i);
+        if (!it || it->type != J_OBJECT) continue;
+        if (t_art_name_score(c->Artist, j_str(it, "artist_credit_name")) < 0.8) continue;
+        const char *rid = j_str(it, "recording_mbid");
+        if (!*rid) continue;
+        tried++;
+        char *eq = url_query_escape(rid);
+        char *url = xfmt("https://api.listenbrainz.org/1/metadata/recording/?recording_mbids=%s&inc=artist", eq);
+        free(eq);
+        JVal *meta = NULL;
+        char *e = NULL;
+        bool ok = teal_get_json(hc, url, NULL, NULL, &meta, &e);
+        free(url); free(e);
+        teal_sleep_seconds(0.1);
+        if (!ok || !meta) continue;
+        const JVal *rec = j_get(meta, rid);
+        if (!rec || rec->type != J_OBJECT) { teal_json_free(meta); continue; }
+        const JVal *artists = j_get(j_get(rec, "artist"), "artists");
+        double best = 0;
+        for (size_t j = 0; j < j_len(artists); ++j) {
+            const JVal *a = j_at(artists, j);
+            if (!a || a->type != J_OBJECT) continue;
+            const char *mbid = j_str(a, "artist_mbid");
+            double score = t_art_name_score(c->Artist, j_str(a, "name"));
+            if (!*mbid || score < 0.75 || score <= best) continue;
+            best = score;
+            free(out);
+            out = xfmt("https://listenbrainz.org/artist/%s/", mbid);
+        }
+        teal_json_free(meta);
+        if (out) break;
+    }
+    teal_json_free(root);
+    return out;
+}
+
+static char *lb_release_url(TealHttp *hc, const LastfmCandidate *c)
+{
+    if (!c->Artist || !*c->Artist || !c->Album || !*c->Album) return NULL;
+    char *raw = xfmt("%s %s", c->Artist, c->Album);
+    char *query = clean_space(raw); free(raw);
+    JVal *root = lb_recording_search(hc, query); free(query);
+    if (!root) return NULL;
+    double best = 0;
+    char *out = NULL;
+    for (size_t i = 0; i < j_len(root); ++i) {
+        const JVal *it = j_at(root, i);
+        if (!it || it->type != J_OBJECT) continue;
+        const char *mid = j_str(it, "release_mbid");
+        if (!*mid) continue;
+        double as = t_art_name_score(c->Artist, j_str(it, "artist_credit_name"));
+        double rs = t_art_name_score(c->Album, j_str(it, "release_name"));
+        if (as < 0.72 || rs < 0.72) continue;
+        double score = 0.65 * rs + 0.35 * as;
+        if (score <= best) continue;
+        best = score;
+        free(out);
+        out = xfmt("https://listenbrainz.org/release/%s/", mid);
+    }
+    teal_json_free(root);
+    return out;
+}
+
+static char *lb_track_url(TealHttp *hc, const LastfmCandidate *c)
+{
+    if (!c->Artist || !*c->Artist || !c->Track || !*c->Track) return NULL;
+    char *raw = xfmt("%s %s", c->Artist, c->Track);
+    char *query = clean_space(raw); free(raw);
+    JVal *root = lb_recording_search(hc, query); free(query);
+    if (!root) return NULL;
+    bool has_album = c->Album && *c->Album;
+    double best = 0;
+    char *out = NULL;
+    for (size_t i = 0; i < j_len(root); ++i) {
+        const JVal *it = j_at(root, i);
+        if (!it || it->type != J_OBJECT) continue;
+        const char *mid = j_str(it, "recording_mbid");
+        if (!*mid) continue;
+        double as = t_art_name_score(c->Artist, j_str(it, "artist_credit_name"));
+        double ts = t_art_name_score(c->Track, j_str(it, "recording_name"));
+        if (as < 0.72 || ts < 0.72) continue;
+        double score;
+        if (has_album) {
+            double rs = t_art_name_score(c->Album, j_str(it, "release_name"));
+            score = 0.55 * ts + 0.30 * as + 0.15 * rs;
+        } else {
+            score = 0.70 * ts + 0.30 * as;
+        }
+        if (score < 0.68 || score <= best) continue;
+        best = score;
+        free(out);
+        out = xfmt("https://listenbrainz.org/track/%s/", mid);
+    }
+    teal_json_free(root);
+    return out;
+}
+
+static char *listenbrainz_lookup(TealHttp *hc, const LastfmCandidate *c)
+{
+    if (strcmp(c->Kind, "artist") == 0) return lb_artist_url(hc, c);
+    if (strcmp(c->Kind, "album") == 0) return lb_release_url(hc, c);
+    if (strcmp(c->Kind, "track") == 0) return lb_track_url(hc, c);
+    return NULL;
+}
+
+static char *discogs_page_url(const char *uri)
+{
+    char *t = trim_dup(uri ? uri : "");
+    if (!*t) { free(t); return NULL; }
+    char *out;
+    if (strncmp(t, "http://", 7) == 0 || strncmp(t, "https://", 8) == 0) out = xstrdup(t);
+    else if (*t == '/') out = xfmt("https://www.discogs.com%s", t);
+    else out = xfmt("https://www.discogs.com/%s", t);
+    free(t);
+    return out;
+}
+
+static char *discogs_lookup(TealHttp *hc, LastfmConfig *cfg, const LastfmCandidate *c)
+{
+    char *token = trim_dup(cfg->DiscogsToken ? cfg->DiscogsToken : "");
+    if (!*token) { free(token); return NULL; }
+    Buffer q = {0};
+    if (strcmp(c->Kind, "artist") == 0) {
+        if (!c->Artist || !*c->Artist) { free(token); return NULL; }
+        char *e = url_query_escape(c->Artist); buf_fmt(&q, "q=%s&type=artist&per_page=5", e); free(e);
+    } else if (strcmp(c->Kind, "album") == 0) {
+        if (!c->Artist || !*c->Artist || !c->Album || !*c->Album) { free(token); return NULL; }
+        char *ea = url_query_escape(c->Artist), *er = url_query_escape(c->Album);
+        buf_fmt(&q, "artist=%s&release_title=%s&type=release&per_page=5", ea, er);
+        free(ea); free(er);
+    } else if (strcmp(c->Kind, "track") == 0) {
+        if (!c->Artist || !*c->Artist || !c->Track || !*c->Track) { free(token); return NULL; }
+        char *ea = url_query_escape(c->Artist), *et = url_query_escape(c->Track);
+        buf_fmt(&q, "artist=%s&track=%s&type=release&per_page=5", ea, et);
+        free(ea); free(et);
+    } else { free(token); return NULL; }
+    char *url = xfmt("https://api.discogs.com/database/search?%s", q.data ? q.data : "");
+    free(q.data);
+    StringMap headers = {0};
+    char *auth = xfmt("Discogs token=%s", token); free(token);
+    map_set_cstr(&headers, "Authorization", auth); free(auth);
+    JVal *root = NULL;
+    char *e = NULL;
+    bool ok = teal_get_json_headers(hc, url, &headers, &root, &e);
+    free(url); free(e);
+    for (size_t i = 0; i < headers.cap; ++i) {
+        if (headers.entries[i].key) { free(headers.entries[i].key); if (headers.entries[i].val) free(headers.entries[i].val); }
+    }
+    free(headers.entries);
+    teal_sleep_seconds(1.0);
+    if (!ok || !root) return NULL;
+    const JVal *results = j_get(root, "results");
+    double best = 0;
+    char *best_url = NULL;
+    for (size_t i = 0; i < j_len(results); ++i) {
+        const JVal *it = j_at(results, i);
+        if (!it || it->type != J_OBJECT) continue;
+        double score = 0;
+        double artist_score = 1;
+        double album_score = 1;
+        if (strcmp(c->Kind, "artist") == 0) {
+            score = t_art_name_score(c->Artist, j_str(it, "title"));
+        } else {
+            char *full = clean_space(j_str(it, "title"));
+            char *artist = NULL;
+            char *release = NULL;
+            char *sep = strstr(full, " - ");
+            if (sep) { *sep = '\0'; artist = trim_dup(full); release = xstrdup(sep + 3); }
+            else { artist = xstrdup(""); release = xstrdup(full); }
+            artist_score = t_art_name_score(c->Artist, artist);
+            album_score = t_art_name_score(c->Album && *c->Album ? c->Album : c->Track, release);
+            bool compare_album = c->Album && *c->Album;
+            if (compare_album) score = 0.65 * album_score + 0.35 * artist_score;
+            else score = artist_score;
+            free(full); free(artist); free(release);
+        }
+        double min_score = 0.8;
+        if (strcmp(c->Kind, "artist") != 0) {
+            bool compare_album = c->Album && *c->Album;
+            min_score = compare_album ? 0.65 : 0.8;
+            if (artist_score < 0.72 || (compare_album && album_score < 0.55)) continue;
+        }
+        if (score < min_score || score <= best) continue;
+        char *candidate = discogs_page_url(j_str(it, "uri"));
+        if (!candidate) continue;
+        best = score;
+        free(best_url);
+        best_url = candidate;
+    }
+    teal_json_free(root);
+    return best_url;
+}
+
+static char *lucene_phrase(const char *s)
+{
+    Buffer b = {0};
+    buf_char(&b, '"');
+    for (const char *p = s ? s : ""; *p; ++p) {
+        if (*p == '"' || *p == '\\') buf_char(&b, '\\');
+        buf_char(&b, *p);
+    }
+    buf_char(&b, '"');
+    return b.data ? b.data : xstrdup("\"\"");
+}
+
+static JVal *musicbrainz_search(TealHttp *hc, const char *entity, const char *query)
+{
+    char *eq = url_query_escape(query);
+    char *url = xfmt("https://musicbrainz.org/ws/2/%s/?query=%s&fmt=json&limit=5", entity, eq);
+    free(eq);
+    JVal *root = NULL;
+    char *e = NULL;
+    bool ok = teal_get_json(hc, url, NULL, NULL, &root, &e);
+    free(url); free(e);
+    teal_sleep_seconds(1.0);
+    if (!ok || !root) return NULL;
+    return root;
+}
+
+static char *mb_artist_credit(const JVal *item)
+{
+    const JVal *ac = j_get(item, "artist-credit");
+    Buffer b = {0};
+    for (size_t i = 0; i < j_len(ac); ++i) {
+        const JVal *a = j_at(ac, i);
+        if (!a || a->type != J_OBJECT) continue;
+        buf_cstr(&b, j_str(a, "name"));
+        buf_cstr(&b, j_str(a, "joinphrase"));
+    }
+    return b.data ? b.data : xstrdup("");
+}
+
+static char *mb_artist_url(TealHttp *hc, const LastfmCandidate *c)
+{
+    if (!c->Artist || !*c->Artist) return NULL;
+    char *p = lucene_phrase(c->Artist);
+    char *query = xfmt("artist:%s", p); free(p);
+    JVal *root = musicbrainz_search(hc, "artist", query); free(query);
+    if (!root) return NULL;
+    const JVal *items = j_get(root, "artists");
+    double best = 0;
+    char *out = NULL;
+    for (size_t i = 0; i < j_len(items); ++i) {
+        const JVal *it = j_at(items, i);
+        if (!it || it->type != J_OBJECT) continue;
+        const char *id = j_str(it, "id");
+        double score = t_art_name_score(c->Artist, j_str(it, "name"));
+        if (!*id || score < 0.8 || score <= best) continue;
+        best = score;
+        free(out);
+        out = xfmt("https://musicbrainz.org/artist/%s", id);
+    }
+    teal_json_free(root);
+    return out;
+}
+
+static char *mb_release_url(TealHttp *hc, const LastfmCandidate *c)
+{
+    if (!c->Artist || !*c->Artist || !c->Album || !*c->Album) return NULL;
+    char *pa = lucene_phrase(c->Artist), *pr = lucene_phrase(c->Album);
+    char *query = xfmt("release:%s AND artist:%s", pr, pa); free(pa); free(pr);
+    JVal *root = musicbrainz_search(hc, "release", query); free(query);
+    if (!root) return NULL;
+    const JVal *items = j_get(root, "releases");
+    double best = 0;
+    char *out = NULL;
+    for (size_t i = 0; i < j_len(items); ++i) {
+        const JVal *it = j_at(items, i);
+        if (!it || it->type != J_OBJECT) continue;
+        const char *id = j_str(it, "id");
+        char *artist = mb_artist_credit(it);
+        double as = t_art_name_score(c->Artist, artist);
+        double rs = t_art_name_score(c->Album, j_str(it, "title"));
+        free(artist);
+        if (!*id || as < 0.72 || rs < 0.72) continue;
+        double score = 0.65 * rs + 0.35 * as;
+        if (score < 0.68 || score <= best) continue;
+        best = score;
+        free(out);
+        out = xfmt("https://musicbrainz.org/release/%s", id);
+    }
+    teal_json_free(root);
+    return out;
+}
+
+static char *mb_recording_url(TealHttp *hc, const LastfmCandidate *c)
+{
+    if (!c->Artist || !*c->Artist || !c->Track || !*c->Track) return NULL;
+    char *pa = lucene_phrase(c->Artist), *pt = lucene_phrase(c->Track);
+    char *query = xfmt("recording:%s AND artist:%s", pt, pa); free(pa); free(pt);
+    JVal *root = musicbrainz_search(hc, "recording", query); free(query);
+    if (!root) return NULL;
+    const JVal *items = j_get(root, "recordings");
+    bool has_album = c->Album && *c->Album;
+    double best = 0;
+    char *out = NULL;
+    for (size_t i = 0; i < j_len(items); ++i) {
+        const JVal *it = j_at(items, i);
+        if (!it || it->type != J_OBJECT) continue;
+        const char *id = j_str(it, "id");
+        char *artist = mb_artist_credit(it);
+        double as = t_art_name_score(c->Artist, artist);
+        double ts = t_art_name_score(c->Track, j_str(it, "title"));
+        free(artist);
+        if (!*id || as < 0.72 || ts < 0.72) continue;
+        double score;
+        if (has_album) {
+            double rs = 0;
+            const JVal *rels = j_get(it, "releases");
+            for (size_t j = 0; j < j_len(rels); ++j) {
+                double s = t_art_name_score(c->Album, j_str(j_at(rels, j), "title"));
+                if (s > rs) rs = s;
+            }
+            score = 0.55 * ts + 0.30 * as + 0.15 * rs;
+        } else {
+            score = 0.70 * ts + 0.30 * as;
+        }
+        if (score < 0.68 || score <= best) continue;
+        best = score;
+        free(out);
+        out = xfmt("https://musicbrainz.org/recording/%s", id);
+    }
+    teal_json_free(root);
+    return out;
+}
+
+static char *musicbrainz_lookup(TealHttp *hc, const LastfmCandidate *c)
+{
+    if (strcmp(c->Kind, "artist") == 0) return mb_artist_url(hc, c);
+    if (strcmp(c->Kind, "album") == 0) return mb_release_url(hc, c);
+    if (strcmp(c->Kind, "track") == 0) return mb_recording_url(hc, c);
+    return NULL;
+}
+
+static StringMap *build_lastfm_links(TealPageData *page, StringMap *resolved, StringMap *cached)
 {
     StringMap *links = xcalloc(1, sizeof(StringMap));
     #define ADD_LINK(k, u) do { if ((u) && *(u)) map_set_cstr(links, (k), (u)); } while (0)
+    #define PICK_LINK(K, CANON) do { \
+        if (map_has((resolved), (CANON))) { const char *ru = map_get_cstr((resolved), (CANON)); ADD_LINK((K), ru); } \
+        else { const char *cu = map_get_cstr((cached), (K)); ADD_LINK((K), cu); } } while (0)
     #define DO_ARTIST(NAME) do { \
         char *nm = clean_space((NAME) ? (NAME) : ""); \
-        if (*nm) { char *k = t_lastfm_artist_key(nm); const char *cu = map_get_cstr(cached, k); \
-            if (cu && *cu) ADD_LINK(k, cu); else { char *u = t_lastfm_artist_url(nm); if (map_has(checked, u)) ADD_LINK(k, u); free(u); } free(k); } free(nm); } while (0)
+        if (*nm) { char *k = t_lastfm_artist_key(nm); char *u = t_lastfm_artist_url(nm); PICK_LINK(k, u); free(u); free(k); } free(nm); } while (0)
     #define DO_ARTIST_ALIAS(CREDIT, NAME) do { \
         char *cr = clean_space((CREDIT) ? (CREDIT) : ""); char *nm = clean_space((NAME) ? (NAME) : ""); \
-        if (*cr && *nm) { char *k = t_lastfm_artist_key(cr); const char *cu = map_get_cstr(cached, k); \
-            if (cu && *cu) ADD_LINK(k, cu); else { char *u = t_lastfm_artist_url(nm); if (map_has(checked, u)) ADD_LINK(k, u); free(u); } free(k); } free(cr); free(nm); } while (0)
+        if (*cr && *nm) { char *k = t_lastfm_artist_key(cr); char *u = t_lastfm_artist_url(nm); PICK_LINK(k, u); free(u); free(k); } free(cr); free(nm); } while (0)
     #define DO_ALBUM(CREDIT, NAME, REL) do { \
         char *cr = clean_space((CREDIT) ? (CREDIT) : ""); char *nm = clean_space((NAME) ? (NAME) : ""); char *rl = clean_space((REL) ? (REL) : ""); \
-        if (*cr && *nm && *rl) { char *k = t_lastfm_album_key(cr, rl); const char *cu = map_get_cstr(cached, k); \
-            if (cu && *cu) ADD_LINK(k, cu); else { char *u = t_lastfm_album_url(nm, rl); if (map_has(checked, u)) ADD_LINK(k, u); free(u); } free(k); } free(cr); free(nm); free(rl); } while (0)
+        if (*cr && *nm && *rl) { char *k = t_lastfm_album_key(cr, rl); char *u = t_lastfm_album_url(nm, rl); PICK_LINK(k, u); free(u); free(k); } free(cr); free(nm); free(rl); } while (0)
     #define DO_TRACK(CREDIT, NAME, REL, TRK) do { \
         char *cr = clean_space((CREDIT) ? (CREDIT) : ""); char *nm = clean_space((NAME) ? (NAME) : ""); char *tr = clean_space((TRK) ? (TRK) : ""); \
-        if (*cr && *nm && *tr) { char *k = t_lastfm_track_key(cr, (REL), tr); const char *cu = map_get_cstr(cached, k); \
-            if (cu && *cu) ADD_LINK(k, cu); else { char *u = t_lastfm_track_url(nm, (REL), tr); if (map_has(checked, u)) ADD_LINK(k, u); free(u); } free(k); } free(cr); free(nm); free(tr); } while (0)
+        if (*cr && *nm && *tr) { char *k = t_lastfm_track_key(cr, (REL), tr); char *u = t_lastfm_track_url(nm, (REL), tr); PICK_LINK(k, u); free(u); free(k); } free(cr); free(nm); free(tr); } while (0)
     for (size_t i = 0; i < page->AllArtists.count; ++i) DO_ARTIST(page->AllArtists.items[i].Name);
     for (size_t i = 0; i < page->AllAlbums.count; ++i) {
         AlbumStat *a = &page->AllAlbums.items[i];
@@ -417,11 +796,19 @@ static StringMap *build_lastfm_links(TealPageData *page, StringMap *checked, Str
         DO_ARTIST_ALIAS(r->Artist, r->ArtistName); DO_ALBUM(r->Artist, r->ArtistName, r->Release); DO_TRACK(r->Artist, r->ArtistName, r->Release, r->Track);
     }
     #undef ADD_LINK
+    #undef PICK_LINK
     #undef DO_ARTIST
     #undef DO_ARTIST_ALIAS
     #undef DO_ALBUM
     #undef DO_TRACK
     return links;
+}
+
+static void set_resolved_link(StringMap *resolved, StringMap *known, const char *canon, const char *url)
+{
+    bool exists = url && *url;
+    map_set_cstr(resolved, canon, exists ? url : "");
+    map_set_bool(known, canon, exists);
 }
 
 bool teal_resolve_lastfm(TealHttp *hc, LastfmConfig *cfg, TealPageData *page, LastfmResult *result)
@@ -431,48 +818,81 @@ bool teal_resolve_lastfm(TealHttp *hc, LastfmConfig *cfg, TealPageData *page, La
     if (!cfg->CachedLinks) cfg->CachedLinks = xcalloc(1, sizeof(StringMap));
     if (page->Empty) return true;
     LastfmCandidateVec cands = build_lastfm_candidates(page);
-    StringMap checked = {0};
+    StringMap resolved = {0};
     int consecutive_unknown = 0;
+    bool lastfm_blocked = false;
     for (size_t i = 0; i < cands.count; ++i) {
         LastfmCandidate *c = &cands.items[i];
-        bool found = false;
-        bool value = map_get_bool(cfg->Known, c->URL, &found);
-        if (found && !cfg->Refresh) {
-            result->Cached++;
-            if (value) map_set_bool(&checked, c->URL, true);
+        const char *cached_raw = map_get_cstr(cfg->CachedLinks, c->CacheKey);
+        char *cached = trim_dup(cached_raw ? cached_raw : "");
+        bool cached_is_lastfm = is_lastfm_url(cached);
+        if (cfg->Offline) {
+            if (*cached) {
+                set_resolved_link(&resolved, cfg->Known, c->URL, cached);
+                result->Cached++;
+            } else {
+                map_set_cstr(&resolved, c->URL, "");
+            }
+            free(cached);
             continue;
         }
-        if (cfg->Offline) continue;
-        bool known = false, blocked = false;
-        char *e = NULL;
-        bool exists = lastfm_check(hc, cfg, c, &known, &blocked, &e);
-        if (e && !cfg->Quiet) fprintf(stderr, "lastfm: %s: %s\n", c->URL, e);
-        free(e);
-        if (!known) {
-            result->Unknown++;
-            consecutive_unknown++;
+        bool found = false;
+        bool known_cached = map_get_bool(cfg->Known, c->URL, &found);
+        if (!cfg->Refresh && *cached && (!cached_is_lastfm || cfg->CacheVersion >= 4)) {
+            set_resolved_link(&resolved, cfg->Known, c->URL, cached);
+            result->Cached++;
+            free(cached);
+            continue;
+        }
+        if (!cfg->Refresh && !*cached && cfg->CacheVersion >= 4 && found && !known_cached) {
+            map_set_cstr(&resolved, c->URL, "");
+            result->Cached++;
+            free(cached);
+            continue;
+        }
+        char *url = listenbrainz_lookup(hc, c);
+        if (!url) url = discogs_lookup(hc, cfg, c);
+        if (!url) url = musicbrainz_lookup(hc, c);
+        if (url && *url) {
+            result->Verified++;
         } else {
-            consecutive_unknown = 0;
-            map_set_bool(&checked, c->URL, exists);
-            map_set_bool(cfg->Known, c->URL, exists);
-            if (exists) result->Verified++; else result->Missing++;
-        }
-        if (blocked || consecutive_unknown >= 5) {
-            if (!cfg->Quiet) {
-                fprintf(stderr, "lastfm: stopping checks after %zu/%zu links: Last.fm is rate limiting or challenging page requests; keeping cached links\n",
-                        i + 1, cands.count);
+            free(url);
+            url = NULL;
+            if (*cached && cached_is_lastfm && !cfg->Refresh) {
+                url = xstrdup(cached);
+                result->Cached++;
+            } else if (!lastfm_blocked) {
+                bool known = false, blocked = false;
+                char *e = NULL;
+                bool exists = lastfm_check(hc, cfg, c, &known, &blocked, &e);
+                if (e && !cfg->Quiet) fprintf(stderr, "lastfm: %s: %s\n", c->URL, e);
+                free(e);
+                if (!known) {
+                    result->Unknown++;
+                    consecutive_unknown++;
+                    if (blocked || consecutive_unknown >= 5) {
+                        lastfm_blocked = true;
+                        if (!cfg->Quiet) fprintf(stderr, "lastfm: rate limit or challenge; skipping Last.fm checks for remaining links and keeping other sources\n");
+                    }
+                } else {
+                    consecutive_unknown = 0;
+                    if (exists) { url = xstrdup(c->URL); result->Verified++; }
+                    else result->Missing++;
+                }
+                if (!cfg->Quiet) sleep_seconds(0.5);
             }
-            break;
         }
+        set_resolved_link(&resolved, cfg->Known, c->URL, url);
+        free(url);
+        free(cached);
         if (!cfg->Quiet && (i + 1) % 10 == 0 && i + 1 < cands.count) {
-            fprintf(stderr, "lastfm: checked %zu/%zu links (%d verified, %d missing, %d unknown)\n",
-                    i + 1, cands.count, result->Verified, result->Missing, result->Unknown);
+            fprintf(stderr, "links: checked %zu/%zu (%d verified, %d cached, %d missing, %d unknown)\n",
+                    i + 1, cands.count, result->Verified, result->Cached, result->Missing, result->Unknown);
         }
-        if (!cfg->Quiet) sleep_seconds(0.5);
     }
-    result->Links = *build_lastfm_links(page, &checked, cfg->CachedLinks);
+    result->Links = *build_lastfm_links(page, &resolved, cfg->CachedLinks);
     if (!cfg->Quiet) {
-        fprintf(stderr, "lastfm: %zu links (%d verified, %d cached, %d missing, %d unknown)\n",
+        fprintf(stderr, "links: %zu links (%d verified, %d cached, %d missing, %d unknown)\n",
                 map_count(&result->Links), result->Verified, result->Cached, result->Missing, result->Unknown);
     }
     return true;

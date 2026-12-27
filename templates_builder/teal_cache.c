@@ -513,7 +513,7 @@ bool teal_cache_load(const char *path, TealDataCache **out, char **err)
     teal_genres_load(j_get(root, "genres"), &file->Genres);
 
     const JVal *plays = j_get(root, "plays");
-    if (version >= TEAL_DATA_CACHE_VERSION) {
+    if (version >= 3) {
         for (size_t i = 0; i < j_len(plays); ++i) {
             const JVal *o = j_at(plays, i);
             if (!o || o->type != J_OBJECT) continue;

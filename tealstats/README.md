@@ -17,8 +17,10 @@ now-playing widget, which polls the repo's PDS once a second; pass
 Every fetched structure is also written to a JSON data cache
 (`<output dir>/cache.json`), so a later `-offline` run can regenerate the page
 without contacting the AT Protocol collection at all. Artist, album, and track
-names link to Last.fm when a matching page exists; those existence checks are
-made lazily for names that are actually shown and are remembered in the cache.
+names link to external music sites. The lookup order is ListenBrainz, Discogs
+(when `-discogs-token` is set), MusicBrainz, and Last.fm as the last fallback.
+Lookups are made lazily for names that are actually shown and are remembered
+in the cache.
 
 ## Quick start
 
@@ -72,7 +74,7 @@ nix develop
 | `-max-records` | `0` | Maximum records to fetch; `0` means all |
 | `-incremental` | `true` | Only fetch records newer than the cached plays; stop at the first cached record |
 | `-full-fetch` | `false` | Ignore the incremental shortcut and read the whole collection |
-| `-cache` | `<output dir>/cache.json` | JSON data cache with plays, metadata, and Last.fm answers |
+| `-cache` | `<output dir>/cache.json` | JSON data cache with plays, metadata, and external link answers |
 | `-offline` | `false` | Generate from the JSON cache without fetching the AT collection |
 | `-live` | `true` | Include the live now-playing widget |
 | `-status-collection` | `fm.teal.actor.status` | Collection holding the now-playing record |
@@ -82,9 +84,9 @@ nix develop
 | `-artwork-refresh` | `false` | Re-check covers that were previously marked missing |
 | `-try-missig-art` | `false` | Retry only missing covers now; `-try-missing-art` is an alias |
 | `-dynamic-theme` | `true` | Derive theme colors from the latest month's top track artwork |
-| `-lastfm` | `true` | Link artist, album, and track names to Last.fm when they exist |
-| `-lastfm-api-key` | `$LASTFM_API_KEY` | Last.fm API key, optional (`$LASTFM_KEY` also works) |
-| `-lastfm-refresh` | `false` | Re-check every cached Last.fm link |
+| `-lastfm` | `true` | Link artist, album, and track names to music sites: ListenBrainz, Discogs, MusicBrainz, then Last.fm |
+| `-lastfm-api-key` | `$LASTFM_API_KEY` | Last.fm API key for the final fallback, optional (`$LASTFM_KEY` also works) |
+| `-lastfm-refresh` | `false` | Re-check every cached external music link |
 | `-jellyfin-url` | `$JELLYFIN_URL` | Jellyfin base URL, used as the final artwork fallback when set with an API key |
 | `-jellyfin-api-key` | `$JELLYFIN_API_KEY` | Jellyfin API key (`$JELLYFIN_TOKEN` also works) |
 | `-lyrics` | `true` | Build the page-wide lyric backdrop from Jellyfin lyrics |
@@ -97,7 +99,7 @@ nix develop
 | `-daylist-rebuild-all` | `false` | Generate/overwrite Daylists for every active historical date plus today |
 | `-genre-refresh` | `false` | Re-check cached genre metadata (online runs) |
 | `-audiodb-key` | `$THEAUDIODB_API_KEY` or `123` | TheAudioDB API key |
-| `-discogs-token` | `$DISCOGS_TOKEN` | Optional Discogs token; Discogs is skipped without it |
+| `-discogs-token` | `$DISCOGS_TOKEN` | Optional Discogs token for links and artwork; Discogs is skipped without it |
 | `-timeout` | `30s` | Per-request HTTP timeout |
 | `-quiet` | `false` | Suppress progress output |
 | `-version` | — | Print the version and exit |
@@ -145,8 +147,8 @@ support.
 Online runs are incremental by default. When `cache.json` belongs to the same
 repo and collection, `listRecords` is read newest-first and stops as soon as a
 record already in the cache is reached. New plays are merged with the cached
-plays, keeping all cached Last.fm, artwork, and lyric metadata. The cache is
-then updated as usual.
+plays, keeping all cached external link, artwork, and lyric metadata. The cache
+is then updated as usual.
 
 Use `-full-fetch` to read the complete collection. This is needed after large
 history changes (such as the Spotify duration repair), after deleting or
@@ -253,9 +255,9 @@ ID derived from its key, so the same item keeps the same ID across runs. Plays
 are compact records that reference a track ID and album ID together with the
 played time, client, and duration.
 
-Last.fm URLs, checked flags, and the artwork file name, provider, and source URL
-live once on the unique entity records rather than on every play. The artwork
-bytes themselves stay in the artwork cache.
+External link URLs, checked flags, and the artwork file name, provider, and
+source URL live once on the unique entity records rather than on every play.
+The artwork bytes themselves stay in the artwork cache.
 
 ```bash
 # Fetch once and write index.html plus cache.json and artwork/
@@ -266,11 +268,11 @@ bytes themselves stay in the artwork cache.
 ```
 
 Online runs also reuse the cache: freshly fetched plays inherit matching
-Last.fm links and artwork metadata from the cached records, so only new names
+external links and artwork metadata from the cached records, so only new names
 and albums need to be resolved. In `-offline` mode the saved plays, time zone,
 repo identity, live status record settings, and cached artwork are reused.
-Artwork lookups and Last.fm checks are disabled: only covers already on disk
-and Last.fm answers already in the cache can appear. The page is still fully
+Artwork lookups and external link checks are disabled: only covers already on
+disk and link answers already in the cache can appear. The page is still fully
 rebuilt, including the live widget, which keeps polling the PDS in the browser.
 
 ## Live now-playing

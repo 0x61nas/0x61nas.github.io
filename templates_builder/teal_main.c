@@ -730,9 +730,9 @@ static bool run_main(int argc, char **argv, char **err_out)
     flag_c_str_var(ctx, &statusRKeyFlag, "status-rkey", NULL, "Record key of the now-playing record (default self)");
     flag_c_bool_var(ctx, &offlineFlag, "offline", false, "Generate from the JSON cache without fetching the AT collection");
     flag_c_str_var(ctx, &cacheFlag, "cache", NULL, "JSON data cache file (default <output dir>/cache.json)");
-    flag_c_bool_var(ctx, &lastfmFlag, "lastfm", true, "Link artist, album, and track names to Last.fm when they exist");
-    flag_c_str_var(ctx, &lastfmKeyFlag, "lastfm-api-key", NULL, "Last.fm API key (or LASTFM_API_KEY / LASTFM_KEY)");
-    flag_c_bool_var(ctx, &lastfmRefresh, "lastfm-refresh", false, "Re-check every cached Last.fm link");
+    flag_c_bool_var(ctx, &lastfmFlag, "lastfm", true, "Link artist, album, and track names to music sites (ListenBrainz, Discogs, MusicBrainz, Last.fm)");
+    flag_c_str_var(ctx, &lastfmKeyFlag, "lastfm-api-key", NULL, "Last.fm API key for the final fallback (or LASTFM_API_KEY / LASTFM_KEY)");
+    flag_c_bool_var(ctx, &lastfmRefresh, "lastfm-refresh", false, "Re-check every cached external music link");
     flag_c_bool_var(ctx, &artworkFlag, "artwork", true, "Fetch and cache album/track covers");
     flag_c_str_var(ctx, &artworkDirFlag, "artwork-dir", NULL, "Artwork cache directory (default <output dir>/artwork)");
     flag_c_bool_var(ctx, &artworkRefresh, "artwork-refresh", false, "Re-check covers that were previously marked missing");
@@ -751,7 +751,7 @@ static bool run_main(int argc, char **argv, char **err_out)
     flag_c_bool_var(ctx, &genreRefresh, "genre-refresh", false, "Re-check cached genre metadata (online runs)");
     flag_c_bool_var(ctx, &youtubeFlag, "youtube", false, "Look up YouTube-imported tracks with yt-dlp");
     flag_c_str_var(ctx, &audioDBKeyFlag, "audiodb-key", NULL, "TheAudioDB API key (or THEAUDIODB_API_KEY; default 123)");
-    flag_c_str_var(ctx, &discogsTokenFlag, "discogs-token", NULL, "Discogs token (or DISCOGS_TOKEN); Discogs is skipped when empty");
+    flag_c_str_var(ctx, &discogsTokenFlag, "discogs-token", NULL, "Discogs token (or DISCOGS_TOKEN); used for links and artwork, skipped when empty");
     flag_c_bool_var(ctx, &help, "help", false, "Show this help message and exit");
     flag_c_bool_var(ctx, &short_help, "h", false, "Short form of -help");
 
@@ -919,7 +919,7 @@ static bool run_main(int argc, char **argv, char **err_out)
             return false;
         }
         if (!quietFlag) fprintf(stderr, "using PDS %s\n", pds);
-        bool useIncremental = incremental && !fullFetch && cacheOk && data->Version == 3 && cachedPlays.count > 0 &&
+        bool useIncremental = incremental && !fullFetch && cacheOk && data->Version >= 3 && cachedPlays.count > 0 &&
             t_equal_fold(data->Meta.DID ? data->Meta.DID : "", did) && strcmp(data->Meta.Collection ? data->Meta.Collection : "", ct) == 0;
         if (useIncremental && !quietFlag) {
             char *iso = t_go_iso(data->Meta.SyncedAt);
@@ -1086,11 +1086,13 @@ static bool run_main(int argc, char **argv, char **err_out)
         }
         LastfmConfig cfg = {0};
         cfg.APIKey = lastfmAPIKey;
+        cfg.DiscogsToken = discogsToken;
         cfg.Known = &known;
         cfg.CachedLinks = teal_cached_lastfm_link_map(&plays);
         cfg.Offline = offlineFlag;
         cfg.Refresh = lastfmRefresh && !offlineFlag;
         cfg.Quiet = quietFlag;
+        cfg.CacheVersion = data->Version;
         LastfmResult result = {0};
         if (teal_resolve_lastfm(&hc, &cfg, page, &result)) {
             teal_apply_lastfm(page, &result, cachePath);
