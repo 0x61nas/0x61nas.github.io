@@ -1,5 +1,6 @@
 #define _GNU_SOURCE
 #include "teal.h"
+#include <sys/wait.h>
 
 #define T_MAX_RESPONSE (128u << 20)
 #define T_UA "tealstats/0.5.0"
@@ -41,6 +42,28 @@ static char *read_file_limited(const char *path, size_t limit, size_t *out_len)
     fclose(f);
     if (out_len) *out_len = b.len;
     return b.data ? b.data : xstrdup("");
+}
+
+static char *read_curl_error(const char *path, int wait_status)
+{
+    int code = WIFEXITED(wait_status) ? WEXITSTATUS(wait_status) : wait_status;
+    char *text = read_file_limited(path, 4096, NULL);
+    char *out = NULL;
+    if (text) {
+        char *t = trim_dup(text);
+        free(text);
+        if (*t) {
+            char *nl = strpbrk(t, "\r\n");
+            if (nl) *nl = '\0';
+            out = xfmt("curl exit %d: %s", code, t);
+        } else {
+            out = xfmt("curl exit %d", code);
+        }
+        free(t);
+    } else {
+        out = xfmt("curl exit %d", code);
+    }
+    return out;
 }
 
 static bool retryable_status(int s)
@@ -167,9 +190,14 @@ static bool http_get_inner(TealHttp *hc, const char *url, const char *accept, co
         fd = mkstemp(hdr_path);
         if (fd < 0) { unlink(body_path); free(body_path); free(hdr_path); if (err) *err = xstrdup(strerror(errno)); return false; }
         close(fd);
+        char *err_path = xfmt("/tmp/tealstats-curl-XXXXXX");
+        fd = mkstemp(err_path);
+        if (fd < 0) { unlink(body_path); unlink(hdr_path); free(body_path); free(hdr_path); free(err_path); if (err) *err = xstrdup(strerror(errno)); return false; }
+        close(fd);
         char *q_url = teal_shell_quote(url);
         char *q_body = teal_shell_quote(body_path);
         char *q_hdr = teal_shell_quote(hdr_path);
+        char *q_err = teal_shell_quote(err_path);
         Buffer cmd = {0};
         buf_fmt(&cmd, "curl -sS -L --max-time %.3f -A %s -D %s -o %s -w '%%{http_code}'",
                 timeout, teal_shell_quote(user_agent && *user_agent ? user_agent : T_UA), q_hdr, q_body);
@@ -189,14 +217,14 @@ static bool http_get_inner(TealHttp *hc, const char *url, const char *accept, co
                 free(hv); free(qv);
             }
         }
-        buf_fmt(&cmd, " -- %s", q_url);
-        free(q_url); free(q_body); free(q_hdr);
+        buf_fmt(&cmd, " -- %s 2> %s", q_url, q_err);
+        free(q_url); free(q_body); free(q_hdr); free(q_err);
 
         FILE *pipe = popen(cmd.data, "r");
         free(cmd.data);
         if (!pipe) {
-            unlink(body_path); unlink(hdr_path);
-            free(body_path); free(hdr_path);
+            unlink(body_path); unlink(hdr_path); unlink(err_path);
+            free(body_path); free(hdr_path); free(err_path);
             if (err) *err = xfmt("could not run curl: %s", strerror(errno));
             free(last_err);
             return false;
@@ -207,18 +235,20 @@ static bool http_get_inner(TealHttp *hc, const char *url, const char *accept, co
         int exit_status = pclose(pipe);
         int code = atoi(status_text);
         if (exit_status != 0) {
-            unlink(body_path); unlink(hdr_path);
-            free(body_path); free(hdr_path);
+            char *cerr = read_curl_error(err_path, exit_status);
+            unlink(body_path); unlink(hdr_path); unlink(err_path);
+            free(body_path); free(hdr_path); free(err_path);
             free(last_err);
-            last_err = xfmt("GET %s failed: curl exit %d", url, exit_status);
+            last_err = xfmt("GET %s failed: %s", url, cerr);
+            free(cerr);
             if (status_out) *status_out = 0;
             continue;
         }
         size_t body_len = 0;
         char *hdr_data = read_file_limited(hdr_path, 1 << 20, NULL);
         char *body_data = read_file_limited(body_path, T_MAX_RESPONSE, &body_len);
-        unlink(body_path); unlink(hdr_path);
-        free(body_path); free(hdr_path);
+        unlink(body_path); unlink(hdr_path); unlink(err_path);
+        free(body_path); free(hdr_path); free(err_path);
         StringMap rh = {0};
         parse_header_block(hdr_data, &rh, &retry_after);
         free(hdr_data);
@@ -285,6 +315,10 @@ bool teal_http_post(TealHttp *hc, const char *url, const char *body_json, const 
         fd = mkstemp(hdr_path);
         if (fd < 0) { unlink(body_path); unlink(resp_path); free(body_path); free(resp_path); free(hdr_path); if (err) *err = xstrdup(strerror(errno)); return false; }
         close(fd);
+        char *err_path = xfmt("/tmp/tealstats-pcurl-XXXXXX");
+        fd = mkstemp(err_path);
+        if (fd < 0) { unlink(body_path); unlink(resp_path); unlink(hdr_path); free(body_path); free(resp_path); free(hdr_path); free(err_path); if (err) *err = xstrdup(strerror(errno)); return false; }
+        close(fd);
         Buffer cmd = {0};
         buf_fmt(&cmd, "curl -sS -L -X POST --max-time %.3f -A %s -D %s -o %s -w '%%{http_code}'",
                 timeout, teal_shell_quote(T_UA), teal_shell_quote(hdr_path), teal_shell_quote(resp_path));
@@ -302,12 +336,14 @@ bool teal_http_post(TealHttp *hc, const char *url, const char *body_json, const 
                 free(hv);
             }
         }
-        buf_fmt(&cmd, " -- %s", teal_shell_quote(url));
+        char *q_err = teal_shell_quote(err_path);
+        buf_fmt(&cmd, " -- %s 2> %s", teal_shell_quote(url), q_err);
+        free(q_err);
         FILE *pipe = popen(cmd.data, "r");
         free(cmd.data);
         if (!pipe) {
-            unlink(body_path); unlink(resp_path); unlink(hdr_path);
-            free(body_path); free(resp_path); free(hdr_path);
+            unlink(body_path); unlink(resp_path); unlink(hdr_path); unlink(err_path);
+            free(body_path); free(resp_path); free(hdr_path); free(err_path);
             if (err) *err = xfmt("could not run curl: %s", strerror(errno));
             free(last_err);
             return false;
@@ -318,17 +354,19 @@ bool teal_http_post(TealHttp *hc, const char *url, const char *body_json, const 
         int exit_status = pclose(pipe);
         int code = atoi(status_text);
         if (exit_status != 0) {
-            unlink(body_path); unlink(resp_path); unlink(hdr_path);
-            free(body_path); free(resp_path); free(hdr_path);
+            char *cerr = read_curl_error(err_path, exit_status);
+            unlink(body_path); unlink(resp_path); unlink(hdr_path); unlink(err_path);
+            free(body_path); free(resp_path); free(hdr_path); free(err_path);
             free(last_err);
-            last_err = xfmt("POST %s failed: curl exit %d", url, exit_status);
+            last_err = xfmt("POST %s failed: %s", url, cerr);
+            free(cerr);
             continue;
         }
         size_t rlen = 0;
         char *rdata = read_file_limited(resp_path, T_MAX_RESPONSE, &rlen);
         char *hdata = read_file_limited(hdr_path, 1 << 20, NULL);
-        unlink(body_path); unlink(resp_path); unlink(hdr_path);
-        free(body_path); free(resp_path); free(hdr_path);
+        unlink(body_path); unlink(resp_path); unlink(hdr_path); unlink(err_path);
+        free(body_path); free(resp_path); free(hdr_path); free(err_path);
         StringMap rh = {0};
         parse_header_block(hdata, &rh, &retry_after);
         free(hdata);

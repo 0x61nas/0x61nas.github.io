@@ -412,10 +412,11 @@ artists, `https://www.last.fm/music/<artist>/<album>` for albums, and
 Checks are lazy: only names that are actually rendered are tested, each unique
 URL is checked at most once, and the results are stored on the matching artist,
 album, and track records in the JSON data cache. Link lookups run in parallel
-with `-workers` workers. Shared provider rate limits are still kept, and a
-Last.fm rate limit stops further Last.fm checks for that run. Later runs,
-including `-offline`, reuse cached answers. `-lastfm-refresh` re-checks cached
-URLs.
+with `-workers` workers. Shared provider rate limits are still kept. If a
+provider is unavailable or Last.fm returns a rate limit or challenge, further
+lookups to that source are skipped for the rest of the run while the other
+sources are kept. Later runs, including `-offline`, reuse cached answers.
+`-lastfm-refresh` re-checks cached URLs.
 
 Set `-lastfm-api-key` or `LASTFM_API_KEY` to use the official Last.fm API. The
 API rejects some keys with `Pro Required`, and the public pages sometimes answer
