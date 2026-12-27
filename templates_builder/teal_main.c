@@ -194,6 +194,17 @@ static int cmp_cstr_ptrs(const void *a, const void *b)
     return strcmp(*(char *const *)a, *(char *const *)b);
 }
 
+static int cmp_double_asc(const void *a, const void *b)
+{
+    double x = *(const double *)a, y = *(const double *)b;
+    return (x > y) - (x < y);
+}
+
+typedef struct MsSamples {
+    double *Items;
+    size_t Count, Cap;
+} MsSamples;
+
 /* proper loader with per-file prints and quiet flag */
 static bool load_spotify_durations_q(const char *dir, FixStats *stats, StringMap *tracks_out, bool quiet, char **err)
 {
@@ -213,7 +224,7 @@ static bool load_spotify_durations_q(const char *dir, FixStats *stats, StringMap
     }
     if (files.count > 1) qsort(files.items, files.count, sizeof(char *), cmp_cstr_ptrs);
     stats->Files = (int)files.count;
-    StringMap max_ms = {0};
+    StringMap samples = {0};
     bool ok = true;
     for (size_t fi = 0; fi < files.count; ++fi) {
         size_t len = 0;
@@ -233,9 +244,16 @@ static bool load_spotify_durations_q(const char *dir, FixStats *stats, StringMap
             char *id = spotify_track_id(j_str(e, "spotify_track_uri"));
             if (!*id || ms <= 0 || ms > 86400.0 * 1000.0) { skipped++; free(id); continue; }
             entries++;
-            double *ex = map_get(&max_ms, id);
-            if (!ex) { ex = xcalloc(1, sizeof(double)); *ex = ms; map_set(&max_ms, id, ex); }
-            else if (ms > *ex) *ex = ms;
+            MsSamples *s = map_get(&samples, id);
+            if (!s) {
+                s = xcalloc(1, sizeof(MsSamples));
+                map_set(&samples, id, s);
+            }
+            if (s->Count == s->Cap) {
+                s->Cap = s->Cap ? s->Cap * 2 : 4;
+                s->Items = realloc(s->Items, s->Cap * sizeof(double));
+            }
+            s->Items[s->Count++] = ms;
             free(id);
         }
         stats->SpotifyEntries += entries;
@@ -252,15 +270,22 @@ static bool load_spotify_durations_q(const char *dir, FixStats *stats, StringMap
         return false;
     }
     StringMap secs = {0};
-    for (size_t i = 0; i < max_ms.cap; ++i) {
-        if (!max_ms.entries[i].key) continue;
-        double *ms = max_ms.entries[i].val;
-        long long seconds = (long long)llround(*ms / 1000.0);
-        if (seconds > 0 && seconds <= 86400) map_set(&secs, max_ms.entries[i].key, (void *)(intptr_t)seconds);
+    for (size_t i = 0; i < samples.cap; ++i) {
+        if (!samples.entries[i].key) continue;
+        MsSamples *s = samples.entries[i].val;
+        qsort(s->Items, s->Count, sizeof(double), cmp_double_asc);
+        size_t idx = 0;
+        if (s->Count <= 2) idx = s->Count - 1;
+        else idx = (size_t)((double)(s->Count - 1) * 0.9);
+        long long seconds = (long long)llround(s->Items[idx] / 1000.0);
+        if (seconds > 0 && seconds <= 86400) map_set(&secs, samples.entries[i].key, (void *)(intptr_t)seconds);
+        free(s->Items);
+        free(s);
     }
+    free(samples.entries);
     *tracks_out = secs;
     stats->Tracks = (int)map_count(tracks_out);
-    if (!quiet) fprintf(stderr, "spotify: longest durations for %d tracks ready\n", stats->Tracks);
+    if (!quiet) fprintf(stderr, "spotify: typical durations for %d tracks ready\n", stats->Tracks);
     for (size_t i = 0; i < files.count; ++i) free(files.items[i]);
     free(files.items);
     return true;

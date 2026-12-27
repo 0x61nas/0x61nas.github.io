@@ -169,9 +169,11 @@ BSKY_APP_PASSWORD='xxxx-xxxx-xxxx-xxxx' \
 
 - Parses every `Streaming_History_Audio_*.json` and `Streaming_History_Video_*.json`
   from `-spotify-dir` (or `SPOTIFY_EXPORT_DIR`) without modifying them, and
-  records the longest played duration seen for each Spotify track ID.
+  records a typical full-play duration for each Spotify track ID. It uses the
+  90th percentile of `ms_played` values (or the longest value for one or two
+  plays), so one overlong entry does not inflate every repaired play.
 - Matches records that have a Spotify `originUri` and a missing or invalid
-  `duration`, and sets `duration` to that track's longest duration in seconds
+  `duration`, and sets `duration` to that track's typical duration in seconds
   while preserving every other field on the record.
 - Lists records from the PDS, logs in with `BSKY_HANDLE` /
   `BSKY_APP_PASSWORD` (or `-handle` / `-app-password`), resolves the PDS from the
