@@ -1200,7 +1200,7 @@ footer a:hover { text-decoration: underline; }
 %
       <article class="playlist-card">
         %if (((dot_34->Artwork) && (dot_34->Artwork)[0])) {
-%<a class="playlist-card-cover" href="%teal_out_esc(out, dot_34->URL);
+%<a class="playlist-card-cover" href="./%teal_out_esc(out, dot_34->URL);
 %"><img src="%teal_out_esc(out, dot_34->Artwork);
 %" alt="" loading="lazy" width="84" height="84"></a>%} else {
 %<span class="playlist-card-cover placeholder" aria-hidden="true">♫</span>%}
@@ -1208,7 +1208,7 @@ footer a:hover { text-decoration: underline; }
         <div class="playlist-card-body">
           <div class="playlist-card-eyebrow">%teal_out_esc(out, dot_34->Eyebrow);
 %</div>
-          <h3><a href="%teal_out_esc(out, dot_34->URL);
+          <h3><a href="./%teal_out_esc(out, dot_34->URL);
 %">%teal_out_esc(out, dot_34->Title);
 %</a></h3>
           <p>%teal_out_esc(out, dot_34->Description);
@@ -1226,8 +1226,8 @@ footer a:hover { text-decoration: underline; }
           <div class="playlist-card-meta">%teal_out_num(out, (long long)(dot_34->TrackCount));
 % tracks · %teal_out_dur(out, dot_34->TotalTime);
 %</div>
-          <div class="playlist-card-links"><a class="primary" href="%teal_out_esc(out, dot_34->URL);
-%">Open playlist</a><a href="%teal_out_esc(out, dot_34->TracksURL);
+          <div class="playlist-card-links"><a class="primary" href="./%teal_out_esc(out, dot_34->URL);
+%">Open playlist</a><a href="./%teal_out_esc(out, dot_34->TracksURL);
 %">tracks.txt</a></div>
         </div>
       </article>

@@ -4,8 +4,10 @@
 | Ghost of my Hometown | The Strike | Faint of Heart
 | Brighter | Patent Pending | Brighter
 | Turn up the party - Nightcore version | Solaroidx | Turn the party up
+| Freaks | Surf Curse | Freaks
 | The Shade | Metric | Pagans in Vegas
 | I know nothing | Sarina | Break Out!!
+| Rough Gem | Islands | Return to the Sea (10th Anniversary Remaster)
 | Race with no end | Sarina | Race with no end
 | again&again | Against The Current | fever
 | I Can See You (Taylor’s Version) (From The Vault) | Taylor Swift | Speak Now (Taylor's Version)
@@ -13,10 +15,13 @@
 | Legends Never Die | League of Legends | Legends Never Die
 | Fireflies | Binky | Fireflies
 | Everything I Need | Skylar Grey | Aquaman (Original Motion Picture Soundtrack)
+| Heathers | Surf Curse | Buds
 | Black Out Days | Phantogram | Voices
 | When Can I See You Again? - From "Wreck-It Ralph"/Soundtrack Version | Owl City | Wreck-It Ralph
+| In My Head Till I'm Dead | Surf Curse | Buds
 | Heartbeat Song | Kelly Clarkson | Piece By Piece (Deluxe Version)
 | Wildfire | Against The Current | Wildfire
+| It Followed Me - Audiotree Live Version | Surf Curse | Surf Curse on Audiotree Live
 | august | Taylor Swift | folklore
 | Electric | The DNC | Unstoppable
 | Alive | K-391 | Alive
@@ -31,6 +36,7 @@
 | Rabbit Hole | LUNAX | Rabbit Hole
 | The Face Part I | Metric | Pagans in Vegas
 | You’re Not Sorry (Taylor’s Version) | Taylor Swift | Fearless (Taylor's Version)
+| Forever Dumb | Surf Curse | Sad Boys
 | Voices | Against The Current | Past Lives
 | weapon | Against The Current | fever
 | Mestany | Cairokee | Wana Maa Nafsy Aaed
@@ -44,9 +50,3 @@
 | Wasteland | Against The Current | In Our Bones
 | Wildfire - LEC Version | Against The Current | Wildfire
 | Laken Ehsasy Mesh Kefaya | Cairokee | Wana Maa Nafsy Aaed
-| cardigan | Taylor Swift | folklore
-| Strangers Again | Against The Current | Past Lives
-| Gravity | Against The Current | Gravity
-| To the Sky | Owl City | Legend of the Guardians: The Owls of Ga'Hoole (Original Motion Picture Soundtrack)
-| silent stranger | Against The Current | silent stranger
-| Brighter | Against The Current | Gravity
