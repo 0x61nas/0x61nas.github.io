@@ -58,11 +58,11 @@ mkdir -p "$BUILD"
 "$CC" -O2 -Wall -Wextra -I"$BUILD" -o "$BUILD/opnshelfstats" \
   "$SRC/ops_main.c" "$SRC/ops_util.c" "$SRC/ops_json.c" "$SRC/ops_cache.c" \
   "$SRC/ops_net.c" "$SRC/ops_stats.c" "$SRC/ops_image.c" "$SRC/ops_render.c" \
-  "$SRC/atproto.c" "$SRC/teal_http.c" "$SRC/teal_util.c" -lm
+  "$SRC/atproto.c" "$SRC/teal_http.c" "$SRC/teal_util.c" -lm -pthread
 "$CC" -O2 -Wall -Wextra -I"$SRC" -I"$BUILD" -o "$BUILD/tealstats" \
   "$SRC/teal_main.c" "$SRC/atproto.c" "$SRC/teal_util.c" "$SRC/teal_cache.c" "$SRC/teal_net.c" \
   "$SRC/teal_http.c" "$SRC/teal_media.c" "$SRC/teal_stats.c" "$SRC/teal_playlist.c" "$SRC/teal_render.c" \
-  "$SRC/ops_util.c" "$SRC/ops_json.c" "$SRC/ops_image.c" -lm
+  "$SRC/ops_util.c" "$SRC/ops_json.c" "$SRC/ops_image.c" -lm -pthread
 
 # 4. Render the index pages from the repo root.
 cd "$ROOT"

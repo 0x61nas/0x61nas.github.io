@@ -101,6 +101,7 @@ nix develop
 | `-audiodb-key` | `$THEAUDIODB_API_KEY` or `123` | TheAudioDB API key |
 | `-discogs-token` | `$DISCOGS_TOKEN` | Optional Discogs token for links and artwork; Discogs is skipped without it |
 | `-timeout` | `30s` | Per-request HTTP timeout |
+| `-workers` | `8` | Parallel workers for artwork and external link lookups (1-64); provider rate limits are kept |
 | `-quiet` | `false` | Suppress progress output |
 | `-version` | — | Print the version and exit |
 
@@ -360,9 +361,10 @@ The provider order is:
    final fallback when the online sources have no cover.
 
 Candidates are matched against the artist and album/track names before an image
-is accepted. Images that cannot be fetched or decoded are remembered as missing
-for seven days so repeated runs stay fast; `-artwork-refresh` forces those
-lookups again. `-try-missig-art` (alias `-try-missing-art`) forces those lookups
+is accepted. Artwork lookups run in parallel with `-workers` workers while
+keeping the provider order above. Images that cannot be fetched or decoded are
+remembered as missing for seven days so repeated runs stay fast;
+`-artwork-refresh` forces those lookups again. `-try-missig-art` (alias `-try-missing-art`) forces those lookups
 and skips covers already on disk, so only missing artwork is retried. Pass
 `-artwork=false` to skip artwork entirely and emit a page without any images.
 
@@ -399,16 +401,19 @@ without contacting Jellyfin. Tracks without lyrics are skipped; use
 
 ## Last.fm links
 
-With `-lastfm` (the default), artist names link to
-`https://www.last.fm/music/<artist>`, albums to
-`https://www.last.fm/music/<artist>/<album>`, and tracks to
-`https://www.last.fm/music/<artist>/<album>/<track>`. Tracks without a release
-use `_` in place of the album segment, and spaces become `+` in the path.
+With `-lastfm` (the default), artist, album, and track names link to
+ListenBrainz first, then Discogs when a token is set, then MusicBrainz, and
+finally Last.fm. Last.fm URLs use `https://www.last.fm/music/<artist>` for
+artists, `https://www.last.fm/music/<artist>/<album>` for albums, and
+`https://www.last.fm/music/<artist>/<album>/<track>` for tracks.
 
 Checks are lazy: only names that are actually rendered are tested, each unique
 URL is checked at most once, and the results are stored on the matching artist,
-album, and track records in the JSON data cache. Later runs, including
-`-offline`, reuse those answers. `-lastfm-refresh` re-checks cached URLs.
+album, and track records in the JSON data cache. Link lookups run in parallel
+with `-workers` workers. Shared provider rate limits are still kept, and a
+Last.fm rate limit stops further Last.fm checks for that run. Later runs,
+including `-offline`, reuse cached answers. `-lastfm-refresh` re-checks cached
+URLs.
 
 Set `-lastfm-api-key` or `LASTFM_API_KEY` to use the official Last.fm API. The
 API rejects some keys with `Pro Required`, and the public pages sometimes answer

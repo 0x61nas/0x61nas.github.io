@@ -799,6 +799,88 @@ static char *store_artwork(TealHttp *hc, ArtworkConfig *cfg, const char *key, Ar
     return name;
 }
 
+typedef struct ArtworkPendingJob {
+    ArtworkRequest *req;
+    ArtworkEntry *old;
+    char *file;
+    char *source;
+    char *source_url;
+} ArtworkPendingJob;
+
+static void art_hit_free(ArtworkHit *hit)
+{
+    if (!hit) return;
+    free(hit->URL); hit->URL = NULL;
+    for (size_t i = 0; i < hit->Headers.cap; ++i) {
+        if (hit->Headers.entries[i].key) free(hit->Headers.entries[i].key);
+        if (hit->Headers.entries[i].val) free(hit->Headers.entries[i].val);
+    }
+    free(hit->Headers.entries);
+    hit->Headers = (StringMap){0};
+}
+
+static void resolve_artwork_request(TealHttp *hc, ArtworkConfig *cfg, ArtworkPendingJob *job)
+{
+    ArtworkRequest *req = job->req;
+    const char *provider_names[7];
+    int np = 0;
+    if (cfg->YouTube && map_count(cfg->YouTube) > 0) provider_names[np++] = "YouTube";
+    provider_names[np++] = "TheAudioDB";
+    if (cfg->DiscogsToken && *cfg->DiscogsToken) provider_names[np++] = "Discogs";
+    provider_names[np++] = "iTunes";
+    provider_names[np++] = "Deezer";
+    if (cfg->JellyfinURL && *cfg->JellyfinURL && cfg->JellyfinKey && *cfg->JellyfinKey) provider_names[np++] = "Jellyfin";
+    ArtworkHit hit = {0};
+    for (int pi = 0; pi < np; ++pi) {
+        const char *pname = provider_names[pi];
+        ArtworkHit candidate = {0};
+        if (strcmp(pname, "YouTube") == 0) candidate = lookup_youtube_artwork(cfg, req);
+        else if (strcmp(pname, "TheAudioDB") == 0) candidate = lookup_audiodb(hc, cfg, req);
+        else if (strcmp(pname, "Discogs") == 0) candidate = lookup_discogs(hc, cfg, req);
+        else if (strcmp(pname, "iTunes") == 0) candidate = lookup_itunes(hc, cfg, req);
+        else if (strcmp(pname, "Deezer") == 0) candidate = lookup_deezer(hc, cfg, req);
+        else if (strcmp(pname, "Jellyfin") == 0) candidate = lookup_jellyfin_artwork(hc, cfg, req);
+        if (!candidate.URL || !*candidate.URL) {
+            art_hit_free(&candidate);
+            continue;
+        }
+        ArtworkHit saved = hit;
+        hit = candidate;
+        char *serr = NULL;
+        char *name = store_artwork(hc, cfg, req->Key, &hit, job->old, &serr);
+        if (!name) {
+            if (!cfg->Quiet) {
+                char *dn = art_display_name(req);
+                fprintf(stderr, "artwork: %s: %s: %s\n", dn, pname, serr ? serr : "error");
+                free(dn);
+            }
+            free(serr);
+            art_hit_free(&hit);
+            hit = saved;
+            continue;
+        }
+        art_hit_free(&saved);
+        job->file = name;
+        job->source = xstrdup(pname);
+        job->source_url = xstrdup(t_safe(hit.URL));
+        art_hit_free(&hit);
+        return;
+    }
+    art_hit_free(&hit);
+}
+
+typedef struct ArtworkWork {
+    TealHttp *hc;
+    ArtworkConfig *cfg;
+    ArtworkPendingJob *jobs;
+} ArtworkWork;
+
+static void artwork_work_one(void *ctx, size_t index)
+{
+    ArtworkWork *w = ctx;
+    resolve_artwork_request(w->hc, w->cfg, &w->jobs[index]);
+}
+
 bool teal_resolve_artwork(TealHttp *hc, ArtworkConfig *cfg, const PlayVec *plays,
                           ArtworkResult *result, char **err)
 {
@@ -829,6 +911,8 @@ bool teal_resolve_artwork(TealHttp *hc, ArtworkConfig *cfg, const PlayVec *plays
     if (!cfg->Offline && num_providers == 0) { if (err) *err = xstrdup("no artwork providers configured"); return false; }
     bool changed = false;
     StringMap source_hits = {0};
+    ArtworkPendingJob *pending = NULL;
+    size_t pending_count = 0, pending_cap = 0;
     for (size_t i = 0; i < requests.count; ++i) {
         ArtworkRequest *req = &requests.items[i];
         bool is_youtube_req = cfg->YouTube && map_has(cfg->YouTube, req->Key);
@@ -875,82 +959,56 @@ bool teal_resolve_artwork(TealHttp *hc, ArtworkConfig *cfg, const PlayVec *plays
             }
         }
         if (cfg->Offline) { result->Missing++; continue; }
-
-        ArtworkHit hit = {0};
-        const char *chosen_source = "";
-        const char *provider_names[7];
-        int np = 0;
-        if (cfg->YouTube && map_count(cfg->YouTube) > 0) provider_names[np++] = "YouTube";
-        provider_names[np++] = "TheAudioDB";
-        if (cfg->DiscogsToken && *cfg->DiscogsToken) provider_names[np++] = "Discogs";
-        provider_names[np++] = "iTunes";
-        provider_names[np++] = "Deezer";
-        if (cfg->JellyfinURL && *cfg->JellyfinURL && cfg->JellyfinKey && *cfg->JellyfinKey) provider_names[np++] = "Jellyfin";
-        for (int pi = 0; pi < np; ++pi) {
-            const char *pname = provider_names[pi];
-            ArtworkHit candidate = {0};
-            if (strcmp(pname, "YouTube") == 0) candidate = lookup_youtube_artwork(cfg, req);
-            else if (strcmp(pname, "TheAudioDB") == 0) candidate = lookup_audiodb(hc, cfg, req);
-            else if (strcmp(pname, "Discogs") == 0) candidate = lookup_discogs(hc, cfg, req);
-            else if (strcmp(pname, "iTunes") == 0) candidate = lookup_itunes(hc, cfg, req);
-            else if (strcmp(pname, "Deezer") == 0) candidate = lookup_deezer(hc, cfg, req);
-            else if (strcmp(pname, "Jellyfin") == 0) candidate = lookup_jellyfin_artwork(hc, cfg, req);
-            if (!candidate.URL || !*candidate.URL) {
-                free(candidate.URL);
-                continue;
-            }
-            ArtworkHit saved = hit;
-            hit = candidate;
-            char *serr = NULL;
-            char *name = store_artwork(hc, cfg, req->Key, &hit, map_get(&cache_entries, req->Key), &serr);
-            if (!name) {
-                if (!cfg->Quiet) {
-                    char *dn = art_display_name(req);
-                    fprintf(stderr, "artwork: %s: %s: %s\n", dn, pname, serr ? serr : "error");
-                    free(dn);
-                }
-                free(serr);
-                free(hit.URL);
-                hit = saved;
-                continue;
-            }
-            free(saved.URL);
-            chosen_source = pname;
-            ArtworkEntry *ne = xcalloc(1, sizeof(ArtworkEntry));
-            ne->File = name;
-            ne->Source = xstrdup(pname);
-            ne->SourceURL = xstrdup(hit.URL);
-            ne->CheckedAt = t_now_time();
-            map_set(&cache_entries, req->Key, ne);
-            map_set_cstr(&result->Files, req->Key, artwork_url(cfg->Prefix, name));
-            map_set_cstr(&result->LocalPaths, req->Key, xfmt("%s/%s", cfg->Dir, name));
-            map_set(&result->Entries, req->Key, ne);
-            result->Fetched++;
-            map_set_bool(&source_hits, pname, true);
-            changed = true;
-            free(hit.URL);
-            hit.URL = NULL;
-            break;
+        if (pending_count == pending_cap) {
+            pending_cap = pending_cap ? pending_cap * 2 : 64;
+            pending = realloc(pending, pending_cap * sizeof(*pending));
         }
-        if (hit.Headers.cap) {
-            for (size_t x = 0; x < hit.Headers.cap; ++x) if (hit.Headers.entries[x].key) { free(hit.Headers.entries[x].key); if (hit.Headers.entries[x].val) free(hit.Headers.entries[x].val); }
-            free(hit.Headers.entries);
-        }
-        if (!chosen_source || !*chosen_source) {
-            ArtworkEntry *ne = xcalloc(1, sizeof(ArtworkEntry));
-            ne->File = xstrdup(""); ne->Source = xstrdup(""); ne->SourceURL = xstrdup("");
-            ne->Missing = true; ne->CheckedAt = t_now_time();
-            map_set(&cache_entries, req->Key, ne);
-            changed = true;
-            result->Missing++;
-            continue;
-        }
-        if (!cfg->Quiet && (result->Fetched % 5 == 0 || i + 1 == requests.count)) {
-            fprintf(stderr, "artwork: %zu/%zu covers (%d new, %d cached, %d missing)\n",
-                    i + 1, requests.count, result->Fetched, result->Cached, result->Missing);
-        }
-        if (!cfg->Quiet) teal_sleep_seconds(0.1);
+        pending[pending_count++] = (ArtworkPendingJob){ .req = req, .old = entry };
     }
+    if (pending_count > 0) {
+        ArtworkWork work = { .hc = hc, .cfg = cfg, .jobs = pending };
+        int workers = cfg->Workers > 0 ? cfg->Workers : TEAL_DEFAULT_WORKERS;
+        teal_parallel_for(pending_count, workers, artwork_work_one, &work);
+        size_t merged = 0;
+        for (size_t i = 0; i < pending_count; ++i) {
+            ArtworkPendingJob *job = &pending[i];
+            ArtworkRequest *req = job->req;
+            if (job->file) {
+                ArtworkEntry *ne = xcalloc(1, sizeof(ArtworkEntry));
+                ne->File = job->file; job->file = NULL;
+                ne->Source = job->source; job->source = NULL;
+                ne->SourceURL = job->source_url; job->source_url = NULL;
+                ne->CheckedAt = t_now_time();
+                map_set(&cache_entries, req->Key, ne);
+                map_set_cstr(&result->Files, req->Key, artwork_url(cfg->Prefix, ne->File));
+                map_set_cstr(&result->LocalPaths, req->Key, xfmt("%s/%s", cfg->Dir, ne->File));
+                map_set(&result->Entries, req->Key, ne);
+                result->Fetched++;
+                map_set_bool(&source_hits, ne->Source, true);
+                changed = true;
+            } else {
+                ArtworkEntry *ne = xcalloc(1, sizeof(ArtworkEntry));
+                ne->File = xstrdup(""); ne->Source = xstrdup(""); ne->SourceURL = xstrdup("");
+                ne->Missing = true; ne->CheckedAt = t_now_time();
+                map_set(&cache_entries, req->Key, ne);
+                changed = true;
+                result->Missing++;
+            }
+            merged++;
+            if (!cfg->Quiet && (merged % 5 == 0 || merged == pending_count)) {
+                size_t done = (size_t)(result->Cached + result->Fetched + result->Missing);
+                if (done > requests.count) done = requests.count;
+                fprintf(stderr, "artwork: %zu/%zu covers (%d new, %d cached, %d missing)\n",
+                        done, requests.count, result->Fetched, result->Cached, result->Missing);
+            }
+        }
+    }
+    for (size_t i = 0; i < pending_count; ++i) {
+        free(pending[i].file);
+        free(pending[i].source);
+        free(pending[i].source_url);
+    }
+    free(pending);
     if (changed && !cfg->Offline) {
         char *serr = NULL;
         if (!teal_artwork_cache_save(cfg->Dir, &cache_entries, &serr) && !cfg->Quiet) {

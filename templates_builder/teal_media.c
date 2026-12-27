@@ -1,6 +1,7 @@
 #define _GNU_SOURCE
 #include "teal.h"
 #include <math.h>
+#include <pthread.h>
 #include <unistd.h>
 #include "teal_words.h"
 
@@ -11,6 +12,44 @@ static void sleep_seconds(double seconds)
     ts.tv_sec = (time_t)seconds;
     ts.tv_nsec = (long)((seconds - (double)ts.tv_sec) * 1e9);
     nanosleep(&ts, NULL);
+}
+
+typedef struct LinkRateGate {
+    pthread_mutex_t mu;
+    double next;
+    double interval;
+} LinkRateGate;
+
+static LinkRateGate g_lb_gate = { .mu = PTHREAD_MUTEX_INITIALIZER, .interval = 0.1 };
+static LinkRateGate g_discogs_gate = { .mu = PTHREAD_MUTEX_INITIALIZER, .interval = 1.0 };
+static LinkRateGate g_mb_gate = { .mu = PTHREAD_MUTEX_INITIALIZER, .interval = 1.0 };
+static LinkRateGate g_lastfm_gate = { .mu = PTHREAD_MUTEX_INITIALIZER, .interval = 0.5 };
+
+static double link_mono_now(void)
+{
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return (double)ts.tv_sec + (double)ts.tv_nsec / 1e9;
+}
+
+static void link_gate_wait(LinkRateGate *g)
+{
+    pthread_mutex_lock(&g->mu);
+    double now = link_mono_now();
+    double at = g->next > now ? g->next : now;
+    g->next = at + g->interval;
+    pthread_mutex_unlock(&g->mu);
+    if (at > now) sleep_seconds(at - now);
+}
+
+static void link_gates_reset(void)
+{
+    LinkRateGate *gates[4] = { &g_lb_gate, &g_discogs_gate, &g_mb_gate, &g_lastfm_gate };
+    for (size_t i = 0; i < 4; ++i) {
+        pthread_mutex_lock(&gates[i]->mu);
+        gates[i]->next = 0;
+        pthread_mutex_unlock(&gates[i]->mu);
+    }
 }
 
 /* ========================================================================== */
@@ -406,9 +445,9 @@ static JVal *lb_recording_search(TealHttp *hc, const char *query)
     free(eq);
     JVal *root = NULL;
     char *e = NULL;
+    link_gate_wait(&g_lb_gate);
     bool ok = teal_get_json(hc, url, NULL, NULL, &root, &e);
     free(url); free(e);
-    teal_sleep_seconds(0.1);
     if (!ok || !root) return NULL;
     if (root->type != J_ARRAY) { teal_json_free(root); return NULL; }
     return root;
@@ -433,9 +472,9 @@ static char *lb_artist_url(TealHttp *hc, const LastfmCandidate *c)
         free(eq);
         JVal *meta = NULL;
         char *e = NULL;
+        link_gate_wait(&g_lb_gate);
         bool ok = teal_get_json(hc, url, NULL, NULL, &meta, &e);
         free(url); free(e);
-        teal_sleep_seconds(0.1);
         if (!ok || !meta) continue;
         const JVal *rec = j_get(meta, rid);
         if (!rec || rec->type != J_OBJECT) { teal_json_free(meta); continue; }
@@ -565,13 +604,13 @@ static char *discogs_lookup(TealHttp *hc, LastfmConfig *cfg, const LastfmCandida
     map_set_cstr(&headers, "Authorization", auth); free(auth);
     JVal *root = NULL;
     char *e = NULL;
+    link_gate_wait(&g_discogs_gate);
     bool ok = teal_get_json_headers(hc, url, &headers, &root, &e);
     free(url); free(e);
     for (size_t i = 0; i < headers.cap; ++i) {
         if (headers.entries[i].key) { free(headers.entries[i].key); if (headers.entries[i].val) free(headers.entries[i].val); }
     }
     free(headers.entries);
-    teal_sleep_seconds(1.0);
     if (!ok || !root) return NULL;
     const JVal *results = j_get(root, "results");
     double best = 0;
@@ -634,9 +673,9 @@ static JVal *musicbrainz_search(TealHttp *hc, const char *entity, const char *qu
     free(eq);
     JVal *root = NULL;
     char *e = NULL;
+    link_gate_wait(&g_mb_gate);
     bool ok = teal_get_json(hc, url, NULL, NULL, &root, &e);
     free(url); free(e);
-    teal_sleep_seconds(1.0);
     if (!ok || !root) return NULL;
     return root;
 }
@@ -811,16 +850,116 @@ static void set_resolved_link(StringMap *resolved, StringMap *known, const char 
     map_set_bool(known, canon, exists);
 }
 
+typedef enum LinkOutcome {
+    LINK_OUT_NONE = 0,
+    LINK_OUT_VERIFIED_NEW,
+    LINK_OUT_VERIFIED_LASTFM,
+    LINK_OUT_CACHED,
+    LINK_OUT_MISSING,
+    LINK_OUT_UNKNOWN
+} LinkOutcome;
+
+typedef struct LinkJob {
+    LastfmCandidate *cand;
+    char *cached;
+    bool cached_is_lastfm;
+    char *url;
+    LinkOutcome outcome;
+} LinkJob;
+
+typedef struct LinkWork {
+    TealHttp *hc;
+    LastfmConfig *cfg;
+    LinkJob *jobs;
+    pthread_mutex_t mu;
+    int consecutive_unknown;
+    bool lastfm_blocked;
+} LinkWork;
+
+static void link_job_run(LinkWork *w, LinkJob *job)
+{
+    TealHttp *hc = w->hc;
+    LastfmConfig *cfg = w->cfg;
+    LastfmCandidate *c = job->cand;
+    char *url = listenbrainz_lookup(hc, c);
+    if (!url) url = discogs_lookup(hc, cfg, c);
+    if (!url) url = musicbrainz_lookup(hc, c);
+    if (url && *url) {
+        job->url = url;
+        job->outcome = LINK_OUT_VERIFIED_NEW;
+        return;
+    }
+    free(url);
+    if (job->cached && *job->cached && job->cached_is_lastfm && !cfg->Refresh) {
+        job->url = xstrdup(job->cached);
+        job->outcome = LINK_OUT_CACHED;
+        return;
+    }
+    pthread_mutex_lock(&w->mu);
+    bool blocked = w->lastfm_blocked;
+    pthread_mutex_unlock(&w->mu);
+    if (blocked) {
+        job->outcome = LINK_OUT_NONE;
+        return;
+    }
+    link_gate_wait(&g_lastfm_gate);
+    pthread_mutex_lock(&w->mu);
+    blocked = w->lastfm_blocked;
+    pthread_mutex_unlock(&w->mu);
+    if (blocked) {
+        job->outcome = LINK_OUT_NONE;
+        return;
+    }
+    bool known = false, page_blocked = false;
+    char *e = NULL;
+    bool exists = lastfm_check(hc, cfg, c, &known, &page_blocked, &e);
+    if (e && !cfg->Quiet) fprintf(stderr, "lastfm: %s: %s\n", c->URL, e);
+    free(e);
+    if (!known) {
+        bool announce = false;
+        pthread_mutex_lock(&w->mu);
+        w->consecutive_unknown++;
+        if (page_blocked || w->consecutive_unknown >= 5) {
+            if (!w->lastfm_blocked) {
+                w->lastfm_blocked = true;
+                announce = !cfg->Quiet;
+            }
+        }
+        pthread_mutex_unlock(&w->mu);
+        if (announce) {
+            fprintf(stderr, "lastfm: rate limit or challenge; skipping Last.fm checks for remaining links and keeping other sources\n");
+        }
+        job->outcome = LINK_OUT_UNKNOWN;
+        return;
+    }
+    pthread_mutex_lock(&w->mu);
+    w->consecutive_unknown = 0;
+    pthread_mutex_unlock(&w->mu);
+    if (exists) {
+        job->url = xstrdup(c->URL);
+        job->outcome = LINK_OUT_VERIFIED_LASTFM;
+    } else {
+        job->outcome = LINK_OUT_MISSING;
+    }
+}
+
+static void link_job_worker(void *ctx, size_t index)
+{
+    LinkWork *w = ctx;
+    link_job_run(w, &w->jobs[index]);
+}
+
 bool teal_resolve_lastfm(TealHttp *hc, LastfmConfig *cfg, TealPageData *page, LastfmResult *result)
 {
     memset(result, 0, sizeof(*result));
     if (!cfg->Known) cfg->Known = xcalloc(1, sizeof(StringMap));
     if (!cfg->CachedLinks) cfg->CachedLinks = xcalloc(1, sizeof(StringMap));
     if (page->Empty) return true;
+    link_gates_reset();
     LastfmCandidateVec cands = build_lastfm_candidates(page);
     StringMap resolved = {0};
-    int consecutive_unknown = 0;
-    bool lastfm_blocked = false;
+    LinkJob *jobs = NULL;
+    size_t job_count = 0, job_cap = 0, pre_done = 0;
     for (size_t i = 0; i < cands.count; ++i) {
         LastfmCandidate *c = &cands.items[i];
         const char *cached_raw = map_get_cstr(cfg->CachedLinks, c->CacheKey);
@@ -833,6 +972,7 @@ bool teal_resolve_lastfm(TealHttp *hc, LastfmConfig *cfg, TealPageData *page, La
             } else {
                 map_set_cstr(&resolved, c->URL, "");
             }
+            pre_done++;
             free(cached);
             continue;
         }
@@ -841,54 +981,48 @@ bool teal_resolve_lastfm(TealHttp *hc, LastfmConfig *cfg, TealPageData *page, La
         if (!cfg->Refresh && *cached && (!cached_is_lastfm || cfg->CacheVersion >= 4)) {
             set_resolved_link(&resolved, cfg->Known, c->URL, cached);
             result->Cached++;
+            pre_done++;
             free(cached);
             continue;
         }
         if (!cfg->Refresh && !*cached && cfg->CacheVersion >= 4 && found && !known_cached) {
             map_set_cstr(&resolved, c->URL, "");
             result->Cached++;
+            pre_done++;
             free(cached);
             continue;
         }
-        char *url = listenbrainz_lookup(hc, c);
-        if (!url) url = discogs_lookup(hc, cfg, c);
-        if (!url) url = musicbrainz_lookup(hc, c);
-        if (url && *url) {
-            result->Verified++;
-        } else {
-            free(url);
-            url = NULL;
-            if (*cached && cached_is_lastfm && !cfg->Refresh) {
-                url = xstrdup(cached);
-                result->Cached++;
-            } else if (!lastfm_blocked) {
-                bool known = false, blocked = false;
-                char *e = NULL;
-                bool exists = lastfm_check(hc, cfg, c, &known, &blocked, &e);
-                if (e && !cfg->Quiet) fprintf(stderr, "lastfm: %s: %s\n", c->URL, e);
-                free(e);
-                if (!known) {
-                    result->Unknown++;
-                    consecutive_unknown++;
-                    if (blocked || consecutive_unknown >= 5) {
-                        lastfm_blocked = true;
-                        if (!cfg->Quiet) fprintf(stderr, "lastfm: rate limit or challenge; skipping Last.fm checks for remaining links and keeping other sources\n");
-                    }
-                } else {
-                    consecutive_unknown = 0;
-                    if (exists) { url = xstrdup(c->URL); result->Verified++; }
-                    else result->Missing++;
-                }
-                if (!cfg->Quiet) sleep_seconds(0.5);
+        if (job_count == job_cap) {
+            job_cap = job_cap ? job_cap * 2 : 64;
+            jobs = realloc(jobs, job_cap * sizeof(*jobs));
+        }
+        jobs[job_count++] = (LinkJob){ .cand = c, .cached = cached, .cached_is_lastfm = cached_is_lastfm };
+    }
+    if (job_count > 0) {
+        LinkWork work = { .hc = hc, .cfg = cfg, .jobs = jobs, .mu = PTHREAD_MUTEX_INITIALIZER };
+        int workers = cfg->Workers > 0 ? cfg->Workers : TEAL_DEFAULT_WORKERS;
+        teal_parallel_for(job_count, workers, link_job_worker, &work);
+        pthread_mutex_destroy(&work.mu);
+        for (size_t i = 0; i < job_count; ++i) {
+            LinkJob *job = &jobs[i];
+            switch (job->outcome) {
+                case LINK_OUT_VERIFIED_NEW:
+                case LINK_OUT_VERIFIED_LASTFM: result->Verified++; break;
+                case LINK_OUT_CACHED: result->Cached++; break;
+                case LINK_OUT_MISSING: result->Missing++; break;
+                case LINK_OUT_UNKNOWN: result->Unknown++; break;
+                case LINK_OUT_NONE: break;
+            }
+            set_resolved_link(&resolved, cfg->Known, job->cand->URL, job->url);
+            free(job->url);
+            free(job->cached);
+            size_t checked = pre_done + i + 1;
+            if (!cfg->Quiet && checked % 10 == 0 && checked < cands.count) {
+                fprintf(stderr, "links: checked %zu/%zu (%d verified, %d cached, %d missing, %d unknown)\n",
+                        checked, cands.count, result->Verified, result->Cached, result->Missing, result->Unknown);
             }
         }
-        set_resolved_link(&resolved, cfg->Known, c->URL, url);
-        free(url);
-        free(cached);
-        if (!cfg->Quiet && (i + 1) % 10 == 0 && i + 1 < cands.count) {
-            fprintf(stderr, "links: checked %zu/%zu (%d verified, %d cached, %d missing, %d unknown)\n",
-                    i + 1, cands.count, result->Verified, result->Cached, result->Missing, result->Unknown);
-        }
+        free(jobs);
     }
     result->Links = *build_lastfm_links(page, &resolved, cfg->CachedLinks);
     if (!cfg->Quiet) {

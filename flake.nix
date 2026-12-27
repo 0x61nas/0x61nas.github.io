@@ -109,7 +109,7 @@
             $CC -O2 -Wall -Wextra -Itemplates_builder -I. -o opnshelfstats-bin \
               templates_builder/ops_main.c templates_builder/ops_util.c templates_builder/ops_json.c templates_builder/ops_cache.c \
               templates_builder/ops_net.c templates_builder/ops_stats.c templates_builder/ops_image.c templates_builder/ops_render.c \
-              templates_builder/atproto.c templates_builder/teal_http.c templates_builder/teal_util.c -lm
+              templates_builder/atproto.c templates_builder/teal_http.c templates_builder/teal_util.c -lm -pthread
             runHook postBuild
           '';
 
@@ -151,7 +151,7 @@
             $CC -O2 -Wall -Wextra -I. -Itemplates_builder -o tealstats-bin \
               templates_builder/teal_main.c templates_builder/atproto.c templates_builder/teal_util.c templates_builder/teal_cache.c templates_builder/teal_net.c \
               templates_builder/teal_http.c templates_builder/teal_media.c templates_builder/teal_stats.c templates_builder/teal_playlist.c templates_builder/teal_render.c \
-              templates_builder/ops_util.c templates_builder/ops_json.c templates_builder/ops_image.c -lm
+              templates_builder/ops_util.c templates_builder/ops_json.c templates_builder/ops_image.c -lm -pthread
             runHook postBuild
           '';
 
@@ -230,7 +230,7 @@
             $CC -O2 -Wall -Wextra -Itemplates_builder -I. -o opnshelfstats-gen \
               templates_builder/ops_main.c templates_builder/ops_util.c templates_builder/ops_json.c templates_builder/ops_cache.c \
               templates_builder/ops_net.c templates_builder/ops_stats.c templates_builder/ops_image.c templates_builder/ops_render.c \
-              templates_builder/atproto.c templates_builder/teal_http.c templates_builder/teal_util.c -lm
+              templates_builder/atproto.c templates_builder/teal_http.c templates_builder/teal_util.c -lm -pthread
             runHook postBuild
           '';
 

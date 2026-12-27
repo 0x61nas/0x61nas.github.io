@@ -692,7 +692,8 @@ static bool run_main(int argc, char **argv, char **err_out)
     char *atFlag = NULL, *repoFlag = NULL, *collFlag = NULL, *pdsFlag = NULL;
     char *outFlag = NULL, *tzFlag = NULL, *titleFlag = NULL;
     uint64_t topParsed = 15, recentParsed = 30, maxParsed = 0, lyricsTopParsed = 20;
-    int topFlag = 15, recentFlag = 30, maxFlag = 0, lyricsTopFlag = 20;
+    uint64_t workersParsed = TEAL_DEFAULT_WORKERS;
+    int topFlag = 15, recentFlag = 30, maxFlag = 0, lyricsTopFlag = 20, workersFlag = TEAL_DEFAULT_WORKERS;
     bool fullLogFlag = false, incremental = true, fullFetch = false, quietFlag = false, versionFlag = false;
     bool liveFlag = true;
     char *statusCollFlag = NULL, *statusRKeyFlag = NULL;
@@ -723,6 +724,7 @@ static bool run_main(int argc, char **argv, char **err_out)
     flag_c_bool_var(ctx, &incremental, "incremental", true, "Only fetch records newer than the cached plays");
     flag_c_bool_var(ctx, &fullFetch, "full-fetch", false, "Ignore the incremental shortcut and read the whole collection");
     flag_c_str_var(ctx, &timeoutStr, "timeout", "30s", "Per-request HTTP timeout (for example 30s, 2m)");
+    flag_c_uint64_var(ctx, &workersParsed, "workers", TEAL_DEFAULT_WORKERS, "Parallel workers for artwork and external link lookups (1-64)");
     flag_c_bool_var(ctx, &quietFlag, "quiet", false, "Suppress progress output");
     flag_c_bool_var(ctx, &versionFlag, "version", false, "Print the version and exit");
     flag_c_bool_var(ctx, &liveFlag, "live", true, "Include the live now-playing widget");
@@ -769,7 +771,7 @@ static bool run_main(int argc, char **argv, char **err_out)
     };
     static const char *const value_flags[] = {
         "at", "repo", "collection", "pds", "out", "tz", "title", "top", "recent",
-        "max-records", "timeout", "status-collection", "status-rkey", "cache",
+        "max-records", "timeout", "workers", "status-collection", "status-rkey", "cache",
         "lastfm-api-key", "artwork-dir", "jellyfin-url", "jellyfin-api-key",
         "lyrics-top", "playlists-dir", "audiodb-key", "discogs-token",
     };
@@ -812,10 +814,12 @@ static bool run_main(int argc, char **argv, char **err_out)
     if (recentParsed > INT_MAX) { if (err_out) *err_out = xstrdup("-recent must be zero or greater"); return false; }
     if (maxParsed > INT_MAX) { if (err_out) *err_out = xstrdup("-max-records must be zero or greater"); return false; }
     if (lyricsTopParsed < 1 || lyricsTopParsed > INT_MAX) { if (err_out) *err_out = xstrdup("-lyrics-top must be at least 1"); return false; }
+    if (workersParsed < 1 || workersParsed > 64) { if (err_out) *err_out = xstrdup("-workers must be between 1 and 64"); return false; }
     topFlag = (int)topParsed;
     recentFlag = (int)recentParsed;
     maxFlag = (int)maxParsed;
     lyricsTopFlag = (int)lyricsTopParsed;
+    workersFlag = (int)workersParsed;
     if (!playlistsFlag && (daylistRefresh || daylistRebuild)) { if (err_out) *err_out = xstrdup("-daylist-refresh and -daylist-rebuild-all require -playlists=true"); return false; }
     if (timeoutFlag <= 0) { if (err_out) *err_out = xstrdup("-timeout must be greater than zero"); return false; }
     if (!titleFlag) titleFlag = "";
@@ -1033,6 +1037,7 @@ static bool run_main(int argc, char **argv, char **err_out)
         cfg.Offline = offlineFlag;
         cfg.RetryAfter = 7.0 * 86400.0;
         cfg.Quiet = quietFlag;
+        cfg.Workers = workersFlag;
         ArtworkResult result = {0};
         char *aerr = NULL;
         if (!teal_resolve_artwork(&hc, &cfg, &plays, &result, &aerr)) {
@@ -1093,6 +1098,7 @@ static bool run_main(int argc, char **argv, char **err_out)
         cfg.Refresh = lastfmRefresh && !offlineFlag;
         cfg.Quiet = quietFlag;
         cfg.CacheVersion = data->Version;
+        cfg.Workers = workersFlag;
         LastfmResult result = {0};
         if (teal_resolve_lastfm(&hc, &cfg, page, &result)) {
             teal_apply_lastfm(page, &result, cachePath);

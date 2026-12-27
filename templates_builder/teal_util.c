@@ -1,9 +1,54 @@
 #define _GNU_SOURCE
 #include "teal.h"
 #include <dirent.h>
+#include <pthread.h>
 #include <sys/time.h>
 
 char *t_safe(const char *s) { return (char *)(s ? s : ""); }
+
+typedef struct TealParallelState {
+    TealParallelFn fn;
+    void *ctx;
+    size_t count;
+    size_t next;
+    pthread_mutex_t mu;
+} TealParallelState;
+
+static void *teal_parallel_worker(void *arg)
+{
+    TealParallelState *st = arg;
+    for (;;) {
+        pthread_mutex_lock(&st->mu);
+        size_t i = st->next < st->count ? st->next++ : st->count;
+        pthread_mutex_unlock(&st->mu);
+        if (i >= st->count) break;
+        st->fn(st->ctx, i);
+    }
+    return NULL;
+}
+
+void teal_parallel_for(size_t count, int workers, TealParallelFn fn, void *ctx)
+{
+    if (count == 0 || !fn) return;
+    if (workers < 1) workers = 1;
+    if ((size_t)workers > count) workers = (int)count;
+    if (workers == 1) {
+        for (size_t i = 0; i < count; ++i) fn(ctx, i);
+        return;
+    }
+    TealParallelState st = { .fn = fn, .ctx = ctx, .count = count, .next = 0 };
+    pthread_mutex_init(&st.mu, NULL);
+    pthread_t *threads = xcalloc((size_t)workers - 1, sizeof(pthread_t));
+    int created = 0;
+    for (int i = 0; i < workers - 1; ++i) {
+        if (pthread_create(&threads[created], NULL, teal_parallel_worker, &st) != 0) break;
+        created++;
+    }
+    teal_parallel_worker(&st);
+    for (int i = 0; i < created; ++i) pthread_join(threads[i], NULL);
+    free(threads);
+    pthread_mutex_destroy(&st.mu);
+}
 
 char *t_lower(const char *s)
 {

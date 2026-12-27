@@ -13,6 +13,7 @@
 #define TEAL_ROCKSKY_SCROBBLE_COLL "app.rocksky.scrobble"
 #define TEAL_DATA_CACHE_SCHEMA "tealstats.cache"
 #define TEAL_DATA_CACHE_VERSION 5
+#define TEAL_DEFAULT_WORKERS 8
 #define TEAL_RECORDS_PER_PAGE 100
 
 VEC_DECL(PlayVec, struct Play);
@@ -816,6 +817,7 @@ typedef struct ArtworkConfig {
     bool Offline;
     double RetryAfter;
     bool Quiet;
+    int Workers;
 } ArtworkConfig;
 
 bool teal_resolve_artwork(TealHttp *hc, ArtworkConfig *cfg, const PlayVec *plays,
@@ -854,6 +856,7 @@ typedef struct LastfmConfig {
     bool Refresh;
     bool Quiet;
     int CacheVersion;
+    int Workers;
 } LastfmConfig;
 
 typedef struct LastfmResult {
@@ -866,6 +869,8 @@ typedef struct LastfmResult {
 
 bool teal_resolve_lastfm(TealHttp *hc, LastfmConfig *cfg, TealPageData *page, LastfmResult *result);
 void teal_apply_lastfm(TealPageData *page, LastfmResult *result, const char *cache_path);
+typedef void (*TealParallelFn)(void *ctx, size_t index);
+void teal_parallel_for(size_t count, int workers, TealParallelFn fn, void *ctx);
 StringMap *teal_cached_lastfm_links(const PlayVec *plays);
 StringMap *teal_cached_lastfm_link_map(const PlayVec *plays);
 StringMap *teal_known_from_cache(TealDataCache *c);
