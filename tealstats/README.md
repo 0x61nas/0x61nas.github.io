@@ -249,15 +249,62 @@ files, genre lookups, and the Playlists section.
 ## JSON cache and offline generation
 
 Every online run writes a JSON data cache (default `<output dir>/cache.json`,
-override with `-cache`). It contains the repo/display metadata plus separate
-maps of unique artists, albums, and tracks. Each entity has a deterministic
-ID derived from its key, so the same item keeps the same ID across runs. Plays
-are compact records that reference a track ID and album ID together with the
-played time, client, and duration.
+override with `-cache`). The cache starts with a version header:
 
-External link URLs, checked flags, and the artwork file name, provider, and
-source URL live once on the unique entity records rather than on every play.
-The artwork bytes themselves stay in the artwork cache.
+```json
+{
+  "schema": "tealstats.cache",
+  "version": 5,
+  "generatedAt": "2026-12-27T12:00:00Z",
+  "meta": {},
+  "stats": {},
+  "artists": {},
+  "albums": {},
+  "tracks": {},
+  "plays": [],
+  "lyrics": {},
+  "youtube": {},
+  "genres": {}
+}
+```
+
+A cache with another `schema` or `version` is rejected. Delete the old cache
+and run online once to build a new one. In `-offline` mode the header error is
+shown; online runs ignore the old cache and fetch fresh data.
+
+All maps are keyed by stable IDs, so entity records do not repeat their own
+ID or composite key. Artists are keyed by their slug ID, albums and tracks by
+their hashed ID, and plays reference `track` and `album` IDs. Each entity has
+deterministic IDs, so the same item keeps its ID across runs. Plays are compact
+records with `track`, `album`, `uri`, `duration`, `played`, and `client`.
+
+External link URLs (`url`, `urlChecked`), artwork (`artwork.file`,
+`artwork.source`, `artwork.sourceUrl`), and precomputed entity totals live once
+on the unique entity records rather than on every play. The artwork bytes stay
+in the artwork cache. Lyrics are keyed by track ID; YouTube metadata uses the
+same track ID key.
+
+### Precomputed statistics
+
+`stats` contains the full statistics so JavaScript does not need to recalculate
+them:
+
+- `overview`: plays, total time, unique counts, days, averages, replay rate,
+top-5 artist share, and first/last play times.
+- `kpis`: display-ready label/value rows.
+- `rankings.artists`, `rankings.albums`, `rankings.tracks`: ordered ID arrays.
+- `repeats` and `repeatPlays`: repeated-track stats with per-track day counts.
+- `days`, `heatmap`, `weekdays`, `hours`, `months`, and `durations`: chart data.
+- `clients` and `clientSegments`: client totals and segments.
+- `highlights`: display-ready highlight cards.
+
+Artist, album, and track records also carry their own precomputed `plays`,
+`time`, `share`, `timeShare`, `bar`, and 1-based `rank` (plus entity-specific
+counts or first/last times). Days use `date`, `plays`, `time`, `artistCount`,
+`trackCount`, `newArtistCount`, `newTrackCount`, `first`, `last`, `level`, and
+`title`. Heatmap cells are `null` for empty cells or objects with `date`, `day`,
+`plays`, `time`, `level`, and `title`. ISO times are strings, or `null` when
+absent.
 
 ```bash
 # Fetch once and write index.html plus cache.json and artwork/

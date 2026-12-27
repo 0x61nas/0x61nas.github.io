@@ -178,13 +178,13 @@ static YtMeta parse_yt_meta(const JVal *o)
 {
     YtMeta m = {0};
     if (!o || o->type != J_OBJECT) { m.URL = xstrdup(""); m.Thumb = xstrdup(""); m.ID = xstrdup(""); m.Error = xstrdup(""); return m; }
-    m.URL = jd(o, "webpage_url");
+    m.URL = jd(o, "url");
     m.Thumb = jd(o, "thumbnail");
     m.Duration = j_num(o, "duration", 0);
     m.ID = jd(o, "id");
     m.Missing = j_bool(o, "missing", false);
     m.Error = jd(o, "error");
-    m.CheckedAt = jtime(o, "checked_at");
+    m.CheckedAt = jtime(o, "checkedAt");
     return m;
 }
 
@@ -203,16 +203,17 @@ static void parse_meta(const JVal *m, TealCacheMeta *out)
     out->DID = jd(m, "did");
     out->Collection = jd(m, "collection");
     out->PDS = jd(m, "pds");
-    out->TZ = jd(m, "tz");
-    out->StatusCollection = jd(m, "status_collection");
-    out->StatusRKey = jd(m, "status_rkey");
-    out->RecordCount = (int)j_int(m, "record_count", 0);
-    out->Skipped = (int)j_int(m, "skipped", 0);
-    out->InvalidDurations = (int)j_int(m, "invalid_durations", 0);
-    out->SyncedAt = jtime(m, "synced_at");
-    out->ToolkitMode = jd(m, "toolkit_mode");
-    out->ToolkitImported = (int)j_int(m, "toolkit_imported", 0);
-    out->RockskyScrobbleCount = (int)j_int(m, "rocksky_scrobble_count", 0);
+    out->TZ = jd(m, "timezone");
+    out->StatusCollection = jd(m, "statusCollection");
+    out->StatusRKey = jd(m, "statusRKey");
+    out->RecordCount = (int)j_int(m, "recordCount", 0);
+    out->Skipped = (int)j_int(m, "skippedRecords", 0);
+    out->InvalidDurations = (int)j_int(m, "invalidDurations", 0);
+    out->SyncedAt = jtime(m, "syncedAt");
+    const JVal *toolkit = j_get(m, "toolkit");
+    out->ToolkitMode = jd(toolkit, "mode");
+    out->ToolkitImported = (int)j_int(toolkit, "imported", 0);
+    out->RockskyScrobbleCount = (int)j_int(m, "rockskyScrobbleCount", 0);
 }
 
 StringMap *teal_known_from_cache(TealDataCache *c);
@@ -254,14 +255,23 @@ StringMap *teal_known_from_cache(TealDataCache *c)
     return known;
 }
 
+static char *cache_record_key(const char *name, const char *credit)
+{
+    char *a = t_lower_utf8(t_safe(name));
+    char *b = t_lower_utf8(t_safe(credit));
+    char *out = xfmt("%s\x01%s", a, b);
+    free(a); free(b);
+    return out;
+}
+
 static ArtistRecord *parse_artist(const JVal *o, const char *key)
 {
     if (!o || o->type != J_OBJECT) return NULL;
     ArtistRecord *a = xcalloc(1, sizeof(ArtistRecord));
-    a->ID = j_str(o, "id")[0] ? jd(o, "id") : xstrdup(key);
+    a->ID = xstrdup(key);
     a->Name = jd(o, "name");
-    a->LastFM = jd(o, "lastFM");
-    a->LastFMChecked = j_bool(o, "lastFMChecked", false);
+    a->LastFM = jd(o, "url");
+    a->LastFMChecked = j_bool(o, "urlChecked", false);
     return a;
 }
 
@@ -269,17 +279,18 @@ static AlbumRecord *parse_album(const JVal *o, const char *key)
 {
     if (!o || o->type != J_OBJECT) return NULL;
     AlbumRecord *a = xcalloc(1, sizeof(AlbumRecord));
-    a->ID = j_str(o, "id")[0] ? jd(o, "id") : xstrdup(key);
-    a->Key = jd(o, "key");
+    a->ID = xstrdup(key);
     a->Name = jd(o, "name");
     a->ArtistCredit = jd(o, "artistCredit");
     a->ArtistName = jd(o, "artistName");
     a->Release = jd(o, "release");
-    a->LastFM = jd(o, "lastFM");
-    a->LastFMChecked = j_bool(o, "lastFMChecked", false);
-    a->ArtworkFile = jd(o, "artworkFile");
-    a->ArtworkSource = jd(o, "artworkSource");
-    a->ArtworkSourceURL = jd(o, "artworkSourceURL");
+    a->Key = cache_record_key(a->Name, a->ArtistCredit);
+    a->LastFM = jd(o, "url");
+    a->LastFMChecked = j_bool(o, "urlChecked", false);
+    const JVal *art = j_get(o, "artwork");
+    a->ArtworkFile = jd(art, "file");
+    a->ArtworkSource = jd(art, "source");
+    a->ArtworkSourceURL = jd(art, "sourceUrl");
     return a;
 }
 
@@ -287,22 +298,22 @@ static TrackRecord *parse_track(const JVal *o, const char *key)
 {
     if (!o || o->type != J_OBJECT) return NULL;
     TrackRecord *t = xcalloc(1, sizeof(TrackRecord));
-    t->ID = j_str(o, "id")[0] ? jd(o, "id") : xstrdup(key);
-    t->Key = jd(o, "key");
+    t->ID = xstrdup(key);
     t->Name = jd(o, "name");
     t->ArtistCredit = jd(o, "artistCredit");
     t->ArtistName = jd(o, "artistName");
     t->Release = jd(o, "release");
+    t->Key = cache_record_key(t->Name, t->ArtistCredit);
     t->AlbumID = jd(o, "album");
     const JVal *ids = j_get(o, "artists");
     for (size_t i = 0; i < j_len(ids); ++i) {
         const char *s = j_string_value(j_at(ids, i));
         if (s) VEC_APPEND(t->ArtistIDs, xstrdup(s));
     }
-    t->LastFM = jd(o, "lastFM");
-    t->LastFMChecked = j_bool(o, "lastFMChecked", false);
+    t->LastFM = jd(o, "url");
+    t->LastFMChecked = j_bool(o, "urlChecked", false);
     t->Source = jd(o, "source");
-    t->SourceURL = jd(o, "sourceURL");
+    t->SourceURL = jd(o, "sourceUrl");
     return t;
 }
 
@@ -415,57 +426,6 @@ static void expand_cache(TealDataCache *file)
     free(cache);
 }
 
-static void parse_legacy_play(const JVal *o, Play *p)
-{
-    memset(p, 0, sizeof(*p));
-    p->URI = j_str(o, "uri")[0] ? jd(o, "uri") : jd(o, "URI");
-    p->Track = j_str(o, "track")[0] ? jd(o, "track") : jd(o, "Track");
-    p->ArtistCredit = j_str(o, "artistCredit")[0] ? jd(o, "artistCredit") : jd(o, "ArtistCredit");
-    p->Album = j_str(o, "album")[0] ? jd(o, "album") : jd(o, "Album");
-    p->Release = j_str(o, "release")[0] ? jd(o, "release") : jd(o, "Release");
-    p->Duration = j_num(o, "duration", j_num(o, "Duration", 0));
-    p->Played = jtime(o, "played");
-    if (!p->Played.valid) p->Played = jtime(o, "Played");
-    p->Client = j_str(o, "client")[0] ? jd(o, "client") : jd(o, "Client");
-    p->TrackKey = j_str(o, "trackKey")[0] ? jd(o, "trackKey") : jd(o, "TrackKey");
-    p->AlbumKey = j_str(o, "albumKey")[0] ? jd(o, "albumKey") : jd(o, "AlbumKey");
-    p->Source = j_str(o, "source")[0] ? jd(o, "source") : jd(o, "Source");
-    p->SourceURL = j_str(o, "sourceURL")[0] ? jd(o, "sourceURL") : jd(o, "SourceURL");
-    const JVal *an = j_get(o, "artistNames");
-    if (!an) an = j_get(o, "ArtistNames");
-    for (size_t i = 0; i < j_len(an); ++i) {
-        const char *s = j_string_value(j_at(an, i));
-        if (s) VEC_APPEND(p->ArtistNames, xstrdup(s));
-    }
-    const char *alf = j_str(o, "artistLastFM")[0] ? "artistLastFM" : (j_str(o, "artist_lastfm")[0] ? "artist_lastfm" : NULL);
-    if (alf) p->ArtistLastFM = jd(o, alf);
-    const char *alb = j_str(o, "albumLastFM")[0] ? "albumLastFM" : (j_str(o, "album_lastfm")[0] ? "album_lastfm" : NULL);
-    if (alb) p->AlbumLastFM = jd(o, alb);
-    const char *trk = j_str(o, "trackLastFM")[0] ? "trackLastFM" : (j_str(o, "track_lastfm")[0] ? "track_lastfm" : NULL);
-    if (trk) p->TrackLastFM = jd(o, trk);
-    p->ArtistLastFMChecked = j_bool(o, "artistLastFMChecked", j_bool(o, "artist_lastfm_checked", false));
-    p->AlbumLastFMChecked = j_bool(o, "albumLastFMChecked", j_bool(o, "album_lastfm_checked", false));
-    p->TrackLastFMChecked = j_bool(o, "trackLastFMChecked", j_bool(o, "track_lastfm_checked", false));
-    const char *af = j_str(o, "artworkFile")[0] ? "artworkFile" : (j_str(o, "artwork_file")[0] ? "artwork_file" : NULL);
-    if (af) p->ArtworkFile = jd(o, af);
-    const char *as = j_str(o, "artworkSource")[0] ? "artworkSource" : (j_str(o, "artwork_source")[0] ? "artwork_source" : NULL);
-    if (as) p->ArtworkSource = jd(o, as);
-    const char *au = j_str(o, "artworkSourceURL")[0] ? "artworkSourceURL" : (j_str(o, "artwork_source_url")[0] ? "artwork_source_url" : NULL);
-    if (au) p->ArtworkSourceURL = jd(o, au);
-    if (!p->TrackKey) {
-        char *t = t_lower(p->Track);
-        char *a = t_lower(p->ArtistCredit);
-        p->TrackKey = xfmt("%s\x01%s", t, a);
-        free(t); free(a);
-    }
-    if (!p->AlbumKey) {
-        char *al = t_lower(p->Album);
-        char *a = t_lower(p->ArtistCredit);
-        p->AlbumKey = xfmt("%s\x01%s", al, a);
-        free(al); free(a);
-    }
-}
-
 bool teal_cache_load(const char *path, TealDataCache **out, char **err)
 {
     *out = teal_cache_new_empty();
@@ -482,7 +442,15 @@ bool teal_cache_load(const char *path, TealDataCache **out, char **err)
         free(text);
         return false;
     }
+    const char *schema = j_str(root, "schema");
     int version = (int)j_int(root, "version", 0);
+    if (strcmp(schema, TEAL_DATA_CACHE_SCHEMA) != 0 || version != TEAL_DATA_CACHE_VERSION) {
+        if (err) *err = xfmt("unsupported cache header %c%s%c v%d; expected %c%s%c v%d (remove the old cache and run online once)",
+                             '"', schema, '"', version, '"', TEAL_DATA_CACHE_SCHEMA, '"', TEAL_DATA_CACHE_VERSION);
+        teal_json_free(root);
+        free(text);
+        return false;
+    }
     TealDataCache *file = teal_cache_new_empty();
     file->Version = version;
     parse_meta(j_get(root, "meta"), &file->Meta);
@@ -508,38 +476,26 @@ bool teal_cache_load(const char *path, TealDataCache **out, char **err)
         const char *key = NULL; const JVal *v = j_field_at(yt, i, &key);
         YtMeta *m = xcalloc(1, sizeof(YtMeta));
         *m = parse_yt_meta(v);
-        map_set(&file->YouTube, key, m);
+        TrackRecord *tr = map_get(&file->Tracks, key);
+        const char *internal_key = tr && tr->Key && *tr->Key ? tr->Key : key;
+        map_set(&file->YouTube, internal_key, m);
     }
     teal_genres_load(j_get(root, "genres"), &file->Genres);
 
     const JVal *plays = j_get(root, "plays");
-    if (version >= 3) {
-        for (size_t i = 0; i < j_len(plays); ++i) {
-            const JVal *o = j_at(plays, i);
-            if (!o || o->type != J_OBJECT) continue;
-            Play cp = {0};
-            cp.TrackID = jd(o, "track");
-            cp.AlbumID = jd(o, "album");
-            cp.URI = jd(o, "uri");
-            cp.Client = jd(o, "client");
-            cp.Duration = j_num(o, "duration", 0);
-            cp.Played = jtime(o, "played");
-            VEC_APPEND(file->Plays, cp);
-        }
-        expand_cache(file);
-    } else {
-        PlayVec legacy = {0};
-        for (size_t i = 0; i < j_len(plays); ++i) {
-            const JVal *o = j_at(plays, i);
-            if (!o || o->type != J_OBJECT) continue;
-            Play p; parse_legacy_play(o, &p);
-            VEC_APPEND(legacy, p);
-        }
-        TealDataCache *built = teal_cache_build(file->Meta, &legacy, NULL, NULL, NULL, NULL);
-        built->Version = version;
-        *file = *built;
-        free(built);
+    for (size_t i = 0; i < j_len(plays); ++i) {
+        const JVal *o = j_at(plays, i);
+        if (!o || o->type != J_OBJECT) continue;
+        Play cp = {0};
+        cp.TrackID = jd(o, "track");
+        cp.AlbumID = jd(o, "album");
+        cp.URI = jd(o, "uri");
+        cp.Client = jd(o, "client");
+        cp.Duration = j_num(o, "duration", 0);
+        cp.Played = jtime(o, "played");
+        VEC_APPEND(file->Plays, cp);
     }
+    expand_cache(file);
     teal_json_free(root);
     free(text);
     *out = file;
@@ -564,25 +520,42 @@ static void jkv_num(Buffer *b, const char *k, double v, bool comma)
 
 static bool str_nonempty(const char *s) { return s && *s; }
 
+static void write_time_value(Buffer *b, Time t)
+{
+    if (!t.valid) { buf_cstr(b, "null"); return; }
+    char *iso = t_go_iso(t);
+    js(b, iso);
+    free(iso);
+}
+
+static void jkv_time(Buffer *b, const char *k, Time t, bool comma)
+{
+    js(b, k); buf_cstr(b, ": ");
+    write_time_value(b, t);
+    if (comma) buf_char(b, ',');
+}
+
 static void write_meta(Buffer *b, const TealCacheMeta *m)
 {
     buf_cstr(b, "{\n");
     int n = 0;
     #define SEP() do { if (n++) buf_cstr(b, ",\n"); t_json_indent(b, 2); } while (0)
-    if (str_nonempty(m->Handle)) { SEP(); jkv_str(b, "handle", m->Handle, false); }
-    if (str_nonempty(m->DID)) { SEP(); jkv_str(b, "did", m->DID, false); }
-    if (str_nonempty(m->Collection)) { SEP(); jkv_str(b, "collection", m->Collection, false); }
-    if (str_nonempty(m->PDS)) { SEP(); jkv_str(b, "pds", m->PDS, false); }
-    if (str_nonempty(m->TZ)) { SEP(); jkv_str(b, "tz", m->TZ, false); }
-    if (str_nonempty(m->StatusCollection)) { SEP(); jkv_str(b, "status_collection", m->StatusCollection, false); }
-    if (str_nonempty(m->StatusRKey)) { SEP(); jkv_str(b, "status_rkey", m->StatusRKey, false); }
-    if (m->RecordCount) { SEP(); jkv_int(b, "record_count", m->RecordCount, false); }
-    if (m->Skipped) { SEP(); jkv_int(b, "skipped", m->Skipped, false); }
-    if (m->InvalidDurations) { SEP(); jkv_int(b, "invalid_durations", m->InvalidDurations, false); }
-    if (m->SyncedAt.valid) { SEP(); js(b, "synced_at"); buf_cstr(b, ": "); char *iso = t_go_iso(m->SyncedAt); js(b, iso); free(iso); }
-    if (str_nonempty(m->ToolkitMode)) { SEP(); jkv_str(b, "toolkit_mode", m->ToolkitMode, false); }
-    if (m->ToolkitImported) { SEP(); jkv_int(b, "toolkit_imported", m->ToolkitImported, false); }
-    if (m->RockskyScrobbleCount) { SEP(); jkv_int(b, "rocksky_scrobble_count", m->RockskyScrobbleCount, false); }
+    SEP(); jkv_str(b, "handle", t_safe(m->Handle), false);
+    SEP(); jkv_str(b, "did", t_safe(m->DID), false);
+    SEP(); jkv_str(b, "collection", t_safe(m->Collection), false);
+    SEP(); jkv_str(b, "pds", t_safe(m->PDS), false);
+    SEP(); jkv_str(b, "timezone", t_safe(m->TZ), false);
+    SEP(); jkv_str(b, "statusCollection", t_safe(m->StatusCollection), false);
+    SEP(); jkv_str(b, "statusRKey", t_safe(m->StatusRKey), false);
+    SEP(); jkv_int(b, "recordCount", m->RecordCount, false);
+    SEP(); jkv_int(b, "skippedRecords", m->Skipped, false);
+    SEP(); jkv_int(b, "invalidDurations", m->InvalidDurations, false);
+    SEP(); jkv_time(b, "syncedAt", m->SyncedAt, false);
+    SEP(); buf_cstr(b, "\"toolkit\": {");
+    jkv_str(b, "mode", t_safe(m->ToolkitMode), true);
+    jkv_int(b, "imported", m->ToolkitImported, false);
+    buf_char(b, '}');
+    SEP(); jkv_int(b, "rockskyScrobbleCount", m->RockskyScrobbleCount, false);
     #undef SEP
     buf_cstr(b, "\n  }");
 }
@@ -622,13 +595,317 @@ static void write_genre_map(Buffer *b, const StringMap *m, int depth)
     free(keys);
 }
 
+/* Precomputed statistics */
+static void write_overview_obj(Buffer *b, const Overview *o)
+{
+    buf_cstr(b, "{");
+    int n = 0;
+    #define FS() do { if (n++) buf_cstr(b, ", "); } while (0)
+    FS(); jkv_int(b, "plays", o->Plays, false);
+    FS(); jkv_num(b, "totalTime", o->TotalTime, false);
+    FS(); jkv_int(b, "uniqueArtists", o->UniqueArtists, false);
+    FS(); jkv_int(b, "uniqueTracks", o->UniqueTracks, false);
+    FS(); jkv_int(b, "uniqueAlbums", o->UniqueAlbums, false);
+    FS(); jkv_int(b, "daysTracked", o->DaysTracked, false);
+    FS(); jkv_int(b, "activeDays", o->ActiveDays, false);
+    FS(); jkv_num(b, "avgPlaysPerDay", o->AvgPlaysPerDay, false);
+    FS(); jkv_num(b, "avgTimePerDay", o->AvgTimePerDay, false);
+    FS(); jkv_num(b, "avgTrackLength", o->AvgTrackLength, false);
+    FS(); jkv_num(b, "replayRate", o->ReplayRate, false);
+    FS(); jkv_num(b, "top5ArtistShare", o->Top5ArtistShare, false);
+    FS(); jkv_time(b, "firstPlay", o->FirstPlay, false);
+    FS(); jkv_time(b, "lastPlay", o->LastPlay, false);
+    #undef FS
+    buf_char(b, '}');
+}
+
+static void write_kpis(Buffer *b, const KPIVec *v)
+{
+    buf_char(b, '[');
+    for (size_t i = 0; i < v->count; ++i) {
+        const KPI *k = &v->items[i];
+        if (i) buf_cstr(b, ", ");
+        buf_char(b, '{');
+        int n = 0;
+        #define FS() do { if (n++) buf_cstr(b, ", "); } while (0)
+        FS(); jkv_str(b, "label", t_safe(k->Label), false);
+        FS(); jkv_str(b, "value", t_safe(k->Value), false);
+        FS(); jkv_str(b, "sub", t_safe(k->Sub), false);
+        FS(); jkv_bool(b, "accent", k->Accent, false);
+        FS(); jkv_bool(b, "small", k->Small, false);
+        #undef FS
+        buf_char(b, '}');
+    }
+    buf_char(b, ']');
+}
+
+static void write_highlights(Buffer *b, const HighlightVec *v)
+{
+    buf_char(b, '[');
+    for (size_t i = 0; i < v->count; ++i) {
+        const Highlight *h = &v->items[i];
+        if (i) buf_cstr(b, ", ");
+        buf_char(b, '{');
+        int n = 0;
+        #define FS() do { if (n++) buf_cstr(b, ", "); } while (0)
+        FS(); jkv_str(b, "label", t_safe(h->Label), false);
+        FS(); jkv_str(b, "value", t_safe(h->Value), false);
+        FS(); jkv_str(b, "detail", t_safe(h->Detail), false);
+        FS(); jkv_bool(b, "accent", h->Accent, false);
+        #undef FS
+        buf_char(b, '}');
+    }
+    buf_char(b, ']');
+}
+
+static void write_buckets(Buffer *b, const BucketVec *v)
+{
+    buf_char(b, '[');
+    for (size_t i = 0; i < v->count; ++i) {
+        const Bucket *x = &v->items[i];
+        if (i) buf_cstr(b, ", ");
+        buf_char(b, '{');
+        int n = 0;
+        #define FS() do { if (n++) buf_cstr(b, ", "); } while (0)
+        FS(); jkv_str(b, "label", t_safe(x->Label), false);
+        FS(); jkv_int(b, "plays", x->Plays, false);
+        FS(); jkv_num(b, "time", x->Time, false);
+        FS(); jkv_num(b, "share", x->Share, false);
+        FS(); jkv_num(b, "bar", x->Bar, false);
+        FS(); jkv_str(b, "title", t_safe(x->Title), false);
+        #undef FS
+        buf_char(b, '}');
+    }
+    buf_char(b, ']');
+}
+
+static void write_clients(Buffer *b, const ClientStatVec *v, bool segments)
+{
+    buf_char(b, '[');
+    for (size_t i = 0; i < v->count; ++i) {
+        const ClientStat *x = &v->items[i];
+        if (i) buf_cstr(b, ", ");
+        buf_char(b, '{');
+        int n = 0;
+        #define FS() do { if (n++) buf_cstr(b, ", "); } while (0)
+        FS(); jkv_str(b, "name", t_safe(x->Name), false);
+        FS(); jkv_int(b, "plays", x->Plays, false);
+        FS(); jkv_num(b, "time", x->Time, false);
+        FS(); jkv_num(b, "share", x->Share, false);
+        FS(); jkv_int(b, "color", x->Color, false);
+        if (segments) { FS(); jkv_bool(b, "segment", true, false); }
+        #undef FS
+        buf_char(b, '}');
+    }
+    buf_char(b, ']');
+}
+
+static void write_months(Buffer *b, const MonthStatVec *v)
+{
+    buf_char(b, '[');
+    for (size_t i = 0; i < v->count; ++i) {
+        const MonthStat *x = &v->items[i];
+        if (i) buf_cstr(b, ", ");
+        buf_char(b, '{');
+        int n = 0;
+        #define FS() do { if (n++) buf_cstr(b, ", "); } while (0)
+        FS(); jkv_str(b, "label", t_safe(x->Label), false);
+        FS(); jkv_int(b, "plays", x->Plays, false);
+        FS(); jkv_num(b, "time", x->Time, false);
+        FS(); jkv_int(b, "artistCount", x->Artists, false);
+        FS(); jkv_int(b, "trackCount", x->Tracks, false);
+        FS(); jkv_num(b, "bar", x->Bar, false);
+        FS(); jkv_str(b, "title", t_safe(x->Title), false);
+        #undef FS
+        buf_char(b, '}');
+    }
+    buf_char(b, ']');
+}
+
+static void write_days(Buffer *b, const TealDayStatVec *v)
+{
+    buf_char(b, '[');
+    for (size_t i = 0; i < v->count; ++i) {
+        const TealDayStat *x = &v->items[i];
+        if (i) buf_cstr(b, ", ");
+        buf_char(b, '{');
+        int n = 0;
+        #define FS() do { if (n++) buf_cstr(b, ", "); } while (0)
+        char *day = t_date_key(x->Date);
+        FS(); jkv_str(b, "date", day, false); free(day);
+        FS(); jkv_int(b, "plays", x->Plays, false);
+        FS(); jkv_num(b, "time", x->Time, false);
+        FS(); jkv_int(b, "artistCount", x->Artists, false);
+        FS(); jkv_int(b, "trackCount", x->Tracks, false);
+        FS(); jkv_int(b, "newArtistCount", x->NewArtists, false);
+        FS(); jkv_int(b, "newTrackCount", x->NewTracks, false);
+        FS(); jkv_time(b, "first", x->First, false);
+        FS(); jkv_time(b, "last", x->Last, false);
+        FS(); jkv_int(b, "level", x->Level, false);
+        FS(); jkv_str(b, "title", t_safe(x->Title), false);
+        #undef FS
+        buf_char(b, '}');
+    }
+    buf_char(b, ']');
+}
+
+static void write_heatmap(Buffer *b, const TealHeatYearVec *v)
+{
+    buf_char(b, '[');
+    for (size_t i = 0; i < v->count; ++i) {
+        const TealHeatYear *y = &v->items[i];
+        if (i) buf_cstr(b, ", ");
+        buf_char(b, '{');
+        int n = 0;
+        #define FS() do { if (n++) buf_cstr(b, ", "); } while (0)
+        FS(); jkv_int(b, "year", y->Year, false);
+        FS(); jkv_int(b, "weeks", y->Weeks, false);
+        FS(); jkv_int(b, "plays", y->Plays, false);
+        FS(); jkv_int(b, "activeDays", y->Active, false);
+        FS(); jkv_bool(b, "isDefault", y->Default, false);
+        FS(); js(b, "cells"); buf_cstr(b, ": [");
+        for (size_t j = 0; j < y->Cells.count; ++j) {
+            const TealHeatCell *c = &y->Cells.items[j];
+            if (j) buf_cstr(b, ", ");
+            if (c->Empty) { buf_cstr(b, "null"); continue; }
+            buf_char(b, '{');
+            int m = 0;
+            #define CS() do { if (m++) buf_cstr(b, ", "); } while (0)
+            CS(); jkv_str(b, "date", t_safe(c->Date), false);
+            CS(); jkv_int(b, "day", c->Day, false);
+            CS(); jkv_int(b, "plays", c->Plays, false);
+            CS(); jkv_num(b, "time", c->Time, false);
+            CS(); jkv_int(b, "level", c->Level, false);
+            CS(); jkv_str(b, "title", t_safe(c->Title), false);
+            #undef CS
+            buf_char(b, '}');
+        }
+        buf_char(b, ']');
+        #undef FS
+        buf_char(b, '}');
+    }
+    buf_char(b, ']');
+}
+
+static void write_repeats(Buffer *b, const RepeatStatVec *v)
+{
+    buf_char(b, '[');
+    for (size_t i = 0; i < v->count; ++i) {
+        const RepeatStat *x = &v->items[i];
+        if (i) buf_cstr(b, ", ");
+        buf_char(b, '{');
+        int n = 0;
+        #define FS() do { if (n++) buf_cstr(b, ", "); } while (0)
+        char *tid = t_track_cache_id(x->Key);
+        FS(); jkv_str(b, "track", tid, false); free(tid);
+        FS(); jkv_int(b, "plays", x->Plays, false);
+        FS(); jkv_num(b, "time", x->Time, false);
+        FS(); jkv_int(b, "dayCount", x->Days, false);
+        FS(); jkv_int(b, "repeatDays", x->RepeatDays, false);
+        FS(); jkv_int(b, "repeatPlays", x->RepeatPlays, false);
+        FS(); jkv_int(b, "bestDayPlays", x->BestDayPlays, false);
+        FS(); jkv_time(b, "first", x->First, false);
+        FS(); jkv_time(b, "last", x->Last, false);
+        FS(); jkv_time(b, "bestDay", x->BestDay, false);
+        FS(); jkv_num(b, "bar", x->Bar, false);
+        #undef FS
+        buf_char(b, '}');
+    }
+    buf_char(b, ']');
+}
+
+static void write_stats(Buffer *b, const TealPageData *p)
+{
+    buf_cstr(b, "{\n    \"overview\": "); write_overview_obj(b, &p->Overview);
+    buf_cstr(b, ",\n    \"kpis\": "); write_kpis(b, &p->KPIs);
+    buf_cstr(b, ",\n    \"rankings\": {\n      \"artists\": [");
+    for (size_t i = 0; i < p->AllArtists.count; ++i) {
+        if (i) buf_cstr(b, ", ");
+        char *id = t_artist_cache_id(p->AllArtists.items[i].Name);
+        js(b, id); free(id);
+    }
+    buf_cstr(b, "],\n      \"albums\": [");
+    for (size_t i = 0; i < p->AllAlbums.count; ++i) {
+        if (i) buf_cstr(b, ", ");
+        char *id = t_album_cache_id(p->AllAlbums.items[i].Key);
+        js(b, id); free(id);
+    }
+    buf_cstr(b, "],\n      \"tracks\": [");
+    for (size_t i = 0; i < p->AllTracks.count; ++i) {
+        if (i) buf_cstr(b, ", ");
+        char *id = t_track_cache_id(p->AllTracks.items[i].Key);
+        js(b, id); free(id);
+    }
+    buf_cstr(b, "]\n    }");
+    buf_cstr(b, ",\n    \"repeats\": "); write_repeats(b, &p->AllRepeats);
+    buf_cstr(b, ",\n    \"repeatPlays\": "); buf_fmt(b, "%d", p->RepeatPlays);
+    buf_cstr(b, ",\n    \"days\": "); write_days(b, &p->Days);
+    buf_cstr(b, ",\n    \"heatmap\": "); write_heatmap(b, &p->HeatYears);
+    buf_cstr(b, ",\n    \"weekdays\": "); write_buckets(b, &p->Weekdays);
+    buf_cstr(b, ",\n    \"hours\": "); write_buckets(b, &p->Hours);
+    buf_cstr(b, ",\n    \"months\": "); write_months(b, &p->Months);
+    buf_cstr(b, ",\n    \"durations\": "); write_buckets(b, &p->Durations);
+    buf_cstr(b, ",\n    \"clients\": "); write_clients(b, &p->Clients, false);
+    buf_cstr(b, ",\n    \"clientSegments\": "); write_clients(b, &p->ClientSegments, true);
+    buf_cstr(b, ",\n    \"highlights\": "); write_highlights(b, &p->Highlights);
+    buf_cstr(b, "\n  }");
+}
+
 bool teal_cache_save(const char *path, TealDataCache *c, char **err)
 {
-    char *iso = NULL;
+    TealPageData *sp = NULL;
+    if (c->Plays.count) {
+        if (str_nonempty(c->Meta.TZ)) tz_set_location(c->Meta.TZ, NULL);
+        PageMeta pm = {0};
+        pm.Handle = c->Meta.Handle;
+        pm.DID = c->Meta.DID;
+        pm.Collection = c->Meta.Collection;
+        pm.PDS = c->Meta.PDS;
+        pm.TZLabel = c->Meta.TZ;
+        pm.GeneratedAt = t_now_time();
+        pm.RecordCount = c->Meta.RecordCount;
+        pm.Skipped = c->Meta.Skipped;
+        pm.InvalidDurations = c->Meta.InvalidDurations;
+        pm.StatusCollection = c->Meta.StatusCollection;
+        pm.StatusRKey = c->Meta.StatusRKey;
+        sp = teal_build_page(&c->Plays, &pm, 0, 0, false, "stats");
+    }
+    StringMap artistStats = {0}, albumStats = {0}, trackStats = {0};
+    StringMap artistRank = {0}, albumRank = {0}, trackRank = {0};
+    if (sp) {
+        for (size_t i = 0; i < sp->AllArtists.count; ++i) {
+            char *id = t_artist_cache_id(sp->AllArtists.items[i].Name);
+            map_set(&artistStats, id, &sp->AllArtists.items[i]);
+            map_set_int(&artistRank, id, (long long)i + 1);
+            free(id);
+        }
+        for (size_t i = 0; i < sp->AllAlbums.count; ++i) {
+            char *id = t_album_cache_id(sp->AllAlbums.items[i].Key);
+            map_set(&albumStats, id, &sp->AllAlbums.items[i]);
+            map_set_int(&albumRank, id, (long long)i + 1);
+            free(id);
+        }
+        for (size_t i = 0; i < sp->AllTracks.count; ++i) {
+            char *id = t_track_cache_id(sp->AllTracks.items[i].Key);
+            map_set(&trackStats, id, &sp->AllTracks.items[i]);
+            map_set_int(&trackRank, id, (long long)i + 1);
+            free(id);
+        }
+    }
+
     Buffer b = {0};
-    buf_cstr(&b, "{\n  \"version\": ");
-    buf_fmt(&b, "%d,\n", TEAL_DATA_CACHE_VERSION);
-    buf_cstr(&b, "  \"meta\": "); write_meta(&b, &c->Meta); buf_cstr(&b, ",\n");
+    buf_cstr(&b, "{\n  \"schema\": "); js(&b, TEAL_DATA_CACHE_SCHEMA);
+    buf_fmt(&b, ",\n  \"version\": %d,\n  \"generatedAt\": ", TEAL_DATA_CACHE_VERSION);
+    Time generatedAt = t_now_time();
+    write_time_value(&b, generatedAt);
+    buf_cstr(&b, ",\n  \"meta\": "); write_meta(&b, &c->Meta); buf_cstr(&b, ",\n");
+    buf_cstr(&b, "  \"stats\": ");
+    if (sp) write_stats(&b, sp);
+    else {
+        TealPageData empty = {0};
+        write_stats(&b, &empty);
+    }
+    buf_cstr(&b, ",\n");
 
     /* artists */
     buf_cstr(&b, "  \"artists\": {\n");
@@ -638,10 +915,23 @@ bool teal_cache_save(const char *path, TealDataCache *c, char **err)
         t_json_indent(&b, 2); js(&b, keys[i]); buf_cstr(&b, ": {");
         int n = 0;
         #define FS() do { if (n++) buf_cstr(&b, ", "); } while (0)
-        FS(); jkv_str(&b, "id", a->ID, false);
-        FS(); jkv_str(&b, "name", a->Name, false);
-        if (str_nonempty(a->LastFM)) { FS(); jkv_str(&b, "lastFM", a->LastFM, false); }
-        if (a->LastFMChecked) { FS(); jkv_bool(&b, "lastFMChecked", true, false); }
+        FS(); jkv_str(&b, "name", t_safe(a->Name), false);
+        if (str_nonempty(a->LastFM)) { FS(); jkv_str(&b, "url", a->LastFM, false); }
+        if (a->LastFMChecked) { FS(); jkv_bool(&b, "urlChecked", true, false); }
+        if (sp) {
+            ArtistStat *st = map_get(&artistStats, keys[i]);
+            if (st) {
+                long long rank = 0; map_get_int(&artistRank, keys[i], &rank);
+                FS(); jkv_int(&b, "plays", st->Plays, false);
+                FS(); jkv_num(&b, "time", st->Time, false);
+                FS(); jkv_int(&b, "trackCount", st->Tracks, false);
+                FS(); jkv_int(&b, "albumCount", st->Albums, false);
+                FS(); jkv_num(&b, "share", st->Share, false);
+                FS(); jkv_num(&b, "timeShare", st->TimeShare, false);
+                FS(); jkv_num(&b, "bar", st->Bar, false);
+                FS(); jkv_int(&b, "rank", rank, false);
+            }
+        }
         #undef FS
         buf_cstr(&b, "}");
         if (i + 1 < count) buf_char(&b, ',');
@@ -656,17 +946,33 @@ bool teal_cache_save(const char *path, TealDataCache *c, char **err)
         t_json_indent(&b, 2); js(&b, keys[i]); buf_cstr(&b, ": {");
         int n = 0;
         #define FS() do { if (n++) buf_cstr(&b, ", "); } while (0)
-        FS(); jkv_str(&b, "id", a->ID, false);
-        FS(); jkv_str(&b, "key", a->Key, false);
-        FS(); jkv_str(&b, "name", a->Name, false);
-        FS(); jkv_str(&b, "artistCredit", a->ArtistCredit, false);
-        FS(); jkv_str(&b, "artistName", a->ArtistName, false);
+        FS(); jkv_str(&b, "name", t_safe(a->Name), false);
+        FS(); jkv_str(&b, "artistCredit", t_safe(a->ArtistCredit), false);
+        FS(); jkv_str(&b, "artistName", t_safe(a->ArtistName), false);
         if (str_nonempty(a->Release)) { FS(); jkv_str(&b, "release", a->Release, false); }
-        if (str_nonempty(a->LastFM)) { FS(); jkv_str(&b, "lastFM", a->LastFM, false); }
-        if (a->LastFMChecked) { FS(); jkv_bool(&b, "lastFMChecked", true, false); }
-        if (str_nonempty(a->ArtworkFile)) { FS(); jkv_str(&b, "artworkFile", a->ArtworkFile, false); }
-        if (str_nonempty(a->ArtworkSource)) { FS(); jkv_str(&b, "artworkSource", a->ArtworkSource, false); }
-        if (str_nonempty(a->ArtworkSourceURL)) { FS(); jkv_str(&b, "artworkSourceURL", a->ArtworkSourceURL, false); }
+        if (str_nonempty(a->LastFM)) { FS(); jkv_str(&b, "url", a->LastFM, false); }
+        if (a->LastFMChecked) { FS(); jkv_bool(&b, "urlChecked", true, false); }
+        if (str_nonempty(a->ArtworkFile) || str_nonempty(a->ArtworkSource) || str_nonempty(a->ArtworkSourceURL)) {
+            FS(); js(&b, "artwork"); buf_cstr(&b, ": {");
+            int m = 0;
+            if (str_nonempty(a->ArtworkFile)) { if (m++) buf_cstr(&b, ", "); jkv_str(&b, "file", a->ArtworkFile, false); }
+            if (str_nonempty(a->ArtworkSource)) { if (m++) buf_cstr(&b, ", "); jkv_str(&b, "source", a->ArtworkSource, false); }
+            if (str_nonempty(a->ArtworkSourceURL)) { if (m++) buf_cstr(&b, ", "); jkv_str(&b, "sourceUrl", a->ArtworkSourceURL, false); }
+            buf_char(&b, '}');
+        }
+        if (sp) {
+            AlbumStat *st = map_get(&albumStats, keys[i]);
+            if (st) {
+                long long rank = 0; map_get_int(&albumRank, keys[i], &rank);
+                FS(); jkv_int(&b, "plays", st->Plays, false);
+                FS(); jkv_num(&b, "time", st->Time, false);
+                FS(); jkv_int(&b, "trackCount", st->Tracks, false);
+                FS(); jkv_num(&b, "share", st->Share, false);
+                FS(); jkv_num(&b, "timeShare", st->TimeShare, false);
+                FS(); jkv_num(&b, "bar", st->Bar, false);
+                FS(); jkv_int(&b, "rank", rank, false);
+            }
+        }
         #undef FS
         buf_cstr(&b, "}");
         if (i + 1 < count) buf_char(&b, ',');
@@ -681,22 +987,34 @@ bool teal_cache_save(const char *path, TealDataCache *c, char **err)
         t_json_indent(&b, 2); js(&b, keys[i]); buf_cstr(&b, ": {");
         int n = 0;
         #define FS() do { if (n++) buf_cstr(&b, ", "); } while (0)
-        FS(); jkv_str(&b, "id", t->ID, false);
-        FS(); jkv_str(&b, "key", t->Key, false);
-        FS(); jkv_str(&b, "name", t->Name, false);
-        FS(); jkv_str(&b, "artistCredit", t->ArtistCredit, false);
-        FS(); jkv_str(&b, "artistName", t->ArtistName, false);
+        FS(); jkv_str(&b, "name", t_safe(t->Name), false);
+        FS(); jkv_str(&b, "artistCredit", t_safe(t->ArtistCredit), false);
+        FS(); jkv_str(&b, "artistName", t_safe(t->ArtistName), false);
         if (str_nonempty(t->Release)) { FS(); jkv_str(&b, "release", t->Release, false); }
-        FS(); jkv_str(&b, "album", t->AlbumID, false);
+        FS(); jkv_str(&b, "album", t_safe(t->AlbumID), false);
         if (t->ArtistIDs.count) {
             FS(); js(&b, "artists"); buf_cstr(&b, ": [");
             for (size_t j = 0; j < t->ArtistIDs.count; ++j) { if (j) buf_cstr(&b, ", "); js(&b, t->ArtistIDs.items[j]); }
             buf_char(&b, ']');
         }
-        if (str_nonempty(t->LastFM)) { FS(); jkv_str(&b, "lastFM", t->LastFM, false); }
-        if (t->LastFMChecked) { FS(); jkv_bool(&b, "lastFMChecked", true, false); }
+        if (str_nonempty(t->LastFM)) { FS(); jkv_str(&b, "url", t->LastFM, false); }
+        if (t->LastFMChecked) { FS(); jkv_bool(&b, "urlChecked", true, false); }
         if (str_nonempty(t->Source)) { FS(); jkv_str(&b, "source", t->Source, false); }
-        if (str_nonempty(t->SourceURL)) { FS(); jkv_str(&b, "sourceURL", t->SourceURL, false); }
+        if (str_nonempty(t->SourceURL)) { FS(); jkv_str(&b, "sourceUrl", t->SourceURL, false); }
+        if (sp) {
+            TrackStat *st = map_get(&trackStats, keys[i]);
+            if (st) {
+                long long rank = 0; map_get_int(&trackRank, keys[i], &rank);
+                FS(); jkv_int(&b, "plays", st->Plays, false);
+                FS(); jkv_num(&b, "time", st->Time, false);
+                FS(); jkv_time(&b, "first", st->First, false);
+                FS(); jkv_time(&b, "last", st->Last, false);
+                FS(); jkv_num(&b, "share", st->Share, false);
+                FS(); jkv_num(&b, "timeShare", st->TimeShare, false);
+                FS(); jkv_num(&b, "bar", st->Bar, false);
+                FS(); jkv_int(&b, "rank", rank, false);
+            }
+        }
         #undef FS
         buf_cstr(&b, "}");
         if (i + 1 < count) buf_char(&b, ',');
@@ -710,7 +1028,7 @@ bool teal_cache_save(const char *path, TealDataCache *c, char **err)
         buf_cstr(&b, i ? ",\n    {" : "\n    {");
         int n = 0;
         #define FS() do { if (n++) buf_cstr(&b, ", "); } while (0)
-        FS(); jkv_str(&b, "uri", p->URI, false);
+        FS(); jkv_str(&b, "uri", t_safe(p->URI), false);
         char *tid = t_track_cache_id(p->TrackKey); FS(); jkv_str(&b, "track", tid, false); free(tid);
         if (str_nonempty(p->AlbumKey)) { char *aid = t_album_cache_id(p->AlbumKey); FS(); jkv_str(&b, "album", aid, false); free(aid); }
         if (p->Duration > 0) {
@@ -718,7 +1036,7 @@ bool teal_cache_save(const char *path, TealDataCache *c, char **err)
             if (p->Duration == (double)(long long)p->Duration) jkv_int(&b, "duration", (long long)p->Duration, false);
             else jkv_num(&b, "duration", p->Duration, false);
         }
-        FS(); js(&b, "played"); buf_cstr(&b, ": "); char *iso = t_go_iso(p->Played); js(&b, iso); free(iso);
+        FS(); jkv_time(&b, "played", p->Played, false);
         if (str_nonempty(p->Client)) { FS(); jkv_str(&b, "client", p->Client, false); }
         #undef FS
         buf_char(&b, '}');
@@ -729,12 +1047,10 @@ bool teal_cache_save(const char *path, TealDataCache *c, char **err)
     keys = map_sorted_keys(&c->Lyrics, &count);
     for (size_t i = 0; i < count; ++i) {
         LyricsRecord *r = map_get(&c->Lyrics, keys[i]);
-        char *iso = NULL;
         buf_cstr(&b, i ? ",\n    " : "\n    ");
         js(&b, keys[i]); buf_cstr(&b, ": {");
         int n = 0;
         #define FS() do { if (n++) buf_cstr(&b, ", "); } while (0)
-        if (str_nonempty(r->TrackKey)) { FS(); jkv_str(&b, "trackKey", r->TrackKey, false); }
         if (str_nonempty(r->Track)) { FS(); jkv_str(&b, "track", r->Track, false); }
         if (str_nonempty(r->Artist)) { FS(); jkv_str(&b, "artist", r->Artist, false); }
         if (str_nonempty(r->Album)) { FS(); jkv_str(&b, "album", r->Album, false); }
@@ -746,7 +1062,8 @@ bool teal_cache_save(const char *path, TealDataCache *c, char **err)
         if (str_nonempty(r->Source)) { FS(); jkv_str(&b, "source", r->Source, false); }
         if (str_nonempty(r->SourceID)) { FS(); jkv_str(&b, "sourceId", r->SourceID, false); }
         if (r->Missing) { FS(); jkv_bool(&b, "missing", true, false); }
-        if (r->CheckedAt.valid) { FS(); js(&b, "checkedAt"); buf_cstr(&b, ": "); iso = t_go_iso(r->CheckedAt); js(&b, iso); free(iso); }
+        if (r->CheckedAt.valid) { FS(); jkv_time(&b, "checkedAt", r->CheckedAt, false); }
+        if (n == 0) { js(&b, "track"); buf_cstr(&b, ": \"\""); }
         #undef FS
         buf_char(&b, '}');
     }
@@ -758,16 +1075,18 @@ bool teal_cache_save(const char *path, TealDataCache *c, char **err)
     for (size_t i = 0; i < count; ++i) {
         YtMeta *m = map_get(&c->YouTube, keys[i]);
         buf_cstr(&b, i ? ",\n    " : "\n    ");
-        js(&b, keys[i]); buf_cstr(&b, ": {");
+        char *tid = t_track_cache_id(keys[i]);
+        js(&b, tid); buf_cstr(&b, ": {");
+        free(tid);
         int n = 0;
         #define FS() do { if (n++) buf_cstr(&b, ", "); } while (0)
-        if (str_nonempty(m->URL)) { FS(); jkv_str(&b, "webpage_url", m->URL, false); }
+        if (str_nonempty(m->URL)) { FS(); jkv_str(&b, "url", m->URL, false); }
         if (str_nonempty(m->Thumb)) { FS(); jkv_str(&b, "thumbnail", m->Thumb, false); }
         if (m->Duration) { FS(); jkv_num(&b, "duration", m->Duration, false); }
         if (str_nonempty(m->ID)) { FS(); jkv_str(&b, "id", m->ID, false); }
         if (m->Missing) { FS(); jkv_bool(&b, "missing", true, false); }
         if (str_nonempty(m->Error)) { FS(); jkv_str(&b, "error", m->Error, false); }
-        if (m->CheckedAt.valid) { FS(); js(&b, "checked_at"); buf_cstr(&b, ": "); iso = t_go_iso(m->CheckedAt); js(&b, iso); free(iso); }
+        if (m->CheckedAt.valid) { FS(); jkv_time(&b, "checkedAt", m->CheckedAt, false); }
         #undef FS
         buf_char(&b, '}');
     }

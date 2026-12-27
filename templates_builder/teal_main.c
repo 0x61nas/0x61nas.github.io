@@ -919,7 +919,7 @@ static bool run_main(int argc, char **argv, char **err_out)
             return false;
         }
         if (!quietFlag) fprintf(stderr, "using PDS %s\n", pds);
-        bool useIncremental = incremental && !fullFetch && cacheOk && data->Version >= 3 && cachedPlays.count > 0 &&
+        bool useIncremental = incremental && !fullFetch && cacheOk && data->Version == TEAL_DATA_CACHE_VERSION && cachedPlays.count > 0 &&
             t_equal_fold(data->Meta.DID ? data->Meta.DID : "", did) && strcmp(data->Meta.Collection ? data->Meta.Collection : "", ct) == 0;
         if (useIncremental && !quietFlag) {
             char *iso = t_go_iso(data->Meta.SyncedAt);
