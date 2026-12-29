@@ -13,6 +13,8 @@
 #define DAYLIST_LIMIT 50
 #define GENRE_MIX_LIMIT 12
 #define GENRE_MIX_TRACK_LIMIT 50
+#define ARTIST_PLAYLIST_LIMIT 3
+#define ARTIST_PLAYLIST_TRACK_LIMIT 50
 
 typedef struct PtdVec { PlaylistTrackData *items; size_t count, cap; } PtdVec;
 
@@ -340,6 +342,123 @@ static int cmp_ptd_genre_track(const void *a, const void *b)
     return strcmp(x->Artist ? x->Artist : "", y->Artist ? y->Artist : "");
 }
 
+static char *unique_playlist_slug(const char *name, const char *fallback, StringMap *used_slugs)
+{
+    char *norm = t_normalize_art_name(name ? name : "");
+    char *slug;
+    if (!*norm) { free(norm); slug = xstrdup(fallback); }
+    else {
+        for (char *p = norm; *p; ++p) if (*p == ' ') *p = '-';
+        slug = xstrdup(norm);
+        free(norm);
+    }
+    if (map_has(used_slugs, slug)) {
+        char *base = xstrdup(slug);
+        for (int n = 2; ; ++n) {
+            char *cand = xfmt("%s-%d", base, n);
+            if (!map_has(used_slugs, cand)) { free(slug); slug = cand; break; }
+            free(cand);
+        }
+        free(base);
+    }
+    map_set_bool(used_slugs, slug, true);
+    return slug;
+}
+
+typedef struct ArtistPlaylistData {
+    char *Name;
+    char *Slug;
+    char *Description;
+    int TrackCount;
+    double TotalTime;
+    PtdVec Tracks;
+} ArtistPlaylistData;
+typedef struct ArtistPlaylistDataVec { ArtistPlaylistData *items; size_t count, cap; } ArtistPlaylistDataVec;
+
+typedef struct ArtistMixAgg { char *name; StringMap tracks; int plays; double time; } ArtistMixAgg;
+
+static int cmp_artist_mix_agg(const void *a, const void *b)
+{
+    const ArtistMixAgg *x = *(ArtistMixAgg *const *)a, *y = *(ArtistMixAgg *const *)b;
+    if (x->plays != y->plays) return y->plays - x->plays;
+    if (x->time != y->time) return x->time > y->time ? -1 : 1;
+    char *lx = t_lower_utf8(x->name), *ly = t_lower_utf8(y->name);
+    int c = strcmp(lx, ly);
+    free(lx); free(ly);
+    return c;
+}
+
+static ArtistPlaylistDataVec build_artist_playlists(const PlayVec *plays, int max_artists, int track_limit)
+{
+    ArtistPlaylistDataVec out = {0};
+    if (plays->count == 0) return out;
+    if (max_artists <= 0) max_artists = ARTIST_PLAYLIST_LIMIT;
+    if (track_limit <= 0) track_limit = ARTIST_PLAYLIST_TRACK_LIMIT;
+    StringMap all = {0}, by_artist = {0};
+    for (size_t i = 0; i < plays->count; ++i) {
+        const Play *p = &plays->items[i];
+        PlaylistTrackData *d = playlist_accumulator(&all, p);
+        add_play_to_data(d, p);
+        size_t n = p->ArtistNames.count;
+        if (n == 0) continue;
+        for (size_t ai = 0; ai < n; ++ai) {
+            const char *name = p->ArtistNames.items[ai] ? p->ArtistNames.items[ai] : "";
+            char *key = t_lower_utf8(name);
+            if (!*key) { free(key); continue; }
+            ArtistMixAgg *a = map_get(&by_artist, key);
+            if (!a) {
+                a = xcalloc(1, sizeof(ArtistMixAgg));
+                a->name = xstrdup(name);
+                map_set(&by_artist, key, a);
+            }
+            a->plays++;
+            a->time += p->Duration / (double)n;
+            if (p->TrackKey) map_set_bool(&a->tracks, p->TrackKey, true);
+            free(key);
+        }
+    }
+    ArtistMixAgg **list = NULL; size_t lc = 0, lcap = 0;
+    for (size_t i = 0; i < by_artist.cap; ++i) {
+        if (!by_artist.entries[i].key) continue;
+        ArtistMixAgg *a = by_artist.entries[i].val;
+        if (!a->name || !*a->name || map_count(&a->tracks) == 0) continue;
+        if (lc == lcap) { lcap = lcap ? lcap * 2 : 16; list = realloc(list, lcap * sizeof(ArtistMixAgg *)); }
+        list[lc++] = a;
+    }
+    if (lc > 1) qsort(list, lc, sizeof(ArtistMixAgg *), cmp_artist_mix_agg);
+    if ((int)lc > max_artists) lc = (size_t)max_artists;
+    StringMap used_slugs = {0};
+    for (size_t ai = 0; ai < lc; ++ai) {
+        ArtistMixAgg *a = list[ai];
+        PtdVec tracks = {0};
+        for (size_t i = 0; i < a->tracks.cap; ++i) {
+            if (!a->tracks.entries[i].key) continue;
+            PlaylistTrackData *d = map_get(&all, a->tracks.entries[i].key);
+            if (d) VEC_APPEND(tracks, *d);
+        }
+        if (tracks.count > 1) qsort(tracks.items, tracks.count, sizeof(PlaylistTrackData), cmp_ptd_genre_track);
+        if ((int)tracks.count > track_limit) tracks.count = (size_t)track_limit;
+        if (tracks.count == 0) continue;
+        for (size_t i = 0; i < tracks.count; ++i) {
+            char *dur = t_dur(tracks.items[i].Time);
+            tracks.items[i].Detail = xfmt("%d plays · %s listened", tracks.items[i].Plays, dur);
+            free(dur);
+        }
+        ArtistPlaylistData ad = {0};
+        ad.Name = xstrdup(a->name);
+        ad.Slug = unique_playlist_slug(a->name, "artist", &used_slugs);
+        ad.Description = xfmt("Essential tracks by %s from your listening history, ranked by plays and listening time.", a->name);
+        ad.TrackCount = (int)tracks.count;
+        double total = 0;
+        for (size_t i = 0; i < tracks.count; ++i) total += tracks.items[i].Time;
+        ad.TotalTime = total;
+        ad.Tracks = tracks;
+        VEC_APPEND(out, ad);
+    }
+    free(list);
+    return out;
+}
+
 typedef struct GenreAgg { char *name; StringMap tracks; int plays; double time; } GenreAgg;
 
 static int cmp_genre_agg(const void *a, const void *b)
@@ -434,24 +553,7 @@ static GenrePlaylistDataVec build_genre_mixes(const PlayVec *plays, GenreCache *
         }
         if (tracks.count > 1) qsort(tracks.items, tracks.count, sizeof(PlaylistTrackData), cmp_ptd_genre_track);
         if ((int)tracks.count > track_limit) tracks.count = (size_t)track_limit;
-        char *norm = t_normalize_art_name(g->name);
-        char *slug;
-        if (!*norm) { free(norm); slug = xstrdup("genre"); }
-        else {
-            for (char *p = norm; *p; ++p) if (*p == ' ') *p = '-';
-            slug = xstrdup(norm);
-            free(norm);
-        }
-        if (map_has(&used_slugs, slug)) {
-            char *base = xstrdup(slug);
-            for (int n = 2; ; ++n) {
-                char *cand = xfmt("%s-%d", base, n);
-                if (!map_has(&used_slugs, cand)) { free(slug); slug = cand; break; }
-                free(cand);
-            }
-            free(base);
-        }
-        map_set_bool(&used_slugs, slug, true);
+        char *slug = unique_playlist_slug(g->name, "genre", &used_slugs);
         GenrePlaylistData gd = {0};
         gd.Name = xstrdup(g->name);
         gd.Slug = slug;
@@ -714,10 +816,10 @@ static char **existing_daylist_dates(const char *daylist_dir, size_t *count_out)
 }
 
 bool teal_generate_playlists(const PlayVec *plays, PlaylistConfig *cfg, PlaylistSummaryVec *summaries,
-                             PlaylistSummaryVec *genre_playlists, DaylistLinkVec *daylist_archive,
-                             char **dir_label, char **err)
+                             PlaylistSummaryVec *artist_playlists, PlaylistSummaryVec *genre_playlists,
+                             DaylistLinkVec *daylist_archive, char **dir_label, char **err)
 {
-    PlaylistSummaryVec local_summaries = {0}, local_genres = {0};
+    PlaylistSummaryVec local_summaries = {0}, local_artists = {0}, local_genres = {0};
     DaylistLinkVec local_archive = {0};
     if (!cfg->Now.valid) cfg->Now = t_now_time();
     char *out_dir;
@@ -923,6 +1025,16 @@ bool teal_generate_playlists(const PlayVec *plays, PlaylistConfig *cfg, Playlist
             }
         }
     }
+    ArtistPlaylistDataVec artist_mixes = build_artist_playlists(plays, ARTIST_PLAYLIST_LIMIT, ARTIST_PLAYLIST_TRACK_LIMIT);
+    for (size_t i = 0; i < artist_mixes.count; ++i) {
+        ArtistPlaylistData *am = &artist_mixes.items[i];
+        char *adir = t_path_join(play_dir, "artist");
+        char *sdir = t_path_join(adir, am->Slug);
+        char *pp = t_path_join(sdir, "index.html");
+        char *title = xfmt("This Is %s", am->Name);
+        WRITE_SUMMARY("artist", am->Slug, title, title, "Artist Playlist", am->Description, am->Tracks, pp, local_artists);
+        free(title); free(pp); free(sdir); free(adir);
+    }
     GenrePlaylistDataVec mixes = build_genre_mixes(plays, cfg->Genres, GENRE_MIX_LIMIT, GENRE_MIX_TRACK_LIMIT);
     for (size_t i = 0; i < mixes.count; ++i) {
         GenrePlaylistData *gm = &mixes.items[i];
@@ -943,6 +1055,7 @@ cleanup:
     free(out_dir);
     if (ok) {
         if (summaries) *summaries = local_summaries;
+        if (artist_playlists) *artist_playlists = local_artists;
         if (genre_playlists) *genre_playlists = local_genres;
         if (daylist_archive) *daylist_archive = local_archive;
     }

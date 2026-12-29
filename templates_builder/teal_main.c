@@ -1152,20 +1152,22 @@ static bool run_main(int argc, char **argv, char **err_out)
         pcfg.Genres = genreEntries;
         pcfg.ArtworkEntries = artworkEntries;
         pcfg.LastFMLinks = page->LastFMLinks;
-        PlaylistSummaryVec summaries = {0}, genrePlaylists = {0};
+        PlaylistSummaryVec summaries = {0}, artistPlaylists = {0}, genrePlaylists = {0};
         DaylistLinkVec daylistArchive = {0};
         char *dirLabel = NULL;
         char *perr2 = NULL;
-        if (!teal_generate_playlists(&plays, &pcfg, &summaries, &genrePlaylists, &daylistArchive, &dirLabel, &perr2)) {
+        if (!teal_generate_playlists(&plays, &pcfg, &summaries, &artistPlaylists, &genrePlaylists, &daylistArchive, &dirLabel, &perr2)) {
             if (err_out) *err_out = perr2 ? perr2 : xstrdup("generate playlists failed");
             return false;
         }
         page->PlaylistsEnabled = true;
         page->Playlists = summaries;
+        page->ArtistPlaylists = artistPlaylists;
         page->GenrePlaylists = genrePlaylists;
         page->DaylistArchive = daylistArchive;
         if (!quietFlag) {
-            fprintf(stderr, "wrote playlists under %s (%zu playlists, %zu genre mixes)\n", t_safe(dirLabel), summaries.count, genrePlaylists.count);
+            fprintf(stderr, "wrote playlists under %s (%zu playlists, %zu artist playlists, %zu genre mixes)\n",
+                    t_safe(dirLabel), summaries.count, artistPlaylists.count, genrePlaylists.count);
         }
     }
     char *werr = NULL;

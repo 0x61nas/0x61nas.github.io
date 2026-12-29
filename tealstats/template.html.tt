@@ -1187,7 +1187,10 @@ footer a:hover { text-decoration: underline; }
         <h2 id="playlists-title">Playlists</h2>
       </div>
       <span class="note">%teal_out_ll(out, (long long)((p->Playlists).count));
-% playlists%if (((p->GenrePlaylists).count != 0)) {
+% playlists%if (((p->ArtistPlaylists).count != 0)) {
+% · %teal_out_ll(out, (long long)((p->ArtistPlaylists).count));
+% artist playlists%}
+%%if (((p->GenrePlaylists).count != 0)) {
 % · %teal_out_ll(out, (long long)((p->GenrePlaylists).count));
 % genre mixes%}
 %</span>
@@ -1237,6 +1240,52 @@ footer a:hover { text-decoration: underline; }
     %} else {
 %
     <p class="muted">No playlist pages have been generated yet.</p>
+    %}
+%
+    %if (((p->ArtistPlaylists).count != 0)) {
+%
+    <div class="playlist-subhead"><h3>This Is…</h3><span>%teal_out_ll(out, (long long)((p->ArtistPlaylists).count));
+% artists from your listening history</span></div>
+    <div class="playlists-grid">
+      %for (size_t i_58 = 0; i_58 < (p->ArtistPlaylists).count; ++i_58) {
+%%__auto_type dot_58 = &(p->ArtistPlaylists).items[i_58];
+%
+      <article class="playlist-card">
+        %if (((dot_58->Artwork) && (dot_58->Artwork)[0])) {
+%<a class="playlist-card-cover" href="%teal_out_esc(out, dot_58->URL);
+%"><img src="%teal_out_esc(out, dot_58->Artwork);
+%" alt="" loading="lazy" width="84" height="84"></a>%} else {
+%<span class="playlist-card-cover placeholder" aria-hidden="true">♫</span>%}
+%
+        <div class="playlist-card-body">
+          <div class="playlist-card-eyebrow">%teal_out_esc(out, dot_58->Eyebrow);
+%</div>
+          <h3><a href="%teal_out_esc(out, dot_58->URL);
+%">%teal_out_esc(out, dot_58->Title);
+%</a></h3>
+          <p>%teal_out_esc(out, dot_58->Description);
+%</p>
+          %if (((dot_58->Preview).count != 0)) {
+%<div class="playlist-card-preview">%for (size_t i_59 = 0; i_59 < (dot_58->Preview).count; ++i_59) {
+%%__auto_type dot_59 = (dot_58->Preview).items[i_59];
+%%long long v_i_59 = (long long)i_59;
+%%if (((v_i_59) != 0)) {
+% · %}
+%%teal_out_esc(out, dot_59);
+%%}
+%</div>%}
+%
+          <div class="playlist-card-meta">%teal_out_num(out, (long long)(dot_58->TrackCount));
+% tracks · %teal_out_dur(out, dot_58->TotalTime);
+%</div>
+          <div class="playlist-card-links"><a class="primary" href="%teal_out_esc(out, dot_58->URL);
+%">Open playlist</a><a href="%teal_out_esc(out, dot_58->TracksURL);
+%">tracks.txt</a></div>
+        </div>
+      </article>
+      %}
+%
+    </div>
     %}
 %
     %if (((p->GenrePlaylists).count != 0)) {

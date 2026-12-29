@@ -221,6 +221,10 @@ the playlist title or track/artist/album text, a different separator absent from
   historical dates plus today) is passed. Dated pages live in
   `playlists/daylist/YYYY-MM-DD/`; `playlists/daylist/index.html` and
   `playlists/daylist/tracks.txt` are relative symlinks to the newest dated files.
+- **This Is {Artist}** — one playlist for each of the top three artists in your
+  history (ranked like the Top Artists table by plays, then listening time).
+  Each collects up to 50 tracks credited to that artist, ranked by plays,
+  listening time, and last play, under `playlists/artist/<artist-slug>/`.
 - **Genre Mixes** — up to 12 genre mixes by listening time, each ranked up to
   50 tracks. Genres come from the configured Jellyfin library first, matched
   per track by searching audio items, then albums, then artists; online runs
@@ -239,6 +243,7 @@ playlists/
 │   ├── index.html -> YYYY-MM-DD/index.html
 │   ├── tracks.txt -> YYYY-MM-DD/tracks.txt
 │   └── YYYY-MM-DD/{index.html,tracks.txt}
+├── artist/<artist-slug>/{index.html,tracks.txt}
 └── genre/<genre-slug>/{index.html,tracks.txt}
 ```
 

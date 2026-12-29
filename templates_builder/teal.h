@@ -575,6 +575,7 @@ typedef struct TealPageData {
 
     bool PlaylistsEnabled;
     PlaylistSummaryVec Playlists;
+    PlaylistSummaryVec ArtistPlaylists;
     PlaylistSummaryVec GenrePlaylists;
     DaylistLinkVec DaylistArchive;
 } TealPageData;
@@ -891,8 +892,8 @@ GenreResult teal_resolve_genres(TealHttp *hc, GenreConfig *cfg, const PlayVec *p
 TealPageData *teal_build_page(PlayVec *plays, PageMeta *m, int topN, int recentN, bool fullLog, const char *title);
 void teal_page_free(TealPageData *p);
 bool teal_generate_playlists(const PlayVec *plays, PlaylistConfig *cfg, PlaylistSummaryVec *summaries,
-                             PlaylistSummaryVec *genre_playlists, DaylistLinkVec *daylist_archive,
-                             char **dir_label, char **err);
+                             PlaylistSummaryVec *artist_playlists, PlaylistSummaryVec *genre_playlists,
+                             DaylistLinkVec *daylist_archive, char **dir_label, char **err);
 
 /* ---------- render ---------- */
 bool teal_write_page(const char *path, TealPageData *page, char **err);
