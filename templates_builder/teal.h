@@ -10,7 +10,6 @@
 #define TEAL_DEFAULT_STATUS_COLL "fm.teal.actor.status"
 #define TEAL_DEFAULT_STATUS_RKEY "self"
 #define TEAL_TOOLKIT_USE_COLL "click.croft.toolkit.use"
-#define TEAL_ROCKSKY_SCROBBLE_COLL "app.rocksky.scrobble"
 #define TEAL_DATA_CACHE_SCHEMA "tealstats.cache"
 #define TEAL_DATA_CACHE_VERSION 5
 #define TEAL_DEFAULT_WORKERS 8
@@ -36,7 +35,6 @@ VEC_DECL(PlaylistSummaryVec, struct PlaylistSummary);
 VEC_DECL(DaylistLinkVec, struct DaylistLink);
 VEC_DECL(PlaylistTrackVec, struct PlaylistTrack);
 VEC_DECL(PlaylistTrackDataVec, struct PlaylistTrackData);
-VEC_DECL(RockskyVec, struct RockskyScrobble);
 VEC_DECL(YtMetaVec, struct YtMetaEntry);
 VEC_DECL(GenrePairVec, struct GenrePair);
 VEC_DECL(FixVec, struct DurationFix);
@@ -151,16 +149,6 @@ typedef struct ToolkitUseInfo {
     int RecordsImported;
 } ToolkitUseInfo;
 
-typedef struct RockskyScrobble {
-    char *URI;
-    char *Album;
-    char *Title;
-    char *Artist;
-    double Duration;
-    char *CreatedAt;
-    char *AlbumArtist;
-} RockskyScrobble;
-
 typedef struct TealCacheMeta {
     char *Handle;
     char *DID;
@@ -175,7 +163,6 @@ typedef struct TealCacheMeta {
     Time SyncedAt;
     char *ToolkitMode;
     int ToolkitImported;
-    int RockskyScrobbleCount;
 } TealCacheMeta;
 
 typedef struct TealDataCache {
@@ -800,8 +787,6 @@ bool teal_fetch_plays(TealHttp *hc, const char *pds, const char *repo, const cha
                       PlayVec **plays, int *skipped, int *invalid_durations, char **err);
 bool teal_fetch_toolkit_use(TealHttp *hc, const char *pds, const char *repo, bool quiet,
                             ToolkitUseInfo *info, char **err);
-RockskyVec *teal_fetch_rocksky(TealHttp *hc, const char *pds, const char *repo, bool quiet, char **err);
-void teal_mark_imported_plays(PlayVec *plays, const RockskyVec *scrobbles, const char *mode);
 StringMap *teal_enrich_youtube(TealHttp *hc, PlayVec *plays, StringMap *cache, bool quiet);
 void teal_stable_sort_plays(PlayVec *v);
 

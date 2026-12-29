@@ -877,7 +877,6 @@ static bool run_main(int argc, char **argv, char **err_out)
     PlayVec plays = {0};
     int skipped = 0, invalidDurations = 0;
     ToolkitUseInfo toolkitInfo = {0};
-    RockskyVec *rockskyItems = NULL;
     StringMap *ytMetaByAlbum = NULL;
     char *toolkitMode = xstrdup("");
     int toolkitImported = 0;
@@ -964,13 +963,6 @@ static bool run_main(int argc, char **argv, char **err_out)
             fprintf(stderr, "toolkit.use: %s\n", terr);
         }
         free(terr); terr = NULL;
-        char *rerr = NULL;
-        rockskyItems = teal_fetch_rocksky(&hc, pds, did, quietFlag, &rerr);
-        if (rerr && !quietFlag) fprintf(stderr, "rocksky.scrobble: %s\n", rerr);
-        free(rerr);
-        if (rockskyItems && rockskyItems->count > 0 && toolkitInfo.Mode && *toolkitInfo.Mode) {
-            teal_mark_imported_plays(&plays, rockskyItems, toolkitInfo.Mode);
-        }
         teal_apply_youtube_cache(&data->YouTube, &plays);
         if (youtubeFlag && toolkitInfo.Mode && t_equal_fold(toolkitInfo.Mode, "youtube")) {
             ytMetaByAlbum = teal_enrich_youtube(&hc, &plays, &data->YouTube, quietFlag);
@@ -988,7 +980,6 @@ static bool run_main(int argc, char **argv, char **err_out)
         data->Meta.SyncedAt = t_now_time();
         free(data->Meta.ToolkitMode); data->Meta.ToolkitMode = xstrdup(toolkitInfo.Mode ? toolkitInfo.Mode : "");
         data->Meta.ToolkitImported = toolkitInfo.RecordsImported;
-        data->Meta.RockskyScrobbleCount = rockskyItems ? (int)rockskyItems->count : 0;
         data->Plays = plays;
         free(toolkitMode); toolkitMode = xstrdup(toolkitInfo.Mode ? toolkitInfo.Mode : "");
         toolkitImported = toolkitInfo.RecordsImported;

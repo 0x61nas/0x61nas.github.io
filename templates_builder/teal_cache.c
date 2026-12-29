@@ -213,7 +213,6 @@ static void parse_meta(const JVal *m, TealCacheMeta *out)
     const JVal *toolkit = j_get(m, "toolkit");
     out->ToolkitMode = jd(toolkit, "mode");
     out->ToolkitImported = (int)j_int(toolkit, "imported", 0);
-    out->RockskyScrobbleCount = (int)j_int(m, "rockskyScrobbleCount", 0);
 }
 
 StringMap *teal_known_from_cache(TealDataCache *c);
@@ -555,7 +554,6 @@ static void write_meta(Buffer *b, const TealCacheMeta *m)
     jkv_str(b, "mode", t_safe(m->ToolkitMode), true);
     jkv_int(b, "imported", m->ToolkitImported, false);
     buf_char(b, '}');
-    SEP(); jkv_int(b, "rockskyScrobbleCount", m->RockskyScrobbleCount, false);
     #undef SEP
     buf_cstr(b, "\n  }");
 }

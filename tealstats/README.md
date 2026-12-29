@@ -130,12 +130,10 @@ collection is exhausted. It resolves:
 - DIDs through `plc.directory` (or `did:web`'s DID document),
 - the PDS from the DID document's `#atproto_pds` service.
 
-It also checks the same repo for `click.croft.toolkit.use` and
-`app.rocksky.scrobble` records. When both exist, the toolkit record supplies the
-import mode and count, and the scrobble records identify which plays were
-imported. Missing collections are ignored. YouTube lookups with `yt-dlp` fill in
-missing durations, cover art, and direct video links, but are disabled by
-default; pass `-youtube` to enable them. Those links replace Last.fm track links
+It also checks the same repo for `click.croft.toolkit.use` records for the
+import mode and count. A missing collection is ignored. YouTube lookups with
+`yt-dlp` fill in missing durations, cover art, and direct video links, but are
+disabled by default; pass `-youtube` to enable them. Those links replace Last.fm track links
 only for YouTube-imported tracks. Lookup results (including failures) are stored
 in `cache.json`, so `yt-dlp` only runs once per new track.
 
