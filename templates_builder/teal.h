@@ -39,6 +39,8 @@ VEC_DECL(PlaylistTrackDataVec, struct PlaylistTrackData);
 VEC_DECL(YtMetaVec, struct YtMetaEntry);
 VEC_DECL(GenrePairVec, struct GenrePair);
 VEC_DECL(FixVec, struct DurationFix);
+VEC_DECL(YearReviewStatVec, struct YearReviewStat);
+VEC_DECL(YearReviewMonthVec, struct YearReviewMonth);
 
 typedef struct Play {
     char *URI;
@@ -586,6 +588,20 @@ typedef struct TealPageData {
     char *ReviewURL;
 } TealPageData;
 
+typedef struct YearReviewStat {
+    char *Label;
+    char *Value;
+    char *Detail;
+} YearReviewStat;
+
+typedef struct YearReviewMonth {
+    char *Label;
+    char *Title;
+    int Plays;
+    double Seconds;
+    double Bar;
+} YearReviewMonth;
+
 typedef struct {
     int Year;
     int PreviousYear;
@@ -602,10 +618,30 @@ typedef struct {
     int UniqueAlbums;
     int ActiveDays;
     int PreviousPlays;
+    int NewArtists;
+    int NewTracks;
+    int NewAlbums;
+    int RepeatPlays;
+    char *ThemeCSS;
+    char *ThemeColorLight;
+    char *ThemeColorDark;
+    char *ThemeFrom;
+    char *TopTrackName;
+    char *TopTrackArtist;
+    char *TopTrackAlbum;
+    char *TopTrackRelease;
+    char *TopTrackImage;
+    char *TopTrackURL;
+    char *TopTrackArtistURL;
+    int TopTrackPlays;
+    double TopTrackSeconds;
     YearReviewMetricVec Metrics;
+    YearReviewStatVec Highlights;
+    YearReviewMonthVec Months;
     YearReviewItemVec TopArtists;
     YearReviewItemVec TopAlbums;
     YearReviewItemVec TopTracks;
+    LyricSongVec LyricSongs;
     YearReviewFirstVec Firsts;
 } TealYearReview;
 
@@ -874,6 +910,8 @@ typedef struct LyricsResult {
 
 bool teal_resolve_lyrics(TealHttp *hc, LyricsConfig *cfg, const PlayVec *plays, StringMap *cached, LyricsResult *result);
 void teal_apply_lyrics(TealPageData *page, LyricsResult *result);
+void teal_build_year_lyrics(const PlayVec *plays, int year, StringMap *cached, int max_songs,
+                            LyricSongVec *songs_out, int *distinct_out);
 
 typedef struct LastfmConfig {
     char *APIKey;
@@ -919,7 +957,9 @@ GenreResult teal_resolve_genres(TealHttp *hc, GenreConfig *cfg, const PlayVec *p
 TealPageData *teal_build_page(PlayVec *plays, PageMeta *m, int topN, int recentN, bool fullLog, const char *title);
 void teal_page_free(TealPageData *p);
 TealYearReview *teal_build_year_review(const PlayVec *plays, const char *handle, int year,
-                                       const char *tz_label, const char *art_prefix);
+                                       const char *tz_label, const char *art_prefix,
+                                       const TealPageData *page);
+void teal_apply_year_review_theme(TealYearReview *review, const char *art_dir);
 bool teal_generate_playlists(const PlayVec *plays, PlaylistConfig *cfg, PlaylistSummaryVec *summaries,
                              PlaylistSummaryVec *artist_playlists, PlaylistSummaryVec *genre_playlists,
                              DaylistLinkVec *daylist_archive, char **dir_label, char **err);

@@ -1184,6 +1184,7 @@ typedef struct TyrArtist {
 typedef struct TyrAlbum {
     char *name;
     char *artist;
+    char *release;
     char *image;
     int plays;
     double secs;
@@ -1194,18 +1195,35 @@ typedef struct TyrTrack {
     char *name;
     char *artist;
     char *album;
+    char *release;
     char *image;
+    char *source;
+    char *source_url;
     int plays;
+    int repeats;
     double secs;
 } TyrTrack;
 
+typedef struct TyrCountAgg {
+    int plays;
+    double secs;
+} TyrCountAgg;
+
 typedef struct TyrAgg {
     int plays;
+    int credited_plays;
+    int repeat_plays;
     double secs;
     StringMap artists;
     StringMap albums;
     StringMap tracks;
     StringMap days;
+    StringMap day_stats;
+    StringMap month_stats;
+    StringMap client_stats;
+    StringMap track_day_counts;
+    int weekday_plays[7];
+    int hour_plays[24];
     TyrArtist **artist_list;
     size_t artist_count;
     size_t artist_cap;
@@ -1216,6 +1234,18 @@ typedef struct TyrAgg {
     size_t track_count;
     size_t track_cap;
 } TyrAgg;
+
+static TyrCountAgg *tyr_count_add(StringMap *m, const char *key, double secs)
+{
+    TyrCountAgg *c = map_get(m, key);
+    if (!c) {
+        c = xcalloc(1, sizeof(*c));
+        map_set(m, key, c);
+    }
+    c->plays++;
+    c->secs += secs;
+    return c;
+}
 
 static char *tyr_image_url(const char *prefix, const char *file)
 {
@@ -1261,7 +1291,15 @@ static void tyr_add_play(TyrAgg *agg, const Play *p, const char *art_prefix)
     agg->secs += p->Duration;
     char *day = t_date_key(p->Played);
     map_set_bool(&agg->days, day, true);
-    free(day);
+    tyr_count_add(&agg->day_stats, day, p->Duration);
+    char *month = t_month_key(p->Played);
+    tyr_count_add(&agg->month_stats, month, p->Duration);
+    free(month);
+    if (p->Client && *p->Client) tyr_count_add(&agg->client_stats, p->Client, p->Duration);
+    int wd = (t_local_wday(p->Played) + 6) % 7;
+    if (wd >= 0 && wd < 7) agg->weekday_plays[wd]++;
+    int hr = t_local_hour(p->Played);
+    if (hr >= 0 && hr < 24) agg->hour_plays[hr]++;
 
     char *akey = tyr_album_key(p);
     TyrAlbum *album = map_get(&agg->albums, akey);
@@ -1269,6 +1307,7 @@ static void tyr_add_play(TyrAgg *agg, const Play *p, const char *art_prefix)
         album = xcalloc(1, sizeof(*album));
         album->name = xstrdup(t_safe(p->Album));
         album->artist = xstrdup(t_safe(p->ArtistCredit));
+        album->release = xstrdup(t_safe(p->Release));
         album->image = tyr_image_url(art_prefix, p->ArtworkFile);
         map_set(&agg->albums, akey, album);
         if (agg->album_count == agg->album_cap) {
@@ -1276,9 +1315,15 @@ static void tyr_add_play(TyrAgg *agg, const Play *p, const char *art_prefix)
             agg->album_list = realloc(agg->album_list, agg->album_cap * sizeof(*agg->album_list));
         }
         agg->album_list[agg->album_count++] = album;
-    } else if ((!album->image || !*album->image) && p->ArtworkFile && *p->ArtworkFile) {
-        free(album->image);
-        album->image = tyr_image_url(art_prefix, p->ArtworkFile);
+    } else {
+        if ((!album->image || !*album->image) && p->ArtworkFile && *p->ArtworkFile) {
+            free(album->image);
+            album->image = tyr_image_url(art_prefix, p->ArtworkFile);
+        }
+        if ((!album->release || !*album->release) && p->Release && *p->Release) {
+            free(album->release);
+            album->release = xstrdup(p->Release);
+        }
     }
     album->plays++;
     album->secs += p->Duration;
@@ -1291,19 +1336,46 @@ static void tyr_add_play(TyrAgg *agg, const Play *p, const char *art_prefix)
         track->name = xstrdup(t_safe(p->Track));
         track->artist = xstrdup(t_safe(p->ArtistCredit));
         track->album = xstrdup(t_safe(p->Album));
+        track->release = xstrdup(t_safe(p->Release));
         track->image = tyr_image_url(art_prefix, p->ArtworkFile);
+        track->source = xstrdup(t_safe(p->Source));
+        track->source_url = xstrdup(t_safe(p->SourceURL));
         map_set(&agg->tracks, tkey, track);
         if (agg->track_count == agg->track_cap) {
             agg->track_cap = agg->track_cap ? agg->track_cap * 2 : 32;
             agg->track_list = realloc(agg->track_list, agg->track_cap * sizeof(*agg->track_list));
         }
         agg->track_list[agg->track_count++] = track;
-    } else if ((!track->image || !*track->image) && p->ArtworkFile && *p->ArtworkFile) {
-        free(track->image);
-        track->image = tyr_image_url(art_prefix, p->ArtworkFile);
+    } else {
+        if ((!track->image || !*track->image) && p->ArtworkFile && *p->ArtworkFile) {
+            free(track->image);
+            track->image = tyr_image_url(art_prefix, p->ArtworkFile);
+        }
+        if ((!track->release || !*track->release) && p->Release && *p->Release) {
+            free(track->release);
+            track->release = xstrdup(p->Release);
+        }
+        if ((!track->source || !*track->source) && p->Source && *p->Source) {
+            free(track->source);
+            track->source = xstrdup(p->Source);
+        }
+        if ((!track->source_url || !*track->source_url) && p->SourceURL && *p->SourceURL) {
+            free(track->source_url);
+            track->source_url = xstrdup(p->SourceURL);
+        }
     }
     track->plays++;
     track->secs += p->Duration;
+    char *tdkey = xfmt("%s\x01%s", tkey, day);
+    long long prev_day = 0;
+    map_get_int(&agg->track_day_counts, tdkey, &prev_day);
+    if (prev_day >= 1) {
+        agg->repeat_plays++;
+        track->repeats++;
+    }
+    map_set_int(&agg->track_day_counts, tdkey, prev_day + 1);
+    free(tdkey);
+    free(day);
     free(akey);
     free(tkey);
 
@@ -1311,6 +1383,7 @@ static void tyr_add_play(TyrAgg *agg, const Play *p, const char *art_prefix)
     for (size_t i = 0; i < artist_n; ++i) {
         const char *name = p->ArtistNames.items[i];
         if (!name || !*name) continue;
+        agg->credited_plays++;
         char *key = t_lower_utf8(name);
         TyrArtist *a = map_get(&agg->artists, key);
         if (!a) {
@@ -1335,6 +1408,7 @@ static void tyr_add_play(TyrAgg *agg, const Play *p, const char *art_prefix)
     if (artist_n == 0) {
         char *name = tyr_play_artist(p);
         if (*name) {
+            agg->credited_plays++;
             char *key = t_lower_utf8(name);
             TyrArtist *a = map_get(&agg->artists, key);
             if (!a) {
@@ -1387,6 +1461,62 @@ static int tyr_cmp_track(const void *a, const void *b)
     return strcmp(t_safe(x->name), t_safe(y->name));
 }
 
+static const char *TYR_MONTH_SHORT[12] = {"Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"};
+static const char *TYR_MONTH_FULL[12] = {"January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"};
+
+static void tyr_add_stat(YearReviewStatVec *out, const char *label, const char *value, const char *detail)
+{
+    YearReviewStat s = {0};
+    s.Label = xstrdup(t_safe(label));
+    s.Value = xstrdup(t_safe(value));
+    s.Detail = xstrdup(t_safe(detail));
+    VEC_APPEND(*out, s);
+}
+
+static char *tyr_lookup_link(const TealPageData *page, char *key)
+{
+    const char *v = NULL;
+    if (page && key) v = map_get_cstr(&page->LastFMLinks, key);
+    char *out = xstrdup(v ? v : "");
+    free(key);
+    return out;
+}
+
+static char *tyr_artist_url(const TealPageData *page, const char *name)
+{
+    return tyr_lookup_link(page, t_lastfm_artist_key(t_safe(name)));
+}
+
+static char *tyr_album_url(const TealPageData *page, const char *artist, const char *release)
+{
+    return tyr_lookup_link(page, t_lastfm_album_key(t_safe(artist), t_safe(release)));
+}
+
+static char *tyr_track_url(const TealPageData *page, const char *source, const char *source_url,
+                           const char *artist, const char *release, const char *track)
+{
+    if (t_equal_fold(t_safe(source), "youtube")) {
+        char *u = trim_dup(t_safe(source_url));
+        if (*u) return u;
+        free(u);
+    }
+    return tyr_lookup_link(page, t_lastfm_track_key(t_safe(artist), t_safe(release), t_safe(track)));
+}
+
+static Time tyr_parse_day(const char *key)
+{
+    int y = 0, m = 0, d = 0;
+    if (!key || sscanf(key, "%d-%d-%d", &y, &m, &d) != 3 || y <= 0) return (Time){0};
+    return t_date_local(y, m, d);
+}
+
+static int tyr_cmp_key_ptr(const void *a, const void *b)
+{
+    const char *x = *(char * const *)a;
+    const char *y = *(char * const *)b;
+    return strcmp(t_safe(x), t_safe(y));
+}
+
 static void tyr_add_metric(YearReviewMetricVec *out, const char *label,
                            const char *current, const char *previous,
                            double cur_value, double prev_value)
@@ -1427,7 +1557,8 @@ static int tyr_cmp_play_ptr(const void *a, const void *b)
 }
 
 TealYearReview *teal_build_year_review(const PlayVec *plays, const char *handle, int year,
-                                       const char *tz_label, const char *art_prefix)
+                                       const char *tz_label, const char *art_prefix,
+                                       const TealPageData *page)
 {
     TealYearReview *r = xcalloc(1, sizeof(*r));
     r->Year = year;
@@ -1455,6 +1586,7 @@ TealYearReview *teal_build_year_review(const PlayVec *plays, const char *handle,
     r->UniqueAlbums = (int)map_count(&cur.albums);
     r->ActiveDays = (int)map_count(&cur.days);
     r->PreviousPlays = prev.plays;
+    r->RepeatPlays = cur.repeat_plays;
     if (r->Empty) return r;
 
     {
@@ -1492,7 +1624,7 @@ TealYearReview *teal_build_year_review(const PlayVec *plays, const char *handle,
         free(c); free(p);
     }
 
-    const size_t limit = 5;
+    const size_t limit = 8;
     if (cur.artist_list && cur.artist_count > 1) qsort(cur.artist_list, cur.artist_count, sizeof(*cur.artist_list), tyr_cmp_artist);
     for (size_t i = 0; i < cur.artist_count && i < limit; ++i) {
         TyrArtist *a = cur.artist_list[i];
@@ -1505,7 +1637,7 @@ TealYearReview *teal_build_year_review(const PlayVec *plays, const char *handle,
         char *dur = t_dur(a->secs);
         item.detail = xfmt("%s plays · %s", plays_s, dur);
         item.image = xstrdup("");
-        item.url = xstrdup("");
+        item.url = tyr_artist_url(page, a->name);
         free(plays_s); free(dur);
         VEC_APPEND(r->TopArtists, item);
     }
@@ -1521,7 +1653,7 @@ TealYearReview *teal_build_year_review(const PlayVec *plays, const char *handle,
         char *dur = t_dur(a->secs);
         item.detail = xfmt("%s plays · %s", plays_s, dur);
         item.image = xstrdup(t_safe(a->image));
-        item.url = xstrdup("");
+        item.url = tyr_album_url(page, a->artist, a->release);
         free(plays_s); free(dur);
         VEC_APPEND(r->TopAlbums, item);
     }
@@ -1539,9 +1671,177 @@ TealYearReview *teal_build_year_review(const PlayVec *plays, const char *handle,
         char *dur = t_dur(t->secs);
         item.detail = xfmt("%s plays · %s", plays_s, dur);
         item.image = xstrdup(t_safe(t->image));
-        item.url = xstrdup("");
+        item.url = tyr_track_url(page, t->source, t->source_url, t->artist, t->release, t->name);
         free(plays_s); free(dur);
         VEC_APPEND(r->TopTracks, item);
+    }
+    if (cur.track_count > 0) {
+        TyrTrack *top = cur.track_list[0];
+        r->TopTrackName = xstrdup(t_safe(top->name));
+        r->TopTrackArtist = xstrdup(t_safe(top->artist));
+        r->TopTrackAlbum = xstrdup(t_safe(top->album));
+        r->TopTrackRelease = xstrdup(t_safe(top->release));
+        r->TopTrackImage = xstrdup(t_safe(top->image));
+        r->TopTrackURL = tyr_track_url(page, top->source, top->source_url, top->artist, top->release, top->name);
+        r->TopTrackArtistURL = tyr_artist_url(page, top->artist);
+        r->TopTrackPlays = top->plays;
+        r->TopTrackSeconds = top->secs;
+    }
+
+    /* Highlights for the year. */
+    {
+        const char *best_key = NULL;
+        TyrCountAgg *best = NULL;
+        for (size_t i = 0; i < cur.day_stats.cap; ++i) {
+            const char *key = cur.day_stats.entries[i].key;
+            TyrCountAgg *c = cur.day_stats.entries[i].val;
+            if (!key || !c) continue;
+            if (!best || c->plays > best->plays || (c->plays == best->plays && c->secs > best->secs)) { best = c; best_key = key; }
+        }
+        if (best && best_key) {
+            Time day = tyr_parse_day(best_key);
+            char *date = t_go_date(day);
+            char *plays = t_num(best->plays);
+            char *dur = t_dur(best->secs);
+            char *detail = xfmt("%s plays · %s", plays, dur);
+            tyr_add_stat(&r->Highlights, "Busiest day", date, detail);
+            free(date); free(plays); free(dur); free(detail);
+        }
+    }
+    {
+        int best_m = 0;
+        TyrCountAgg *best = NULL;
+        for (int m = 1; m <= 12; ++m) {
+            char *key = xfmt("%04d-%02d", year, m);
+            TyrCountAgg *c = map_get(&cur.month_stats, key);
+            free(key);
+            if (c && (!best || c->plays > best->plays || (c->plays == best->plays && c->secs > best->secs))) { best = c; best_m = m; }
+        }
+        if (best && best_m > 0) {
+            char *plays = t_num(best->plays);
+            char *dur = t_dur(best->secs);
+            char *detail = xfmt("%s plays · %s", plays, dur);
+            tyr_add_stat(&r->Highlights, "Top month", TYR_MONTH_FULL[best_m - 1], detail);
+            free(plays); free(dur); free(detail);
+        }
+    }
+    {
+        size_t n = map_count(&cur.day_stats);
+        char **keys = xcalloc(n ? n : 1, sizeof(*keys));
+        size_t kc = 0;
+        for (size_t i = 0; i < cur.day_stats.cap; ++i) {
+            if (cur.day_stats.entries[i].key && cur.day_stats.entries[i].val) keys[kc++] = cur.day_stats.entries[i].key;
+        }
+        if (kc > 1) qsort(keys, kc, sizeof(*keys), tyr_cmp_key_ptr);
+        int best_len = 0, run = 0;
+        Time best_start = {0}, best_end = {0}, run_start = {0}, prev_day = {0};
+        for (size_t i = 0; i < kc; ++i) {
+            Time d = tyr_parse_day(keys[i]);
+            if (!d.valid) continue;
+            if (run > 0 && t_compare_time(d, t_add_days(prev_day, 1)) == 0) run++;
+            else { run = 1; run_start = d; }
+            prev_day = d;
+            if (run > best_len) { best_len = run; best_start = run_start; best_end = d; }
+        }
+        free(keys);
+        if (best_len > 0) {
+            char *val = xfmt("%d day%s", best_len, best_len == 1 ? "" : "s");
+            char *start = t_go_date(best_start);
+            char *end = t_go_date(best_end);
+            char *detail = best_len == 1 ? xstrdup(start) : xfmt("%s – %s", start, end);
+            tyr_add_stat(&r->Highlights, "Longest streak", val, detail);
+            free(val); free(start); free(end); free(detail);
+        }
+    }
+    {
+        int best = 0, best_i = -1, total = 0;
+        for (int i = 0; i < 7; ++i) {
+            total += cur.weekday_plays[i];
+            if (cur.weekday_plays[i] > best) { best = cur.weekday_plays[i]; best_i = i; }
+        }
+        if (best_i >= 0 && best > 0 && total > 0) {
+            char *share = t_pct(t_percent((double)best, (double)total));
+            char *plays = t_num(best);
+            char *detail = xfmt("%s of plays · %s plays", share, plays);
+            tyr_add_stat(&r->Highlights, "Peak weekday", WEEKDAY_FULL[best_i], detail);
+            free(share); free(plays); free(detail);
+        }
+    }
+    {
+        int best = 0, best_i = -1, total = 0;
+        for (int i = 0; i < 24; ++i) {
+            total += cur.hour_plays[i];
+            if (cur.hour_plays[i] > best) { best = cur.hour_plays[i]; best_i = i; }
+        }
+        if (best_i >= 0 && best > 0 && total > 0) {
+            char *val = xfmt("%02d:00–%02d:00", best_i, (best_i + 1) % 24);
+            char *share = t_pct(t_percent((double)best, (double)total));
+            char *plays = t_num(best);
+            char *detail = xfmt("%s of plays · %s plays", share, plays);
+            tyr_add_stat(&r->Highlights, "Peak hour", val, detail);
+            free(val); free(share); free(plays); free(detail);
+        }
+    }
+    {
+        const char *best_name = NULL;
+        TyrCountAgg *best = NULL;
+        for (size_t i = 0; i < cur.client_stats.cap; ++i) {
+            const char *key = cur.client_stats.entries[i].key;
+            TyrCountAgg *c = cur.client_stats.entries[i].val;
+            if (!key || !c) continue;
+            if (!best || c->plays > best->plays) { best = c; best_name = key; }
+        }
+        if (best && best_name) {
+            char *share = t_pct(t_percent((double)best->plays, (double)cur.plays));
+            char *plays = t_num(best->plays);
+            char *detail = xfmt("%s plays · %s of plays", plays, share);
+            tyr_add_stat(&r->Highlights, "Top client", best_name, detail);
+            free(share); free(plays); free(detail);
+        }
+    }
+    {
+        char *v = t_num(cur.repeat_plays);
+        tyr_add_stat(&r->Highlights, "Repeat plays", v, cur.repeat_plays == 1 ? "extra same-day play" : "extra same-day plays");
+        free(v);
+    }
+    if (r->ActiveDays > 0) {
+        char *avg = t_float((double)cur.plays / (double)r->ActiveDays, 1);
+        char *val = xfmt("%s plays", avg);
+        char *dur = t_dur(cur.secs / (double)r->ActiveDays);
+        char *detail = xfmt("%s listening per active day", dur);
+        tyr_add_stat(&r->Highlights, "Daily average", val, detail);
+        free(avg); free(val); free(dur); free(detail);
+    }
+    if (cur.artist_count > 0 && cur.credited_plays > 0) {
+        TyrArtist *top = cur.artist_list[0];
+        char *share = t_pct(t_percent((double)top->plays, (double)cur.credited_plays));
+        char *plays = t_num(top->plays);
+        char *detail = xfmt("%s · %s plays", t_safe(top->name), plays);
+        tyr_add_stat(&r->Highlights, "Top artist share", share, detail);
+        free(share); free(plays); free(detail);
+    }
+
+    {
+        int max_month = 0;
+        TyrCountAgg *mc[12] = {0};
+        for (int m = 1; m <= 12; ++m) {
+            char *key = xfmt("%04d-%02d", year, m);
+            mc[m - 1] = map_get(&cur.month_stats, key);
+            free(key);
+            if (mc[m - 1] && mc[m - 1]->plays > max_month) max_month = mc[m - 1]->plays;
+        }
+        for (int m = 1; m <= 12; ++m) {
+            YearReviewMonth item = {0};
+            item.Label = xstrdup(TYR_MONTH_SHORT[m - 1]);
+            item.Plays = mc[m - 1] ? mc[m - 1]->plays : 0;
+            item.Seconds = mc[m - 1] ? mc[m - 1]->secs : 0;
+            item.Bar = t_percent((double)item.Plays, (double)max_month);
+            char *ps = t_num(item.Plays);
+            char *dur = t_dur(item.Seconds);
+            item.Title = xfmt("%s: %s plays · %s", TYR_MONTH_FULL[m - 1], ps, dur);
+            free(ps); free(dur);
+            VEC_APPEND(r->Months, item);
+        }
     }
 
     /* Firsts: earliest event of the year and first discoveries. */
@@ -1577,6 +1877,60 @@ TealYearReview *teal_build_year_review(const PlayVec *plays, const char *handle,
         }
     }
     if (year_count > 1) qsort(year_plays, year_count, sizeof(*year_plays), tyr_cmp_play_ptr);
+    {
+        StringMap new_artists = {0}, new_albums = {0}, new_tracks = {0};
+        for (size_t i = 0; i < year_count; ++i) {
+            Play *p = year_plays[i];
+            char *ak = tyr_album_key(p);
+            if (!map_has(&seen_albums, ak) && !map_has(&new_albums, ak)) {
+                map_set_bool(&new_albums, ak, true);
+                r->NewAlbums++;
+            }
+            free(ak);
+            char *tk = tyr_track_key(p);
+            if (!map_has(&seen_tracks, tk) && !map_has(&new_tracks, tk)) {
+                map_set_bool(&new_tracks, tk, true);
+                r->NewTracks++;
+            }
+            free(tk);
+            if (p->ArtistNames.count == 0) {
+                char *name = tyr_play_artist(p);
+                if (*name) {
+                    char *key = t_lower_utf8(name);
+                    if (!map_has(&seen_artists, key) && !map_has(&new_artists, key)) {
+                        map_set_bool(&new_artists, key, true);
+                        r->NewArtists++;
+                    }
+                    free(key);
+                }
+                free(name);
+            } else {
+                for (size_t j = 0; j < p->ArtistNames.count; ++j) {
+                    const char *name = p->ArtistNames.items[j];
+                    if (!name || !*name) continue;
+                    char *key = t_lower_utf8(name);
+                    if (!map_has(&seen_artists, key) && !map_has(&new_artists, key)) {
+                        map_set_bool(&new_artists, key, true);
+                        r->NewArtists++;
+                    }
+                    free(key);
+                }
+            }
+        }
+        char *na = t_num(r->NewArtists);
+        char *nt = t_num(r->NewTracks);
+        char *nal = t_num(r->NewAlbums);
+        char *val = xfmt("%s artists", na);
+        char *detail = xfmt("%s tracks · %s albums", nt, nal);
+        tyr_add_stat(&r->Highlights, "New this year", val, detail);
+        free(na); free(nt); free(nal); free(val); free(detail);
+        for (size_t k = 0; k < new_artists.cap; ++k) free(new_artists.entries[k].key);
+        free(new_artists.entries);
+        for (size_t k = 0; k < new_albums.cap; ++k) free(new_albums.entries[k].key);
+        free(new_albums.entries);
+        for (size_t k = 0; k < new_tracks.cap; ++k) free(new_tracks.entries[k].key);
+        free(new_tracks.entries);
+    }
     if (year_count > 0) {
         Play *first = year_plays[0];
         char *artist = tyr_play_artist(first);

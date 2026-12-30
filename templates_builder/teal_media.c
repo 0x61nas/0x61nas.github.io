@@ -135,6 +135,8 @@ static char *artwork_theme_css(double hue, double sat, double hue2, double sat2)
     char *da2 = hsl_css(hue2, ds2, 68);
     char *ink_l = ink_for(hue, sat, 39);
     char *ink_d = ink_for(hue, ds, 64);
+    char *soft_l = hsla_css(hue, sat, 39, 0.10);
+    char *soft_d = hsla_css(hue, ds, 64, 0.12);
     char *bg = hsl_css(hue, 0.20, 97.3);
     char *surface = hsl_css(hue, 0.18, 99.5);
     char *surface2 = hsl_css(hue, 0.18, 92.5);
@@ -144,12 +146,12 @@ static char *artwork_theme_css(double hue, double sat, double hue2, double sat2)
     char *dsurf = hsl_css(hue, 0.20, 9.0);
     char *dsurf2 = hsl_css(hue, 0.20, 14.0);
     char *dborder = hsla_css(hue, 0.60, 82, 0.16);
-    char *light = xfmt(":root{--accent:%s;--accent-2:%s;--accent-ink:%s;--bg:%s;--surface:%s;--surface-2:%s;--border:%s;--shadow:0 16px 40px %s;--seg-0:%s;--seg-1:%s;}",
-        la, la2, ink_l, bg, surface, surface2, border, shadow_c, la, la2);
-    char *dark = xfmt("@media (prefers-color-scheme: dark){:root{--accent:%s;--accent-2:%s;--accent-ink:%s;--bg:%s;--surface:%s;--surface-2:%s;--border:%s;--shadow:0 18px 50px rgba(0, 0, 0, 0.50);--seg-0:%s;--seg-1:%s;}}",
-        da, da2, ink_d, dbg, dsurf, dsurf2, dborder, da, da2);
+    char *light = xfmt(":root{--accent:%s;--accent-2:%s;--accent-ink:%s;--accent-soft:%s;--bg:%s;--surface:%s;--surface-2:%s;--border:%s;--shadow:0 16px 40px %s;--seg-0:%s;--seg-1:%s;}",
+        la, la2, ink_l, soft_l, bg, surface, surface2, border, shadow_c, la, la2);
+    char *dark = xfmt("@media (prefers-color-scheme: dark){:root{--accent:%s;--accent-2:%s;--accent-ink:%s;--accent-soft:%s;--bg:%s;--surface:%s;--surface-2:%s;--border:%s;--shadow:0 18px 50px rgba(0, 0, 0, 0.50);--seg-0:%s;--seg-1:%s;}}",
+        da, da2, ink_d, soft_d, dbg, dsurf, dsurf2, dborder, da, da2);
     char *out = xfmt("%s\n%s\n", light, dark);
-    free(la); free(la2); free(da); free(da2); free(ink_l); free(ink_d);
+    free(la); free(la2); free(da); free(da2); free(ink_l); free(ink_d); free(soft_l); free(soft_d);
     free(bg); free(surface); free(surface2); free(border); free(shadow_c);
     free(dbg); free(dsurf); free(dsurf2); free(dborder); free(light); free(dark);
     return out;
@@ -173,6 +175,38 @@ void teal_apply_artwork_theme(TealPageData *page, ArtworkResult *result, const P
         free(page->ThemeColorLight); page->ThemeColorLight = hsl_hex(hue, 0.20, 0.973);
         free(page->ThemeColorDark); page->ThemeColorDark = hsl_hex(hue, 0.22, 0.055);
         free(page->ThemeFrom); page->ThemeFrom = xfmt("%s — %s", t_safe(play->Name), t_safe(play->ArtistName));
+        return;
+    }
+}
+
+void teal_apply_year_review_theme(TealYearReview *review, const char *art_dir)
+{
+    if (!review || review->Empty) return;
+    size_t n = review->TopTracks.count;
+    if (n > 12) n = 12;
+    for (size_t i = 0; i < n; ++i) {
+        const char *image = review->TopTracks.items[i].image;
+        if (!image || !*image) continue;
+        char *path = NULL;
+        if (starts_with(image, "http://") || starts_with(image, "https://") || image[0] == '/') {
+            path = xstrdup(image);
+        } else {
+            char *base = t_path_base(image);
+            path = t_path_join(art_dir ? art_dir : "", base);
+            free(base);
+        }
+        double hue, sat, hue2, sat2;
+        bool ok = teal_extract_artwork_theme(path, &hue, &sat, &hue2, &sat2);
+        free(path);
+        if (!ok) continue;
+        free(review->ThemeCSS); review->ThemeCSS = artwork_theme_css(hue, sat, hue2, sat2);
+        free(review->ThemeColorLight); review->ThemeColorLight = hsl_hex(hue, 0.20, 0.973);
+        free(review->ThemeColorDark); review->ThemeColorDark = hsl_hex(hue, 0.22, 0.055);
+        free(review->ThemeFrom);
+        if (i == 0 && review->TopTrackName && *review->TopTrackName)
+            review->ThemeFrom = xfmt("%s — %s", t_safe(review->TopTrackName), t_safe(review->TopTrackArtist));
+        else
+            review->ThemeFrom = xfmt("%s — %s", t_safe(review->TopTracks.items[i].title), t_safe(review->TopTracks.items[i].subtitle));
         return;
     }
 }
@@ -1546,13 +1580,14 @@ static int cmp_lyric_top(const void *a, const void *b)
     return x->Order < y->Order ? -1 : (x->Order > y->Order ? 1 : 0);
 }
 
-static LyricTopTrackVec top_tracks_by_plays(const PlayVec *plays)
+static LyricTopTrackVec top_tracks_by_plays(const PlayVec *plays, int year)
 {
     LyricTopTrackVec out = {0};
     StringMap idx = {0};
     size_t order = 0;
     for (size_t i = 0; i < plays->count; ++i) {
         const Play *p = &plays->items[i];
+        if (year > 0 && t_local_year(p->Played) != year) continue;
         LyricTopTrack *t = map_get(&idx, t_safe(p->TrackKey));
         if (!t) {
             t = xcalloc(1, sizeof(LyricTopTrack));
@@ -1804,7 +1839,7 @@ bool teal_resolve_lyrics(TealHttp *hc, LyricsConfig *cfg, const PlayVec *plays, 
     memset(result, 0, sizeof(*result));
     if (cfg->TopN < 1) cfg->TopN = 20;
     clone_lyrics_map(cached, &result->Entries);
-    LyricTopTrackVec top = top_tracks_by_plays(plays);
+    LyricTopTrackVec top = top_tracks_by_plays(plays, 0);
     if (top.count == 0) return true;
     bool can_fetch = !cfg->Offline && cfg->JellyfinURL && *trim_dup(cfg->JellyfinURL) && cfg->JellyfinKey && *trim_dup(cfg->JellyfinKey);
     int attempts = 0, found = 0;
@@ -1884,6 +1919,42 @@ void teal_apply_lyrics(TealPageData *page, LyricsResult *result)
     page->LyricTracks = result->Tracks;
     page->LyricSources = result->Sources;
     for (size_t i = 0; i < result->Songs.count; ++i) page->LyricLinesShown += (int)result->Songs.items[i].Lines.count;
+}
+
+void teal_build_year_lyrics(const PlayVec *plays, int year, StringMap *cached, int max_songs,
+                            LyricSongVec *songs_out, int *distinct_out)
+{
+    if (distinct_out) *distinct_out = 0;
+    if (!songs_out) return;
+    songs_out->count = 0;
+    if (!plays || !cached || max_songs < 1) return;
+    LyricTopTrackVec top = top_tracks_by_plays(plays, year);
+    if (top.count == 0) { free(top.items); return; }
+    LyricTopTrackVec selected = {0};
+    for (size_t ti = 0; ti < top.count && (int)selected.count < max_songs; ++ti) {
+        char *key = t_track_cache_id(top.items[ti].Key);
+        LyricsRecord *rec = map_get(cached, key);
+        free(key);
+        if (!rec || rec->Lines.count == 0) continue;
+        if (selected.count == selected.cap) {
+            selected.cap = selected.cap ? selected.cap * 2 : 16;
+            selected.items = realloc(selected.items, selected.cap * sizeof(LyricTopTrack));
+        }
+        selected.items[selected.count++] = top.items[ti];
+    }
+    free(top.items);
+    if (selected.count == 0) { free(selected.items); return; }
+    LyricSongVec songs = {0};
+    int distinct = 0, total_plays = 0;
+    StrVec sources = {0};
+    bool have = build_lyric_songs(&selected, cached, max_songs, &songs, &distinct, &total_plays, &sources);
+    free(selected.items);
+    for (size_t i = 0; i < sources.count; ++i) free(sources.items[i]);
+    free(sources.items);
+    if (have) {
+        *songs_out = songs;
+        if (distinct_out) *distinct_out = distinct;
+    }
 }
 
 /* ========================================================================== */

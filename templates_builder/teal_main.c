@@ -1205,7 +1205,9 @@ static bool run_main(int argc, char **argv, char **err_out)
     if (!quietFlag) fprintf(stderr, "wrote %s (%zu plays)\n", outFlag, plays.count);
     if (generateReview) {
         char *reviewPrefix = artwork_prefix(reviewDir, artDir);
-        TealYearReview *review = teal_build_year_review(&plays, handle, reviewYear, tzLabel, reviewPrefix);
+        TealYearReview *review = teal_build_year_review(&plays, handle, reviewYear, tzLabel, reviewPrefix, page);
+        if (dynamicTheme) teal_apply_year_review_theme(review, artDir);
+        teal_build_year_lyrics(&plays, reviewYear, &data->Lyrics, 4, &review->LyricSongs, NULL);
         char *base = t_path_base(outFlag);
         char *backURL = xfmt("../%s", base);
         char *rerr = NULL;
