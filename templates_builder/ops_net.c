@@ -385,15 +385,18 @@ bool fetch_collections(HttpClient *hc, const char *pds, const char *did, int max
 {
     (void)skipped;
     (void)estimated;
-    for (size_t ci = 0; ci < sizeof(all_collections) / sizeof(all_collections[0]); ++ci) {
+    size_t collection_count = sizeof(all_collections) / sizeof(all_collections[0]);
+    Progress *prog = progress_start("fetch", collection_count, quiet);
+    for (size_t ci = 0; ci < collection_count; ++ci) {
         const char *collection = all_collections[ci];
-        if (!quiet) fprintf(stderr, "fetching %s\n", collection);
+        progress_set(prog, ci, collection);
         AtRepoRecordVec records = {0};
         char *e = NULL;
         if (!atproto_fetch_collection_records(hc, pds, did, collection, quiet, &records, &e)) {
             if (err) *err = xfmt("fetch %s: %s", collection, e ? e : "request failed");
             else free(e);
             atproto_records_free(&records);
+            progress_finish(prog, NULL);
             return false;
         }
         atproto_records_sort_rkey_desc(&records);
@@ -565,7 +568,9 @@ bool fetch_collections(HttpClient *hc, const char *pds, const char *did, int max
             }
         }
         atproto_records_free(&records);
+        progress_advance(prog, collection);
     }
+    progress_finish(prog, NULL);
 
     if (!quiet) {
         fprintf(stderr, "fetched %zu movies, %zu episodes, %zu ratings, %zu list items, %zu follows, %zu lists\n",
@@ -954,15 +959,10 @@ bool enrich_cache(HttpClient *hc, DataCache *cache, EnrichOptions *opts, char **
     char **show_keys = map_sorted_keys(&show_ids, &show_n);
     char **season_list = map_sorted_keys(&season_keys, &season_n);
     size_t total = movie_n + show_n + season_n;
-    size_t done = 0;
     int failures = 0;
+    Progress *prog = progress_start("metadata", total, opts->quiet);
 
-#define PROGRESS(label) do { \
-    done++; \
-    if (!opts->quiet && (done == 1 || done % 25 == 0 || done == total)) { \
-        fprintf(stderr, "metadata %zu/%zu: %s\n", done, total, label); \
-    } \
-} while (0)
+#define PROGRESS(label) progress_advance(prog, label)
 
     for (size_t i = 0; i < movie_n; ++i) {
         const char *id = movie_keys[i];
@@ -1067,19 +1067,21 @@ bool enrich_cache(HttpClient *hc, DataCache *cache, EnrichOptions *opts, char **
     for (size_t i = 0; i < season_n; ++i) {
         const char *key = season_list[i];
         const char *slash = strrchr(key, '/');
-        if (slash == NULL || slash == key) continue;
+        if (slash == NULL || slash == key) { progress_advance(prog, "season"); continue; }
         char *show_id = xstrndup(key, (size_t)(slash - key));
         char *num_str = xstrdup(slash + 1);
         char *endp = NULL;
         long season = strtol(num_str, &endp, 10);
         if (endp == num_str || *endp != '\0') {
             free(show_id); free(num_str);
+            progress_advance(prog, "season");
             continue;
         }
         free(num_str);
         Time *checked = map_get(&cache->season_checked, key);
         if (!opts->refresh && checked != NULL && checked->valid) {
             free(show_id);
+            progress_advance(prog, "cached season");
             continue;
         }
         bool ok = fetch_season(hc, opts->api, cache, show_id, (int)season, opts->refresh);
@@ -1097,6 +1099,7 @@ bool enrich_cache(HttpClient *hc, DataCache *cache, EnrichOptions *opts, char **
         free(label);
         free(show_id);
     }
+    progress_finish(prog, NULL);
 
     if (!enrich_profile(hc, cache, opts)) failures++;
     for (size_t i = 0; i < cache->follows.count; ++i) {

@@ -784,12 +784,16 @@ typedef struct ArtworkWork {
     TealHttp *hc;
     ArtworkConfig *cfg;
     ArtworkPendingJob *jobs;
+    Progress *Prog;
 } ArtworkWork;
 
 static void artwork_work_one(void *ctx, size_t index)
 {
     ArtworkWork *w = ctx;
     resolve_artwork_request(w->hc, w->cfg, &w->jobs[index]);
+    char *dn = art_display_name(w->jobs[index].req);
+    progress_advance(w->Prog, dn);
+    free(dn);
 }
 
 bool teal_resolve_artwork(TealHttp *hc, ArtworkConfig *cfg, const PlayVec *plays,
@@ -877,10 +881,11 @@ bool teal_resolve_artwork(TealHttp *hc, ArtworkConfig *cfg, const PlayVec *plays
         pending[pending_count++] = (ArtworkPendingJob){ .req = req, .old = entry };
     }
     if (pending_count > 0) {
-        ArtworkWork work = { .hc = hc, .cfg = cfg, .jobs = pending };
+        Progress *prog = progress_start("artwork", pending_count, cfg->Quiet);
+        ArtworkWork work = { .hc = hc, .cfg = cfg, .jobs = pending, .Prog = prog };
         int workers = cfg->Workers > 0 ? cfg->Workers : TEAL_DEFAULT_WORKERS;
         teal_parallel_for(pending_count, workers, artwork_work_one, &work);
-        size_t merged = 0;
+        progress_finish(prog, NULL);
         for (size_t i = 0; i < pending_count; ++i) {
             ArtworkPendingJob *job = &pending[i];
             ArtworkRequest *req = job->req;
@@ -904,13 +909,6 @@ bool teal_resolve_artwork(TealHttp *hc, ArtworkConfig *cfg, const PlayVec *plays
                 map_set(&cache_entries, req->Key, ne);
                 changed = true;
                 result->Missing++;
-            }
-            merged++;
-            if (!cfg->Quiet && (merged % 5 == 0 || merged == pending_count)) {
-                size_t done = (size_t)(result->Cached + result->Fetched + result->Missing);
-                if (done > requests.count) done = requests.count;
-                fprintf(stderr, "artwork: %zu/%zu covers (%d new, %d cached, %d missing)\n",
-                        done, requests.count, result->Fetched, result->Cached, result->Missing);
             }
         }
     }

@@ -593,6 +593,13 @@ void attach_artist_photos(HttpClient *hc, PageData *page, const char *prefix,
                           const char *art_dir, bool download);
 bool dominant_hue(const char *path, int *hue_out);
 
+// Progress bars with elapsed time and ETA.
+typedef struct Progress Progress;
+Progress *progress_start(const char *label, size_t total, bool quiet);
+void progress_set(Progress *p, size_t current, const char *detail);
+void progress_advance(Progress *p, const char *detail);
+void progress_finish(Progress *p, const char *detail);
+
 // Aggregation and rendering.
 PageData *build_page(DataCache *cache, PageOptions *opts);
 void apply_theme(PageData *page, const char *art_dir);

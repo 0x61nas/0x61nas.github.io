@@ -1042,6 +1042,7 @@ static bool run_main(int argc, char **argv, char **err_out)
             if (dynamicTheme) teal_apply_artwork_theme(page, &result, &plays);
         }
     }
+    LyricsResult lyricsResult = {0};
     if (lyricsFlag && !page->Empty) {
         LyricsConfig cfg = {0};
         cfg.JellyfinURL = jellyfinURL;
@@ -1050,15 +1051,14 @@ static bool run_main(int argc, char **argv, char **err_out)
         cfg.Offline = offlineFlag;
         cfg.Refresh = lyricsRefresh && !offlineFlag;
         cfg.Quiet = quietFlag;
-        LyricsResult result = {0};
-        if (teal_resolve_lyrics(&hc, &cfg, &plays, &data->Lyrics, &result)) {
-            teal_apply_lyrics(page, &result);
-            lyricsEntries = &result.Entries;
-            if (!quietFlag && result.Songs.count > 0) {
+        if (teal_resolve_lyrics(&hc, &cfg, &plays, &data->Lyrics, &lyricsResult)) {
+            teal_apply_lyrics(page, &lyricsResult);
+            lyricsEntries = &lyricsResult.Entries;
+            if (!quietFlag && lyricsResult.Songs.count > 0) {
                 int shown = 0;
-                for (size_t i = 0; i < result.Songs.count; ++i) shown += (int)result.Songs.items[i].Lines.count;
+                for (size_t i = 0; i < lyricsResult.Songs.count; ++i) shown += (int)lyricsResult.Songs.items[i].Lines.count;
                 fprintf(stderr, "lyrics: %d distinct lines from %zu songs across %d plays (%d shown in %zu columns)\n",
-                        result.Distinct, result.Songs.count, result.Plays, shown, result.Songs.count);
+                        lyricsResult.Distinct, lyricsResult.Songs.count, lyricsResult.Plays, shown, lyricsResult.Songs.count);
             }
         }
     }

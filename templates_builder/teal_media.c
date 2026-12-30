@@ -975,6 +975,7 @@ typedef struct LinkWork {
     TealHttp *hc;
     LastfmConfig *cfg;
     LinkJob *jobs;
+    Progress *Prog;
     pthread_mutex_t mu;
     int consecutive_unknown;
     bool lastfm_blocked;
@@ -1157,6 +1158,8 @@ static void link_job_worker(void *ctx, size_t index)
 {
     LinkWork *w = ctx;
     link_job_run(w, &w->jobs[index]);
+    LastfmCandidate *c = w->jobs[index].cand;
+    progress_advance(w->Prog, c && c->Artist && *c->Artist ? c->Artist : (c ? c->Track : NULL));
 }
 
 bool teal_resolve_lastfm(TealHttp *hc, LastfmConfig *cfg, TealPageData *page, LastfmResult *result)
@@ -1206,12 +1209,14 @@ bool teal_resolve_lastfm(TealHttp *hc, LastfmConfig *cfg, TealPageData *page, La
         jobs[job_count++] = (LinkJob){ .cand = c, .cached = cached, .cached_is_lastfm = cached_is_lastfm };
     }
     if (job_count > 0) {
+        Progress *prog = progress_start("links", job_count, cfg->Quiet);
         LinkWork work = {
-            .hc = hc, .cfg = cfg, .jobs = jobs, .mu = PTHREAD_MUTEX_INITIALIZER,
+            .hc = hc, .cfg = cfg, .jobs = jobs, .Prog = prog, .mu = PTHREAD_MUTEX_INITIALIZER,
             .deadline = link_mono_now() + TEAL_LINK_BUDGET_SECONDS,
         };
         int workers = cfg->Workers > 0 ? cfg->Workers : TEAL_DEFAULT_WORKERS;
         teal_parallel_for(job_count, workers, link_job_worker, &work);
+        progress_finish(prog, NULL);
         pthread_mutex_destroy(&work.mu);
         for (size_t i = 0; i < job_count; ++i) {
             LinkJob *job = &jobs[i];
@@ -1804,15 +1809,19 @@ bool teal_resolve_lyrics(TealHttp *hc, LyricsConfig *cfg, const PlayVec *plays, 
     bool can_fetch = !cfg->Offline && cfg->JellyfinURL && *trim_dup(cfg->JellyfinURL) && cfg->JellyfinKey && *trim_dup(cfg->JellyfinKey);
     int attempts = 0, found = 0;
     int max_attempts = cfg->TopN * 3;
+    size_t progress_total = top.count;
+    if (progress_total > (size_t)max_attempts) progress_total = (size_t)max_attempts;
+    Progress *prog = can_fetch ? progress_start("lyrics", progress_total, cfg->Quiet) : NULL;
     const double retry_after = 7 * 24 * 3600.0;
     for (size_t ti = 0; ti < top.count; ++ti) {
         if (found >= cfg->TopN || attempts >= max_attempts) break;
         LyricTopTrack *track = &top.items[ti];
         char *key = t_track_cache_id(track->Key);
         LyricsRecord *rec = map_get(&result->Entries, key);
-        if (rec && rec->Lines.count > 0) { found++; attempts++; free(key); continue; }
-        if (rec && rec->Missing && !cfg->Refresh && t_since_seconds(rec->CheckedAt) < retry_after) { attempts++; free(key); continue; }
+        if (rec && rec->Lines.count > 0) { found++; attempts++; free(key); progress_set(prog, (size_t)attempts, track->Name); continue; }
+        if (rec && rec->Missing && !cfg->Refresh && t_since_seconds(rec->CheckedAt) < retry_after) { attempts++; free(key); progress_set(prog, (size_t)attempts, track->Name); continue; }
         attempts++;
+        progress_set(prog, (size_t)attempts, track->Name);
         if (!can_fetch) { free(key); continue; }
         LyricsRecord *fetched = NULL;
         char *e = NULL;
@@ -1837,8 +1846,9 @@ bool teal_resolve_lyrics(TealHttp *hc, LyricsConfig *cfg, const PlayVec *plays, 
         map_set(&result->Entries, key, fetched);
         free(key);
         found++;
-        if (!cfg->Quiet) fprintf(stderr, "lyrics: %d/%d %s\n", found, cfg->TopN, t_safe(track->Name));
+        progress_set(prog, (size_t)attempts, track->Name);
     }
+    progress_finish(prog, NULL);
     LyricTopTrackVec selected = {0};
     for (size_t ti = 0; ti < top.count && (int)selected.count < cfg->TopN; ++ti) {
         LyricTopTrack *track = &top.items[ti];
@@ -2365,6 +2375,7 @@ typedef struct JfSearchWork {
     const char *base;
     const StringMap *headers;
     JfSearchTask *tasks;
+    Progress *Prog;
     pthread_mutex_t mu;
     bool unavailable;
     char *err;
@@ -2377,10 +2388,10 @@ static void jf_search_task_worker(void *ctx, size_t index)
     pthread_mutex_lock(&w->mu);
     bool blocked = w->unavailable;
     pthread_mutex_unlock(&w->mu);
-    if (blocked) return;
+    if (blocked) { progress_advance(w->Prog, NULL); return; }
     const GenreTrack *tr = t->tr;
     const char *term = t->kind == 0 ? tr->Name : t->kind == 1 ? tr->Release : tr->Artist;
-    if (!term || !*term) return;
+    if (!term || !*term) { progress_advance(w->Prog, NULL); return; }
     const char *type = t->kind == 0 ? "Audio" : t->kind == 1 ? "MusicAlbum" : "MusicArtist";
     JfGenreItemVec items = {0};
     char *e = NULL;
@@ -2394,6 +2405,7 @@ static void jf_search_task_worker(void *ctx, size_t index)
         pthread_mutex_unlock(&w->mu);
         free(e);
         jf_free_items(&items);
+        progress_advance(w->Prog, NULL);
         return;
     }
     JfGenreItem *best = t->kind == 0 ? jf_pick_audio(&items, tr) :
@@ -2405,6 +2417,7 @@ static void jf_search_task_worker(void *ctx, size_t index)
         for (size_t i = 0; i < best->Genres.count; ++i) VEC_APPEND(t->genres, xstrdup(best->Genres.items[i]));
     }
     jf_free_items(&items);
+    progress_advance(w->Prog, term);
 }
 
 static void jf_result_clear(JfSearchTask *t)
@@ -2451,10 +2464,12 @@ static void resolve_jellyfin_genres(TealHttp *hc, GenreConfig *cfg, const GenreT
         char *jerr = NULL;
         JfGenreLibrary *lib = fetch_jf_library(hc, cfg, &jerr);
         if (lib) {
+            Progress *libprog = progress_start("genres \xc2\xb7 Jellyfin library", needs->count, cfg->Quiet);
             for (size_t i = 0; i < needs->count; ++i) {
                 const GenreTrack *tr = &needs->items[i];
                 GenreRecord *track_rec = NULL, *parent = NULL; const char *parent_kind = "";
                 jf_match_library(lib, tr, &track_rec, &parent, &parent_kind);
+                progress_advance(libprog, tr->Name);
                 if (track_rec && track_rec->Genres.count > 0) {
                     map_set(&entries->Tracks, tr->TrackID, track_rec);
                     if (strcmp(parent_kind, "album") == 0 && tr->AlbumID && *tr->AlbumID) map_set(&entries->Albums, tr->AlbumID, parent);
@@ -2464,6 +2479,7 @@ static void resolve_jellyfin_genres(TealHttp *hc, GenreConfig *cfg, const GenreT
                 }
                 append_genre_track(unresolved, tr);
             }
+            progress_finish(libprog, NULL);
             jf_free_library(lib);
         } else {
             if (!cfg->Quiet) fprintf(stderr, "genres: Jellyfin library: %s\n", jerr ? jerr : "error");
@@ -2485,7 +2501,10 @@ static void resolve_jellyfin_genres(TealHttp *hc, GenreConfig *cfg, const GenreT
         tasks[i].kind = 0;
     }
     work.tasks = tasks;
+    Progress *jprog = progress_start("genres \xc2\xb7 Jellyfin tracks", needs->count, cfg->Quiet);
+    work.Prog = jprog;
     teal_parallel_for(needs->count, workers, jf_search_task_worker, &work);
+    progress_finish(jprog, NULL);
     for (size_t i = 0; i < needs->count; ++i) {
         const GenreTrack *tr = &needs->items[i];
         JfSearchTask *t = &tasks[i];
@@ -2518,7 +2537,10 @@ static void resolve_jellyfin_genres(TealHttp *hc, GenreConfig *cfg, const GenreT
             album_tasks[i].kind = 1;
         }
         work.tasks = album_tasks;
+        Progress *jprog = progress_start("genres \xc2\xb7 Jellyfin albums", album_reps.count, cfg->Quiet);
+        work.Prog = jprog;
         teal_parallel_for(album_reps.count, workers, jf_search_task_worker, &work);
+        progress_finish(jprog, NULL);
         StringMap album_match = {0};
         for (size_t i = 0; i < album_reps.count; ++i) {
             JfSearchTask *t = &album_tasks[i];
@@ -2568,7 +2590,10 @@ static void resolve_jellyfin_genres(TealHttp *hc, GenreConfig *cfg, const GenreT
             artist_tasks[i].kind = 2;
         }
         work.tasks = artist_tasks;
+        Progress *jprog = progress_start("genres \xc2\xb7 Jellyfin artists", artist_reps.count, cfg->Quiet);
+        work.Prog = jprog;
         teal_parallel_for(artist_reps.count, workers, jf_search_task_worker, &work);
+        progress_finish(jprog, NULL);
         StringMap artist_match = {0};
         for (size_t i = 0; i < artist_reps.count; ++i) {
             JfSearchTask *t = &artist_tasks[i];
@@ -2890,6 +2915,7 @@ typedef struct GenreTaskWork {
     GenreConfig *cfg;
     const GenreTrackVec *list;
     FallbackResult *results;
+    Progress *Prog;
     double deadline;
 } GenreTaskWork;
 
@@ -2908,6 +2934,7 @@ static void genre_artist_task_worker(void *ctx, size_t index)
     GenreTaskWork *w = ctx;
     if (w->deadline > 0 && link_mono_now() >= w->deadline) {
         w->results[index].skipped = true;
+        progress_advance(w->Prog, NULL);
         return;
     }
     t_genre_deadline = w->deadline;
@@ -2915,6 +2942,7 @@ static void genre_artist_task_worker(void *ctx, size_t index)
     t_genre_deadline = 0;
     if (r.genres.count == 0 && w->deadline > 0 && link_mono_now() >= w->deadline) r.skipped = true;
     w->results[index] = r;
+    progress_advance(w->Prog, w->list->items[index].Artist);
 }
 
 static void genre_album_task_worker(void *ctx, size_t index)
@@ -2922,6 +2950,7 @@ static void genre_album_task_worker(void *ctx, size_t index)
     GenreTaskWork *w = ctx;
     if (w->deadline > 0 && link_mono_now() >= w->deadline) {
         w->results[index].skipped = true;
+        progress_advance(w->Prog, NULL);
         return;
     }
     t_genre_deadline = w->deadline;
@@ -2929,6 +2958,9 @@ static void genre_album_task_worker(void *ctx, size_t index)
     t_genre_deadline = 0;
     if (r.genres.count == 0 && w->deadline > 0 && link_mono_now() >= w->deadline) r.skipped = true;
     w->results[index] = r;
+    char *label = xfmt("%s \xe2\x80\x94 %s", t_safe(w->list->items[index].Artist), t_safe(w->list->items[index].Release));
+    progress_advance(w->Prog, label);
+    free(label);
 }
 
 static int genre_worker_count(const GenreConfig *cfg)
@@ -2955,8 +2987,10 @@ static void run_genre_artist_tasks(GenreConfig *cfg, GenreCache *entries, const 
         list.items[j] = cur;
     }
     FallbackResult *results = xcalloc(list.count, sizeof(*results));
-    GenreTaskWork work = { .cfg = cfg, .list = &list, .results = results, .deadline = deadline };
+    Progress *prog = progress_start("genres \xc2\xb7 artists", list.count, cfg->Quiet);
+    GenreTaskWork work = { .cfg = cfg, .list = &list, .results = results, .Prog = prog, .deadline = deadline };
     teal_parallel_for(list.count, genre_worker_count(cfg), genre_artist_task_worker, &work);
+    progress_finish(prog, NULL);
     for (size_t i = 0; i < list.count; ++i) {
         GenreTrack *tr = &list.items[i];
         FallbackResult r = results[i];
@@ -2995,8 +3029,10 @@ static void run_genre_album_tasks(GenreConfig *cfg, GenreCache *entries, const G
         list.items[j] = cur;
     }
     FallbackResult *results = xcalloc(list.count, sizeof(*results));
-    GenreTaskWork work = { .cfg = cfg, .list = &list, .results = results, .deadline = deadline };
+    Progress *prog = progress_start("genres \xc2\xb7 albums", list.count, cfg->Quiet);
+    GenreTaskWork work = { .cfg = cfg, .list = &list, .results = results, .Prog = prog, .deadline = deadline };
     teal_parallel_for(list.count, genre_worker_count(cfg), genre_album_task_worker, &work);
+    progress_finish(prog, NULL);
     for (size_t i = 0; i < list.count; ++i) {
         GenreTrack *tr = &list.items[i];
         FallbackResult r = results[i];
