@@ -335,29 +335,94 @@ static void build_kpis(TealPageData *page, Overview o, ArtistStatVec *artists)
     }
 }
 
+static void make_play_row(PlayRow *r, const Play *p)
+{
+    *r = (PlayRow){0};
+    r->Played = p->Played;
+    r->Track = xstrdup(t_safe(p->Track));
+    r->Artist = xstrdup(t_safe(p->ArtistCredit));
+    r->ArtistName = xstrdup(p->ArtistNames.count > 0 ? t_safe(p->ArtistNames.items[0]) : t_safe(p->ArtistCredit));
+    r->Album = (p->Release && *p->Release) ? xstrdup(p->Release) : xstrdup("—");
+    r->Release = xstrdup(t_safe(p->Release));
+    r->Client = xstrdup(t_safe(p->Client));
+    r->Duration = p->Duration;
+    r->URI = xstrdup(t_safe(p->URI));
+    r->TrackKey = xstrdup(t_safe(p->TrackKey));
+    r->AlbumKey = xstrdup(t_safe(p->AlbumKey));
+    r->Source = xstrdup(t_safe(p->Source));
+    r->SourceURL = xstrdup(t_safe(p->SourceURL));
+}
+
 static void build_recent(PlayRowVec *out, const PlayVec *plays, int n, bool reverse)
 {
     (void)reverse;
     size_t lim = n < 0 ? 0 : (size_t)n;
     if (lim > plays->count) lim = plays->count;
     for (size_t i = 0; i < lim; ++i) {
-        const Play *p = &plays->items[plays->count - 1 - i];
         PlayRow r = {0};
-        r.Played = p->Played;
-        r.Track = xstrdup(t_safe(p->Track));
-        r.Artist = xstrdup(t_safe(p->ArtistCredit));
-        r.ArtistName = xstrdup(p->ArtistNames.count > 0 ? t_safe(p->ArtistNames.items[0]) : t_safe(p->ArtistCredit));
-        r.Album = (p->Release && *p->Release) ? xstrdup(p->Release) : xstrdup("—");
-        r.Release = xstrdup(t_safe(p->Release));
-        r.Client = xstrdup(t_safe(p->Client));
-        r.Duration = p->Duration;
-        r.URI = xstrdup(t_safe(p->URI));
-        r.TrackKey = xstrdup(t_safe(p->TrackKey));
-        r.AlbumKey = xstrdup(t_safe(p->AlbumKey));
-        r.Source = xstrdup(t_safe(p->Source));
-        r.SourceURL = xstrdup(t_safe(p->SourceURL));
+        make_play_row(&r, &plays->items[plays->count - 1 - i]);
         VEC_APPEND(*out, r);
     }
+}
+
+static int build_on_this_day(OnThisDayYearVec *out, const PlayVec *plays, Time now)
+{
+    if (!now.valid) return 0;
+    int todayYear = t_local_year(now), month = t_local_month(now), day = t_local_day(now);
+    if (todayYear <= 0) return 0;
+    for (size_t i = 0; i < plays->count; ++i) {
+        const Play *p = &plays->items[i];
+        if (!p->Played.valid) continue;
+        if (t_local_month(p->Played) != month || t_local_day(p->Played) != day) continue;
+        int year = t_local_year(p->Played);
+        if (year >= todayYear) continue;
+        OnThisDayYear *yr = NULL;
+        for (size_t g = 0; g < out->count; ++g) {
+            if (out->items[g].Year == year) { yr = &out->items[g]; break; }
+        }
+        if (!yr) {
+            OnThisDayYear item = {0};
+            item.Year = year;
+            item.YearsAgo = todayYear - year;
+            item.Ago = xfmt("%d year%s ago", item.YearsAgo, item.YearsAgo == 1 ? "" : "s");
+            VEC_APPEND(*out, item);
+            yr = &out->items[out->count - 1];
+        }
+        yr->Plays++;
+        yr->Time += p->Duration;
+        PlayRow row = {0};
+        make_play_row(&row, p);
+        VEC_APPEND(yr->Rows, row);
+    }
+    int total = 0;
+    for (size_t g = 0; g < out->count; ++g) {
+        OnThisDayYear *yr = &out->items[g];
+        StringMap tracks = {0}, artists = {0};
+        for (size_t r = 0; r < yr->Rows.count; ++r) {
+            PlayRow *row = &yr->Rows.items[r];
+            if (*row->TrackKey) map_set_bool(&tracks, row->TrackKey, true);
+            char *artistKey = t_lower_utf8(t_safe(row->Artist));
+            if (*artistKey) map_set_bool(&artists, artistKey, true);
+            free(artistKey);
+        }
+        yr->UniqueTracks = (int)map_count(&tracks);
+        yr->UniqueArtists = (int)map_count(&artists);
+        for (size_t k = 0; k < tracks.cap; ++k) free(tracks.entries[k].key);
+        free(tracks.entries);
+        for (size_t k = 0; k < artists.cap; ++k) free(artists.entries[k].key);
+        free(artists.entries);
+        total += yr->Plays;
+    }
+    for (size_t i = 1; i < out->count; ++i) {
+        OnThisDayYear item = out->items[i];
+        size_t j = i;
+        while (j > 0 && out->items[j - 1].Year < item.Year) {
+            out->items[j] = out->items[j - 1];
+            --j;
+        }
+        out->items[j] = item;
+    }
+    return total;
 }
 
 static void streak_info(const TealDayStatVec *days, int *maxStreak, Time *maxStart, Time *maxEnd,
@@ -1095,6 +1160,7 @@ TealPageData *teal_build_page(PlayVec *plays, PageMeta *m, int topN, int recentN
     page->Clients = clients;
     page->ClientSegments = segments;
     page->Highlights = highlights;
+    page->OnThisDayPlays = build_on_this_day(&page->OnThisDay, plays, m->GeneratedAt);
     build_recent(&page->Recent, plays, recentN, true);
     if (fullLog) {
         build_recent(&page->FullLog, plays, (int)plays->count, true);

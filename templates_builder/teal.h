@@ -29,6 +29,7 @@ VEC_DECL(ClientStatVec, struct ClientStat);
 VEC_DECL(KPIVec, struct KPI);
 VEC_DECL(HighlightVec, struct Highlight);
 VEC_DECL(PlayRowVec, struct PlayRow);
+VEC_DECL(OnThisDayYearVec, struct OnThisDayYear);
 VEC_DECL(LyricLineVec, struct LyricLine);
 VEC_DECL(LyricSongVec, struct LyricSong);
 VEC_DECL(PlaylistSummaryVec, struct PlaylistSummary);
@@ -357,6 +358,17 @@ typedef struct PlayRow {
     char *SourceURL;
 } PlayRow;
 
+typedef struct OnThisDayYear {
+    int Year;
+    int YearsAgo;
+    char *Ago;
+    int Plays;
+    double Time;
+    int UniqueArtists;
+    int UniqueTracks;
+    PlayRowVec Rows;
+} OnThisDayYear;
+
 typedef struct LyricLine {
     char *Text;
     char *Tone;
@@ -549,6 +561,8 @@ typedef struct TealPageData {
     ClientStatVec ClientSegments;
 
     HighlightVec Highlights;
+    OnThisDayYearVec OnThisDay;
+    int OnThisDayPlays;
     PlayRowVec Recent;
     PlayRowVec FullLog;
     bool HasFullLog;

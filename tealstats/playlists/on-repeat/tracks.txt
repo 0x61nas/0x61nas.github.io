@@ -1,37 +1,36 @@
 # On Repeat
 | Track | Artist | Album
 | Anti-Hero | Taylor Swift | Anti-Hero
+| EVERYBODY KNOWS I'M SAD | MARINA | PRINCESS OF POWER
 | Animal | Vicetone | Animal
 | all-american bitch | Olivia Rodrigo | GUTS
-| Superman | Rachel Platten | Wildfire
-| EVERYBODY KNOWS I'M SAD | MARINA | PRINCESS OF POWER
-| Infohazard | Ninajirachi | I Love My Computer
-| Do It | GJan | Do It
-| All Falls Down (feat. Juliander) | Alan Walker, Noah Cyrus, Digital Farm Animals, Juliander | All Falls Down (feat. Juliander)
 | ALIEN | FLØRE | ALIEN
+| Infohazard | Ninajirachi | I Love My Computer
+| All Falls Down (feat. Juliander) | Alan Walker, Noah Cyrus, Digital Farm Animals, Juliander | All Falls Down (feat. Juliander)
+| HelloWorld.java | NanowaR of Steel | XX Years of Steel
+| love is embarrassing | Olivia Rodrigo | GUTS
+| Do It | GJan | Do It
 | One Night In Tokyo | Beast In Black | Dark Connection
-| Never Been Hurt | Demi Lovato | Demi (Deluxe)
+| Haunted | Taylor Swift | reputation Stadium Tour Surprise Song Playlist
 | Battery Death | Ninajirachi | I Love My Computer
-| again&again | Against The Current | again&again
 | jealousy, jealousy | Olivia Rodrigo | SOUR
 | Alone | Alan Walker | Different World
 | Now Or Never Now | Metric | Art of Doubt
 | Dinosaur | Cairokee | Dinosaur
 | All The Things She Said | t.A.T.u. | 200 KM/H In The Wrong Lane (10th Anniversary Edition)
-| Unsure | Alan Walker | Unsure
 | All the Things She Said 2020 (STEEL Remix) | DJ Gollum | All the Things She Said 2020 (STEEL Remix)
-| HelloWorld.java | NanowaR of Steel | XX Years of Steel
-| love is embarrassing | Olivia Rodrigo | GUTS
+| ZOMBIE | FLØRE | Codeing mode
 | Go to Hell | Beast In Black | Berserker
 | good 4 u | Olivia Rodrigo | SOUR
 | End of Time (Tribute Remix) | K-391 | End of Time (Remixes)
 | No Lights On The Horizon | Metric | Art of Doubt
+| Twilight Galaxy | Metric | Fantasies
 | The Story Of Us | Taylor Swift | Speak Now
 | Love The Way You Lie (Part III Original Demo) | Skylar Grey | The Buried Sessions of Skylar Grey
 | Matwhashneesh | Cairokee | Roma
-| Haunted | Taylor Swift | reputation Stadium Tour Surprise Song Playlist
 | Ana Negm | Cairokee | Roma
-| what’s wrong with me | Olivia Rodrigo & Robert Smith | you seem pretty sad for a girl so in love
+| Never Been Hurt | Demi Lovato | Demi (Deluxe)
+| drop dead | Olivia Rodrigo | you seem pretty sad for a girl so in love
 | Live it Out | Metric | Live It Out
 | Ahkeelak Khoofy | Hamza Namira | Mawloud Sanat 80
 | Rootless | Marina & The Diamonds | The Family Jewels 2010
@@ -40,19 +39,20 @@
 | Speechless | Rachel Platten | Wildfire
 | Torchlight | GJan | Do It
 | Life Is Strange | Marina And The Diamonds | LOVE + FEAR
+| again&again | Against The Current | again&again
 | bad idea right? | Olivia Rodrigo | GUTS
 | My Party | KYANU, DJane HouseKat, Darius & Finlay | My Party
 | Help I'm Alive (Twelves Remix) | Metric | Fantasies
 | Hits Different | Taylor Swift | Midnights
+| Superman | Rachel Platten | Wildfire
 | All I Am | Ninajirachi | I Love My Computer
 | Tayer | Amir Eid | Tayer
 | Shake Your Body | Quickdrop | Codeing mode
+| Unsure | Alan Walker | Unsure
 | Fight Song | Rachel Platten | Wildfire
-| ZOMBIE | FLØRE | Codeing mode
 | Welcome to the Club (Nightcore Edit) | Manian | Nightcore
 | Outcast | NF | Perception
 | the cure | Olivia Rodrigo | you seem pretty sad for a girl so in love
-| Twilight Galaxy | Metric | Fantasies
 | Help I'm Alive (Acoustic) | Metric | Fantasies
 | exile (the long pond studio sessions) | Taylor Swift | folklore: the long pond studio sessions (from the Disney+ special) (deluxe edition)
 | You’re Not Sorry (Taylor’s Version) | Taylor Swift | Fearless (Taylor's Version)

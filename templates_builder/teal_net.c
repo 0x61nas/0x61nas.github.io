@@ -990,4 +990,11 @@ void teal_apply_artwork(TealPageData *page, ArtworkResult *result)
         PlayRow *r = &page->FullLog.items[i];
         free(r->Artwork); r->Artwork = xstrdup(t_safe(track_artwork_file(&result->Files, r->TrackKey, r->AlbumKey)));
     }
+    for (size_t y = 0; y < page->OnThisDay.count; ++y) {
+        PlayRowVec *rows = &page->OnThisDay.items[y].Rows;
+        for (size_t i = 0; i < rows->count; ++i) {
+            PlayRow *r = &rows->items[i];
+            free(r->Artwork); r->Artwork = xstrdup(t_safe(track_artwork_file(&result->Files, r->TrackKey, r->AlbumKey)));
+        }
+    }
 }

@@ -364,6 +364,9 @@ tbody tr:last-child td { border-bottom: 0; }
 tbody tr:hover td { background: color-mix(in srgb, var(--surface-2) 72%PCT;%, transparent); }
 td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 td.wrap { min-width: 11rem; white-space: normal; }
+.otd-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%PCT;%, 360px), 1fr)); align-items: start; }
+.otd-card .table-wrap { max-height: 20rem; margin-top: 0; }
+.otd-summary { margin: 0 0 .55rem; color: var(--muted); font-size: .72rem; }
 
 .heat-card { --heat-cell: 13px; --heat-gap: 3px; overflow: hidden; }
 .heat-scroll { overflow-x: auto; padding: .25rem 0 .5rem; }
@@ -575,6 +578,9 @@ footer a:hover { text-decoration: underline; }
 %<a href="#playlists">Playlists</a>%}
 %
     <a href="#patterns">Patterns</a>
+    %if (((p->OnThisDay).count != 0)) {
+%<a href="#on-this-day">On this day</a>%}
+%
     <a href="#recent">Recent</a>
   </nav>
 </header>
@@ -1591,6 +1597,91 @@ footer a:hover { text-decoration: underline; }
       </div>
     </div>
   </section>
+
+%if (((p->OnThisDay).count != 0)) {
+%
+  <section id="on-this-day" aria-labelledby="on-this-day-title">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">On this day</div>
+        <h2 id="on-this-day-title">%teal_out_esc_free(out, t_go_monthday(p->GeneratedAt));
+% in earlier years</h2>
+        <p>Plays from the same date in earlier years, in %teal_out_esc(out, p->TZLabel);
+%.</p>
+      </div>
+      <span class="note">%teal_out_ll(out, (long long)p->OnThisDayPlays);
+% plays · %teal_out_ll(out, (long long)((p->OnThisDay).count));
+% years</span>
+    </div>
+    <div class="grid otd-grid">
+%for (size_t otd_year_i = 0; otd_year_i < (p->OnThisDay).count; ++otd_year_i) {
+%%__auto_type otd_year = &(p->OnThisDay).items[otd_year_i];
+%
+      <article class="card otd-card">
+        <div class="card-head">
+          <h3>%teal_out_ll(out, (long long)(otd_year->Year));
+%</h3>
+          <span>%teal_out_esc(out, otd_year->Ago);
+% · %teal_out_num(out, (long long)(otd_year->Plays));
+% plays · %teal_out_dur(out, otd_year->Time);
+%</span>
+        </div>
+        <p class="otd-summary">%teal_out_num(out, (long long)(otd_year->UniqueTracks));
+% tracks · %teal_out_num(out, (long long)(otd_year->UniqueArtists));
+% artists</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Time</th>%if ((p->ArtworkEnabled)) {
+%<th class="cover-cell" aria-label="Cover"></th>%}
+%<th>Track</th><th>Artist</th><th>Album</th><th class="num">Length</th></tr></thead>
+            <tbody>
+%for (size_t otd_row_i = 0; otd_row_i < (otd_year->Rows).count; ++otd_row_i) {
+%%__auto_type otd_row = &(otd_year->Rows).items[otd_row_i];
+%
+              <tr><td>%teal_out_esc_free(out, t_go_timeofday(otd_row->Played));
+%</td>%if ((p->ArtworkEnabled)) {
+%<td class="cover-cell">%if (((otd_row->Artwork) && (otd_row->Artwork)[0])) {
+%<span class="cover"><img src="%teal_out_esc(out, otd_row->Artwork);
+%" alt="" loading="lazy" width="30" height="30"></span>%}
+%</td>%}
+%<td class="wrap track-table-name">%{ char *otd_track_url = teal_track_url(p, otd_row->Source, otd_row->SourceURL, otd_row->Artist, otd_row->Release, otd_row->Track);
+%%if (otd_track_url && otd_track_url[0]) {
+%%__auto_type otd_track_href = otd_track_url;
+%<a class="lfm" href="%teal_out_esc(out, otd_track_href);
+%" target="_blank" rel="noopener noreferrer">%teal_out_esc(out, otd_row->Track);
+%</a>%} else {
+%%teal_out_esc(out, otd_row->Track);
+%%} free(otd_track_url); }
+%</td><td class="wrap">%{ char *otd_artist_url = teal_lastfm_artist(p, otd_row->Artist);
+%%if (otd_artist_url && otd_artist_url[0]) {
+%%__auto_type otd_artist_href = otd_artist_url;
+%<a class="lfm" href="%teal_out_esc(out, otd_artist_href);
+%" target="_blank" rel="noopener noreferrer">%teal_out_esc(out, otd_row->Artist);
+%</a>%} else {
+%%teal_out_esc(out, otd_row->Artist);
+%%} free(otd_artist_url); }
+%</td><td class="wrap">%{ char *otd_album_url = teal_lastfm_album(p, otd_row->Artist, otd_row->Release);
+%%if (otd_album_url && otd_album_url[0]) {
+%%__auto_type otd_album_href = otd_album_url;
+%<a class="lfm" href="%teal_out_esc(out, otd_album_href);
+%" target="_blank" rel="noopener noreferrer">%teal_out_esc(out, otd_row->Album);
+%</a>%} else {
+%%teal_out_esc(out, otd_row->Album);
+%%} free(otd_album_url); }
+%</td><td class="num">%teal_out_trackdur(out, otd_row->Duration);
+%</td></tr>
+%}
+%
+            </tbody>
+          </table>
+        </div>
+      </article>
+%}
+%
+    </div>
+  </section>
+%}
+%
 
   <section id="recent" aria-labelledby="recent-title">
     <div class="section-head">
