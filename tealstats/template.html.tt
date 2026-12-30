@@ -582,6 +582,9 @@ footer a:hover { text-decoration: underline; }
 %<a href="#on-this-day">On this day</a>%}
 %
     <a href="#recent">Recent</a>
+    %if ((p->HasLog)) {
+%<a href="%teal_out_esc(out, p->LogURL);%">Play log</a>%}
+%
     %if ((p->ReviewYear > 0)) {
 %<a href="%teal_out_esc(out, p->ReviewURL);%">%teal_out_ll(out, (long long)(p->ReviewYear));% in review</a>
 %}
@@ -1697,7 +1700,11 @@ footer a:hover { text-decoration: underline; }
 %.</p>
       </div>
       <span class="note">%teal_out_num(out, (long long)(p->RecordCount));
-% records total</span>
+% records total%if ((p->HasLog)) {
+% · <a href="%teal_out_esc(out, p->LogURL);
+%">Open play log</a>%}
+%
+</span>
     </div>
     <div class="card">
       <div class="table-wrap" style="margin-top: 0;">
@@ -1746,61 +1753,6 @@ footer a:hover { text-decoration: underline; }
           </tbody>
         </table>
       </div>
-      %if ((p->HasFullLog)) {
-%
-      <details>
-        <summary>Full play log (%teal_out_ll(out, (long long)((p->FullLog).count));
-% records)</summary>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>When</th>%if ((p->ArtworkEnabled)) {
-%<th class="cover-cell" aria-label="Cover"></th>%}
-%<th>Track</th><th>Artist</th><th>Album</th><th class="num">Length</th><th>Client</th></tr></thead>
-            <tbody>
-              %for (size_t i_53 = 0; i_53 < (p->FullLog).count; ++i_53) {
-%%__auto_type dot_53 = &(p->FullLog).items[i_53];
-%
-              <tr><td>%teal_out_esc_free(out, t_go_datetime(dot_53->Played));
-%</td>%if ((p->ArtworkEnabled)) {
-%<td class="cover-cell">%if (((dot_53->Artwork) && (dot_53->Artwork)[0])) {
-%<span class="cover"><img src="%teal_out_esc(out, dot_53->Artwork);
-%" alt="" loading="lazy" width="30" height="30"></span>%}
-%</td>%}
-%<td class="wrap track-table-name">%{ char *wval_54 = teal_track_url(p, dot_53->Source, dot_53->SourceURL, dot_53->Artist, dot_53->Release, dot_53->Track);
-%%if (wval_54 && wval_54[0]) {
-%%__auto_type dot_54 = wval_54;
-%<a class="lfm" href="%teal_out_esc(out, dot_54);
-%" target="_blank" rel="noopener noreferrer">%teal_out_esc(out, dot_53->Track);
-%</a>%} else {
-%%teal_out_esc(out, dot_53->Track);
-%%} free(wval_54); }
-%</td><td class="wrap">%{ char *wval_55 = teal_lastfm_artist(p, dot_53->Artist);
-%%if (wval_55 && wval_55[0]) {
-%%__auto_type dot_55 = wval_55;
-%<a class="lfm" href="%teal_out_esc(out, dot_55);
-%" target="_blank" rel="noopener noreferrer">%teal_out_esc(out, dot_53->Artist);
-%</a>%} else {
-%%teal_out_esc(out, dot_53->Artist);
-%%} free(wval_55); }
-%</td><td class="wrap">%{ char *wval_56 = teal_lastfm_album(p, dot_53->Artist, dot_53->Release);
-%%if (wval_56 && wval_56[0]) {
-%%__auto_type dot_56 = wval_56;
-%<a class="lfm" href="%teal_out_esc(out, dot_56);
-%" target="_blank" rel="noopener noreferrer">%teal_out_esc(out, dot_53->Album);
-%</a>%} else {
-%%teal_out_esc(out, dot_53->Album);
-%%} free(wval_56); }
-%</td><td class="num">%teal_out_trackdur(out, dot_53->Duration);
-%</td><td class="wrap">%teal_out_esc(out, dot_53->Client);
-%</td></tr>
-              %}
-%
-            </tbody>
-          </table>
-        </div>
-      </details>
-      %}
-%
     </div>
   </section>
   %}

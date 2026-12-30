@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="generator" content="tealstats">
+<meta name="description" content="The full teal.fm play log, with search and year or artist filters.">
+<title>Play log · %teal_out_esc(out, p->Title);%</title>
+<link rel="icon" href="data:image/svg+xml,%PCT;%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%PCT;%3E%PCT;%3Ccircle cx='32' cy='32' r='30' fill='%PCT;%2314b8a6'/%PCT;%3E%PCT;%3Cpath d='M26 20l20 12-20 12z' fill='%PCT;%23052e2b'/%PCT;%3E%PCT;%3C/svg%PCT;%3E">
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #f5f7f5;
+  --surface: #ffffff;
+  --surface-2: #eef2f0;
+  --text: #101614;
+  --muted: #66736e;
+  --faint: #87948e;
+  --border: rgba(16, 22, 20, 0.10);
+  --border-strong: rgba(16, 22, 20, 0.16);
+  --accent: #0d9488;
+  --accent-soft: rgba(13, 148, 136, 0.10);
+  --accent-ink: #f0fdfa;
+  --shadow: 0 1px 2px rgba(16, 22, 20, 0.03), 0 18px 50px rgba(16, 22, 20, 0.05);
+  --radius: 1rem;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #080c0b;
+    --surface: #101514;
+    --surface-2: #171e1c;
+    --text: #edf5f2;
+    --muted: #96a49f;
+    --faint: #70807a;
+    --border: rgba(237, 245, 242, 0.10);
+    --border-strong: rgba(237, 245, 242, 0.17);
+    --accent: #2dd4bf;
+    --accent-soft: rgba(45, 212, 191, 0.12);
+    --accent-ink: #04211e;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.22), 0 22px 60px rgba(0, 0, 0, 0.28);
+  }
+}
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(56rem 26rem at 50%PCT;% -12%PCT;%, var(--accent-soft), transparent 68%PCT;%),
+    var(--bg);
+  color: var(--text);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; }
+a.lfm { text-decoration: none; }
+a.lfm:hover, a.lfm:focus-visible { color: var(--accent); text-decoration: underline; text-underline-offset: .18em; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: .65rem clamp(1rem, 4vw, 2rem);
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+}
+.brand { display: flex; align-items: center; gap: .55rem; font-weight: 800; letter-spacing: -.025em; white-space: nowrap; }
+.brand-mark { width: .6rem; height: .6rem; border-radius: 999px; background: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+.brand small { color: var(--muted); font-weight: 600; letter-spacing: .04em; }
+.back { padding: .42rem .68rem; border-radius: 999px; color: var(--muted); font-size: .8rem; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.back:hover, .back:focus-visible { background: var(--surface-2); color: var(--text); }
+main { width: min(1180px, 100%PCT;%); margin: 0 auto; padding: 1.25rem clamp(1rem, 4vw, 2rem) 3rem; }
+.eyebrow { display: inline-flex; align-items: center; gap: .5rem; color: var(--muted); font-size: .7rem; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; }
+.eyebrow::before { content: ""; width: 1.25rem; height: 1px; background: var(--accent); }
+h1 { margin: .4rem 0 .5rem; font-size: clamp(2rem, 5vw, 3.4rem); line-height: 1; letter-spacing: -.055em; }
+.lede { max-width: 62ch; margin: 0; color: var(--muted); }
+.card { padding: clamp(.85rem, 1.8vw, 1.1rem); border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); }
+.controls { display: grid; grid-template-columns: minmax(220px, 1fr) minmax(120px, 170px) minmax(180px, 260px) auto; gap: .65rem; align-items: end; margin-top: 1.25rem; }
+.control { display: grid; gap: .3rem; min-width: 0; }
+.control label { color: var(--muted); font-size: .66rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.control input, .control select, .control button {
+  width: 100%PCT;%;
+  min-height: 2.45rem;
+  padding: .55rem .7rem;
+  border: 1px solid var(--border-strong);
+  border-radius: .65rem;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: .82rem;
+}
+.control input:focus, .control select:focus { border-color: var(--accent); outline: 2px solid var(--accent-soft); outline-offset: 1px; }
+.control button { width: auto; cursor: pointer; border-color: transparent; background: var(--accent); color: var(--accent-ink); font-weight: 700; }
+.control button:hover { filter: brightness(1.06); }
+.summary { display: flex; justify-content: space-between; align-items: baseline; gap: .75rem; margin: 1rem 0 .65rem; color: var(--muted); font-size: .76rem; }
+.summary strong { color: var(--text); font-weight: 700; }
+.table-card { padding: 0; overflow: hidden; }
+.table-wrap { max-height: 68vh; overflow: auto; border-radius: inherit; }
+table { width: 100%PCT;%; border-collapse: collapse; font-size: .77rem; }
+th, td { padding: .48rem .65rem; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+th { position: sticky; top: 0; z-index: 1; background: var(--surface); color: var(--muted); font-size: .64rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+tbody tr:last-child td { border-bottom: 0; }
+tbody tr:hover td { background: color-mix(in srgb, var(--surface-2) 72%PCT;%, transparent); }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+td.when { color: var(--muted); font-variant-numeric: tabular-nums; }
+td.wrap { min-width: 10rem; white-space: normal; }
+td.track { font-weight: 650; }
+td.cover-cell, th.cover-cell { width: 2.5rem; padding-right: .2rem; padding-left: .2rem; }
+.cover { display: block; width: 1.8rem; height: 1.8rem; overflow: hidden; border: 1px solid var(--border); border-radius: .38rem; background: var(--surface-2); }
+.cover img { display: block; width: 100%PCT;%; height: 100%PCT;%; object-fit: cover; }
+.pager { display: flex; align-items: center; justify-content: center; gap: .75rem; margin-top: .9rem; color: var(--muted); font-size: .76rem; }
+.pager button { padding: .4rem .7rem; border: 1px solid var(--border-strong); border-radius: .55rem; background: var(--surface); color: var(--text); font: inherit; font-weight: 650; cursor: pointer; }
+.pager button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.pager button:disabled { opacity: .45; cursor: default; }
+footer { margin-top: 1.5rem; color: var(--muted); font-size: .72rem; text-align: center; }
+footer a { color: var(--accent); text-decoration: none; }
+footer a:hover { text-decoration: underline; }
+@media (max-width: 820px) {
+  .controls { grid-template-columns: 1fr 1fr; }
+  .control.search { grid-column: 1 / -1; }
+  .control.reset { align-self: end; }
+}
+@media (max-width: 560px) {
+  .controls { grid-template-columns: 1fr; }
+  .control.search { grid-column: auto; }
+  .table-wrap { max-height: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="brand-mark" aria-hidden="true"></span><span>Anas's listening</span><small>stats</small></div>
+  <a class="back" href="%teal_out_esc(out, log->BackURL);%">Back to stats</a>
+</header>
+<main>
+  <div class="eyebrow">Play log</div>
+  <h1>Every play.</h1>
+  <p class="lede">Search the archive, or narrow it by year or artist. %teal_out_num(out, (long long)(log->Count));% plays, newest first, in %teal_out_esc(out, p->TZLabel);%.</p>
+
+  <section class="card controls" aria-label="Filters">
+    <div class="control search">
+      <label for="log-search">Search</label>
+      <input id="log-search" type="search" placeholder="Track, artist, album, or date" autocomplete="off" spellcheck="false">
+    </div>
+    <div class="control">
+      <label for="log-year">Year</label>
+      <select id="log-year">
+        <option value="">All years</option>
+%for (size_t log_year_i = 0; log_year_i < (log->Years).count; ++log_year_i) {
+%%__auto_type log_year = (log->Years).items[log_year_i];
+%<option value="%teal_out_esc(out, log_year);%">%teal_out_esc(out, log_year);%</option>
+%}
+%
+      </select>
+    </div>
+    <div class="control">
+      <label for="log-artist">Artist</label>
+      <select id="log-artist">
+        <option value="">All artists</option>
+%for (size_t log_artist_i = 0; log_artist_i < (log->Artists).count; ++log_artist_i) {
+%%__auto_type log_artist = (log->Artists).items[log_artist_i];
+%<option value="%teal_out_esc(out, log_artist);%">%teal_out_esc(out, log_artist);%</option>
+%}
+%
+      </select>
+    </div>
+    <div class="control reset">
+      <button id="log-reset" type="button">Reset</button>
+    </div>
+  </section>
+
+  <div class="summary">
+    <span id="log-status" role="status">Loading play log…</span>
+    <span id="log-page"></span>
+  </div>
+
+  <section class="card table-card" aria-label="Play log">
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>When</th><th class="cover-cell" aria-label="Cover"></th><th>Track</th><th>Artist</th><th>Album</th><th class="num">Length</th><th>Client</th></tr></thead>
+        <tbody id="log-rows"></tbody>
+      </table>
+    </div>
+  </section>
+  <noscript><p class="lede" style="margin-top:1rem;">Turn on JavaScript to search and filter the play log.</p></noscript>
+
+  <div class="pager">
+    <button id="log-prev" type="button">Previous</button>
+    <span id="log-pages"></span>
+    <button id="log-next" type="button">Next</button>
+  </div>
+
+  <footer>
+    <span>Generated %teal_out_esc_free(out, t_go_datetime(p->GeneratedAt));% · %teal_out_esc(out, p->TZLabel);% · <a href="%teal_out_esc(out, log->BackURL);%">Back to listening stats</a></span>
+  </footer>
+</main>
+<script type="application/json" id="log-data">%teal_out_raw(out, log->DataJSON);%</script>
+<script>
+(() => {
+  const dataEl = document.getElementById('log-data');
+  const tbody = document.getElementById('log-rows');
+  const search = document.getElementById('log-search');
+  const yearSel = document.getElementById('log-year');
+  const artistSel = document.getElementById('log-artist');
+  const reset = document.getElementById('log-reset');
+  const statusEl = document.getElementById('log-status');
+  const pageEl = document.getElementById('log-pages');
+  const prevBtn = document.getElementById('log-prev');
+  const nextBtn = document.getElementById('log-next');
+  if (!dataEl || !tbody || !search || !yearSel || !artistSel) return;
+
+  let rows = [];
+  try {
+    rows = JSON.parse(dataEl.textContent || '[]');
+  } catch (_) {
+    rows = [];
+  }
+  const PAGE = 100;
+  const lower = (value) => String(value == null ? '' : value).toLowerCase();
+  const cell = (r, i) => r[i] == null ? '' : r[i];
+  const haystack = rows.map((r) => lower([cell(r, 0), cell(r, 1), cell(r, 2), cell(r, 3), cell(r, 4), cell(r, 10)].join(' ')));
+  let filtered = rows;
+  let page = 0;
+
+  const esc = (value) => String(value == null ? '' : value).replace(/[&<>"']/g, (ch) => (
+    { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]
+  ));
+  const safeUrl = (value) => {
+    const s = String(value == null ? '' : value).trim();
+    return /^https?:\/\//i.test(s) ? s : '';
+  };
+  const dur = (value) => {
+    const total = Math.max(0, Math.round(Number(value) || 0));
+    const mins = Math.floor(total / 60);
+    const secs = total - mins * 60;
+    return mins + ':' + String(secs).padStart(2, '0');
+  };
+  const link = (url, text, cls) => {
+    const href = safeUrl(url);
+    const body = esc(text);
+    if (!href) return body;
+    return '<a class="lfm' + (cls ? ' ' + cls : '') + '" href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">' + body + '</a>';
+  };
+
+  function applyFilters() {
+    const q = lower(search.value.trim());
+    const year = yearSel.value;
+    const artist = artistSel.value;
+    const next = [];
+    for (let i = 0; i < rows.length; i++) {
+      const r = rows[i];
+      if (year && String(r[0]) !== year) continue;
+      if (artist && String(r[3]) !== artist) continue;
+      if (q && haystack[i].indexOf(q) < 0) continue;
+      next.push(r);
+    }
+    filtered = next;
+    page = 0;
+    render();
+  }
+
+  function render() {
+    const total = filtered.length;
+    const pages = Math.max(1, Math.ceil(total / PAGE));
+    if (page >= pages) page = pages - 1;
+    if (page < 0) page = 0;
+    const start = page * PAGE;
+    const end = Math.min(total, start + PAGE);
+    let html = '';
+    for (let i = start; i < end; i++) {
+      const r = filtered[i];
+      const art = r[6] ? '<span class="cover"><img src="' + esc(r[6]) + '" alt="" loading="lazy" width="30" height="30"></span>' : '';
+      html += '<tr>'
+        + '<td class="when">' + esc(r[1]) + '</td>'
+        + '<td class="cover-cell">' + art + '</td>'
+        + '<td class="wrap track">' + link(r[7], r[2]) + '</td>'
+        + '<td class="wrap">' + link(r[8], r[3]) + '</td>'
+        + '<td class="wrap">' + link(r[9], r[4]) + '</td>'
+        + '<td class="num">' + esc(dur(r[5])) + '</td>'
+        + '<td class="wrap">' + esc(r[10]) + '</td>'
+        + '</tr>';
+    }
+    tbody.innerHTML = html;
+    statusEl.textContent = total ? ('Showing ' + (start + 1) + ' to ' + end + ' of ' + total + ' plays') : 'No plays match these filters.';
+    pageEl.textContent = 'Page ' + (page + 1) + ' of ' + pages;
+    prevBtn.disabled = page <= 0;
+    nextBtn.disabled = page >= pages - 1;
+  }
+
+  let timer = 0;
+  search.addEventListener('input', () => {
+    clearTimeout(timer);
+    timer = setTimeout(applyFilters, 120);
+  });
+  yearSel.addEventListener('change', applyFilters);
+  artistSel.addEventListener('change', applyFilters);
+  if (reset) reset.addEventListener('click', () => {
+    search.value = '';
+    yearSel.value = '';
+    artistSel.value = '';
+    applyFilters();
+    search.focus();
+  });
+  prevBtn.addEventListener('click', () => {
+    if (page > 0) { page -= 1; render(); }
+  });
+  nextBtn.addEventListener('click', () => {
+    if (page < Math.ceil(filtered.length / PAGE) - 1) { page += 1; render(); }
+  });
+  applyFilters();
+})();
+</script>
+</body>
+</html>

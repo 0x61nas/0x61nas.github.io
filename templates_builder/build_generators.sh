@@ -47,6 +47,7 @@ build_tealstats_headers() {
   build_header tealstats/template.html.tt tealstats_page.h
   build_header tealstats/playlist_template.html.tt playlist_page.h
   build_header tealstats/review_template.html.tt teal_review_page.h
+  build_header tealstats/log_template.html.tt teal_log_page.h
 }
 
 build_opnshelfstats() {

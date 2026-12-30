@@ -10,9 +10,10 @@ the page works from `file://` and from any static host. Light and dark mode
 follow `prefers-color-scheme`; the accent palette can optionally be derived from
 the latest month's most-played track artwork.
 
-All charts and tables are static HTML/CSS. The only JavaScript is the
-now-playing widget, which polls the repo's PDS once a second; pass
-`-live=false` for a page with no scripts at all.
+All charts and tables are static HTML/CSS. The main page's only JavaScript is
+the now-playing widget, which polls the repo's PDS once a second; pass
+`-live=false` for a page with no scripts at all. The optional separate play log
+page uses a small script for search, year and artist filters, and paging.
 
 Every fetched structure is also written to a JSON data cache
 (`<output dir>/cache.json`), so a later `-offline` run can regenerate the page
@@ -70,7 +71,7 @@ nix develop
 | `-title` | auto | Page title |
 | `-top` | `15` | Rows in the top artist/album/track lists |
 | `-recent` | `30` | Recent plays shown in the table |
-| `-full-log` | `false` | Include every play in a collapsible table |
+| `-full-log` | `false` | Write every play to a separate searchable page at `<output dir>/log/index.html` |
 | `-max-records` | `0` | Maximum records to fetch; `0` means all |
 | `-incremental` | `true` | Only fetch records newer than the cached plays; stop at the first cached record |
 | `-full-fetch` | `false` | Ignore the incremental shortcut and read the whole collection |
@@ -449,7 +450,7 @@ The page includes:
 - a page-wide lyric backdrop, one column per song, drawn from the most-played tracks;
 - highlights such as busiest day, peak hour, longest streak, longest gap,
   longest session, track/artist of the day, and longest/shortest track;
-- recent plays, plus an optional full play log.
+- recent plays, plus an optional separate play log page with search and year or artist filters.
 
 The page is generated with `html/template`, so record text is escaped.
 

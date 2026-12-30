@@ -566,6 +566,8 @@ typedef struct TealPageData {
     PlayRowVec Recent;
     PlayRowVec FullLog;
     bool HasFullLog;
+    bool HasLog;
+    char *LogURL;
 
     LyricSongVec LyricSongs;
     int LyricLinesShown;
@@ -923,7 +925,17 @@ bool teal_generate_playlists(const PlayVec *plays, PlaylistConfig *cfg, Playlist
                              DaylistLinkVec *daylist_archive, char **dir_label, char **err);
 
 /* ---------- render ---------- */
+typedef struct TealLogPage {
+    const TealPageData *Source;
+    char *DataJSON;
+    StrVec Years;
+    StrVec Artists;
+    char *BackURL;
+    int Count;
+} TealLogPage;
+
 bool teal_write_page(const char *path, TealPageData *page, char **err);
+bool teal_write_log_page(const char *path, TealPageData *page, const char *back_url, const char *art_prefix, char **err);
 bool teal_write_year_review(const char *path, TealYearReview *review, const char *back_url, char **err);
 bool teal_render_playlist_page(Playlist *pl, Buffer *out);
 char *teal_format_tracklist(const char *title, const PlaylistTrackVec *tracks);

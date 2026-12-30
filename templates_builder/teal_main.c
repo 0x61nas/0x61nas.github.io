@@ -728,7 +728,7 @@ static bool run_main(int argc, char **argv, char **err_out)
     flag_c_str_var(ctx, &titleFlag, "title", NULL, "Page title (default: automatic)");
     flag_c_uint64_var(ctx, &topParsed, "top", 15, "Rows in the top artist/album/track lists");
     flag_c_uint64_var(ctx, &recentParsed, "recent", 30, "Recent plays shown in the table");
-    flag_c_bool_var(ctx, &fullLogFlag, "full-log", false, "Include every play in a collapsible table");
+    flag_c_bool_var(ctx, &fullLogFlag, "full-log", false, "Write every play to a separate searchable play log page");
     flag_c_uint64_var(ctx, &maxParsed, "max-records", 0, "Maximum records to fetch; 0 means all");
     flag_c_bool_var(ctx, &incremental, "incremental", true, "Only fetch records newer than the cached plays");
     flag_c_bool_var(ctx, &fullFetch, "full-fetch", false, "Ignore the incremental shortcut and read the whole collection");
@@ -1191,6 +1191,11 @@ static bool run_main(int argc, char **argv, char **err_out)
             page->ReviewURL = xfmt("%d/", reviewYear);
         }
     }
+    bool generateLog = fullLogFlag && !page->Empty;
+    if (generateLog) {
+        page->HasLog = true;
+        page->LogURL = xstrdup("log/");
+    }
     char *werr = NULL;
     if (!teal_write_page(outFlag, page, &werr)) {
         if (err_out) *err_out = werr ? werr : xstrdup("write page failed");
@@ -1212,6 +1217,21 @@ static bool run_main(int argc, char **argv, char **err_out)
         }
         if (!quietFlag) fprintf(stderr, "wrote %s (%d plays, %d artists)\n", reviewPath, (int)review->Plays, review->UniqueArtists);
         free(base); free(backURL); free(reviewPrefix);
+    }
+    if (generateLog) {
+        char *logDir = t_path_join(outDir, "log");
+        char *logPath = t_path_join(logDir, "index.html");
+        char *logArtPrefix = artwork_prefix(logDir, artDir);
+        char *base = t_path_base(outFlag);
+        char *backURL = xfmt("../%s", base);
+        char *lerr = NULL;
+        if (!teal_write_log_page(logPath, page, backURL, logArtPrefix, &lerr)) {
+            if (err_out) *err_out = lerr ? lerr : xstrdup("write play log failed");
+            free(base); free(backURL); free(logArtPrefix); free(logDir); free(logPath);
+            return false;
+        }
+        if (!quietFlag) fprintf(stderr, "wrote %s (%zu plays)\n", logPath, page->FullLog.count);
+        free(base); free(backURL); free(logArtPrefix); free(logDir); free(logPath);
     }
     free(yearStr); free(reviewDir); free(reviewPath);
     return true;

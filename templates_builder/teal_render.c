@@ -104,6 +104,94 @@ bool teal_write_page(const char *path, TealPageData *page, char **err)
     return ok;
 }
 
+static int cmp_str_ptr(const void *a, const void *b)
+{
+    const char *x = *(const char *const *)a;
+    const char *y = *(const char *const *)b;
+    return strcmp(t_safe(x), t_safe(y));
+}
+
+static TealLogPage build_log_page(TealPageData *page, const char *back_url, const char *art_prefix)
+{
+    TealLogPage log = {0};
+    log.Source = page;
+    log.BackURL = xstrdup(t_safe(back_url));
+    log.Count = (int)page->FullLog.count;
+    Buffer b = {0};
+    buf_char(&b, '[');
+    StringMap seenYears = {0}, seenArtists = {0};
+    for (size_t i = 0; i < page->FullLog.count; ++i) {
+        const PlayRow *r = &page->FullLog.items[i];
+        if (i) buf_char(&b, ',');
+        char *year = xfmt("%d", t_local_year(r->Played));
+        char *date = t_go_datetime(r->Played);
+        char *art = NULL;
+        if (r->Artwork && *r->Artwork) {
+            char *base = t_path_base(r->Artwork);
+            art = xfmt("%s%s", t_safe(art_prefix), base);
+            free(base);
+        } else {
+            art = xstrdup("");
+        }
+        char *track_url = teal_track_url(page, r->Source, r->SourceURL, r->Artist, r->Release, r->Track);
+        char *artist_url = teal_lastfm_artist(page, r->Artist);
+        char *album_url = teal_lastfm_album(page, r->Artist, r->Release);
+        buf_char(&b, '[');
+        t_json_write_string(&b, year); buf_char(&b, ',');
+        t_json_write_string(&b, date); buf_char(&b, ',');
+        t_json_write_string(&b, r->Track); buf_char(&b, ',');
+        t_json_write_string(&b, r->Artist); buf_char(&b, ',');
+        t_json_write_string(&b, r->Album); buf_char(&b, ',');
+        buf_fmt(&b, "%.0f", r->Duration > 0 ? r->Duration : 0); buf_char(&b, ',');
+        t_json_write_string(&b, art); buf_char(&b, ',');
+        t_json_write_string(&b, track_url); buf_char(&b, ',');
+        t_json_write_string(&b, artist_url); buf_char(&b, ',');
+        t_json_write_string(&b, album_url); buf_char(&b, ',');
+        t_json_write_string(&b, r->Client);
+        buf_char(&b, ']');
+        if (!map_has(&seenYears, year)) {
+            map_set_bool(&seenYears, year, true);
+            VEC_APPEND(log.Years, xstrdup(year));
+        }
+        if (r->Artist && *r->Artist && !map_has(&seenArtists, r->Artist)) {
+            map_set_bool(&seenArtists, r->Artist, true);
+            VEC_APPEND(log.Artists, xstrdup(r->Artist));
+        }
+        free(year); free(date); free(art); free(track_url); free(artist_url); free(album_url);
+    }
+    buf_char(&b, ']');
+    log.DataJSON = b.data ? b.data : xstrdup("[]");
+    if (log.Artists.count > 1) qsort(log.Artists.items, log.Artists.count, sizeof(char *), cmp_str_ptr);
+    for (size_t k = 0; k < seenYears.cap; ++k) free(seenYears.entries[k].key);
+    free(seenYears.entries);
+    for (size_t k = 0; k < seenArtists.cap; ++k) free(seenArtists.entries[k].key);
+    free(seenArtists.entries);
+    return log;
+}
+
+bool teal_write_log_page(const char *path, TealPageData *page, const char *back_url, const char *art_prefix, char **err)
+{
+    TealLogPage lp = build_log_page(page, back_url, art_prefix);
+    TealPageData *p = page;
+    TealLogPage *log = &lp;
+    Buffer buf = {0};
+    Buffer *out = &buf;
+#define OUT(data, size) buf_append(out, (data), (size))
+#define PCT buf_char(out, '%')
+#include "teal_log_page.h"
+#undef PCT
+#undef OUT
+    bool ok = t_write_atomic(path, buf.data ? buf.data : "", buf.len, err);
+    free(buf.data);
+    free(lp.DataJSON);
+    free(lp.BackURL);
+    for (size_t i = 0; i < lp.Years.count; ++i) free(lp.Years.items[i]);
+    free(lp.Years.items);
+    for (size_t i = 0; i < lp.Artists.count; ++i) free(lp.Artists.items[i]);
+    free(lp.Artists.items);
+    return ok;
+}
+
 bool teal_write_year_review(const char *path, TealYearReview *review, const char *back_url, char **err)
 {
     TealYearReview *r = review;
