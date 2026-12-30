@@ -405,6 +405,10 @@
       <a class="hide-sm" href="#ratings">ratings</a>
       <a class="hide-sm" href="#library">library</a>
       <a class="hide-sm" href="#log">log</a>
+      %if ((p->review_year > 0)) {
+%<a class="hide-sm" href="%render_esc(out, p->review_url);%">%render_long(out, (long long)(p->review_year));% review</a>
+%}
+%
     </nav>
   </div>
 </header>

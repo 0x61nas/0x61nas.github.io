@@ -579,7 +579,33 @@ typedef struct TealPageData {
     PlaylistSummaryVec ArtistPlaylists;
     PlaylistSummaryVec GenrePlaylists;
     DaylistLinkVec DaylistArchive;
+
+    int ReviewYear;
+    char *ReviewURL;
 } TealPageData;
+
+typedef struct {
+    int Year;
+    int PreviousYear;
+    char *Title;
+    char *Handle;
+    char *TZLabel;
+    Time GeneratedAt;
+    bool Empty;
+    bool HasPrevious;
+    size_t Plays;
+    double Seconds;
+    int UniqueArtists;
+    int UniqueTracks;
+    int UniqueAlbums;
+    int ActiveDays;
+    int PreviousPlays;
+    YearReviewMetricVec Metrics;
+    YearReviewItemVec TopArtists;
+    YearReviewItemVec TopAlbums;
+    YearReviewItemVec TopTracks;
+    YearReviewFirstVec Firsts;
+} TealYearReview;
 
 typedef struct PageMeta {
     char *Handle;
@@ -890,12 +916,15 @@ GenreResult teal_resolve_genres(TealHttp *hc, GenreConfig *cfg, const PlayVec *p
 /* ---------- stats/playlists ---------- */
 TealPageData *teal_build_page(PlayVec *plays, PageMeta *m, int topN, int recentN, bool fullLog, const char *title);
 void teal_page_free(TealPageData *p);
+TealYearReview *teal_build_year_review(const PlayVec *plays, const char *handle, int year,
+                                       const char *tz_label, const char *art_prefix);
 bool teal_generate_playlists(const PlayVec *plays, PlaylistConfig *cfg, PlaylistSummaryVec *summaries,
                              PlaylistSummaryVec *artist_playlists, PlaylistSummaryVec *genre_playlists,
                              DaylistLinkVec *daylist_archive, char **dir_label, char **err);
 
 /* ---------- render ---------- */
 bool teal_write_page(const char *path, TealPageData *page, char **err);
+bool teal_write_year_review(const char *path, TealYearReview *review, const char *back_url, char **err);
 bool teal_render_playlist_page(Playlist *pl, Buffer *out);
 char *teal_format_tracklist(const char *title, const PlaylistTrackVec *tracks);
 

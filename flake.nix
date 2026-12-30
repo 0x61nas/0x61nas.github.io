@@ -106,6 +106,7 @@
             runHook preBuild
             $CC -O2 -Wall -Wextra -o tt templates_builder/tt.c
             ./tt opnshelfstats/template.html.tt > opnshelfstats_page.h
+            ./tt opnshelfstats/review_template.html.tt > ops_review_page.h
             $CC -O2 -Wall -Wextra -Itemplates_builder -I. -o opnshelfstats-bin \
               templates_builder/ops_main.c templates_builder/ops_util.c templates_builder/ops_json.c templates_builder/ops_cache.c \
               templates_builder/ops_net.c templates_builder/ops_stats.c templates_builder/ops_image.c templates_builder/ops_render.c \
@@ -148,6 +149,7 @@
             $CC -O2 -Wall -Wextra -o tt templates_builder/tt.c
             ./tt tealstats/template.html.tt > tealstats_page.h
             ./tt tealstats/playlist_template.html.tt > playlist_page.h
+            ./tt tealstats/review_template.html.tt > teal_review_page.h
             $CC -O2 -Wall -Wextra -I. -Itemplates_builder -o tealstats-bin \
               templates_builder/teal_main.c templates_builder/atproto.c templates_builder/teal_util.c templates_builder/teal_cache.c templates_builder/teal_net.c \
               templates_builder/teal_http.c templates_builder/teal_media.c templates_builder/teal_stats.c templates_builder/teal_playlist.c templates_builder/teal_render.c \
@@ -200,6 +202,7 @@
             ./tt resources/freebsd/syscall-table/index.html.tt > freebsd_syscalls_page.h
             ./tt resources/openbsd/syscall-table/index.html.tt > openbsd_page.h
             ./tt opnshelfstats/template.html.tt > opnshelfstats_page.h
+            ./tt opnshelfstats/review_template.html.tt > ops_review_page.h
             $CC -O2 -Wall -Wextra -I. -o manuals-gen templates_builder/manuals.c
             $CC -O2 -Wall -Wextra -I. \
               '-DPAGE_HEADER="archive_page.h"' \

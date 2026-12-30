@@ -117,6 +117,14 @@ static bool parse_duration_seconds(const char *s, double *out)
     return true;
 }
 
+static int parse_year_review_mode(const char *s)
+{
+    if (!s || !*s || strcmp(s, "auto") == 0) return 0;
+    if (strcmp(s, "force") == 0) return 1;
+    if (strcmp(s, "off") == 0) return 2;
+    return -1;
+}
+
 static void print_usage(void *ctx, FILE *stream, bool main_cmd)
 {
     cli_print_usage(ctx, stream);
@@ -707,6 +715,7 @@ static bool run_main(int argc, char **argv, char **err_out)
     bool lyricsFlag = true, lyricsRefresh = false, playlistsFlag = true, daylistRefresh = false, daylistRebuild = false, genreRefresh = false, youtubeFlag = false;
     char *playlistsDirF = NULL;
     char *audioDBKeyFlag = NULL, *discogsTokenFlag = NULL;
+    char *yearReviewFlag = NULL;
     char *timeoutStr = NULL;
     double timeoutFlag = DEFAULT_HTTP_TIMEOUT;
 
@@ -754,6 +763,7 @@ static bool run_main(int argc, char **argv, char **err_out)
     flag_c_bool_var(ctx, &youtubeFlag, "youtube", false, "Look up YouTube-imported tracks with yt-dlp");
     flag_c_str_var(ctx, &audioDBKeyFlag, "audiodb-key", NULL, "TheAudioDB API key (or THEAUDIODB_API_KEY; default 123)");
     flag_c_str_var(ctx, &discogsTokenFlag, "discogs-token", NULL, "Discogs token (or DISCOGS_TOKEN); used for links and artwork, skipped when empty");
+    flag_c_str_var(ctx, &yearReviewFlag, "year-review", "auto", "Year in review: auto (once in December), force (generate now), or off");
     flag_c_bool_var(ctx, &help, "help", false, "Show this help message and exit");
     flag_c_bool_var(ctx, &short_help, "h", false, "Short form of -help");
 
@@ -773,7 +783,7 @@ static bool run_main(int argc, char **argv, char **err_out)
         "at", "repo", "collection", "pds", "out", "tz", "title", "top", "recent",
         "max-records", "timeout", "workers", "status-collection", "status-rkey", "cache",
         "lastfm-api-key", "artwork-dir", "jellyfin-url", "jellyfin-api-key",
-        "lyrics-top", "playlists-dir", "audiodb-key", "discogs-token",
+        "lyrics-top", "playlists-dir", "audiodb-key", "discogs-token", "year-review",
     };
     char *parse_err = NULL;
     bool ok = cli_flag_parse(ctx, argc > 0 ? argc - 1 : 0, argv + 1,
@@ -793,6 +803,11 @@ static bool run_main(int argc, char **argv, char **err_out)
     }
     flag_c_free(ctx);
     if (versionFlag) { printf("%s %s\n", APP_NAME, APP_VERSION); return true; }
+    int yearReviewMode = parse_year_review_mode(yearReviewFlag ? yearReviewFlag : "auto");
+    if (yearReviewMode < 0) {
+        if (err_out) *err_out = xfmt("invalid value \"%s\" for flag -year-review (use auto, force, or off)", t_safe(yearReviewFlag));
+        return false;
+    }
     char *lastfmAPIKey = lastfmKeyFlag ? lastfmKeyFlag : env_first("LASTFM_API_KEY", "LASTFM_KEY");
     char *jellyfinURL = jellyfinURLFlag ? jellyfinURLFlag : env_or("JELLYFIN_URL", "");
     char *jellyfinKey = jellyfinKeyFlag ? jellyfinKeyFlag : env_first("JELLYFIN_API_KEY", "JELLYFIN_TOKEN");
@@ -1161,12 +1176,44 @@ static bool run_main(int argc, char **argv, char **err_out)
                     t_safe(dirLabel), summaries.count, artistPlaylists.count, genrePlaylists.count);
         }
     }
+    int reviewYear = t_local_year(now);
+    char *yearStr = NULL, *reviewDir = NULL, *reviewPath = NULL;
+    bool reviewExists = false, generateReview = false;
+    if (reviewYear > 0) {
+        yearStr = xfmt("%d", reviewYear);
+        reviewDir = t_path_join(outDir, yearStr);
+        reviewPath = t_path_join(reviewDir, "index.html");
+        reviewExists = t_file_exists(reviewPath);
+        if (yearReviewMode == 1) generateReview = true;
+        else if (yearReviewMode == 0) generateReview = t_local_month(now) == 12 && !reviewExists;
+        if (generateReview || reviewExists) {
+            page->ReviewYear = reviewYear;
+            page->ReviewURL = xfmt("%d/", reviewYear);
+        }
+    }
     char *werr = NULL;
     if (!teal_write_page(outFlag, page, &werr)) {
         if (err_out) *err_out = werr ? werr : xstrdup("write page failed");
+        free(yearStr); free(reviewDir); free(reviewPath);
         return false;
     }
     if (!quietFlag) fprintf(stderr, "wrote %s (%zu plays)\n", outFlag, plays.count);
+    if (generateReview) {
+        char *reviewPrefix = artwork_prefix(reviewDir, artDir);
+        TealYearReview *review = teal_build_year_review(&plays, handle, reviewYear, tzLabel, reviewPrefix);
+        char *base = t_path_base(outFlag);
+        char *backURL = xfmt("../%s", base);
+        char *rerr = NULL;
+        if (!teal_write_year_review(reviewPath, review, backURL, &rerr)) {
+            if (err_out) *err_out = rerr ? rerr : xstrdup("write year in review failed");
+            free(base); free(backURL); free(reviewPrefix);
+            free(yearStr); free(reviewDir); free(reviewPath);
+            return false;
+        }
+        if (!quietFlag) fprintf(stderr, "wrote %s (%d plays, %d artists)\n", reviewPath, (int)review->Plays, review->UniqueArtists);
+        free(base); free(backURL); free(reviewPrefix);
+    }
+    free(yearStr); free(reviewDir); free(reviewPath);
     return true;
 }
 

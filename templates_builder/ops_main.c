@@ -36,7 +36,16 @@ typedef struct {
     bool metadata_refresh;
     bool dynamic_theme;
     bool tz_set;
+    int year_review_mode;
 } CliOptions;
+
+static int parse_year_review_mode(const char *s)
+{
+    if (!s || !*s || strcmp(s, "auto") == 0) return 0;
+    if (strcmp(s, "force") == 0) return 1;
+    if (strcmp(s, "off") == 0) return 2;
+    return -1;
+}
 
 static void print_usage(void *ctx, FILE *f)
 {
@@ -56,6 +65,7 @@ static int parse_args(int argc, char **argv, CliOptions *o)
     uint64_t top = 15, artists = 10, recent = 30, max_records = 0;
     char *timeout_str = NULL;
     char *tz_flag = NULL;
+    char *year_review_flag = NULL;
 
     flag_c_str_var(ctx, &o->at, "at", NULL, "AT-URI, e.g. at://did:plc:.../xyz.opnshelf.movie");
     flag_c_str_var(ctx, &o->repo, "repo", DEFAULT_REPO, "Repo DID or handle");
@@ -79,6 +89,7 @@ static int parse_args(int argc, char **argv, CliOptions *o)
     flag_c_bool_var(ctx, &o->artwork_refresh, "artwork-refresh", false, "Re-check posters that were previously marked missing");
     flag_c_bool_var(ctx, &o->metadata_refresh, "metadata-refresh", false, "Re-fetch every TMDB metadata record");
     flag_c_bool_var(ctx, &o->dynamic_theme, "dynamic-theme", true, "Pick a Gruvbox accent from the top poster's dominant hue");
+    flag_c_str_var(ctx, &year_review_flag, "year-review", "auto", "Year in review: auto (once in December), force (generate now), or off");
     flag_c_bool_var(ctx, &help, "help", false, "Show this help message and exit");
     flag_c_bool_var(ctx, &short_help, "h", false, "Short form of -help");
 
@@ -90,7 +101,7 @@ static int parse_args(int argc, char **argv, CliOptions *o)
     };
     static const char *const value_flags[] = {
         "at", "repo", "pds", "api", "out", "tz", "title", "top", "artists",
-        "recent", "max-records", "timeout", "cache", "artwork-dir",
+        "recent", "max-records", "timeout", "cache", "artwork-dir", "year-review",
     };
     char *parse_err = NULL;
     bool ok = cli_flag_parse(ctx, argc > 0 ? argc - 1 : 0, argv + 1,
@@ -114,6 +125,15 @@ static int parse_args(int argc, char **argv, CliOptions *o)
         fprintf(stderr, "%s: numeric flag value is too large\n", APP_NAME);
         flag_c_free(ctx);
         return 2;
+    }
+    {
+        int mode = parse_year_review_mode(year_review_flag ? year_review_flag : "auto");
+        if (mode < 0) {
+            fprintf(stderr, "%s: invalid value \"%s\" for flag -year-review (use auto, force, or off)\n", APP_NAME, year_review_flag ? year_review_flag : "");
+            flag_c_free(ctx);
+            return 2;
+        }
+        o->year_review_mode = mode;
     }
     o->top = (int)top;
     o->artists = (int)artists;
@@ -328,14 +348,32 @@ static int run(CliOptions *o)
         .tz_label = tz_label,
         .art_enabled = o->artwork || o->offline,
     };
+    time_t now_sec = (time_t)now.sec;
+    struct tm now_tm;
+    localtime_r(&now_sec, &now_tm);
+    int review_year = now_tm.tm_year + 1900;
+    char *year_str = xfmt("%d", review_year);
+    char *review_dir = path_join(out_dir, year_str);
+    char *review_path = path_join(review_dir, "index.html");
+    bool review_exists = access(review_path, F_OK) == 0;
+    bool generate_review = false;
+    if (o->year_review_mode == 1) generate_review = true;
+    else if (o->year_review_mode == 0) generate_review = now_tm.tm_mon + 1 == 12 && !review_exists;
+    bool link_review = generate_review || review_exists;
+
     PageData *page = build_page(cache, &popts);
+    if (link_review) {
+        page->review_year = review_year;
+        page->review_url = xfmt("%d/", review_year);
+    }
     attach_artist_photos(&hc, page, cache->meta.art_prefix, art_dir, !o->offline && o->artwork);
     if (o->dynamic_theme && !page->empty) apply_theme(page, art_dir);
 
     char *write_err = NULL;
     if (!write_page(o->out, page, &write_err)) {
         fprintf(stderr, "%s: %s\n", APP_NAME, write_err ? write_err : "write failed");
-        free(write_err); free(tz_label); free(prefix); free(tz_name);
+        free(write_err); free(year_str); free(review_dir); free(review_path);
+        free(tz_label); free(prefix); free(tz_name);
         free(cache_path); free(out_dir); free(art_dir);
         return 1;
     }
@@ -343,6 +381,27 @@ static int run(CliOptions *o)
         fprintf(stderr, "wrote %s (%d movies, %d episodes, %d ratings)\n",
                 o->out, (int)cache->movies.count, (int)cache->episodes.count, (int)cache->ratings.count);
     }
+    if (generate_review) {
+        char *review_prefix = artwork_prefix(review_dir, art_dir);
+        OpsYearReview *review = ops_build_year_review(cache, review_year, tz_label, review_prefix);
+        const char *base = strrchr(o->out, '/');
+        base = base ? base + 1 : o->out;
+        char *back_url = xfmt("../%s", base);
+        char *review_err = NULL;
+        if (!write_year_review_page(review_path, review, back_url, &review_err)) {
+            fprintf(stderr, "%s: %s\n", APP_NAME, review_err ? review_err : "write review failed");
+            free(review_err); free(back_url); free(review_prefix);
+            free(year_str); free(review_dir); free(review_path);
+            free(tz_label); free(prefix); free(tz_name); free(cache_path); free(out_dir); free(art_dir);
+            return 1;
+        }
+        if (!o->quiet) {
+            fprintf(stderr, "wrote %s (%d films, %d episodes, %d ratings)\n",
+                    review_path, review->movie_watches, review->episode_watches, review->rating_count);
+        }
+        free(back_url); free(review_prefix);
+    }
+    free(year_str); free(review_dir); free(review_path);
     free(tz_label); free(prefix); free(tz_name); free(cache_path); free(out_dir); free(art_dir);
     return 0;
 }

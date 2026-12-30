@@ -24,8 +24,10 @@ mkdir -p "$BUILD"
 "$BUILD/tt" "$ROOT/resources/freebsd/syscall-table/index.html.tt" > "$BUILD/freebsd_syscalls_page.h"
 "$BUILD/tt" "$ROOT/resources/openbsd/syscall-table/index.html.tt" > "$BUILD/openbsd_page.h"
 "$BUILD/tt" "$ROOT/opnshelfstats/template.html.tt" > "$BUILD/opnshelfstats_page.h"
+"$BUILD/tt" "$ROOT/opnshelfstats/review_template.html.tt" > "$BUILD/ops_review_page.h"
 "$BUILD/tt" "$ROOT/tealstats/template.html.tt" > "$BUILD/tealstats_page.h"
 "$BUILD/tt" "$ROOT/tealstats/playlist_template.html.tt" > "$BUILD/playlist_page.h"
+"$BUILD/tt" "$ROOT/tealstats/review_template.html.tt" > "$BUILD/teal_review_page.h"
 
 # 3. Build the index generators.
 "$CC" -O2 -Wall -Wextra -I"$BUILD" -o "$BUILD/manuals" "$SRC/manuals.c"

@@ -1,0 +1,466 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="generator" content="tealstats">
+<meta name="description" content="2026 in music · @anelgarhy.bsky.social — a year of listening in numbers.">
+<title>2026 in music · @anelgarhy.bsky.social</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%2314b8a6'/%3E%3Cpath d='M26 20l20 12-20 12z' fill='%23052e2b'/%3E%3C/svg%3E">
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #f5f7f5;
+  --surface: #ffffff;
+  --surface-2: #eef2f0;
+  --text: #101614;
+  --muted: #66736e;
+  --faint: #87948e;
+  --border: rgba(16, 22, 20, 0.10);
+  --accent: #0d9488;
+  --accent-2: #0891b2;
+  --accent-soft: rgba(13, 148, 136, 0.10);
+  --shadow: 0 1px 2px rgba(16, 22, 20, 0.03), 0 18px 50px rgba(16, 22, 20, 0.05);
+  --radius: 1rem;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #080c0b;
+    --surface: #101514;
+    --surface-2: #171e1c;
+    --text: #edf5f2;
+    --muted: #96a49f;
+    --faint: #70807a;
+    --border: rgba(237, 245, 242, 0.10);
+    --accent: #2dd4bf;
+    --accent-2: #22d3ee;
+    --accent-soft: rgba(45, 212, 191, 0.12);
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.22), 0 22px 60px rgba(0, 0, 0, 0.28);
+  }
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(56rem 26rem at 50% -12%, var(--accent-soft), transparent 68%),
+    var(--bg);
+  color: var(--text);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: inherit; text-decoration: none; }
+a:hover, a:focus-visible { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.topbar {
+  position: sticky; top: 0; z-index: 50;
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: .65rem clamp(1rem, 4vw, 2rem);
+  border-bottom: 1px solid var(--border);
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(14px);
+}
+.brand { display: flex; align-items: center; gap: .55rem; font-weight: 800; letter-spacing: -.025em; white-space: nowrap; }
+.brand-mark { width: .6rem; height: .6rem; border-radius: 999px; background: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+.brand small { color: var(--muted); font-weight: 600; letter-spacing: .04em; }
+.nav { display: flex; gap: .15rem; overflow-x: auto; scrollbar-width: none; }
+.nav::-webkit-scrollbar { display: none; }
+.nav a { padding: .42rem .68rem; border-radius: 999px; color: var(--muted); font-size: .8rem; font-weight: 600; white-space: nowrap; }
+.nav a:hover, .nav a:focus-visible { background: var(--surface-2); color: var(--text); }
+main { width: min(1120px, 100%); margin: 0 auto; padding: 1.25rem clamp(1rem, 4vw, 2rem) 3rem; }
+.hero { padding: clamp(2rem, 6vw, 4.5rem) 0 clamp(2rem, 4vw, 3rem); max-width: 52rem; }
+.eyebrow { display: inline-flex; align-items: center; gap: .5rem; color: var(--muted); font-size: .7rem; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; }
+.eyebrow::before { content: ""; width: 1.25rem; height: 1px; background: var(--accent); }
+h1 { margin: .45rem 0 .85rem; font-size: clamp(2.6rem, 7vw, 5.2rem); line-height: .94; letter-spacing: -.065em; text-wrap: balance; }
+h1 em { font-style: normal; color: var(--accent); }
+.hero-sub { margin: 0; color: var(--muted); font-size: clamp(.97rem, 1.4vw, 1.08rem); max-width: 44rem; }
+.hero-sub strong { color: var(--text); }
+.hero-meta { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: 1.1rem; }
+.pill { display: inline-flex; align-items: center; gap: .35rem; padding: .38rem .7rem; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--muted); font-size: .75rem; font-weight: 600; }
+.pill strong { color: var(--text); }
+section { margin-top: clamp(2rem, 4.5vw, 3.25rem); }
+.section-head { display: flex; align-items: end; justify-content: space-between; gap: .75rem; margin-bottom: .85rem; }
+.section-head h2 { margin: 0; font-size: clamp(1.35rem, 2.5vw, 1.95rem); letter-spacing: -.045em; }
+.section-head p { max-width: 60ch; margin: .3rem 0 0; color: var(--muted); font-size: .88rem; }
+.metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: .6rem; }
+.metric { padding: .95rem 1rem; border: 1px solid var(--border); border-radius: .9rem; background: var(--surface); box-shadow: var(--shadow); }
+.metric-label { color: var(--muted); font-size: .65rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.metric-value { margin-top: .3rem; font-size: clamp(1.4rem, 2.6vw, 2rem); font-weight: 800; line-height: 1.05; letter-spacing: -.05em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.metric-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; margin-top: .45rem; color: var(--muted); font-size: .72rem; }
+.chip { display: inline-flex; padding: .12rem .45rem; border-radius: 999px; background: var(--surface-2); color: var(--muted); font-weight: 700; white-space: nowrap; }
+.chip.up { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent); }
+.chip.down { background: color-mix(in srgb, #f43f5e 14%, transparent); color: #e11d48; }
+@media (prefers-color-scheme: dark) { .chip.down { color: #fb7185; } }
+.grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; }
+.card { padding: clamp(.9rem, 1.8vw, 1.1rem); border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); }
+.card-head { display: flex; align-items: baseline; justify-content: space-between; gap: .75rem; margin-bottom: .8rem; }
+.card-head h3 { margin: 0; font-size: .98rem; letter-spacing: -.025em; }
+.card-head span { color: var(--muted); font-size: .7rem; }
+.rank-list { display: grid; gap: .85rem; }
+.row { display: grid; grid-template-columns: 1.35rem 2.35rem minmax(0, 1fr); gap: .55rem; align-items: center; }
+.rank { color: var(--faint); font-size: .72rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.thumb { display: grid; place-items: center; width: 2.35rem; height: 2.35rem; overflow: hidden; border: 1px solid var(--border); border-radius: .5rem; background: var(--surface-2); color: var(--accent); font-size: .9rem; }
+.thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.row-body { min-width: 0; }
+.row-title { font-size: .86rem; font-weight: 700; letter-spacing: -.015em; line-height: 1.25; overflow-wrap: anywhere; }
+.row-sub { margin-top: .12rem; color: var(--muted); font-size: .72rem; overflow-wrap: anywhere; }
+.row-meta { margin-top: .16rem; color: var(--faint); font-size: .68rem; font-variant-numeric: tabular-nums; }
+.firsts { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: .65rem; }
+.first { display: flex; flex-direction: column; gap: .25rem; padding: 1rem; border: 1px solid var(--border); border-radius: .9rem; background: var(--surface); box-shadow: var(--shadow); }
+.first-label { color: var(--accent); font-size: .64rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.first-title { margin-top: .12rem; font-size: 1rem; font-weight: 750; line-height: 1.25; letter-spacing: -.02em; overflow-wrap: anywhere; }
+.first-sub { color: var(--muted); font-size: .76rem; overflow-wrap: anywhere; }
+.first-when { margin-top: auto; padding-top: .5rem; color: var(--faint); font-size: .68rem; font-variant-numeric: tabular-nums; }
+.empty { padding: 2rem; border: 1px dashed var(--border); border-radius: var(--radius); color: var(--muted); background: var(--surface); }
+.note { color: var(--faint); font-size: .72rem; }
+footer { margin-top: 3rem; padding-top: 1.25rem; border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem; color: var(--muted); font-size: .76rem; }
+footer a { color: var(--text); font-weight: 600; }
+@media (max-width: 900px) { .grid-3 { grid-template-columns: 1fr; } }
+@media (max-width: 620px) { .brand small { display: none; } .section-head { align-items: start; flex-direction: column; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+</style>
+<link rel="alternate" type="application/rss+xml" title="Anas's Articles" href="/feed.xml">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span><span>tealstats</span><small>year in review</small></a>
+  <nav class="nav" aria-label="Sections">
+    <a href="../index.html">Listening stats</a>
+    <a href="#totals">Totals</a>
+    <a href="#top">Top</a>
+    <a href="#firsts">Firsts</a>
+  </nav>
+</header>
+<main>
+  <section class="hero" aria-labelledby="review-title">
+    <div class="eyebrow">Year in review</div>
+    
+    <h1 id="review-title">2026 in <em>sound.</em></h1>
+    <p class="hero-sub">
+      <strong>@anelgarhy.bsky.social</strong> · <strong>13,449</strong> plays across 1,568 artists, 4,002 tracks, and 3,034 albums.
+    </p>
+    <div class="hero-meta">
+      <span class="pill"><strong>709h 24m</strong> listening</span>
+      <span class="pill"><strong>209</strong> active days</span>
+      <span class="pill">Compared with 2025</span>
+    </div>
+    
+  </section>
+
+  
+  <section id="totals" aria-labelledby="totals-title">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">Totals</div>
+        <h2 id="totals-title">This year by the numbers</h2>
+      </div>
+      <p>Each number compares with 2025.
+      
+      </p>
+    </div>
+    <div class="metrics">
+      
+      <div class="metric">
+        <div class="metric-label">Plays</div>
+        <div class="metric-value">13,449</div>
+        <div class="metric-meta">
+          <span>2025: 21,895</span>
+          
+          <span class="chip down">-38.6%</span>
+          
+        </div>
+      </div>
+      
+      <div class="metric">
+        <div class="metric-label">Listening time</div>
+        <div class="metric-value">709h 24m</div>
+        <div class="metric-meta">
+          <span>2025: 1061h 50m</span>
+          
+          <span class="chip down">-33.2%</span>
+          
+        </div>
+      </div>
+      
+      <div class="metric">
+        <div class="metric-label">Unique artists</div>
+        <div class="metric-value">1,568</div>
+        <div class="metric-meta">
+          <span>2025: 2,655</span>
+          
+          <span class="chip down">-40.9%</span>
+          
+        </div>
+      </div>
+      
+      <div class="metric">
+        <div class="metric-label">Unique tracks</div>
+        <div class="metric-value">4,002</div>
+        <div class="metric-meta">
+          <span>2025: 6,844</span>
+          
+          <span class="chip down">-41.5%</span>
+          
+        </div>
+      </div>
+      
+      <div class="metric">
+        <div class="metric-label">Unique albums</div>
+        <div class="metric-value">3,034</div>
+        <div class="metric-meta">
+          <span>2025: 5,652</span>
+          
+          <span class="chip down">-46.3%</span>
+          
+        </div>
+      </div>
+      
+      <div class="metric">
+        <div class="metric-label">Active days</div>
+        <div class="metric-value">209</div>
+        <div class="metric-meta">
+          <span>2025: 289</span>
+          
+          <span class="chip down">-27.7%</span>
+          
+        </div>
+      </div>
+      
+    </div>
+  </section>
+
+  <section id="top" aria-labelledby="top-title">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">Top of the year</div>
+        <h2 id="top-title">What played most</h2>
+      </div>
+      <p>Ranked by plays, then by listening time.</p>
+    </div>
+    <div class="grid-3">
+      <div class="card">
+        <div class="card-head"><h3>Top artists</h3><span>plays · time</span></div>
+        
+        <div class="rank-list">
+          
+          <div class="row">
+            <span class="rank">1</span>
+            <span class="thumb" aria-hidden="true">♪</span>
+            <div class="row-body">
+              <div class="row-title">Olivia Rodrigo</div>
+              <div class="row-sub">34 tracks · 13 albums</div>
+              <div class="row-meta">427 plays · 22h 45m</div>
+            </div>
+          </div>
+          
+          <div class="row">
+            <span class="rank">2</span>
+            <span class="thumb" aria-hidden="true">♪</span>
+            <div class="row-body">
+              <div class="row-title">MARINA</div>
+              <div class="row-sub">32 tracks · 6 albums</div>
+              <div class="row-meta">421 plays · 26h 1m</div>
+            </div>
+          </div>
+          
+          <div class="row">
+            <span class="rank">3</span>
+            <span class="thumb" aria-hidden="true">♪</span>
+            <div class="row-body">
+              <div class="row-title">Capital Lights</div>
+              <div class="row-sub">24 tracks · 3 albums</div>
+              <div class="row-meta">340 plays · 19h 41m</div>
+            </div>
+          </div>
+          
+          <div class="row">
+            <span class="rank">4</span>
+            <span class="thumb" aria-hidden="true">♪</span>
+            <div class="row-body">
+              <div class="row-title">Metric</div>
+              <div class="row-sub">54 tracks · 13 albums</div>
+              <div class="row-meta">325 plays · 23h 2m</div>
+            </div>
+          </div>
+          
+          <div class="row">
+            <span class="rank">5</span>
+            <span class="thumb" aria-hidden="true">♪</span>
+            <div class="row-body">
+              <div class="row-title">Nightcore Berlin</div>
+              <div class="row-sub">21 tracks · 17 albums</div>
+              <div class="row-meta">287 plays · 9h 17m</div>
+            </div>
+          </div>
+          
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Top albums</h3><span>plays · time</span></div>
+        
+        <div class="rank-list">
+          
+          <div class="row">
+            <span class="rank">1</span>
+            <span class="thumb" aria-hidden="true"><img src="../artwork/80838939500fe48d318f.jpg" alt="" loading="lazy"></span>
+            <div class="row-body">
+              <div class="row-title">Rhythm &#39;N&#39; Moves</div>
+              <div class="row-sub">Capital Lights</div>
+              <div class="row-meta">266 plays · 15h 14m</div>
+            </div>
+          </div>
+          
+          <div class="row">
+            <span class="rank">2</span>
+            <span class="thumb" aria-hidden="true"><img src="../artwork/eb021ec243b883f05371.jpg" alt="" loading="lazy"></span>
+            <div class="row-body">
+              <div class="row-title">The Family Jewels</div>
+              <div class="row-sub">MARINA</div>
+              <div class="row-meta">232 plays · 13h 39m</div>
+            </div>
+          </div>
+          
+          <div class="row">
+            <span class="rank">3</span>
+            <span class="thumb" aria-hidden="true"><img src="../artwork/f2b88b4118f0d838de20.jpg" alt="" loading="lazy"></span>
+            <div class="row-body">
+              <div class="row-title">GUTS</div>
+              <div class="row-sub">Olivia Rodrigo</div>
+              <div class="row-meta">152 plays · 7h 6m</div>
+            </div>
+          </div>
+          
+          <div class="row">
+            <span class="rank">4</span>
+            <span class="thumb" aria-hidden="true"><img src="../artwork/4128a4177bf6c8c8ec90.jpg" alt="" loading="lazy"></span>
+            <div class="row-body">
+              <div class="row-title">gxxgle maps</div>
+              <div class="row-sub">Story Untold</div>
+              <div class="row-meta">110 plays · 3h 54m</div>
+            </div>
+          </div>
+          
+          <div class="row">
+            <span class="rank">5</span>
+            <span class="thumb" aria-hidden="true"><img src="../artwork/45a2e6cde3a4d1fadc74.jpg" alt="" loading="lazy"></span>
+            <div class="row-body">
+              <div class="row-title">Runner Runner</div>
+              <div class="row-sub">Runner Runner</div>
+              <div class="row-meta">94 plays · 6h 8m</div>
+            </div>
+          </div>
+          
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Top tracks</h3><span>plays · time</span></div>
+        
+        <div class="rank-list">
+          
+          <div class="row">
+            <span class="rank">1</span>
+            <span class="thumb" aria-hidden="true"><img src="../artwork/4128a4177bf6c8c8ec90.jpg" alt="" loading="lazy"></span>
+            <div class="row-body">
+              <div class="row-title">gxxgle maps</div>
+              <div class="row-sub">Story Untold · gxxgle maps</div>
+              <div class="row-meta">110 plays · 3h 54m</div>
+            </div>
+          </div>
+          
+          <div class="row">
+            <span class="rank">2</span>
+            <span class="thumb" aria-hidden="true"><img src="../artwork/f2b88b4118f0d838de20.jpg" alt="" loading="lazy"></span>
+            <div class="row-body">
+              <div class="row-title">love is embarrassing</div>
+              <div class="row-sub">Olivia Rodrigo · GUTS</div>
+              <div class="row-meta">94 plays · 4h</div>
+            </div>
+          </div>
+          
+          <div class="row">
+            <span class="rank">3</span>
+            <span class="thumb" aria-hidden="true"><img src="../artwork/eb021ec243b883f05371.jpg" alt="" loading="lazy"></span>
+            <div class="row-body">
+              <div class="row-title">Are You Satisfied?</div>
+              <div class="row-sub">MARINA · The Family Jewels</div>
+              <div class="row-meta">91 plays · 5h 4m</div>
+            </div>
+          </div>
+          
+          <div class="row">
+            <span class="rank">4</span>
+            <span class="thumb" aria-hidden="true"><img src="../artwork/e24b0ee2129d6615dd93.jpg" alt="" loading="lazy"></span>
+            <div class="row-body">
+              <div class="row-title">Make You Mine</div>
+              <div class="row-sub">The Hitmen · Make You Mine</div>
+              <div class="row-meta">90 plays · 3h 51m</div>
+            </div>
+          </div>
+          
+          <div class="row">
+            <span class="rank">5</span>
+            <span class="thumb" aria-hidden="true"><img src="../artwork/80838939500fe48d318f.jpg" alt="" loading="lazy"></span>
+            <div class="row-body">
+              <div class="row-title">Say Hey</div>
+              <div class="row-sub">Capital Lights · Rhythm &#39;N&#39; Moves</div>
+              <div class="row-meta">78 plays · 3h 56m</div>
+            </div>
+          </div>
+          
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="firsts" aria-labelledby="firsts-title">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">Firsts</div>
+        <h2 id="firsts-title">Where the year started</h2>
+      </div>
+      <p>The first play of the year, and the first new artists, tracks, and albums in the cache.</p>
+    </div>
+    
+    <div class="firsts">
+      
+      <div class="first">
+        <div class="first-label">First play</div>
+        <div class="first-title">Bad News</div>
+        <div class="first-sub">Amanda McCarthy · Prologue</div>
+        <div class="first-when">Jan 1, 2026 · 00:01</div>
+      </div>
+      
+      <div class="first">
+        <div class="first-label">First new track</div>
+        <div class="first-title">CHARACTER DEVELOPMENT</div>
+        <div class="first-sub">PEGGY</div>
+        <div class="first-when">Jan 1, 2026 · 13:50</div>
+      </div>
+      
+      <div class="first">
+        <div class="first-label">First new album</div>
+        <div class="first-title">POWER HANGRY</div>
+        <div class="first-sub">Melina KB</div>
+        <div class="first-when">Jan 1, 2026 · 13:54</div>
+      </div>
+      
+      <div class="first">
+        <div class="first-label">First new artist</div>
+        <div class="first-title">Melina KB</div>
+        <div class="first-sub">first heard on THROWBACK</div>
+        <div class="first-when">Jan 1, 2026 · 13:54</div>
+      </div>
+      
+    </div>
+  </section>
+  
+  <footer>
+    <span>2026 in music · @anelgarhy.bsky.social · EET (UTC&#43;02:00)</span>
+    <span><a href="../index.html">Back to listening stats</a></span>
+  </footer>
+</main>
+</body>
+</html>

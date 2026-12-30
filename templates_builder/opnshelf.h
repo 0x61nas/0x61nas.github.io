@@ -441,6 +441,9 @@ typedef struct {
 
     ListViewVec lists;
     FollowViewVec follows;
+
+    int review_year;
+    char *review_url;
 } PageData;
 
 typedef struct {
@@ -453,6 +456,56 @@ typedef struct {
     char *tz_label;
     bool art_enabled;
 } PageOptions;
+
+typedef struct {
+    char *label;
+    char *current;
+    char *previous;
+    char *change;
+    bool up;
+    bool down;
+} YearReviewMetric;
+VEC_DECL(YearReviewMetricVec, YearReviewMetric);
+
+typedef struct {
+    int rank;
+    char *title;
+    char *subtitle;
+    char *detail;
+    char *image;
+    char *url;
+} YearReviewItem;
+VEC_DECL(YearReviewItemVec, YearReviewItem);
+
+typedef struct {
+    char *label;
+    char *title;
+    char *subtitle;
+    char *when;
+} YearReviewFirst;
+VEC_DECL(YearReviewFirstVec, YearReviewFirst);
+
+typedef struct {
+    int year;
+    int previous_year;
+    char *name;
+    char *handle;
+    char *tz_label;
+    Time generated_at;
+    bool empty;
+    bool has_previous;
+    int movie_watches;
+    int episode_watches;
+    int unique_films;
+    int unique_shows;
+    int active_days;
+    int rating_count;
+    double total_minutes;
+    YearReviewMetricVec metrics;
+    YearReviewItemVec top_films;
+    YearReviewItemVec top_shows;
+    YearReviewFirstVec firsts;
+} OpsYearReview;
 
 typedef struct TealHttp {
     double timeout_secs;
@@ -604,5 +657,7 @@ void progress_finish(Progress *p, const char *detail);
 PageData *build_page(DataCache *cache, PageOptions *opts);
 void apply_theme(PageData *page, const char *art_dir);
 bool write_page(const char *path, PageData *page, char **err);
+OpsYearReview *ops_build_year_review(DataCache *cache, int year, const char *tz_label, const char *art_prefix);
+bool write_year_review_page(const char *path, OpsYearReview *review, const char *back_url, char **err);
 
 #endif

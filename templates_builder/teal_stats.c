@@ -1168,3 +1168,466 @@ TealPageData *teal_build_page(PlayVec *plays, PageMeta *m, int topN, int recentN
     }
     return page;
 }
+
+/* ========================================================================== */
+/* Year in review                                                             */
+/* ========================================================================== */
+
+typedef struct TyrArtist {
+    char *name;
+    int plays;
+    double secs;
+    StringMap tracks;
+    StringMap albums;
+} TyrArtist;
+
+typedef struct TyrAlbum {
+    char *name;
+    char *artist;
+    char *image;
+    int plays;
+    double secs;
+    StringMap tracks;
+} TyrAlbum;
+
+typedef struct TyrTrack {
+    char *name;
+    char *artist;
+    char *album;
+    char *image;
+    int plays;
+    double secs;
+} TyrTrack;
+
+typedef struct TyrAgg {
+    int plays;
+    double secs;
+    StringMap artists;
+    StringMap albums;
+    StringMap tracks;
+    StringMap days;
+    TyrArtist **artist_list;
+    size_t artist_count;
+    size_t artist_cap;
+    TyrAlbum **album_list;
+    size_t album_count;
+    size_t album_cap;
+    TyrTrack **track_list;
+    size_t track_count;
+    size_t track_cap;
+} TyrAgg;
+
+static char *tyr_image_url(const char *prefix, const char *file)
+{
+    char *f = trim_dup(t_safe(file));
+    if (!*f) { free(f); return xstrdup(""); }
+    if (starts_with(f, "http://") || starts_with(f, "https://") || f[0] == '/') return f;
+    char *out = xfmt("%s%s", prefix ? prefix : "", f);
+    free(f);
+    return out;
+}
+
+static char *tyr_album_key(const Play *p)
+{
+    if (p->AlbumKey && *p->AlbumKey) return xstrdup(p->AlbumKey);
+    char *album = t_lower_utf8(t_safe(p->Album));
+    char *artist = t_lower_utf8(t_safe(p->ArtistCredit));
+    char *key = xfmt("%s\x01%s", artist, album);
+    free(album); free(artist);
+    return key;
+}
+
+static char *tyr_track_key(const Play *p)
+{
+    if (p->TrackKey && *p->TrackKey) return xstrdup(p->TrackKey);
+    char *track = t_lower_utf8(t_safe(p->Track));
+    char *artist = t_lower_utf8(t_safe(p->ArtistCredit));
+    char *key = xfmt("%s\x01%s", artist, track);
+    free(track); free(artist);
+    return key;
+}
+
+static char *tyr_play_artist(const Play *p)
+{
+    if (p->ArtistNames.count > 0 && p->ArtistNames.items[0] && *p->ArtistNames.items[0])
+        return xstrdup(p->ArtistNames.items[0]);
+    if (p->ArtistCredit && *p->ArtistCredit) return xstrdup(p->ArtistCredit);
+    return xstrdup(t_safe(p->ArtistLastFM));
+}
+
+static void tyr_add_play(TyrAgg *agg, const Play *p, const char *art_prefix)
+{
+    agg->plays++;
+    agg->secs += p->Duration;
+    char *day = t_date_key(p->Played);
+    map_set_bool(&agg->days, day, true);
+    free(day);
+
+    char *akey = tyr_album_key(p);
+    TyrAlbum *album = map_get(&agg->albums, akey);
+    if (!album) {
+        album = xcalloc(1, sizeof(*album));
+        album->name = xstrdup(t_safe(p->Album));
+        album->artist = xstrdup(t_safe(p->ArtistCredit));
+        album->image = tyr_image_url(art_prefix, p->ArtworkFile);
+        map_set(&agg->albums, akey, album);
+        if (agg->album_count == agg->album_cap) {
+            agg->album_cap = agg->album_cap ? agg->album_cap * 2 : 16;
+            agg->album_list = realloc(agg->album_list, agg->album_cap * sizeof(*agg->album_list));
+        }
+        agg->album_list[agg->album_count++] = album;
+    } else if ((!album->image || !*album->image) && p->ArtworkFile && *p->ArtworkFile) {
+        free(album->image);
+        album->image = tyr_image_url(art_prefix, p->ArtworkFile);
+    }
+    album->plays++;
+    album->secs += p->Duration;
+
+    char *tkey = tyr_track_key(p);
+    map_set_bool(&album->tracks, tkey, true);
+    TyrTrack *track = map_get(&agg->tracks, tkey);
+    if (!track) {
+        track = xcalloc(1, sizeof(*track));
+        track->name = xstrdup(t_safe(p->Track));
+        track->artist = xstrdup(t_safe(p->ArtistCredit));
+        track->album = xstrdup(t_safe(p->Album));
+        track->image = tyr_image_url(art_prefix, p->ArtworkFile);
+        map_set(&agg->tracks, tkey, track);
+        if (agg->track_count == agg->track_cap) {
+            agg->track_cap = agg->track_cap ? agg->track_cap * 2 : 32;
+            agg->track_list = realloc(agg->track_list, agg->track_cap * sizeof(*agg->track_list));
+        }
+        agg->track_list[agg->track_count++] = track;
+    } else if ((!track->image || !*track->image) && p->ArtworkFile && *p->ArtworkFile) {
+        free(track->image);
+        track->image = tyr_image_url(art_prefix, p->ArtworkFile);
+    }
+    track->plays++;
+    track->secs += p->Duration;
+    free(akey);
+    free(tkey);
+
+    size_t artist_n = p->ArtistNames.count;
+    for (size_t i = 0; i < artist_n; ++i) {
+        const char *name = p->ArtistNames.items[i];
+        if (!name || !*name) continue;
+        char *key = t_lower_utf8(name);
+        TyrArtist *a = map_get(&agg->artists, key);
+        if (!a) {
+            a = xcalloc(1, sizeof(*a));
+            a->name = xstrdup(name);
+            map_set(&agg->artists, key, a);
+            if (agg->artist_count == agg->artist_cap) {
+                agg->artist_cap = agg->artist_cap ? agg->artist_cap * 2 : 16;
+                agg->artist_list = realloc(agg->artist_list, agg->artist_cap * sizeof(*agg->artist_list));
+            }
+            agg->artist_list[agg->artist_count++] = a;
+        }
+        a->plays++;
+        a->secs += p->Duration / (double)artist_n;
+        char *tk = tyr_track_key(p);
+        char *ak = tyr_album_key(p);
+        map_set_bool(&a->tracks, tk, true);
+        map_set_bool(&a->albums, ak, true);
+        free(tk); free(ak);
+        free(key);
+    }
+    if (artist_n == 0) {
+        char *name = tyr_play_artist(p);
+        if (*name) {
+            char *key = t_lower_utf8(name);
+            TyrArtist *a = map_get(&agg->artists, key);
+            if (!a) {
+                a = xcalloc(1, sizeof(*a));
+                a->name = xstrdup(name);
+                map_set(&agg->artists, key, a);
+                if (agg->artist_count == agg->artist_cap) {
+                    agg->artist_cap = agg->artist_cap ? agg->artist_cap * 2 : 16;
+                    agg->artist_list = realloc(agg->artist_list, agg->artist_cap * sizeof(*agg->artist_list));
+                }
+                agg->artist_list[agg->artist_count++] = a;
+            }
+            a->plays++;
+            a->secs += p->Duration;
+            char *tk = tyr_track_key(p);
+            char *ak = tyr_album_key(p);
+            map_set_bool(&a->tracks, tk, true);
+            map_set_bool(&a->albums, ak, true);
+            free(tk); free(ak);
+            free(key);
+        }
+        free(name);
+    }
+}
+
+static int tyr_cmp_artist(const void *a, const void *b)
+{
+    const TyrArtist *x = *(TyrArtist * const *)a;
+    const TyrArtist *y = *(TyrArtist * const *)b;
+    if (x->plays != y->plays) return y->plays - x->plays;
+    if (x->secs != y->secs) return (y->secs > x->secs) - (y->secs < x->secs);
+    return strcmp(t_safe(x->name), t_safe(y->name));
+}
+
+static int tyr_cmp_album(const void *a, const void *b)
+{
+    const TyrAlbum *x = *(TyrAlbum * const *)a;
+    const TyrAlbum *y = *(TyrAlbum * const *)b;
+    if (x->plays != y->plays) return y->plays - x->plays;
+    if (x->secs != y->secs) return (y->secs > x->secs) - (y->secs < x->secs);
+    return strcmp(t_safe(x->name), t_safe(y->name));
+}
+
+static int tyr_cmp_track(const void *a, const void *b)
+{
+    const TyrTrack *x = *(TyrTrack * const *)a;
+    const TyrTrack *y = *(TyrTrack * const *)b;
+    if (x->plays != y->plays) return y->plays - x->plays;
+    if (x->secs != y->secs) return (y->secs > x->secs) - (y->secs < x->secs);
+    return strcmp(t_safe(x->name), t_safe(y->name));
+}
+
+static void tyr_add_metric(YearReviewMetricVec *out, const char *label,
+                           const char *current, const char *previous,
+                           double cur_value, double prev_value)
+{
+    YearReviewMetric m = {0};
+    m.label = xstrdup(t_safe(label));
+    m.current = xstrdup(t_safe(current));
+    m.previous = xstrdup(t_safe(previous));
+    if (prev_value <= 0) {
+        m.change = xstrdup(cur_value > 0 ? "New this year" : "—");
+        m.up = cur_value > 0;
+    } else {
+        double pct = ((double)cur_value - (double)prev_value) / (double)prev_value * 100.0;
+        if (fabs(pct) < 0.05) m.change = xstrdup("No change");
+        else m.change = xfmt("%+.1f%%", pct);
+        m.up = pct > 0.05;
+        m.down = pct < -0.05;
+    }
+    VEC_APPEND(*out, m);
+}
+
+static void tyr_add_first(YearReviewFirstVec *out, const char *label, const char *title,
+                          char *subtitle, Time when)
+{
+    YearReviewFirst f = {0};
+    f.label = xstrdup(t_safe(label));
+    f.title = xstrdup(t_safe(title));
+    f.subtitle = subtitle ? subtitle : xstrdup("");
+    f.when = t_go_datetime(when);
+    VEC_APPEND(*out, f);
+}
+
+static int tyr_cmp_play_ptr(const void *a, const void *b)
+{
+    const Play *pa = *(Play * const *)a;
+    const Play *pb = *(Play * const *)b;
+    return t_compare_time(pa->Played, pb->Played);
+}
+
+TealYearReview *teal_build_year_review(const PlayVec *plays, const char *handle, int year,
+                                       const char *tz_label, const char *art_prefix)
+{
+    TealYearReview *r = xcalloc(1, sizeof(*r));
+    r->Year = year;
+    r->PreviousYear = year - 1;
+    r->Handle = xstrdup(t_safe(handle));
+    r->TZLabel = xstrdup(t_safe(tz_label));
+    r->GeneratedAt = t_now_time();
+    if (*r->Handle) r->Title = xfmt("%d in music · @%s", year, r->Handle);
+    else r->Title = xfmt("%d in music", year);
+
+    TyrAgg cur = {0}, prev = {0};
+    for (size_t i = 0; i < plays->count; ++i) {
+        const Play *p = &plays->items[i];
+        int y = t_local_year(p->Played);
+        if (y == year) tyr_add_play(&cur, p, art_prefix);
+        else if (y == year - 1) tyr_add_play(&prev, p, art_prefix);
+    }
+
+    r->Empty = cur.plays == 0;
+    r->HasPrevious = prev.plays > 0;
+    r->Plays = (size_t)cur.plays;
+    r->Seconds = cur.secs;
+    r->UniqueArtists = (int)map_count(&cur.artists);
+    r->UniqueTracks = (int)map_count(&cur.tracks);
+    r->UniqueAlbums = (int)map_count(&cur.albums);
+    r->ActiveDays = (int)map_count(&cur.days);
+    r->PreviousPlays = prev.plays;
+    if (r->Empty) return r;
+
+    {
+        char *c = t_num(cur.plays), *p = t_num(prev.plays);
+        tyr_add_metric(&r->Metrics, "Plays", c, p, cur.plays, prev.plays);
+        free(c); free(p);
+    }
+    {
+        char *c = t_dur(cur.secs), *p = t_dur(prev.secs);
+        tyr_add_metric(&r->Metrics, "Listening time", c, p, cur.secs, prev.secs);
+        free(c); free(p);
+    }
+    {
+        int ca = (int)map_count(&cur.artists), pa = (int)map_count(&prev.artists);
+        char *c = t_num(ca), *p = t_num(pa);
+        tyr_add_metric(&r->Metrics, "Unique artists", c, p, ca, pa);
+        free(c); free(p);
+    }
+    {
+        int ct = (int)map_count(&cur.tracks), pt = (int)map_count(&prev.tracks);
+        char *c = t_num(ct), *p = t_num(pt);
+        tyr_add_metric(&r->Metrics, "Unique tracks", c, p, ct, pt);
+        free(c); free(p);
+    }
+    {
+        int ca = (int)map_count(&cur.albums), pa = (int)map_count(&prev.albums);
+        char *c = t_num(ca), *p = t_num(pa);
+        tyr_add_metric(&r->Metrics, "Unique albums", c, p, ca, pa);
+        free(c); free(p);
+    }
+    {
+        int cd = (int)map_count(&cur.days), pd = (int)map_count(&prev.days);
+        char *c = t_num(cd), *p = t_num(pd);
+        tyr_add_metric(&r->Metrics, "Active days", c, p, cd, pd);
+        free(c); free(p);
+    }
+
+    const size_t limit = 5;
+    if (cur.artist_list && cur.artist_count > 1) qsort(cur.artist_list, cur.artist_count, sizeof(*cur.artist_list), tyr_cmp_artist);
+    for (size_t i = 0; i < cur.artist_count && i < limit; ++i) {
+        TyrArtist *a = cur.artist_list[i];
+        YearReviewItem item = {0};
+        item.rank = (int)i + 1;
+        item.title = xstrdup(t_safe(a->name));
+        item.subtitle = xfmt("%zu track%s · %zu album%s", map_count(&a->tracks), map_count(&a->tracks) == 1 ? "" : "s",
+                             map_count(&a->albums), map_count(&a->albums) == 1 ? "" : "s");
+        char *plays_s = t_num(a->plays);
+        char *dur = t_dur(a->secs);
+        item.detail = xfmt("%s plays · %s", plays_s, dur);
+        item.image = xstrdup("");
+        item.url = xstrdup("");
+        free(plays_s); free(dur);
+        VEC_APPEND(r->TopArtists, item);
+    }
+
+    if (cur.album_list && cur.album_count > 1) qsort(cur.album_list, cur.album_count, sizeof(*cur.album_list), tyr_cmp_album);
+    for (size_t i = 0; i < cur.album_count && i < limit; ++i) {
+        TyrAlbum *a = cur.album_list[i];
+        YearReviewItem item = {0};
+        item.rank = (int)i + 1;
+        item.title = xstrdup(t_safe(a->name));
+        item.subtitle = xstrdup(t_safe(a->artist));
+        char *plays_s = t_num(a->plays);
+        char *dur = t_dur(a->secs);
+        item.detail = xfmt("%s plays · %s", plays_s, dur);
+        item.image = xstrdup(t_safe(a->image));
+        item.url = xstrdup("");
+        free(plays_s); free(dur);
+        VEC_APPEND(r->TopAlbums, item);
+    }
+
+    if (cur.track_list && cur.track_count > 1) qsort(cur.track_list, cur.track_count, sizeof(*cur.track_list), tyr_cmp_track);
+    for (size_t i = 0; i < cur.track_count && i < limit; ++i) {
+        TyrTrack *t = cur.track_list[i];
+        YearReviewItem item = {0};
+        item.rank = (int)i + 1;
+        item.title = xstrdup(t_safe(t->name));
+        if (t->artist && *t->artist && t->album && *t->album) item.subtitle = xfmt("%s · %s", t->artist, t->album);
+        else if (t->artist && *t->artist) item.subtitle = xstrdup(t->artist);
+        else item.subtitle = xstrdup(t_safe(t->album));
+        char *plays_s = t_num(t->plays);
+        char *dur = t_dur(t->secs);
+        item.detail = xfmt("%s plays · %s", plays_s, dur);
+        item.image = xstrdup(t_safe(t->image));
+        item.url = xstrdup("");
+        free(plays_s); free(dur);
+        VEC_APPEND(r->TopTracks, item);
+    }
+
+    /* Firsts: earliest event of the year and first discoveries. */
+    StringMap seen_artists = {0}, seen_albums = {0}, seen_tracks = {0};
+    Play **year_plays = xcalloc(plays->count ? plays->count : 1, sizeof(*year_plays));
+    size_t year_count = 0;
+    for (size_t i = 0; i < plays->count; ++i) {
+        const Play *p = &plays->items[i];
+        int y = t_local_year(p->Played);
+        if (y < year) {
+            for (size_t j = 0; j < p->ArtistNames.count; ++j) {
+                if (!p->ArtistNames.items[j] || !*p->ArtistNames.items[j]) continue;
+                char *key = t_lower_utf8(p->ArtistNames.items[j]);
+                map_set_bool(&seen_artists, key, true);
+                free(key);
+            }
+            if (p->ArtistNames.count == 0) {
+                char *name = tyr_play_artist(p);
+                if (*name) {
+                    char *key = t_lower_utf8(name);
+                    map_set_bool(&seen_artists, key, true);
+                    free(key);
+                }
+                free(name);
+            }
+            char *ak = tyr_album_key(p);
+            char *tk = tyr_track_key(p);
+            map_set_bool(&seen_albums, ak, true);
+            map_set_bool(&seen_tracks, tk, true);
+            free(ak); free(tk);
+        } else if (y == year) {
+            year_plays[year_count++] = (Play *)p;
+        }
+    }
+    if (year_count > 1) qsort(year_plays, year_count, sizeof(*year_plays), tyr_cmp_play_ptr);
+    if (year_count > 0) {
+        Play *first = year_plays[0];
+        char *artist = tyr_play_artist(first);
+        char *subtitle;
+        if (*artist && first->Album && *first->Album) subtitle = xfmt("%s · %s", artist, first->Album);
+        else if (*artist) subtitle = xstrdup(artist);
+        else subtitle = xstrdup(t_safe(first->Album));
+        tyr_add_first(&r->Firsts, "First play", first->Track, subtitle, first->Played);
+        free(artist);
+
+        bool found_track = false, found_album = false, found_artist = false;
+        for (size_t i = 0; i < year_count; ++i) {
+            Play *p = year_plays[i];
+            if (!found_track) {
+                char *tk = tyr_track_key(p);
+                if (!map_has(&seen_tracks, tk)) {
+                    char *a = tyr_play_artist(p);
+                    char *sub = xfmt("%s", *a ? a : "New track");
+                    tyr_add_first(&r->Firsts, "First new track", p->Track, sub, p->Played);
+                    free(a);
+                    found_track = true;
+                }
+                free(tk);
+            }
+            if (!found_album) {
+                char *ak = tyr_album_key(p);
+                if (!map_has(&seen_albums, ak)) {
+                    char *sub = xstrdup(t_safe(p->ArtistCredit));
+                    tyr_add_first(&r->Firsts, "First new album", p->Album, sub, p->Played);
+                    found_album = true;
+                }
+                free(ak);
+            }
+            if (!found_artist) {
+                for (size_t j = 0; j < p->ArtistNames.count; ++j) {
+                    const char *name = p->ArtistNames.items[j];
+                    if (!name || !*name) continue;
+                    char *key = t_lower_utf8(name);
+                    bool fresh = !map_has(&seen_artists, key);
+                    free(key);
+                    if (fresh) {
+                        char *sub = xfmt("first heard on %s", t_safe(p->Track));
+                        tyr_add_first(&r->Firsts, "First new artist", name, sub, p->Played);
+                        found_artist = true;
+                        break;
+                    }
+                }
+            }
+            if (found_track && found_album && found_artist) break;
+        }
+    }
+    free(year_plays);
+    return r;
+}

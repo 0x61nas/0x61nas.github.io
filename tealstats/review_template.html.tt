@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="generator" content="tealstats">
+<meta name="description" content="%teal_out_esc(out, r->Title);% — a year of listening in numbers.">
+<title>%teal_out_esc(out, r->Title);%</title>
+<link rel="icon" href="data:image/svg+xml,%PCT;%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%PCT;%3E%PCT;%3Ccircle cx='32' cy='32' r='30' fill='%PCT;%2314b8a6'/%PCT;%3E%PCT;%3Cpath d='M26 20l20 12-20 12z' fill='%PCT;%23052e2b'/%PCT;%3E%PCT;%3C/svg%PCT;%3E">
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #f5f7f5;
+  --surface: #ffffff;
+  --surface-2: #eef2f0;
+  --text: #101614;
+  --muted: #66736e;
+  --faint: #87948e;
+  --border: rgba(16, 22, 20, 0.10);
+  --accent: #0d9488;
+  --accent-2: #0891b2;
+  --accent-soft: rgba(13, 148, 136, 0.10);
+  --shadow: 0 1px 2px rgba(16, 22, 20, 0.03), 0 18px 50px rgba(16, 22, 20, 0.05);
+  --radius: 1rem;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #080c0b;
+    --surface: #101514;
+    --surface-2: #171e1c;
+    --text: #edf5f2;
+    --muted: #96a49f;
+    --faint: #70807a;
+    --border: rgba(237, 245, 242, 0.10);
+    --accent: #2dd4bf;
+    --accent-2: #22d3ee;
+    --accent-soft: rgba(45, 212, 191, 0.12);
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.22), 0 22px 60px rgba(0, 0, 0, 0.28);
+  }
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(56rem 26rem at 50%PCT;% -12%PCT;%, var(--accent-soft), transparent 68%PCT;%),
+    var(--bg);
+  color: var(--text);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: inherit; text-decoration: none; }
+a:hover, a:focus-visible { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.topbar {
+  position: sticky; top: 0; z-index: 50;
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: .65rem clamp(1rem, 4vw, 2rem);
+  border-bottom: 1px solid var(--border);
+  background: color-mix(in srgb, var(--bg) 88%PCT;%, transparent);
+  backdrop-filter: blur(14px);
+}
+.brand { display: flex; align-items: center; gap: .55rem; font-weight: 800; letter-spacing: -.025em; white-space: nowrap; }
+.brand-mark { width: .6rem; height: .6rem; border-radius: 999px; background: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+.brand small { color: var(--muted); font-weight: 600; letter-spacing: .04em; }
+.nav { display: flex; gap: .15rem; overflow-x: auto; scrollbar-width: none; }
+.nav::-webkit-scrollbar { display: none; }
+.nav a { padding: .42rem .68rem; border-radius: 999px; color: var(--muted); font-size: .8rem; font-weight: 600; white-space: nowrap; }
+.nav a:hover, .nav a:focus-visible { background: var(--surface-2); color: var(--text); }
+main { width: min(1120px, 100%PCT;%); margin: 0 auto; padding: 1.25rem clamp(1rem, 4vw, 2rem) 3rem; }
+.hero { padding: clamp(2rem, 6vw, 4.5rem) 0 clamp(2rem, 4vw, 3rem); max-width: 52rem; }
+.eyebrow { display: inline-flex; align-items: center; gap: .5rem; color: var(--muted); font-size: .7rem; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; }
+.eyebrow::before { content: ""; width: 1.25rem; height: 1px; background: var(--accent); }
+h1 { margin: .45rem 0 .85rem; font-size: clamp(2.6rem, 7vw, 5.2rem); line-height: .94; letter-spacing: -.065em; text-wrap: balance; }
+h1 em { font-style: normal; color: var(--accent); }
+.hero-sub { margin: 0; color: var(--muted); font-size: clamp(.97rem, 1.4vw, 1.08rem); max-width: 44rem; }
+.hero-sub strong { color: var(--text); }
+.hero-meta { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: 1.1rem; }
+.pill { display: inline-flex; align-items: center; gap: .35rem; padding: .38rem .7rem; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--muted); font-size: .75rem; font-weight: 600; }
+.pill strong { color: var(--text); }
+section { margin-top: clamp(2rem, 4.5vw, 3.25rem); }
+.section-head { display: flex; align-items: end; justify-content: space-between; gap: .75rem; margin-bottom: .85rem; }
+.section-head h2 { margin: 0; font-size: clamp(1.35rem, 2.5vw, 1.95rem); letter-spacing: -.045em; }
+.section-head p { max-width: 60ch; margin: .3rem 0 0; color: var(--muted); font-size: .88rem; }
+.metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: .6rem; }
+.metric { padding: .95rem 1rem; border: 1px solid var(--border); border-radius: .9rem; background: var(--surface); box-shadow: var(--shadow); }
+.metric-label { color: var(--muted); font-size: .65rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.metric-value { margin-top: .3rem; font-size: clamp(1.4rem, 2.6vw, 2rem); font-weight: 800; line-height: 1.05; letter-spacing: -.05em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.metric-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; margin-top: .45rem; color: var(--muted); font-size: .72rem; }
+.chip { display: inline-flex; padding: .12rem .45rem; border-radius: 999px; background: var(--surface-2); color: var(--muted); font-weight: 700; white-space: nowrap; }
+.chip.up { background: color-mix(in srgb, var(--accent) 16%PCT;%, transparent); color: var(--accent); }
+.chip.down { background: color-mix(in srgb, #f43f5e 14%PCT;%, transparent); color: #e11d48; }
+@media (prefers-color-scheme: dark) { .chip.down { color: #fb7185; } }
+.grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; }
+.card { padding: clamp(.9rem, 1.8vw, 1.1rem); border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); }
+.card-head { display: flex; align-items: baseline; justify-content: space-between; gap: .75rem; margin-bottom: .8rem; }
+.card-head h3 { margin: 0; font-size: .98rem; letter-spacing: -.025em; }
+.card-head span { color: var(--muted); font-size: .7rem; }
+.rank-list { display: grid; gap: .85rem; }
+.row { display: grid; grid-template-columns: 1.35rem 2.35rem minmax(0, 1fr); gap: .55rem; align-items: center; }
+.rank { color: var(--faint); font-size: .72rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.thumb { display: grid; place-items: center; width: 2.35rem; height: 2.35rem; overflow: hidden; border: 1px solid var(--border); border-radius: .5rem; background: var(--surface-2); color: var(--accent); font-size: .9rem; }
+.thumb img { display: block; width: 100%PCT;%; height: 100%PCT;%; object-fit: cover; }
+.row-body { min-width: 0; }
+.row-title { font-size: .86rem; font-weight: 700; letter-spacing: -.015em; line-height: 1.25; overflow-wrap: anywhere; }
+.row-sub { margin-top: .12rem; color: var(--muted); font-size: .72rem; overflow-wrap: anywhere; }
+.row-meta { margin-top: .16rem; color: var(--faint); font-size: .68rem; font-variant-numeric: tabular-nums; }
+.firsts { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: .65rem; }
+.first { display: flex; flex-direction: column; gap: .25rem; padding: 1rem; border: 1px solid var(--border); border-radius: .9rem; background: var(--surface); box-shadow: var(--shadow); }
+.first-label { color: var(--accent); font-size: .64rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.first-title { margin-top: .12rem; font-size: 1rem; font-weight: 750; line-height: 1.25; letter-spacing: -.02em; overflow-wrap: anywhere; }
+.first-sub { color: var(--muted); font-size: .76rem; overflow-wrap: anywhere; }
+.first-when { margin-top: auto; padding-top: .5rem; color: var(--faint); font-size: .68rem; font-variant-numeric: tabular-nums; }
+.empty { padding: 2rem; border: 1px dashed var(--border); border-radius: var(--radius); color: var(--muted); background: var(--surface); }
+.note { color: var(--faint); font-size: .72rem; }
+footer { margin-top: 3rem; padding-top: 1.25rem; border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem; color: var(--muted); font-size: .76rem; }
+footer a { color: var(--text); font-weight: 600; }
+@media (max-width: 900px) { .grid-3 { grid-template-columns: 1fr; } }
+@media (max-width: 620px) { .brand small { display: none; } .section-head { align-items: start; flex-direction: column; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+</style>
+<link rel="alternate" type="application/rss+xml" title="Anas's Articles" href="/feed.xml">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="%teal_out_esc(out, back_url);%"><span class="brand-mark" aria-hidden="true"></span><span>tealstats</span><small>year in review</small></a>
+  <nav class="nav" aria-label="Sections">
+    <a href="%teal_out_esc(out, back_url);%">Listening stats</a>
+    <a href="#totals">Totals</a>
+    <a href="#top">Top</a>
+    <a href="#firsts">Firsts</a>
+  </nav>
+</header>
+<main>
+  <section class="hero" aria-labelledby="review-title">
+    <div class="eyebrow">Year in review</div>
+    %if ((r->Empty)) {
+%
+    <h1 id="review-title">No plays <em>yet.</em></h1>
+    <p class="hero-sub">There are no plays for %teal_out_ll(out, (long long)(r->Year));% in the cache.</p>
+    %} else {
+%
+    <h1 id="review-title">%teal_out_ll(out, (long long)(r->Year));% in <em>sound.</em></h1>
+    <p class="hero-sub">
+      %if (((r->Handle) && (r->Handle)[0])) {
+%<strong>@%teal_out_esc(out, r->Handle);%</strong> · %}
+%<strong>%teal_out_num(out, (long long)(r->Plays));%</strong> plays across %teal_out_num(out, (long long)(r->UniqueArtists));% artists, %teal_out_num(out, (long long)(r->UniqueTracks));% tracks, and %teal_out_num(out, (long long)(r->UniqueAlbums));% albums.
+    </p>
+    <div class="hero-meta">
+      <span class="pill"><strong>%teal_out_dur(out, r->Seconds);%</strong> listening</span>
+      <span class="pill"><strong>%teal_out_num(out, (long long)(r->ActiveDays));%</strong> active days</span>
+      <span class="pill">Compared with %teal_out_ll(out, (long long)(r->PreviousYear));%</span>
+    </div>
+    %}
+%
+  </section>
+
+  %if (!(r->Empty)) {
+%
+  <section id="totals" aria-labelledby="totals-title">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">Totals</div>
+        <h2 id="totals-title">This year by the numbers</h2>
+      </div>
+      <p>Each number compares with %teal_out_ll(out, (long long)(r->PreviousYear));%.
+      %if (!(r->HasPrevious)) {
+% There were no plays in the cache for %teal_out_ll(out, (long long)(r->PreviousYear));%.%}
+%
+      </p>
+    </div>
+    <div class="metrics">
+      %for (size_t i_1 = 0; i_1 < (r->Metrics).count; ++i_1) {
+%%__auto_type m_1 = &(r->Metrics).items[i_1];
+%
+      <div class="metric">
+        <div class="metric-label">%teal_out_esc(out, m_1->label);%</div>
+        <div class="metric-value">%teal_out_esc(out, m_1->current);%</div>
+        <div class="metric-meta">
+          <span>%teal_out_ll(out, (long long)(r->PreviousYear));%: %teal_out_esc(out, m_1->previous);%</span>
+          %if (m_1->up) {
+%<span class="chip up">%teal_out_esc(out, m_1->change);%</span>%}
+%
+          %if (m_1->down) {
+%<span class="chip down">%teal_out_esc(out, m_1->change);%</span>%}
+%
+          %if ((!(m_1->up)) && (!(m_1->down))) {
+%<span class="chip">%teal_out_esc(out, m_1->change);%</span>%}
+%
+        </div>
+      </div>
+      %}
+%
+    </div>
+  </section>
+
+  <section id="top" aria-labelledby="top-title">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">Top of the year</div>
+        <h2 id="top-title">What played most</h2>
+      </div>
+      <p>Ranked by plays, then by listening time.</p>
+    </div>
+    <div class="grid-3">
+      <div class="card">
+        <div class="card-head"><h3>Top artists</h3><span>plays · time</span></div>
+        %if ((r->TopArtists).count == 0) {
+%<div class="note">No artist data.</div>%}
+%
+        <div class="rank-list">
+          %for (size_t i_2 = 0; i_2 < (r->TopArtists).count; ++i_2) {
+%%__auto_type it_2 = &(r->TopArtists).items[i_2];
+%
+          <div class="row">
+            <span class="rank">%teal_out_ll(out, (long long)(it_2->rank));%</span>
+            <span class="thumb" aria-hidden="true">♪</span>
+            <div class="row-body">
+              <div class="row-title">%teal_out_esc(out, it_2->title);%</div>
+              <div class="row-sub">%teal_out_esc(out, it_2->subtitle);%</div>
+              <div class="row-meta">%teal_out_esc(out, it_2->detail);%</div>
+            </div>
+          </div>
+          %}
+%
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Top albums</h3><span>plays · time</span></div>
+        %if ((r->TopAlbums).count == 0) {
+%<div class="note">No album data.</div>%}
+%
+        <div class="rank-list">
+          %for (size_t i_3 = 0; i_3 < (r->TopAlbums).count; ++i_3) {
+%%__auto_type it_3 = &(r->TopAlbums).items[i_3];
+%
+          <div class="row">
+            <span class="rank">%teal_out_ll(out, (long long)(it_3->rank));%</span>
+            <span class="thumb" aria-hidden="true">%if (((it_3->image) && (it_3->image)[0])) {
+%<img src="%teal_out_esc(out, it_3->image);%" alt="" loading="lazy">%} else {
+%♪%}
+%</span>
+            <div class="row-body">
+              <div class="row-title">%teal_out_esc(out, it_3->title);%</div>
+              <div class="row-sub">%teal_out_esc(out, it_3->subtitle);%</div>
+              <div class="row-meta">%teal_out_esc(out, it_3->detail);%</div>
+            </div>
+          </div>
+          %}
+%
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Top tracks</h3><span>plays · time</span></div>
+        %if ((r->TopTracks).count == 0) {
+%<div class="note">No track data.</div>%}
+%
+        <div class="rank-list">
+          %for (size_t i_4 = 0; i_4 < (r->TopTracks).count; ++i_4) {
+%%__auto_type it_4 = &(r->TopTracks).items[i_4];
+%
+          <div class="row">
+            <span class="rank">%teal_out_ll(out, (long long)(it_4->rank));%</span>
+            <span class="thumb" aria-hidden="true">%if (((it_4->image) && (it_4->image)[0])) {
+%<img src="%teal_out_esc(out, it_4->image);%" alt="" loading="lazy">%} else {
+%♪%}
+%</span>
+            <div class="row-body">
+              <div class="row-title">%teal_out_esc(out, it_4->title);%</div>
+              <div class="row-sub">%teal_out_esc(out, it_4->subtitle);%</div>
+              <div class="row-meta">%teal_out_esc(out, it_4->detail);%</div>
+            </div>
+          </div>
+          %}
+%
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="firsts" aria-labelledby="firsts-title">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">Firsts</div>
+        <h2 id="firsts-title">Where the year started</h2>
+      </div>
+      <p>The first play of the year, and the first new artists, tracks, and albums in the cache.</p>
+    </div>
+    %if ((r->Firsts).count == 0) {
+%<div class="empty">No firsts to show for %teal_out_ll(out, (long long)(r->Year));%.</div>%}
+%
+    <div class="firsts">
+      %for (size_t i_5 = 0; i_5 < (r->Firsts).count; ++i_5) {
+%%__auto_type f_5 = &(r->Firsts).items[i_5];
+%
+      <div class="first">
+        <div class="first-label">%teal_out_esc(out, f_5->label);%</div>
+        <div class="first-title">%teal_out_esc(out, f_5->title);%</div>
+        <div class="first-sub">%teal_out_esc(out, f_5->subtitle);%</div>
+        <div class="first-when">%teal_out_esc(out, f_5->when);%</div>
+      </div>
+      %}
+%
+    </div>
+  </section>
+  %}
+%
+  <footer>
+    <span>%teal_out_esc(out, r->Title);% · %teal_out_esc(out, r->TZLabel);%</span>
+    <span><a href="%teal_out_esc(out, back_url);%">Back to listening stats</a></span>
+  </footer>
+</main>
+</body>
+</html>

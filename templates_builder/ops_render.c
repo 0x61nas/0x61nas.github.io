@@ -47,11 +47,17 @@ static void render_page(Buffer *out, PageData *p)
 #undef OUT
 }
 
-bool write_page(const char *path, PageData *page, char **err)
+static void render_year_review_page(Buffer *out, OpsYearReview *r, const char *back_url)
 {
-    Buffer out = {0};
-    render_page(&out, page);
+#define OUT(data, size) buf_append((out), (data), (size))
+#define PCT buf_char((out), '%')
+#include "ops_review_page.h"
+#undef PCT
+#undef OUT
+}
 
+static bool write_buffer_atomic(const char *path, Buffer *out, const char *tmp_prefix, char **err)
+{
     char *dir = path_dir(path);
     if (strcmp(dir, ".") != 0 && strcmp(dir, "/") != 0) {
         char *copy = xstrdup(dir);
@@ -64,7 +70,6 @@ bool write_page(const char *path, PageData *page, char **err)
                     if (err) *err = xfmt("mkdir %s: %s", copy, strerror(errno));
                     free(copy);
                     free(dir);
-                    free(out.data);
                     return false;
                 }
                 copy[i] = saved;
@@ -73,19 +78,18 @@ bool write_page(const char *path, PageData *page, char **err)
         free(copy);
     }
 
-    char *tmp = xfmt("%s/.openshelfstats-XXXXXX", dir);
+    char *tmp = xfmt("%s/.%s-XXXXXX", dir, tmp_prefix);
     int fd = mkstemp(tmp);
     if (fd < 0) {
         if (err) *err = xfmt("open %s: %s", tmp, strerror(errno));
         free(tmp);
         free(dir);
-        free(out.data);
         return false;
     }
     size_t written = 0;
-    const char *data = out.data ? out.data : "";
-    while (written < out.len) {
-        ssize_t n = write(fd, data + written, out.len - written);
+    const char *data = out->data ? out->data : "";
+    while (written < out->len) {
+        ssize_t n = write(fd, data + written, out->len - written);
         if (n < 0) {
             if (errno == EINTR) continue;
             if (err) *err = xfmt("write %s: %s", tmp, strerror(errno));
@@ -93,7 +97,6 @@ bool write_page(const char *path, PageData *page, char **err)
             unlink(tmp);
             free(tmp);
             free(dir);
-            free(out.data);
             return false;
         }
         written += (size_t)n;
@@ -104,7 +107,6 @@ bool write_page(const char *path, PageData *page, char **err)
         unlink(tmp);
         free(tmp);
         free(dir);
-        free(out.data);
         return false;
     }
     if (close(fd) != 0) {
@@ -112,7 +114,6 @@ bool write_page(const char *path, PageData *page, char **err)
         unlink(tmp);
         free(tmp);
         free(dir);
-        free(out.data);
         return false;
     }
     if (rename(tmp, path) != 0) {
@@ -120,11 +121,27 @@ bool write_page(const char *path, PageData *page, char **err)
         unlink(tmp);
         free(tmp);
         free(dir);
-        free(out.data);
         return false;
     }
     free(tmp);
     free(dir);
-    free(out.data);
     return true;
+}
+
+bool write_page(const char *path, PageData *page, char **err)
+{
+    Buffer out = {0};
+    render_page(&out, page);
+    bool ok = write_buffer_atomic(path, &out, "openshelfstats", err);
+    free(out.data);
+    return ok;
+}
+
+bool write_year_review_page(const char *path, OpsYearReview *review, const char *back_url, char **err)
+{
+    Buffer out = {0};
+    render_year_review_page(&out, review, back_url);
+    bool ok = write_buffer_atomic(path, &out, "openshelfstats-review", err);
+    free(out.data);
+    return ok;
 }

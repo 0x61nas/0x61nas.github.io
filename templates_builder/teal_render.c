@@ -104,6 +104,22 @@ bool teal_write_page(const char *path, TealPageData *page, char **err)
     return ok;
 }
 
+bool teal_write_year_review(const char *path, TealYearReview *review, const char *back_url, char **err)
+{
+    TealYearReview *r = review;
+    (void)review;
+    Buffer buf = {0};
+    Buffer *out = &buf;
+#define OUT(data, size) buf_append(out, (data), (size))
+#define PCT buf_char(out, '%')
+#include "teal_review_page.h"
+#undef PCT
+#undef OUT
+    bool ok = t_write_atomic(path, out->data ? out->data : "", out->len, err);
+    free(out->data);
+    return ok;
+}
+
 bool teal_render_playlist_page(Playlist *pl, Buffer *out)
 {
 #define OUT(data, size) buf_append((out), (data), (size))

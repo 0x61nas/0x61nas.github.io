@@ -582,6 +582,10 @@ footer a:hover { text-decoration: underline; }
 %<a href="#on-this-day">On this day</a>%}
 %
     <a href="#recent">Recent</a>
+    %if ((p->ReviewYear > 0)) {
+%<a href="%teal_out_esc(out, p->ReviewURL);%">%teal_out_ll(out, (long long)(p->ReviewYear));% in review</a>
+%}
+%
   </nav>
 </header>
 
