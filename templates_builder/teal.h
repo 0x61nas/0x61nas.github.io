@@ -635,6 +635,9 @@ typedef struct {
     char *TopTrackArtistURL;
     int TopTrackPlays;
     double TopTrackSeconds;
+    bool HasPlaylist;
+    int PlaylistTracks;
+    double PlaylistSeconds;
     YearReviewMetricVec Metrics;
     YearReviewStatVec Highlights;
     YearReviewMonthVec Months;
@@ -961,6 +964,10 @@ TealYearReview *teal_build_year_review(const PlayVec *plays, const char *handle,
                                        const char *tz_label, const char *art_prefix,
                                        const TealPageData *page);
 void teal_apply_year_review_theme(TealYearReview *review, const char *art_dir);
+bool teal_generate_year_playlist(const PlayVec *plays, int year, const char *review_dir,
+                                 const char *output_path, const char *artwork_dir,
+                                 const StringMap *artwork_entries, const StringMap *lastfm_links,
+                                 int *track_count_out, double *total_time_out, char **err);
 bool teal_generate_playlists(const PlayVec *plays, PlaylistConfig *cfg, PlaylistSummaryVec *summaries,
                              PlaylistSummaryVec *artist_playlists, PlaylistSummaryVec *genre_playlists,
                              DaylistLinkVec *daylist_archive, char **dir_label, char **err);

@@ -220,6 +220,10 @@ the playlist title or track/artist/album text, a different separator absent from
   historical dates plus today) is passed. Dated pages live in
   `playlists/daylist/YYYY-MM-DD/`; `playlists/daylist/index.html` and
   `playlists/daylist/tracks.txt` are relative symlinks to the newest dated files.
+- **Year in Review** — each generated year review also writes `<year>/playlist/`
+  with a playlist page and `tracks.txt` for up to 50 of that year's top tracks,
+  ranked by plays and listening time. The review page links to both files. This
+  playlist is written with the review even when `-playlists=false`.
 - **This Is {Artist}** — one playlist for each of the top three artists in your
   history (ranked like the Top Artists table by plays, then listening time).
   Each collects up to 50 tracks credited to that artist, ranked by plays,

@@ -1210,6 +1210,28 @@ static bool run_main(int argc, char **argv, char **err_out)
         teal_build_year_lyrics(&plays, reviewYear, &data->Lyrics, 4, &review->LyricSongs, NULL);
         char *base = t_path_base(outFlag);
         char *backURL = xfmt("../%s", base);
+        if (!review->Empty) {
+            int playlistTracks = 0;
+            double playlistSeconds = 0;
+            char *yerr = NULL;
+            if (!teal_generate_year_playlist(&plays, reviewYear, reviewDir, outFlag, artDir,
+                                             &artworkEntries, &page->LastFMLinks,
+                                             &playlistTracks, &playlistSeconds, &yerr)) {
+                if (err_out) *err_out = yerr ? yerr : xstrdup("generate year playlist failed");
+                else free(yerr);
+                free(base); free(backURL); free(reviewPrefix);
+                free(yearStr); free(reviewDir); free(reviewPath);
+                return false;
+            }
+            review->HasPlaylist = playlistTracks > 0;
+            review->PlaylistTracks = playlistTracks;
+            review->PlaylistSeconds = playlistSeconds;
+            if (!quietFlag) {
+                char *playlistPath = t_path_join(reviewDir, "playlist/index.html");
+                fprintf(stderr, "wrote %s (%d tracks)\n", playlistPath, playlistTracks);
+                free(playlistPath);
+            }
+        }
         char *rerr = NULL;
         if (!teal_write_year_review(reviewPath, review, backURL, &rerr)) {
             if (err_out) *err_out = rerr ? rerr : xstrdup("write year in review failed");

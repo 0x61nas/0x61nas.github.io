@@ -102,6 +102,11 @@ h1 em { font-style: normal; color: var(--accent); }
 .hero-meta { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: 1.1rem; }
 .pill { display: inline-flex; align-items: center; gap: .35rem; padding: .38rem .7rem; border: 1px solid var(--border); border-radius: 999px; background: color-mix(in srgb, var(--surface) 82%PCT;%, transparent); color: var(--muted); font-size: .75rem; font-weight: 600; backdrop-filter: blur(8px); }
 .pill strong { color: var(--text); }
+.hero-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
+.review-button { display: inline-flex; align-items: center; gap: .35rem; padding: .58rem .82rem; border: 1px solid transparent; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: .77rem; font-weight: 750; line-height: 1; box-shadow: 0 8px 24px color-mix(in srgb, var(--accent) 22%PCT;%, transparent); transition: transform .18s ease, filter .18s ease; }
+.review-button:hover, .review-button:focus-visible { color: var(--accent-ink); filter: brightness(1.06); transform: translateY(-1px); }
+.review-button.secondary { border-color: var(--border); background: color-mix(in srgb, var(--surface) 82%PCT;%, transparent); color: var(--text); box-shadow: none; backdrop-filter: blur(8px); }
+.review-button.secondary:hover, .review-button.secondary:focus-visible { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 30%PCT;%, var(--border)); }
 
 .record-wrap { display: flex; justify-content: flex-end; align-items: center; min-width: 0; }
 .record { width: min(100%PCT;%, 300px); margin: 0; }
@@ -272,6 +277,9 @@ footer a { color: var(--text); font-weight: 600; }
     %if ((r->LyricSongs).count != 0) {
 %<a href="#lyrics">Lyrics</a>%}
 %
+    %if (r->HasPlaylist) {
+%<a href="playlist/">Playlist</a>%}
+%
     <a href="#firsts">Firsts</a>
     %}
 %
@@ -301,6 +309,14 @@ footer a { color: var(--text); font-weight: 600; }
         <span class="pill"><strong>%teal_out_num(out, (long long)(r->ActiveDays));%</strong> active days</span>
         <span class="pill">Compared with %teal_out_ll(out, (long long)(r->PreviousYear));%</span>
       </div>
+      %if (r->HasPlaylist) {
+%
+      <div class="hero-actions">
+        <a class="review-button" href="playlist/">Open playlist · %teal_out_num(out, (long long)(r->PlaylistTracks));% tracks</a>
+        <a class="review-button secondary" href="playlist/tracks.txt">tracks.txt</a>
+      </div>
+      %}
+%
     </div>
     %if (((r->TopTrackName) && (r->TopTrackName)[0])) {
 %

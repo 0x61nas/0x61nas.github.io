@@ -15,6 +15,7 @@
 #define GENRE_MIX_TRACK_LIMIT 50
 #define ARTIST_PLAYLIST_LIMIT 3
 #define ARTIST_PLAYLIST_TRACK_LIMIT 50
+#define YEAR_PLAYLIST_LIMIT 50
 
 typedef struct PtdVec { PlaylistTrackData *items; size_t count, cap; } PtdVec;
 
@@ -706,6 +707,93 @@ static bool write_playlist_page_impl(Playlist *pl, const char *page_path, char *
     char *tl = teal_format_tracklist(pl->Title, &pl->Tracks);
     bool ok = t_write_atomic(tracks_path, tl, strlen(tl), err);
     free(tl); free(tracks_path);
+    return ok;
+}
+
+static int cmp_ptd_year_track(const void *a, const void *b)
+{
+    const PlaylistTrackData *x = a, *y = b;
+    if (x->Plays != y->Plays) return y->Plays - x->Plays;
+    if (x->Time != y->Time) return x->Time > y->Time ? -1 : 1;
+    int lc = t_compare_time(x->Last, y->Last);
+    if (lc != 0) return lc > 0 ? -1 : 1;
+    char *lx = t_lower_utf8(x->Name), *ly = t_lower_utf8(y->Name);
+    int c = strcmp(lx, ly);
+    free(lx); free(ly);
+    if (c != 0) return c;
+    return strcmp(x->Artist ? x->Artist : "", y->Artist ? y->Artist : "");
+}
+
+static PtdVec build_year_playlist_tracks(const PlayVec *plays, int year, int limit)
+{
+    PtdVec out = {0};
+    if (!plays || year <= 0) return out;
+    if (limit <= 0) limit = YEAR_PLAYLIST_LIMIT;
+    StringMap accs = {0};
+    for (size_t i = 0; i < plays->count; ++i) {
+        const Play *p = &plays->items[i];
+        if (t_local_year(p->Played) != year) continue;
+        PlaylistTrackData *d = playlist_accumulator(&accs, p);
+        add_play_to_data(d, p);
+    }
+    for (size_t i = 0; i < accs.cap; ++i) {
+        if (!accs.entries[i].key) continue;
+        PlaylistTrackData *d = accs.entries[i].val;
+        d->Detail = xfmt("%d plays in %d · %d repeat days", d->Plays, year, (int)map_count(&d->Days));
+        VEC_APPEND(out, *d);
+    }
+    if (out.count > 1) qsort(out.items, out.count, sizeof(PlaylistTrackData), cmp_ptd_year_track);
+    if ((int)out.count > limit) out.count = (size_t)limit;
+    return out;
+}
+
+bool teal_generate_year_playlist(const PlayVec *plays, int year, const char *review_dir,
+                                 const char *output_path, const char *artwork_dir,
+                                 const StringMap *artwork_entries, const StringMap *lastfm_links,
+                                 int *track_count_out, double *total_time_out, char **err)
+{
+    if (track_count_out) *track_count_out = 0;
+    if (total_time_out) *total_time_out = 0;
+    if (!review_dir || !*review_dir) {
+        if (err) *err = xstrdup("empty year review directory");
+        return false;
+    }
+    char *review_abs = path_abs(review_dir);
+    char *play_dir = t_path_join(review_abs, "playlist");
+    if (!t_mkdir_all(play_dir)) {
+        if (err) *err = xfmt("create year playlist directory: %s", strerror(errno));
+        free(play_dir); free(review_abs);
+        return false;
+    }
+    char *css_path = t_path_join(play_dir, "playlist.css");
+    char *werr = NULL;
+    if (!t_write_atomic(css_path, teal_playlist_css, teal_playlist_css_len, &werr)) {
+        if (err) *err = xfmt("write year playlist stylesheet: %s", werr ? werr : "unknown");
+        free(werr); free(css_path); free(play_dir); free(review_abs);
+        return false;
+    }
+    free(css_path);
+    char *page_path = t_path_join(play_dir, "index.html");
+    PtdVec data = build_year_playlist_tracks(plays, year, YEAR_PLAYLIST_LIMIT);
+    char *title = xfmt("%d in music", year);
+    char *eyebrow = xfmt("Year in Review · %d", year);
+    char *desc = xfmt("The most-played tracks of %d, ranked by plays and listening time.", year);
+    PlaylistConfig cfg = {0};
+    cfg.OutputPath = output_path && *output_path ? path_abs(output_path) : xstrdup("");
+    cfg.Dir = xstrdup(play_dir);
+    cfg.ArtworkDir = artwork_dir && *artwork_dir ? path_abs(artwork_dir) : xstrdup("");
+    cfg.Now = t_now_time();
+    if (artwork_entries) cfg.ArtworkEntries = *artwork_entries;
+    if (lastfm_links) cfg.LastFMLinks = *lastfm_links;
+    Playlist pl = make_playlist("year", "year", title, title, eyebrow, desc, &data, page_path, "", &cfg);
+    bool ok = write_playlist_page_impl(&pl, page_path, err);
+    if (ok) {
+        if (track_count_out) *track_count_out = pl.TrackCount;
+        if (total_time_out) *total_time_out = pl.TotalTime;
+    }
+    free(title); free(eyebrow); free(desc);
+    free(cfg.OutputPath); free(cfg.Dir); free(cfg.ArtworkDir);
+    free(page_path); free(play_dir); free(review_abs);
     return ok;
 }
 
