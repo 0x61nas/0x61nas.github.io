@@ -897,6 +897,7 @@ typedef struct LyricsConfig {
     bool Offline;
     bool Refresh;
     bool Quiet;
+    bool LrclibBlocked;
 } LyricsConfig;
 
 typedef struct LyricsResult {

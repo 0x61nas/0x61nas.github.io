@@ -90,7 +90,7 @@ nix develop
 | `-lastfm-refresh` | `false` | Re-check every cached external music link |
 | `-jellyfin-url` | `$JELLYFIN_URL` | Jellyfin base URL, used as the final artwork fallback when set with an API key |
 | `-jellyfin-api-key` | `$JELLYFIN_API_KEY` | Jellyfin API key (`$JELLYFIN_TOKEN` also works) |
-| `-lyrics` | `true` | Build the page-wide lyric backdrop from Jellyfin lyrics |
+| `-lyrics` | `true` | Build the page-wide lyric backdrop from Jellyfin lyrics, with LRCLIB fallback |
 | `-youtube` | `false` | Look up YouTube-imported tracks with `yt-dlp` for URLs, durations, and covers |
 | `-lyrics-top` | `20` | Number of top tracks to read lyrics from |
 | `-lyrics-refresh` | `false` | Re-fetch cached lyrics |
@@ -393,7 +393,9 @@ JELLYFIN_API_KEY=... \
 ## Lyrics
 
 With `-lyrics` (the default), the generator asks Jellyfin for the lyrics of the
-top `-lyrics-top` tracks and builds a page-wide backdrop from them. Each of the
+top `-lyrics-top` tracks and builds a page-wide backdrop from them. If Jellyfin
+is not configured, has no lyrics for a track, or fails, it falls back to
+[LRCLIB](https://lrclib.net/docs); no API key is needed. Each of the
 six most-played songs with lyrics gets its own column. A column keeps all of its
 song's usable lines and repeats them at a steady rhythm, so short songs still
 fill the page instead of leaving tall blank bands. The lines are stacked as
@@ -403,7 +405,7 @@ fades the other lines and brings that line and its track/artist forward. There
 is no dictionary panel, translation, or fixed overlay.
 
 Raw lyric lines are cached in `cache.json`, so `-offline` rebuilds the backdrop
-without contacting Jellyfin. Tracks without lyrics are skipped; use
+without contacting Jellyfin or LRCLIB. Tracks without lyrics are skipped; use
 `-lyrics-refresh` to retry them. Set `-lyrics=false` to leave the backdrop out.
 
 ## Last.fm links

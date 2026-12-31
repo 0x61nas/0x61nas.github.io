@@ -1566,7 +1566,7 @@ static bool usable_lyric_line(const char *text)
     return false;
 }
 
-typedef struct LyricTopTrack { char *Key; char *Name; char *Artist; char *Album; int Plays; size_t Order; } LyricTopTrack;
+typedef struct LyricTopTrack { char *Key; char *Name; char *Artist; char *Album; int Plays; double Duration; size_t Order; } LyricTopTrack;
 typedef struct LyricTopTrackVec { LyricTopTrack *items; size_t count, cap; } LyricTopTrackVec;
 
 static int cmp_lyric_top(const void *a, const void *b)
@@ -1601,12 +1601,13 @@ static LyricTopTrackVec top_tracks_by_plays(const PlayVec *plays, int year)
             out.items[out.count++] = *t;
             // ensure the vector item is the canonical copy updated below
         }
+        if (p->Duration >= 1 && p->Duration <= 3600 && p->Duration > t->Duration) t->Duration = p->Duration;
         t->Plays++;
     }
     // sync play counts from map pointers
     for (size_t i = 0; i < out.count; ++i) {
         LyricTopTrack *t = map_get(&idx, out.items[i].Key);
-        if (t) out.items[i].Plays = t->Plays;
+        if (t) { out.items[i].Plays = t->Plays; out.items[i].Duration = t->Duration; }
     }
     qsort(out.items, out.count, sizeof(LyricTopTrack), cmp_lyric_top);
     return out;
@@ -1733,6 +1734,223 @@ static bool jellyfin_find_audio(TealHttp *hc, const char *base, const StringMap 
     return true;
 }
 
+/* LRCLIB fallback: https://lrclib.net/docs */
+#define LRCLIB_API_BASE "https://lrclib.net"
+#define LRCLIB_USER_AGENT "tealstats/" TEAL_APP_VERSION " (https://github.com/0x61nas/0x61nas.github.io)"
+
+static void lyrics_free_headers(StringMap *m)
+{
+    for (size_t i = 0; i < m->cap; ++i) {
+        if (!m->entries[i].key) continue;
+        free(m->entries[i].key);
+        free(m->entries[i].val);
+    }
+    free(m->entries);
+    memset(m, 0, sizeof(*m));
+}
+
+static void lrclib_add_lines(StrVec *out, const char *raw, bool synced)
+{
+    if (!raw || !*raw) return;
+    char *copy = xstrdup(raw);
+    char *save = NULL;
+    for (char *line = strtok_r(copy, "\n", &save); line; line = strtok_r(NULL, "\n", &save)) {
+        char *p = line;
+        if (synced) {
+            for (;;) {
+                while (*p == ' ' || *p == '\t' || *p == '\r') p++;
+                if (*p != '[') break;
+                char *end = strchr(p, ']');
+                if (!end) break;
+                p = end + 1;
+            }
+        }
+        char *text = clean_space(p);
+        if (*text) VEC_APPEND(*out, text); else free(text);
+    }
+    free(copy);
+}
+
+static LyricsRecord *lrclib_record_from_json(const JVal *obj, const LyricTopTrack *track)
+{
+    if (!obj || obj->type != J_OBJECT || j_bool(obj, "instrumental", false)) return NULL;
+    const char *plain = j_str(obj, "plainLyrics");
+    const char *synced = j_str(obj, "syncedLyrics");
+    StrVec lines = {0};
+    if (plain && *plain) lrclib_add_lines(&lines, plain, false);
+    if (lines.count == 0 && synced && *synced) lrclib_add_lines(&lines, synced, true);
+    if (lines.count == 0) { free(lines.items); return NULL; }
+    LyricsRecord *rec = xcalloc(1, sizeof(LyricsRecord));
+    rec->TrackKey = xstrdup(t_safe(track->Key));
+    rec->Track = xstrdup(t_safe(track->Name));
+    rec->Artist = xstrdup(t_safe(track->Artist));
+    rec->Album = xstrdup(t_safe(track->Album));
+    rec->Lines = lines;
+    rec->Source = xstrdup("LRCLIB");
+    long long id = j_int(obj, "id", 0);
+    rec->SourceID = id > 0 ? xfmt("%lld", id) : xstrdup("");
+    rec->CheckedAt = t_now_time();
+    return rec;
+}
+
+static bool lrclib_request_json(TealHttp *hc, LyricsConfig *cfg, const char *url, JVal **out, char **err)
+{
+    *out = NULL;
+    double retry_after = 0;
+    for (int attempt = 0; attempt < 2; ++attempt) {
+        Buffer body = {0};
+        int status = 0;
+        StringMap rh = {0};
+        char *e = NULL;
+        bool ok = teal_http_get(hc, url, "application/json", NULL, LRCLIB_USER_AGENT, false,
+                                &body, &status, &rh, &e);
+        const char *ra = map_get_cstr(&rh, "retry-after");
+        if (ra && *ra) {
+            char *end = NULL;
+            long secs = strtol(ra, &end, 10);
+            if (end != ra && secs > 0) retry_after = (double)secs;
+        }
+        lyrics_free_headers(&rh);
+        if (ok) {
+            char *jerr = NULL;
+            JVal *root = json_parse(body.data ? body.data : "", body.len, &jerr);
+            free(body.data);
+            free(e);
+            if (!root) {
+                if (err) *err = xfmt("decode LRCLIB response: %s", jerr ? jerr : "parse error");
+                free(jerr);
+                return false;
+            }
+            free(jerr);
+            *out = root;
+            return true;
+        }
+        free(body.data);
+        if (status == 404) { free(e); return true; }
+        if (status == 429 || status == 503) {
+            double delay = retry_after > 0 ? retry_after : 1.0;
+            if (attempt == 0 && delay <= 30.0) {
+                double jitter = delay * 0.3 * ((double)(rand() % 1000) / 1000.0);
+                teal_sleep_seconds(delay + jitter);
+                free(e);
+                continue;
+            }
+            cfg->LrclibBlocked = true;
+            if (err) *err = xfmt("LRCLIB rate limited (HTTP %d); skipping remaining tracks", status);
+            else free(e);
+            return false;
+        }
+        if (err) *err = e ? e : xfmt("LRCLIB HTTP %d", status);
+        else free(e);
+        return false;
+    }
+    if (err) *err = xstrdup("LRCLIB request failed");
+    return false;
+}
+
+static char *lrclib_get_url(const LyricTopTrack *track)
+{
+    Buffer q = {0};
+    char *e = url_query_escape(t_safe(track->Artist));
+    buf_fmt(&q, "artist_name=%s", e); free(e);
+    e = url_query_escape(t_safe(track->Name));
+    buf_fmt(&q, "&track_name=%s", e); free(e);
+    if (track->Album && *track->Album) {
+        e = url_query_escape(track->Album);
+        buf_fmt(&q, "&album_name=%s", e); free(e);
+    }
+    long secs = (long)llround(track->Duration);
+    if (secs >= 1 && secs <= 3600) buf_fmt(&q, "&duration=%ld", secs);
+    char *url = xfmt("%s/api/get?%s", LRCLIB_API_BASE, q.data ? q.data : "");
+    free(q.data);
+    return url;
+}
+
+static char *lrclib_search_url(const LyricTopTrack *track)
+{
+    Buffer q = {0};
+    char *e = url_query_escape(t_safe(track->Name));
+    buf_fmt(&q, "track_name=%s", e); free(e);
+    if (track->Artist && *track->Artist) {
+        e = url_query_escape(track->Artist);
+        buf_fmt(&q, "&artist_name=%s", e); free(e);
+    }
+    char *url = xfmt("%s/api/search?%s", LRCLIB_API_BASE, q.data ? q.data : "");
+    free(q.data);
+    return url;
+}
+
+static const JVal *lrclib_pick_result(const JVal *arr, const LyricTopTrack *track)
+{
+    const JVal *best = NULL;
+    double best_score = 0;
+    for (size_t i = 0; i < j_len(arr); ++i) {
+        const JVal *it = j_at(arr, i);
+        if (!it || it->type != J_OBJECT || j_bool(it, "instrumental", false)) continue;
+        const char *plain = j_str(it, "plainLyrics");
+        const char *synced = j_str(it, "syncedLyrics");
+        if (!(plain && *plain) && !(synced && *synced)) continue;
+        const char *name = j_str(it, "trackName");
+        if (!*name) name = j_str(it, "name");
+        const char *artist = j_str(it, "artistName");
+        double score = 0.7 * t_art_name_score(t_safe(track->Name), name) +
+                       0.3 * t_art_name_score(t_safe(track->Artist), artist);
+        double dur = j_num(it, "duration", 0);
+        if (track->Duration >= 1 && dur >= 1) {
+            double diff = fabs(dur - track->Duration);
+            if (diff <= 2) score += 0.08;
+            else if (diff > 15) score -= 0.08;
+        }
+        if (score < 0.55 || score <= best_score) continue;
+        best_score = score;
+        best = it;
+    }
+    return best;
+}
+
+static bool fetch_lrclib_lyrics(TealHttp *hc, LyricsConfig *cfg, const LyricTopTrack *track, LyricsRecord **out, char **err)
+{
+    *out = NULL;
+    if (cfg->LrclibBlocked) {
+        if (err) *err = xstrdup("LRCLIB rate limited; skipping remaining tracks");
+        return false;
+    }
+    const char *name = track->Name ? track->Name : "";
+    const char *artist = track->Artist ? track->Artist : "";
+    if (!*name) return true;
+    if (*artist) {
+        char *url = lrclib_get_url(track);
+        JVal *root = NULL;
+        char *e = NULL;
+        bool ok = lrclib_request_json(hc, cfg, url, &root, &e);
+        free(url);
+        if (!ok) { if (err) *err = e; else free(e); return false; }
+        if (root) {
+            LyricsRecord *rec = lrclib_record_from_json(root, track);
+            teal_json_free(root);
+            if (rec) { *out = rec; return true; }
+        }
+    }
+    if (cfg->LrclibBlocked) {
+        if (err) *err = xstrdup("LRCLIB rate limited; skipping remaining tracks");
+        return false;
+    }
+    teal_sleep_seconds(0.35);
+    char *url = lrclib_search_url(track);
+    JVal *root = NULL;
+    char *e = NULL;
+    bool ok = lrclib_request_json(hc, cfg, url, &root, &e);
+    free(url);
+    if (!ok) { if (err) *err = e; else free(e); return false; }
+    if (root) {
+        const JVal *best = lrclib_pick_result(root, track);
+        LyricsRecord *rec = best ? lrclib_record_from_json(best, track) : NULL;
+        teal_json_free(root);
+        *out = rec;
+    }
+    return true;
+}
+
 static bool build_lyric_songs(const LyricTopTrackVec *selected, StringMap *entries, int max_songs,
                               LyricSongVec *songs_out, int *distinct_out, int *plays_out, StrVec *sources_out)
 {
@@ -1841,7 +2059,14 @@ bool teal_resolve_lyrics(TealHttp *hc, LyricsConfig *cfg, const PlayVec *plays, 
     clone_lyrics_map(cached, &result->Entries);
     LyricTopTrackVec top = top_tracks_by_plays(plays, 0);
     if (top.count == 0) return true;
-    bool can_fetch = !cfg->Offline && cfg->JellyfinURL && *trim_dup(cfg->JellyfinURL) && cfg->JellyfinKey && *trim_dup(cfg->JellyfinKey);
+    bool can_fetch = !cfg->Offline;
+    bool jf_configured = false;
+    if (can_fetch) {
+        char *ju = trim_dup(cfg->JellyfinURL ? cfg->JellyfinURL : "");
+        char *jk = trim_dup(cfg->JellyfinKey ? cfg->JellyfinKey : "");
+        jf_configured = *ju && *jk;
+        free(ju); free(jk);
+    }
     int attempts = 0, found = 0;
     int max_attempts = cfg->TopN * 3;
     size_t progress_total = top.count;
@@ -1859,14 +2084,29 @@ bool teal_resolve_lyrics(TealHttp *hc, LyricsConfig *cfg, const PlayVec *plays, 
         progress_set(prog, (size_t)attempts, track->Name);
         if (!can_fetch) { free(key); continue; }
         LyricsRecord *fetched = NULL;
-        char *e = NULL;
-        if (!fetch_jellyfin_lyrics(hc, cfg, track, &fetched, &e)) {
-            if (!cfg->Quiet) fprintf(stderr, "lyrics: %s — %s: %s\n", t_safe(track->Name), t_safe(track->Artist), e ? e : "error");
-            free(e);
-            free(key);
-            continue;
+        bool jf_failed = false;
+        if (jf_configured) {
+            char *e = NULL;
+            if (!fetch_jellyfin_lyrics(hc, cfg, track, &fetched, &e)) {
+                jf_failed = true;
+                if (!cfg->Quiet) fprintf(stderr, "lyrics: %s — %s: Jellyfin: %s\n", t_safe(track->Name), t_safe(track->Artist), e ? e : "error");
+                free(e);
+            }
         }
+        bool lrclib_failed = false;
+        if (!fetched) {
+            bool was_blocked = cfg->LrclibBlocked;
+            char *le = NULL;
+            if (!fetch_lrclib_lyrics(hc, cfg, track, &fetched, &le)) {
+                lrclib_failed = true;
+                if (!was_blocked && !cfg->Quiet) fprintf(stderr, "lyrics: %s — %s: LRCLIB: %s\n", t_safe(track->Name), t_safe(track->Artist), le ? le : "error");
+                free(le);
+            }
+            if (!cfg->LrclibBlocked) teal_sleep_seconds(0.35);
+        }
+        if (lrclib_failed) { free(key); continue; }
         if (!fetched || fetched->Lines.count == 0) {
+            if (jf_failed) { free(key); continue; }
             LyricsRecord *miss = xcalloc(1, sizeof(LyricsRecord));
             miss->TrackKey = xstrdup(t_safe(track->Key));
             miss->Track = xstrdup(t_safe(track->Name));

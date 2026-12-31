@@ -752,7 +752,7 @@ static bool run_main(int argc, char **argv, char **err_out)
     flag_c_bool_var(ctx, &dynamicTheme, "dynamic-theme", true, "Derive theme colors from the latest month's top track artwork");
     flag_c_str_var(ctx, &jellyfinURLFlag, "jellyfin-url", NULL, "Jellyfin base URL for artwork fallback (or JELLYFIN_URL)");
     flag_c_str_var(ctx, &jellyfinKeyFlag, "jellyfin-api-key", NULL, "Jellyfin API key (or JELLYFIN_API_KEY / JELLYFIN_TOKEN)");
-    flag_c_bool_var(ctx, &lyricsFlag, "lyrics", true, "Build the page-wide lyric backdrop from Jellyfin lyrics");
+    flag_c_bool_var(ctx, &lyricsFlag, "lyrics", true, "Build the page-wide lyric backdrop from Jellyfin lyrics, with LRCLIB fallback");
     flag_c_uint64_var(ctx, &lyricsTopParsed, "lyrics-top", 20, "Number of top tracks to read lyrics from");
     flag_c_bool_var(ctx, &lyricsRefresh, "lyrics-refresh", false, "Re-fetch cached lyrics");
     flag_c_bool_var(ctx, &playlistsFlag, "playlists", true, "Generate static playlist pages under <output dir>/playlists");
