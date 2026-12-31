@@ -5,15 +5,15 @@
     "did": "did:plc:3bccblko4lpuzhhpootcbhqm",
     "pds": "https://porcini.us-east.host.bsky.network",
     "tz": "Africa/Cairo",
-    "synced_at": "2026-12-25T20:04:48.604808401+02:00",
+    "synced_at": "2026-12-31T14:12:09.519395746+02:00",
     "skipped": 0,
     "estimated_watched_at": 0,
     "collections": {
-      "xyz.opnshelf.episode": 1249,
+      "xyz.opnshelf.episode": 1256,
       "xyz.opnshelf.follow": 1,
       "xyz.opnshelf.list": 2,
       "xyz.opnshelf.list.item": 67,
-      "xyz.opnshelf.movie": 101,
+      "xyz.opnshelf.movie": 102,
       "xyz.opnshelf.profile": 1,
       "xyz.opnshelf.rating": 235
     },
@@ -764,6 +764,13 @@
       "source": "tmdb",
       "watched": "2026-12-10T22:59:35.438+02:00",
       "created": "2026-12-10T22:59:35.438+02:00"
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/xyz.opnshelf.movie/3n5nahskjas2w",
+      "movie_id": "86791",
+      "source": "tmdb",
+      "watched": "2026-12-25T22:13:00+02:00",
+      "created": "2026-12-27T10:47:30.807+02:00"
     }
   ],
   "episodes": [
@@ -12007,6 +12014,69 @@
       "episode": 8,
       "watched": "2026-12-12T21:06:40.047+02:00",
       "created": "2026-12-12T21:06:40.047+02:00"
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/xyz.opnshelf.episode/3n5vgu74v5s2i",
+      "show_id": "241609",
+      "source": "tmdb",
+      "season": 2,
+      "episode": 4,
+      "watched": "2026-12-30T17:03:07.003+02:00",
+      "created": "2026-12-30T17:03:07.003+02:00"
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/xyz.opnshelf.episode/3n5vk3y5fuc2i",
+      "show_id": "241609",
+      "source": "tmdb",
+      "season": 2,
+      "episode": 5,
+      "watched": "2026-12-30T18:01:09.341+02:00",
+      "created": "2026-12-30T18:01:09.341+02:00"
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/xyz.opnshelf.episode/3n5vmiotmck2i",
+      "show_id": "241609",
+      "source": "tmdb",
+      "season": 2,
+      "episode": 6,
+      "watched": "2026-12-30T18:44:03.274+02:00",
+      "created": "2026-12-30T18:44:03.274+02:00"
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/xyz.opnshelf.episode/3n5vt3kfwxc2i",
+      "show_id": "241609",
+      "source": "tmdb",
+      "season": 2,
+      "episode": 7,
+      "watched": "2026-12-30T20:41:58.617+02:00",
+      "created": "2026-12-30T20:41:58.617+02:00"
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/xyz.opnshelf.episode/3n5w2tvgja62i",
+      "show_id": "241609",
+      "source": "tmdb",
+      "season": 2,
+      "episode": 8,
+      "watched": "2026-12-30T23:00:51.669+02:00",
+      "created": "2026-12-30T23:00:51.669+02:00"
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/xyz.opnshelf.episode/3n5w7ryguxo2i",
+      "show_id": "241609",
+      "source": "tmdb",
+      "season": 2,
+      "episode": 9,
+      "watched": "2026-12-31T00:29:16.427+02:00",
+      "created": "2026-12-31T00:29:16.427+02:00"
+    },
+    {
+      "uri": "at://did:plc:3bccblko4lpuzhhpootcbhqm/xyz.opnshelf.episode/3n5wd4fzyyo2i",
+      "show_id": "241609",
+      "source": "tmdb",
+      "season": 2,
+      "episode": 10,
+      "watched": "2026-12-31T01:28:47.455+02:00",
+      "created": "2026-12-31T01:28:47.455+02:00"
     }
   ],
   "ratings": [
@@ -28209,6 +28279,101 @@
       "poster_file": "dc60be97f0b58e729a78.jpg",
       "poster_source_url": "https://image.tmdb.org/t/p/w500/xUIX9FA9t4S2SgnPpTcGp9LH3Uz.jpg",
       "poster_checked_at": "2026-12-10T13:21:00.094435963+02:00"
+    },
+    "86791": {
+      "id": "86791",
+      "title": "Gunsmith Cats",
+      "original_title": "ガンスミス キャッツ",
+      "release_date": "1995-11-01",
+      "runtime": 90,
+      "genres": [
+        "Animation",
+        "Comedy",
+        "Crime"
+      ],
+      "people": [
+        {
+          "id": "112277",
+          "name": "Michiko Neya",
+          "profile_path": "/A1mqjatShQZJSTXFdm4fTkQXv83.jpg"
+        },
+        {
+          "id": "933722",
+          "name": "Kae Araki",
+          "profile_path": "/cxTyiRskkgUpQfZrCw7zpkocV5I.jpg"
+        },
+        {
+          "id": "552683",
+          "name": "Hochu Otsuka",
+          "profile_path": "/3RHQcrsWnAFK6AifSis1lMq08cR.jpg"
+        },
+        {
+          "id": "124478",
+          "name": "Aya Hisakawa",
+          "profile_path": "/5asVy8H7VSDQKVdURubT0QHjsld.jpg"
+        },
+        {
+          "id": "57735",
+          "name": "Seizo Kato",
+          "profile_path": "/zM45YWPQp5HCXSt9nzcdu5c9s9.jpg"
+        },
+        {
+          "id": "100125",
+          "name": "Michihiro Ikemizu",
+          "profile_path": "/eito9ezPOg0PDi579XJIrAqUkY5.jpg"
+        },
+        {
+          "id": "148448",
+          "name": "Yoko Soumi",
+          "profile_path": "/4gUG0v1HJPh0gLba6XOcLvTMpto.jpg"
+        },
+        {
+          "id": "143502",
+          "name": "Akiko Hiramatsu",
+          "profile_path": "/gvsVlT1JX6K6whigFlKTzEAA4OT.jpg"
+        },
+        {
+          "id": "122191",
+          "name": "Daisuke Gori",
+          "profile_path": "/g5OeBa8Rww8VNZiJuU7RhZxodwc.jpg"
+        },
+        {
+          "id": "110663",
+          "name": "Ikuya Sawaki",
+          "profile_path": "/ojKICbvLx3GiQ8zzvZSKhUwoQlW.jpg"
+        },
+        {
+          "id": "550913",
+          "name": "Kenichi Ono",
+          "profile_path": "/rCp0kZslK2BJPxjtLrYioHJXFCF.jpg"
+        },
+        {
+          "id": "1618183",
+          "name": "Toranori Yoshikawa"
+        },
+        {
+          "id": "1254100",
+          "name": "Yohei Tadano",
+          "profile_path": "/cURhpjc2wfIRr1gRWYI0aSkZEhD.jpg"
+        },
+        {
+          "id": "1252638",
+          "name": "Kazuya Murata"
+        },
+        {
+          "id": "148463",
+          "name": "Takeshi Mori"
+        }
+      ],
+      "poster_path": "/ljo1Nku8OkzYiERNawAq7KHjsWO.jpg",
+      "backdrop_path": "/iqJTOTbgMEqozgJ2ymRYfV4IeY0.jpg",
+      "vote_average": 6.3,
+      "overview": "Rally Vincent and Minnie May Hopkins are just a pair of gun shop owners who do a bit of bounty hunting to make ends meet when a Bureau of Alcohol, Tobacco, Firearms agent comes to them. Using the threat of arresting them for their lack of a retail license for their merchandise and the resulting unpaid taxes, he forces them to agree to cooperate in a sting to break a gun running ring. They have an initial success, but that brings new problems as the ring's leader brings in a merciless assassin to eliminate these new enemies. It will take all their skill, allies and some luck to come out this crisis alive.",
+      "meta_checked_at": "2026-12-31T14:11:01+02:00",
+      "credits_checked_at": "2026-12-31T14:11:01+02:00",
+      "poster_file": "336c5a26cafd2b889858.jpg",
+      "poster_source_url": "https://image.tmdb.org/t/p/w500/ljo1Nku8OkzYiERNawAq7KHjsWO.jpg",
+      "poster_checked_at": "2026-12-31T14:11:01+02:00"
     },
     "872585": {
       "id": "872585",
