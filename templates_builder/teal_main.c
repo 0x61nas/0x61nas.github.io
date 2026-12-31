@@ -117,11 +117,94 @@ static bool parse_duration_seconds(const char *s, double *out)
     return true;
 }
 
-static int parse_year_review_mode(const char *s)
+enum {
+    YEAR_REVIEW_AUTO = 0,
+    YEAR_REVIEW_FORCE = 1,
+    YEAR_REVIEW_OFF = 2,
+    YEAR_REVIEW_ARCHIVE = 3,
+    YEAR_REVIEW_YEAR = 4,
+};
+
+typedef struct YearList { int *items; size_t count, cap; } YearList;
+
+static void year_list_add(YearList *list, int year)
 {
-    if (!s || !*s || strcmp(s, "auto") == 0) return 0;
-    if (strcmp(s, "force") == 0) return 1;
-    if (strcmp(s, "off") == 0) return 2;
+    if (!list || year <= 0) return;
+    for (size_t i = 0; i < list->count; ++i) if (list->items[i] == year) return;
+    if (list->count == list->cap) {
+        list->cap = list->cap ? list->cap * 2 : 16;
+        list->items = realloc(list->items, list->cap * sizeof(int));
+        if (!list->items) { fprintf(stderr, "out of memory\n"); exit(1); }
+    }
+    list->items[list->count++] = year;
+}
+
+static int cmp_year_desc(const void *a, const void *b)
+{
+    int x = *(const int *)a, y = *(const int *)b;
+    return (y > x) - (y < x);
+}
+
+static bool year_list_has(const YearList *list, int year)
+{
+    for (size_t i = 0; i < list->count; ++i) if (list->items[i] == year) return true;
+    return false;
+}
+
+static void collect_play_years(const PlayVec *plays, YearList *out)
+{
+    if (!plays) return;
+    for (size_t i = 0; i < plays->count; ++i) {
+        int year = t_local_year(plays->items[i].Played);
+        if (year > 0) year_list_add(out, year);
+    }
+}
+
+static void collect_existing_review_years(const char *out_dir, YearList *out)
+{
+    char *base = xstrdup(out_dir && *out_dir ? out_dir : ".");
+    char *pattern = t_path_join(base, "[0-9][0-9][0-9][0-9]/index.html");
+    free(base);
+    glob_t g;
+    memset(&g, 0, sizeof(g));
+    int gr = glob(pattern, 0, NULL, &g);
+    free(pattern);
+    if (gr == 0) {
+        for (size_t i = 0; i < g.gl_pathc; ++i) {
+            const char *path = g.gl_pathv[i];
+            const char *slash = strrchr(path, '/');
+            if (!slash || strcmp(slash + 1, "index.html") != 0) continue;
+            const char *ys = slash;
+            while (ys > path && ys[-1] != '/') ys--;
+            if (slash - ys != 4) continue;
+            bool digits = true;
+            for (int k = 0; k < 4; ++k) if (!isdigit((unsigned char)ys[k])) digits = false;
+            if (!digits) continue;
+            int year = (ys[0] - '0') * 1000 + (ys[1] - '0') * 100 + (ys[2] - '0') * 10 + (ys[3] - '0');
+            year_list_add(out, year);
+        }
+    }
+    globfree(&g);
+}
+
+static int parse_year_review_mode(const char *s, int *target_year)
+{
+    if (target_year) *target_year = 0;
+    if (!s || !*s || strcmp(s, "auto") == 0) return YEAR_REVIEW_AUTO;
+    if (strcmp(s, "force") == 0) return YEAR_REVIEW_FORCE;
+    if (strcmp(s, "off") == 0) return YEAR_REVIEW_OFF;
+    if (strcmp(s, "archive") == 0 || strcmp(s, "all") == 0) return YEAR_REVIEW_ARCHIVE;
+    if (strlen(s) == 4) {
+        bool digits = true;
+        for (int i = 0; i < 4; ++i) if (!isdigit((unsigned char)s[i])) digits = false;
+        if (digits) {
+            int year = (s[0] - '0') * 1000 + (s[1] - '0') * 100 + (s[2] - '0') * 10 + (s[3] - '0');
+            if (year >= 1900 && year <= 9999) {
+                if (target_year) *target_year = year;
+                return YEAR_REVIEW_YEAR;
+            }
+        }
+    }
     return -1;
 }
 
@@ -763,7 +846,7 @@ static bool run_main(int argc, char **argv, char **err_out)
     flag_c_bool_var(ctx, &youtubeFlag, "youtube", false, "Look up YouTube-imported tracks with yt-dlp");
     flag_c_str_var(ctx, &audioDBKeyFlag, "audiodb-key", NULL, "TheAudioDB API key (or THEAUDIODB_API_KEY; default 123)");
     flag_c_str_var(ctx, &discogsTokenFlag, "discogs-token", NULL, "Discogs token (or DISCOGS_TOKEN); used for links and artwork, skipped when empty");
-    flag_c_str_var(ctx, &yearReviewFlag, "year-review", "auto", "Year in review: auto (once in December), force (generate now), or off");
+    flag_c_str_var(ctx, &yearReviewFlag, "year-review", "auto", "Year in review: auto, force, off, archive/all, or a year (for example 2025)");
     flag_c_bool_var(ctx, &help, "help", false, "Show this help message and exit");
     flag_c_bool_var(ctx, &short_help, "h", false, "Short form of -help");
 
@@ -803,9 +886,10 @@ static bool run_main(int argc, char **argv, char **err_out)
     }
     flag_c_free(ctx);
     if (versionFlag) { printf("%s %s\n", APP_NAME, APP_VERSION); return true; }
-    int yearReviewMode = parse_year_review_mode(yearReviewFlag ? yearReviewFlag : "auto");
+    int targetReviewYear = 0;
+    int yearReviewMode = parse_year_review_mode(yearReviewFlag ? yearReviewFlag : "auto", &targetReviewYear);
     if (yearReviewMode < 0) {
-        if (err_out) *err_out = xfmt("invalid value \"%s\" for flag -year-review (use auto, force, or off)", t_safe(yearReviewFlag));
+        if (err_out) *err_out = xfmt("invalid value \"%s\" for flag -year-review (use auto, force, off, archive/all, or a year)", t_safe(yearReviewFlag));
         return false;
     }
     char *lastfmAPIKey = lastfmKeyFlag ? lastfmKeyFlag : env_first("LASTFM_API_KEY", "LASTFM_KEY");
@@ -1177,19 +1261,35 @@ static bool run_main(int argc, char **argv, char **err_out)
         }
     }
     int reviewYear = t_local_year(now);
-    char *yearStr = NULL, *reviewDir = NULL, *reviewPath = NULL;
-    bool reviewExists = false, generateReview = false;
-    if (reviewYear > 0) {
-        yearStr = xfmt("%d", reviewYear);
-        reviewDir = t_path_join(outDir, yearStr);
-        reviewPath = t_path_join(reviewDir, "index.html");
-        reviewExists = t_file_exists(reviewPath);
-        if (yearReviewMode == 1) generateReview = true;
-        else if (yearReviewMode == 0) generateReview = t_local_month(now) == 12 && !reviewExists;
-        if (generateReview || reviewExists) {
-            page->ReviewYear = reviewYear;
-            page->ReviewURL = xfmt("%d/", reviewYear);
+    YearList reviewYears = {0};
+    YearList archiveYears = {0};
+    collect_existing_review_years(outDir, &archiveYears);
+    if (yearReviewMode == YEAR_REVIEW_FORCE || yearReviewMode == YEAR_REVIEW_ARCHIVE) {
+        collect_play_years(&plays, &reviewYears);
+        if (reviewYear > 0) year_list_add(&reviewYears, reviewYear);
+    } else if (yearReviewMode == YEAR_REVIEW_YEAR) {
+        year_list_add(&reviewYears, targetReviewYear);
+    } else if (yearReviewMode == YEAR_REVIEW_AUTO && reviewYear > 0) {
+        char *ys = xfmt("%d", reviewYear);
+        char *yd = t_path_join(outDir, ys);
+        char *yp = t_path_join(yd, "index.html");
+        bool exists = t_file_exists(yp);
+        free(ys); free(yd); free(yp);
+        if (t_local_month(now) == 12 && !exists) {
+            collect_play_years(&plays, &reviewYears);
+            year_list_add(&reviewYears, reviewYear);
         }
+    }
+    for (size_t i = 0; i < reviewYears.count; ++i) year_list_add(&archiveYears, reviewYears.items[i]);
+    if (reviewYears.count > 1) qsort(reviewYears.items, reviewYears.count, sizeof(int), cmp_year_desc);
+    if (archiveYears.count > 1) qsort(archiveYears.items, archiveYears.count, sizeof(int), cmp_year_desc);
+    int linkedReviewYear = 0;
+    if (yearReviewMode == YEAR_REVIEW_YEAR && targetReviewYear > 0) linkedReviewYear = targetReviewYear;
+    else if (reviewYear > 0 && year_list_has(&archiveYears, reviewYear)) linkedReviewYear = reviewYear;
+    else if (archiveYears.count > 0) linkedReviewYear = archiveYears.items[0];
+    if (linkedReviewYear > 0) {
+        page->ReviewYear = linkedReviewYear;
+        page->ReviewURL = xfmt("%d/", linkedReviewYear);
     }
     bool generateLog = fullLogFlag && !page->Empty;
     if (generateLog) {
@@ -1199,28 +1299,39 @@ static bool run_main(int argc, char **argv, char **err_out)
     char *werr = NULL;
     if (!teal_write_page(outFlag, page, &werr)) {
         if (err_out) *err_out = werr ? werr : xstrdup("write page failed");
-        free(yearStr); free(reviewDir); free(reviewPath);
+        free(reviewYears.items); free(archiveYears.items);
         return false;
     }
     if (!quietFlag) fprintf(stderr, "wrote %s (%zu plays)\n", outFlag, plays.count);
-    if (generateReview) {
+    for (size_t ri = 0; ri < reviewYears.count; ++ri) {
+        int year = reviewYears.items[ri];
+        char *yearStr = xfmt("%d", year);
+        char *reviewDir = t_path_join(outDir, yearStr);
+        char *reviewPath = t_path_join(reviewDir, "index.html");
         char *reviewPrefix = artwork_prefix(reviewDir, artDir);
-        TealYearReview *review = teal_build_year_review(&plays, handle, reviewYear, tzLabel, reviewPrefix, page);
+        TealYearReview *review = teal_build_year_review(&plays, handle, year, tzLabel, reviewPrefix, page);
         if (dynamicTheme) teal_apply_year_review_theme(review, artDir);
-        teal_build_year_lyrics(&plays, reviewYear, &data->Lyrics, 4, &review->LyricSongs, NULL);
+        teal_build_year_lyrics(&plays, year, &data->Lyrics, 4, &review->LyricSongs, NULL);
+        for (size_t yi = 0; yi < archiveYears.count; ++yi) {
+            YearReviewLink link = {0};
+            link.Year = archiveYears.items[yi];
+            link.Class = xstrdup(link.Year == year ? "current" : "year-link");
+            VEC_APPEND(review->ArchiveYears, link);
+        }
         char *base = t_path_base(outFlag);
         char *backURL = xfmt("../%s", base);
         if (!review->Empty) {
             int playlistTracks = 0;
             double playlistSeconds = 0;
             char *yerr = NULL;
-            if (!teal_generate_year_playlist(&plays, reviewYear, reviewDir, outFlag, artDir,
+            if (!teal_generate_year_playlist(&plays, year, reviewDir, outFlag, artDir,
                                              &artworkEntries, &page->LastFMLinks,
                                              &playlistTracks, &playlistSeconds, &yerr)) {
                 if (err_out) *err_out = yerr ? yerr : xstrdup("generate year playlist failed");
                 else free(yerr);
                 free(base); free(backURL); free(reviewPrefix);
                 free(yearStr); free(reviewDir); free(reviewPath);
+                free(reviewYears.items); free(archiveYears.items);
                 return false;
             }
             review->HasPlaylist = playlistTracks > 0;
@@ -1237,10 +1348,11 @@ static bool run_main(int argc, char **argv, char **err_out)
             if (err_out) *err_out = rerr ? rerr : xstrdup("write year in review failed");
             free(base); free(backURL); free(reviewPrefix);
             free(yearStr); free(reviewDir); free(reviewPath);
+            free(reviewYears.items); free(archiveYears.items);
             return false;
         }
         if (!quietFlag) fprintf(stderr, "wrote %s (%d plays, %d artists)\n", reviewPath, (int)review->Plays, review->UniqueArtists);
-        free(base); free(backURL); free(reviewPrefix);
+        free(base); free(backURL); free(reviewPrefix); free(yearStr); free(reviewDir); free(reviewPath);
     }
     if (generateLog) {
         char *logDir = t_path_join(outDir, "log");
@@ -1257,7 +1369,7 @@ static bool run_main(int argc, char **argv, char **err_out)
         if (!quietFlag) fprintf(stderr, "wrote %s (%zu plays)\n", logPath, page->FullLog.count);
         free(base); free(backURL); free(logArtPrefix); free(logDir); free(logPath);
     }
-    free(yearStr); free(reviewDir); free(reviewPath);
+    free(reviewYears.items); free(archiveYears.items);
     return true;
 }
 

@@ -101,6 +101,7 @@ nix develop
 | `-genre-refresh` | `false` | Re-check cached genre metadata (online runs) |
 | `-audiodb-key` | `$THEAUDIODB_API_KEY` or `123` | TheAudioDB API key |
 | `-discogs-token` | `$DISCOGS_TOKEN` | Optional Discogs token for links and artwork; Discogs is skipped without it |
+| `-year-review` | `auto` | Year in review: `auto`, `force`, `off`, `archive`/`all`, or a year such as `2025` |
 | `-timeout` | `30s` | Per-request HTTP timeout |
 | `-workers` | `8` | Parallel workers for artwork, external link, and genre lookups (1-64); provider rate limits are kept |
 | `-quiet` | `false` | Suppress progress output |
@@ -257,6 +258,21 @@ and home link whether opened at their dated path or through the
 `playlists/home.html`, `daylist/artwork`, `daylist/home.html`, and
 `daylist/playlist.css`) keep both paths working. `-playlists=false` skips the
 files, genre lookups, and the Playlists section.
+
+## Year in Review archive
+
+Each generated review is written to `<output dir>/<year>/index.html`, with its
+playlist export under `<output dir>/<year>/playlist/`. Review pages include a
+year switcher for all review years found in the output directory.
+
+- `-year-review auto` generates every year with plays once in December when the
+  current year's page is missing.
+- `-year-review force` or `-year-review archive` (alias `all`) regenerates every
+  year with plays plus the current year.
+- `-year-review 2025` regenerates only the chosen year.
+- `-year-review off` skips review generation.
+
+Offline runs can rebuild the archive from `cache.json`.
 
 ## JSON cache and offline generation
 

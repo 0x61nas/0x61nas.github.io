@@ -41,6 +41,7 @@ VEC_DECL(GenrePairVec, struct GenrePair);
 VEC_DECL(FixVec, struct DurationFix);
 VEC_DECL(YearReviewStatVec, struct YearReviewStat);
 VEC_DECL(YearReviewMonthVec, struct YearReviewMonth);
+VEC_DECL(YearReviewLinkVec, struct YearReviewLink);
 
 typedef struct Play {
     char *URI;
@@ -602,6 +603,11 @@ typedef struct YearReviewMonth {
     double Bar;
 } YearReviewMonth;
 
+typedef struct YearReviewLink {
+    int Year;
+    char *Class;
+} YearReviewLink;
+
 typedef struct {
     int Year;
     int PreviousYear;
@@ -646,6 +652,7 @@ typedef struct {
     YearReviewItemVec TopTracks;
     LyricSongVec LyricSongs;
     YearReviewFirstVec Firsts;
+    YearReviewLinkVec ArchiveYears;
 } TealYearReview;
 
 typedef struct PageMeta {

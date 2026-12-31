@@ -1,0 +1,1189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="generator" content="tealstats">
+<meta name="theme-color" content="#f7f9f9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b1111" media="(prefers-color-scheme: dark)">
+<meta name="description" content="2021 in music · @anelgarhy.bsky.social — a year of listening in numbers.">
+<title>2021 in music · @anelgarhy.bsky.social</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%2314b8a6'/%3E%3Cpath d='M26 20l20 12-20 12z' fill='%23052e2b'/%3E%3C/svg%3E">
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #f5f7f5;
+  --surface: #ffffff;
+  --surface-2: #eef2f0;
+  --text: #101614;
+  --muted: #66736e;
+  --faint: #87948e;
+  --border: rgba(16, 22, 20, 0.10);
+  --border-strong: rgba(16, 22, 20, 0.16);
+  --accent: #0d9488;
+  --accent-2: #0891b2;
+  --accent-soft: rgba(13, 148, 136, 0.10);
+  --accent-ink: #04211e;
+  --shadow: 0 1px 2px rgba(16, 22, 20, 0.03), 0 18px 50px rgba(16, 22, 20, 0.05);
+  --radius: 1rem;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #080c0b;
+    --surface: #101514;
+    --surface-2: #171e1c;
+    --text: #edf5f2;
+    --muted: #96a49f;
+    --faint: #70807a;
+    --border: rgba(237, 245, 242, 0.10);
+    --border-strong: rgba(237, 245, 242, 0.17);
+    --accent: #2dd4bf;
+    --accent-2: #22d3ee;
+    --accent-soft: rgba(45, 212, 191, 0.12);
+    --accent-ink: #04211e;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.22), 0 22px 60px rgba(0, 0, 0, 0.28);
+  }
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(62rem 32rem at 6% -12%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 66%),
+    radial-gradient(50rem 28rem at 96% 4%, color-mix(in srgb, var(--accent-2) 12%, transparent), transparent 68%),
+    var(--bg);
+  color: var(--text);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+}
+a { color: inherit; text-decoration: none; }
+a:hover, a:focus-visible { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.topbar {
+  position: sticky; top: 0; z-index: 50;
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: .65rem clamp(1rem, 4vw, 2rem);
+  border-bottom: 1px solid var(--border);
+  background: color-mix(in srgb, var(--bg) 86%, transparent);
+  backdrop-filter: blur(14px);
+}
+.brand { display: flex; align-items: center; gap: .55rem; font-weight: 800; letter-spacing: -.025em; white-space: nowrap; }
+.brand-mark { width: .6rem; height: .6rem; border-radius: 999px; background: linear-gradient(135deg, var(--accent), var(--accent-2)); box-shadow: 0 0 0 4px var(--accent-soft); }
+.brand small { color: var(--muted); font-weight: 600; letter-spacing: .04em; }
+.nav { display: flex; gap: .15rem; overflow-x: auto; scrollbar-width: none; }
+.nav::-webkit-scrollbar { display: none; }
+.nav a { padding: .42rem .68rem; border-radius: 999px; color: var(--muted); font-size: .8rem; font-weight: 600; white-space: nowrap; }
+.nav a:hover, .nav a:focus-visible { background: var(--surface-2); color: var(--text); }
+.archive-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; width: min(1120px, 100%); margin: 0 auto; padding: .9rem clamp(1rem, 4vw, 2rem) 0; color: var(--muted); font-size: .68rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+.year-switcher { display: flex; flex-wrap: wrap; gap: .3rem; }
+.year-switcher a { padding: .28rem .6rem; border: 1px solid var(--border); border-radius: 999px; background: color-mix(in srgb, var(--surface) 78%, transparent); color: var(--muted); font-size: .72rem; font-weight: 700; letter-spacing: 0; text-transform: none; font-variant-numeric: tabular-nums; }
+.year-switcher a:hover, .year-switcher a:focus-visible { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 32%, var(--border)); }
+.year-switcher a.current { background: var(--accent); border-color: transparent; color: var(--accent-ink); }
+main { width: min(1120px, 100%); margin: 0 auto; padding: 1.25rem clamp(1rem, 4vw, 2rem) 3rem; }
+section { scroll-margin-top: 4.5rem; }
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(230px, 320px);
+  gap: clamp(1.5rem, 5vw, 3.5rem);
+  align-items: center;
+  padding: clamp(2rem, 6vw, 4.5rem) 0 clamp(2rem, 4vw, 3rem);
+}
+.hero-copy { min-width: 0; }
+.eyebrow { display: inline-flex; align-items: center; gap: .5rem; color: var(--muted); font-size: .7rem; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; }
+.eyebrow::before { content: ""; width: 1.25rem; height: 1px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); }
+h1 { margin: .45rem 0 .85rem; font-size: clamp(2.7rem, 7.5vw, 5.6rem); line-height: .9; letter-spacing: -.065em; text-wrap: balance; }
+h1 em { font-style: normal; color: var(--accent); }
+.hero-sub { margin: 0; color: var(--muted); font-size: clamp(.97rem, 1.4vw, 1.08rem); max-width: 44rem; }
+.hero-sub strong { color: var(--text); }
+.hero-meta { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: 1.1rem; }
+.pill { display: inline-flex; align-items: center; gap: .35rem; padding: .38rem .7rem; border: 1px solid var(--border); border-radius: 999px; background: color-mix(in srgb, var(--surface) 82%, transparent); color: var(--muted); font-size: .75rem; font-weight: 600; backdrop-filter: blur(8px); }
+.pill strong { color: var(--text); }
+.hero-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
+.review-button { display: inline-flex; align-items: center; gap: .35rem; padding: .58rem .82rem; border: 1px solid transparent; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: .77rem; font-weight: 750; line-height: 1; box-shadow: 0 8px 24px color-mix(in srgb, var(--accent) 22%, transparent); transition: transform .18s ease, filter .18s ease; }
+.review-button:hover, .review-button:focus-visible { color: var(--accent-ink); filter: brightness(1.06); transform: translateY(-1px); }
+.review-button.secondary { border-color: var(--border); background: color-mix(in srgb, var(--surface) 82%, transparent); color: var(--text); box-shadow: none; backdrop-filter: blur(8px); }
+.review-button.secondary:hover, .review-button.secondary:focus-visible { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 30%, var(--border)); }
+
+.record-wrap { display: flex; justify-content: flex-end; align-items: center; min-width: 0; }
+.record { width: min(100%, 300px); margin: 0; }
+.record-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 1.25rem;
+  background:
+    linear-gradient(145deg, color-mix(in srgb, var(--accent) 20%, var(--surface-2)), var(--surface) 68%),
+    var(--surface-2);
+  box-shadow: var(--shadow), 0 20px 60px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+.record-art::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12); pointer-events: none; }
+.record-art img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .5s ease; }
+.record:hover .record-art img { transform: scale(1.035); }
+.record-art.has-art { background: var(--surface-2); }
+.record-fallback { display: grid; place-items: center; width: 100%; height: 100%; color: var(--accent); }
+.record-fallback svg { width: 28%; height: 28%; fill: currentColor; opacity: .8; }
+.record-label {
+  position: absolute;
+  top: .85rem;
+  left: .85rem;
+  z-index: 1;
+  padding: .36rem .58rem;
+  border: 1px solid rgba(255, 255, 255, .24);
+  border-radius: 999px;
+  background: rgba(5, 12, 10, .58);
+  color: #fff;
+  font-size: .62rem;
+  font-weight: 750;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  backdrop-filter: blur(10px);
+}
+.record-caption { display: grid; gap: .14rem; margin-top: .75rem; padding: 0 .1rem; }
+.record-name { font-size: 1rem; font-weight: 780; line-height: 1.25; letter-spacing: -.02em; overflow-wrap: anywhere; }
+.record-artist { color: var(--muted); font-size: .8rem; overflow-wrap: anywhere; }
+.record-meta { color: var(--faint); font-size: .7rem; font-variant-numeric: tabular-nums; }
+.record-name a:hover, .record-artist a:hover { color: var(--accent); }
+
+.section-head { display: flex; align-items: end; justify-content: space-between; gap: .75rem; margin-bottom: .85rem; }
+.section-head h2 { margin: 0; font-size: clamp(1.35rem, 2.5vw, 1.95rem); letter-spacing: -.045em; }
+.section-head p { max-width: 60ch; margin: .3rem 0 0; color: var(--muted); font-size: .88rem; }
+section { margin-top: clamp(2rem, 4.5vw, 3.25rem); }
+
+.metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: .6rem; }
+.metric { position: relative; overflow: hidden; padding: 1rem 1rem .95rem; border: 1px solid var(--border); border-radius: .95rem; background: linear-gradient(155deg, color-mix(in srgb, var(--surface) 86%, var(--accent-soft)), var(--surface) 70%); box-shadow: var(--shadow); }
+.metric::before { content: ""; position: absolute; inset: 0 0 auto; height: 2px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); opacity: .62; }
+.metric-label { color: var(--muted); font-size: .65rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.metric-value { margin-top: .3rem; font-size: clamp(1.4rem, 2.6vw, 2rem); font-weight: 800; line-height: 1.05; letter-spacing: -.05em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.metric-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; margin-top: .45rem; color: var(--muted); font-size: .72rem; }
+.chip { display: inline-flex; padding: .12rem .45rem; border-radius: 999px; background: var(--surface-2); color: var(--muted); font-weight: 700; white-space: nowrap; }
+.chip.up { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent); }
+.chip.down { background: color-mix(in srgb, #f43f5e 14%, transparent); color: #e11d48; }
+@media (prefers-color-scheme: dark) { .chip.down { color: #fb7185; } }
+
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: .65rem; }
+.stat-card { position: relative; overflow: hidden; min-width: 0; padding: 1rem; border: 1px solid var(--border); border-radius: .95rem; background: linear-gradient(150deg, color-mix(in srgb, var(--accent-soft) 62%, var(--surface)), var(--surface) 70%); box-shadow: var(--shadow); }
+.stat-card::after { content: ""; position: absolute; width: 5.5rem; height: 5.5rem; right: -2.4rem; top: -2.4rem; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--accent) 24%, transparent), transparent 70%); pointer-events: none; }
+.stat-label { color: var(--muted); font-size: .64rem; font-weight: 750; letter-spacing: .11em; text-transform: uppercase; }
+.stat-value { margin-top: .28rem; font-size: clamp(1.12rem, 2vw, 1.46rem); font-weight: 800; line-height: 1.12; letter-spacing: -.04em; overflow-wrap: anywhere; }
+.stat-detail { margin-top: .32rem; color: var(--muted); font-size: .73rem; line-height: 1.4; overflow-wrap: anywhere; }
+
+.rhythm-card { padding: clamp(1rem, 2vw, 1.35rem); border: 1px solid var(--border); border-radius: var(--radius); background: linear-gradient(165deg, color-mix(in srgb, var(--surface) 84%, var(--accent-soft)), var(--surface) 70%); box-shadow: var(--shadow); }
+.month-chart { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: end; gap: clamp(.28rem, 1.1vw, .65rem); height: 13rem; padding-top: .4rem; }
+.month-col { display: flex; flex-direction: column; align-items: center; gap: .35rem; height: 100%; min-width: 0; }
+.month-track { display: flex; flex: 1 1 auto; align-items: flex-end; width: 100%; min-height: 0; }
+.month-fill { display: block; width: 100%; min-height: 3px; border-radius: .48rem .48rem .16rem .16rem; background: linear-gradient(180deg, var(--accent-2), var(--accent)); opacity: .85; transition: opacity .2s ease; }
+.month-col:hover .month-fill { opacity: 1; }
+.month-label { color: var(--muted); font-size: .62rem; font-weight: 650; }
+.month-plays { color: var(--faint); font-size: .58rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; }
+.card { padding: clamp(.9rem, 1.8vw, 1.1rem); border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); }
+.card-head { display: flex; align-items: baseline; justify-content: space-between; gap: .75rem; margin-bottom: .8rem; }
+.card-head h3 { margin: 0; font-size: .98rem; letter-spacing: -.025em; }
+.card-head span { color: var(--muted); font-size: .7rem; }
+.rank-list { display: grid; gap: .85rem; }
+.row { display: grid; grid-template-columns: 1.35rem 2.35rem minmax(0, 1fr); gap: .55rem; align-items: center; }
+.rank { color: var(--faint); font-size: .72rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.thumb { display: grid; place-items: center; width: 2.35rem; height: 2.35rem; overflow: hidden; border: 1px solid var(--border); border-radius: .55rem; background: var(--surface-2); color: var(--accent); font-size: .9rem; }
+.thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.row-body { min-width: 0; }
+.row-title { font-size: .86rem; font-weight: 700; letter-spacing: -.015em; line-height: 1.25; overflow-wrap: anywhere; }
+.row-title a:hover { color: var(--accent); }
+.row-sub { margin-top: .12rem; color: var(--muted); font-size: .72rem; overflow-wrap: anywhere; }
+.row-meta { margin-top: .16rem; color: var(--faint); font-size: .68rem; font-variant-numeric: tabular-nums; }
+
+.lyrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: .75rem; align-items: start; }
+.lyric-card { position: relative; overflow: hidden; padding: 1.05rem 1.1rem 1rem; border: 1px solid var(--border); border-radius: var(--radius); background: linear-gradient(158deg, color-mix(in srgb, var(--accent-soft) 68%, var(--surface)), var(--surface) 68%); box-shadow: var(--shadow); }
+.lyric-card::before { content: "“"; position: absolute; right: .7rem; top: -.5rem; color: var(--accent); font-family: Georgia, serif; font-size: 5.5rem; line-height: 1; opacity: .14; pointer-events: none; }
+.lyric-card-head { position: relative; display: grid; grid-template-columns: 1.8rem minmax(0, 1fr); gap: .6rem; align-items: center; padding-bottom: .75rem; border-bottom: 1px solid var(--border); }
+.lyric-number { display: grid; place-items: center; width: 1.8rem; height: 1.8rem; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: .72rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.lyric-card h3 { margin: 0; font-size: .96rem; line-height: 1.25; letter-spacing: -.02em; overflow-wrap: anywhere; }
+.lyric-card-artist { margin-top: .1rem; color: var(--muted); font-size: .72rem; overflow-wrap: anywhere; }
+.lyric-lines { position: relative; max-height: 24rem; margin-top: .75rem; padding-right: .35rem; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
+.review-lyric-line { margin: 0 0 .42rem; color: color-mix(in srgb, var(--text) 84%, var(--muted)); font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, ui-serif, serif; font-size: .92rem; line-height: 1.55; text-wrap: pretty; overflow-wrap: anywhere; }
+.review-lyric-line.tone-featured { font-weight: 600; }
+.review-lyric-line.tone-foreign { color: color-mix(in srgb, var(--accent) 82%, var(--text)); font-weight: 600; }
+.review-lyric-line.tone-texture { opacity: .82; }
+
+.firsts { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: .65rem; }
+.first { display: flex; flex-direction: column; gap: .25rem; padding: 1rem; border: 1px solid var(--border); border-radius: .95rem; background: linear-gradient(160deg, color-mix(in srgb, var(--surface) 88%, var(--accent-soft)), var(--surface) 72%); box-shadow: var(--shadow); }
+.first-label { color: var(--accent); font-size: .64rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.first-title { margin-top: .12rem; font-size: 1rem; font-weight: 750; line-height: 1.25; letter-spacing: -.02em; overflow-wrap: anywhere; }
+.first-sub { color: var(--muted); font-size: .76rem; overflow-wrap: anywhere; }
+.first-when { margin-top: auto; padding-top: .5rem; color: var(--faint); font-size: .68rem; font-variant-numeric: tabular-nums; }
+.empty { padding: 2rem; border: 1px dashed var(--border); border-radius: var(--radius); color: var(--muted); background: var(--surface); }
+.note { color: var(--faint); font-size: .72rem; }
+footer { margin-top: 3rem; padding-top: 1.25rem; border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: .75rem; color: var(--muted); font-size: .76rem; }
+footer a { color: var(--text); font-weight: 600; }
+.footer-copy { display: grid; gap: .25rem; }
+.theme-credit { color: var(--faint); font-size: .7rem; }
+
+@media (max-width: 900px) {
+  .hero { grid-template-columns: 1fr; gap: 1.75rem; padding-top: 1.5rem; }
+  .record-wrap { justify-content: flex-start; order: -1; }
+  .record { width: min(100%, 260px); }
+  .record-caption { max-width: 260px; }
+  .grid-3 { grid-template-columns: 1fr; }
+  .month-plays { display: none; }
+}
+@media (max-width: 620px) {
+  .brand small { display: none; }
+  .section-head { align-items: start; flex-direction: column; }
+  .hero { padding-bottom: 1.75rem; }
+  .month-chart { height: 10rem; gap: .18rem; }
+  .month-label { font-size: .55rem; }
+  .record { width: min(100%, 220px); }
+  .record-caption { max-width: 220px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; }
+}
+@media print {
+  .topbar, .record-wrap, .nav, .archive-bar { display: none; }
+  body { background: #fff; color: #111; }
+  .card, .metric, .stat-card, .first, .rhythm-card, .lyric-card { box-shadow: none; border-color: #ddd; break-inside: avoid; }
+  .lyric-lines { max-height: none; overflow: visible; }
+  a { text-decoration: none; }
+}
+</style>
+<style id="artwork-theme">:root{--accent:hsl(185.0 71.8% 39.0%);--accent-2:hsl(213.0 64.6% 44.0%);--accent-ink:#04211e;--accent-soft:hsla(185.0, 71.8%, 39.0%, 0.10);--bg:hsl(185.0 20.0% 97.3%);--surface:hsl(185.0 18.0% 99.5%);--surface-2:hsl(185.0 18.0% 92.5%);--border:hsla(185.0, 35.0%, 15.0%, 0.10);--shadow:0 16px 40px hsla(185.0, 55.0%, 8.0%, 0.10);--seg-0:hsl(185.0 71.8% 39.0%);--seg-1:hsl(213.0 64.6% 44.0%);}
+@media (prefers-color-scheme: dark){:root{--accent:hsl(185.0 75.8% 64.0%);--accent-2:hsl(213.0 68.6% 68.0%);--accent-ink:#04211e;--accent-soft:hsla(185.0, 75.8%, 64.0%, 0.12);--bg:hsl(185.0 24.0% 5.5%);--surface:hsl(185.0 20.0% 9.0%);--surface-2:hsl(185.0 20.0% 14.0%);--border:hsla(185.0, 60.0%, 82.0%, 0.16);--shadow:0 18px 50px rgba(0, 0, 0, 0.50);--seg-0:hsl(185.0 75.8% 64.0%);--seg-1:hsl(213.0 68.6% 68.0%);}}
+
+</style>
+<link rel="alternate" type="application/rss+xml" title="Anas's Articles" href="/feed.xml">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"></span><span>tealstats</span><small>year in review</small></a>
+  <nav class="nav" aria-label="Sections">
+    <a href="../index.html">Listening stats</a>
+    <a href="#totals">Totals</a>
+    <a href="#highlights">Highlights</a>
+    <a href="#rhythm">Rhythm</a>
+    <a href="#top">Top</a>
+    <a href="#lyrics">Lyrics</a>
+    <a href="playlist/">Playlist</a>
+    <a href="#firsts">Firsts</a>
+    
+  </nav>
+</header>
+
+<div class="archive-bar">
+  <span>Years</span>
+  <nav class="year-switcher" aria-label="Year in review archive">
+    <a href="../2026/" class="year-link">2026</a>
+    <a href="../2025/" class="year-link">2025</a>
+    <a href="../2024/" class="year-link">2024</a>
+    <a href="../2023/" class="year-link">2023</a>
+    <a href="../2022/" class="year-link">2022</a>
+    <a href="../2021/" class="current">2021</a>
+    <a href="../2020/" class="year-link">2020</a>
+    <a href="../2019/" class="year-link">2019</a>
+    
+  </nav>
+</div>
+
+<main>
+  <section class="hero" aria-labelledby="review-title">
+    
+    <div class="hero-copy">
+      <div class="eyebrow">Year in review</div>
+      <h1 id="review-title">2021 in <em>sound.</em></h1>
+      <p class="hero-sub">
+        <strong>@anelgarhy.bsky.social</strong> · <strong>607</strong> plays across 289 artists, 430 tracks, and 401 albums.
+      </p>
+      <div class="hero-meta">
+        <span class="pill"><strong>26h 34m</strong> listening</span>
+        <span class="pill"><strong>37</strong> active days</span>
+        <span class="pill">Compared with 2020</span>
+      </div>
+      
+      <div class="hero-actions">
+        <a class="review-button" href="playlist/">Open playlist · 50 tracks</a>
+        <a class="review-button secondary" href="playlist/tracks.txt">tracks.txt</a>
+      </div>
+      
+    </div>
+    
+    <div class="record-wrap">
+      <figure class="record">
+        <div class="record-art has-art">
+          <img src="../artwork/fa4f56110055eb6afff9.webp" alt="" width="640" height="640">
+          <span class="record-label">Top track · 2021</span>
+        </div>
+        <figcaption class="record-caption">
+          <span class="record-name">Darkside</span>
+          <span class="record-artist"><a class="lfm" href="https://listenbrainz.org/artist/bced494a-26d3-47a1-98d6-4fbe27d80fb9/" target="_blank" rel="noopener noreferrer">Alan Walker</a></span>
+          <span class="record-meta">7 plays · 33m</span>
+        </figcaption>
+      </figure>
+    </div>
+    
+    
+  </section>
+
+  
+  <section id="totals" aria-labelledby="totals-title">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">Totals</div>
+        <h2 id="totals-title">This year by the numbers</h2>
+      </div>
+      <p>Each number compares with 2020.
+      
+      </p>
+    </div>
+    <div class="metrics">
+      
+      <div class="metric">
+        <div class="metric-label">Plays</div>
+        <div class="metric-value">607</div>
+        <div class="metric-meta">
+          <span>2020: 1,360</span>
+          
+          <span class="chip down">-55.4%</span>
+          
+        </div>
+      </div>
+      
+      <div class="metric">
+        <div class="metric-label">Listening time</div>
+        <div class="metric-value">26h 34m</div>
+        <div class="metric-meta">
+          <span>2020: 59h 52m</span>
+          
+          <span class="chip down">-55.6%</span>
+          
+        </div>
+      </div>
+      
+      <div class="metric">
+        <div class="metric-label">Unique artists</div>
+        <div class="metric-value">289</div>
+        <div class="metric-meta">
+          <span>2020: 387</span>
+          
+          <span class="chip down">-25.3%</span>
+          
+        </div>
+      </div>
+      
+      <div class="metric">
+        <div class="metric-label">Unique tracks</div>
+        <div class="metric-value">430</div>
+        <div class="metric-meta">
+          <span>2020: 731</span>
+          
+          <span class="chip down">-41.2%</span>
+          
+        </div>
+      </div>
+      
+      <div class="metric">
+        <div class="metric-label">Unique albums</div>
+        <div class="metric-value">401</div>
+        <div class="metric-meta">
+          <span>2020: 629</span>
+          
+          <span class="chip down">-36.2%</span>
+          
+        </div>
+      </div>
+      
+      <div class="metric">
+        <div class="metric-label">Active days</div>
+        <div class="metric-value">37</div>
+        <div class="metric-meta">
+          <span>2020: 46</span>
+          
+          <span class="chip down">-19.6%</span>
+          
+        </div>
+      </div>
+      
+    </div>
+  </section>
+
+  
+  <section id="highlights" aria-labelledby="highlights-title">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">Highlights</div>
+        <h2 id="highlights-title">Moments and habits</h2>
+      </div>
+      <p>Patterns from the daily, monthly, and hourly shape of the year.</p>
+    </div>
+    <div class="stats-grid">
+      
+      <div class="stat-card">
+        <div class="stat-label">Busiest day</div>
+        <div class="stat-value">Jan 1, 2021</div>
+        <div class="stat-detail">84 plays · 2h 17m</div>
+      </div>
+      
+      <div class="stat-card">
+        <div class="stat-label">Top month</div>
+        <div class="stat-value">January</div>
+        <div class="stat-detail">523 plays · 24h 15m</div>
+      </div>
+      
+      <div class="stat-card">
+        <div class="stat-label">Longest streak</div>
+        <div class="stat-value">4 days</div>
+        <div class="stat-detail">Jan 6, 2021 – Jan 9, 2021</div>
+      </div>
+      
+      <div class="stat-card">
+        <div class="stat-label">Peak weekday</div>
+        <div class="stat-value">Friday</div>
+        <div class="stat-detail">34.3% of plays · 208 plays</div>
+      </div>
+      
+      <div class="stat-card">
+        <div class="stat-label">Peak hour</div>
+        <div class="stat-value">21:00–22:00</div>
+        <div class="stat-detail">11.2% of plays · 68 plays</div>
+      </div>
+      
+      <div class="stat-card">
+        <div class="stat-label">Top client</div>
+        <div class="stat-value">malachite/v0.29.3 (web)</div>
+        <div class="stat-detail">551 plays · 90.8% of plays</div>
+      </div>
+      
+      <div class="stat-card">
+        <div class="stat-label">Repeat plays</div>
+        <div class="stat-value">39</div>
+        <div class="stat-detail">extra same-day plays</div>
+      </div>
+      
+      <div class="stat-card">
+        <div class="stat-label">Daily average</div>
+        <div class="stat-value">16.4 plays</div>
+        <div class="stat-detail">43m listening per active day</div>
+      </div>
+      
+      <div class="stat-card">
+        <div class="stat-label">Top artist share</div>
+        <div class="stat-value">7.2%</div>
+        <div class="stat-detail">NIVIRO · 44 plays</div>
+      </div>
+      
+      <div class="stat-card">
+        <div class="stat-label">New this year</div>
+        <div class="stat-value">173 artists</div>
+        <div class="stat-detail">284 tracks · 260 albums</div>
+      </div>
+      
+    </div>
+  </section>
+  
+
+  
+  <section id="rhythm" aria-labelledby="rhythm-title">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">Rhythm</div>
+        <h2 id="rhythm-title">Month by month</h2>
+      </div>
+      <p>Plays in each month of 2021. Hover a bar for time and totals.</p>
+    </div>
+    <div class="rhythm-card">
+      <div class="month-chart">
+        
+        <div class="month-col" title="January: 523 plays · 24h 15m">
+          <div class="month-track"><span class="month-fill" style="height:100.000%"></span></div>
+          <div class="month-label">Jan</div>
+          <div class="month-plays">523</div>
+        </div>
+        
+        <div class="month-col" title="February: 9 plays · 31m">
+          <div class="month-track"><span class="month-fill" style="height:1.721%"></span></div>
+          <div class="month-label">Feb</div>
+          <div class="month-plays">9</div>
+        </div>
+        
+        <div class="month-col" title="March: 0 plays · 0m">
+          <div class="month-track"><span class="month-fill" style="height:0.000%"></span></div>
+          <div class="month-label">Mar</div>
+          <div class="month-plays">0</div>
+        </div>
+        
+        <div class="month-col" title="April: 13 plays · 16m">
+          <div class="month-track"><span class="month-fill" style="height:2.486%"></span></div>
+          <div class="month-label">Apr</div>
+          <div class="month-plays">13</div>
+        </div>
+        
+        <div class="month-col" title="May: 2 plays · 4s">
+          <div class="month-track"><span class="month-fill" style="height:0.382%"></span></div>
+          <div class="month-label">May</div>
+          <div class="month-plays">2</div>
+        </div>
+        
+        <div class="month-col" title="June: 35 plays · 1h 6m">
+          <div class="month-track"><span class="month-fill" style="height:6.692%"></span></div>
+          <div class="month-label">Jun</div>
+          <div class="month-plays">35</div>
+        </div>
+        
+        <div class="month-col" title="July: 7 plays · 8m 1s">
+          <div class="month-track"><span class="month-fill" style="height:1.338%"></span></div>
+          <div class="month-label">Jul</div>
+          <div class="month-plays">7</div>
+        </div>
+        
+        <div class="month-col" title="August: 0 plays · 0m">
+          <div class="month-track"><span class="month-fill" style="height:0.000%"></span></div>
+          <div class="month-label">Aug</div>
+          <div class="month-plays">0</div>
+        </div>
+        
+        <div class="month-col" title="September: 1 plays · 35s">
+          <div class="month-track"><span class="month-fill" style="height:0.191%"></span></div>
+          <div class="month-label">Sep</div>
+          <div class="month-plays">1</div>
+        </div>
+        
+        <div class="month-col" title="October: 12 plays · 15m">
+          <div class="month-track"><span class="month-fill" style="height:2.294%"></span></div>
+          <div class="month-label">Oct</div>
+          <div class="month-plays">12</div>
+        </div>
+        
+        <div class="month-col" title="November: 0 plays · 0m">
+          <div class="month-track"><span class="month-fill" style="height:0.000%"></span></div>
+          <div class="month-label">Nov</div>
+          <div class="month-plays">0</div>
+        </div>
+        
+        <div class="month-col" title="December: 5 plays · 0m">
+          <div class="month-track"><span class="month-fill" style="height:0.956%"></span></div>
+          <div class="month-label">Dec</div>
+          <div class="month-plays">5</div>
+        </div>
+        
+      </div>
+    </div>
+  </section>
+  
+
+  <section id="top" aria-labelledby="top-title">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">Top of the year</div>
+        <h2 id="top-title">What played most</h2>
+      </div>
+      <p>Ranked by plays, then by listening time.</p>
+    </div>
+    <div class="grid-3">
+      <div class="card">
+        <div class="card-head"><h3>Top artists</h3><span>plays · time</span></div>
+        
+        <div class="rank-list">
+          
+          <div class="row">
+            <span class="rank">1</span>
+            <span class="thumb" aria-hidden="true">♪</span>
+            <div class="row-body">
+              <div class="row-title"><a class="lfm" href="https://listenbrainz.org/artist/58484563-56a3-490c-8a91-dd23b63401f3/" target="_blank" rel="noopener noreferrer">NIVIRO</a></div>
+              <div class="row-sub">21 tracks · 21 albums</div>
+              <div class="row-meta">44 plays · 2h 17m</div>
+            </div>
+          </div>
+          
+          <div class="row">
+            <span class="rank">2</span>
+            <span class="thumb" aria-hidden="true">♪</span>
+            <div class="row-body">
+              <div class="row-title"><a class="lfm" href="https://listenbrainz.org/artist/bced494a-26d3-47a1-98d6-4fbe27d80fb9/" target="_blank" rel="noopener noreferrer">Alan Walker</a></div>
+              <div class="row-sub">11 tracks · 11 albums</div>
+              <div class="row-meta">22 plays · 1h 21m</div>
+            </div>
+          </div>
+          
+          <div class="row">
+            <span class="rank">3</span>
+            <span class="thumb" aria-hidden="true">♪</span>
+            <div class="row-body">
+              <div class="row-title"><a class="lfm" href="https://listenbrainz.org/artist/95c7dae9-682a-4e00-b707-1fa24a924ffe/" target="_blank" rel="noopener noreferrer">K-391</a></div>
+              <div class="row-sub">10 tracks · 5 albums</div>
+              <div class="row-meta">21 plays · 1h 23m</div>
+            </div>
+          </div>
+          
+          <div class="row">
+            <span class="rank">4</span>
+            <span class="thumb" aria-hidden="true">♪</span>
+            <div class="row-body">
+              <div class="row-title"><a class="lfm" href="https://listenbrainz.org/artist/740d185a-5d12-41a0-85c1-570f9ad61868/" target="_blank" rel="noopener noreferrer">Hamza Namira</a></div>
+              <div class="row-sub">12 tracks · 4 albums</div>
+              <div class="row-meta">18 plays · 45m</div>
+            </div>
+          </div>
+          
+          <div class="row">
+            <span class="rank">5</span>
+            <span class="thumb" aria-hidden="true">♪</span>
+            <div class="row-body">
+              <div class="row-title"><a class="lfm" href="https://listenbrainz.org/artist/7d3ec1fb-c3f1-4853-915e-871c0718eae4/" target="_blank" rel="noopener noreferrer">TheFatRat</a></div>
+              <div class="row-sub">2 tracks · 2 albums</div>
+              <div class="row-meta">9 plays · 27m</div>
+            </div>
+          </div>
+          
+          <div class="row">
+            <span class="rank">6</span>
+            <span class="thumb" aria-hidden="true">♪</span>
+            <div class="row-body">
+              <div class="row-title"><a class="lfm" href="https://listenbrainz.org/artist/20244d07-534f-4eff-b4d4-930878889970/" target="_blank" rel="noopener noreferrer">Taylor Swift</a></div>
+              <div class="row-sub">8 tracks · 3 albums</div>
+              <div class="row-meta">9 plays · 9m 50s</div>
+            </div>
+          </div>
+          
+          <div class="row">
+            <span class="rank">7</span>
+            <span class="thumb" aria-hidden="true">♪</span>
+            <div class="row-body">
+              <div class="row-title">Cartoon</div>
+              <div class="row-sub">2 tracks · 2 albums</div>
+              <div class="row-meta">8 plays · 27m</div>
+            </div>
+          </div>
+          
+          <div class="row">
+            <span class="rank">8</span>
+            <span class="thumb" aria-hidden="true">♪</span>
+            <div class="row-body">
+              <div class="row-title">Arc North</div>
+              <div class="row-sub">3 tracks · 3 albums</div>
+              <div class="row-meta">8 plays · 22m</div>
+            </div>
+          </div>
+          
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Top albums</h3><span>plays · time</span></div>
+        
+        <div class="rank-list">
+          
+          <div class="row">
+            <span class="rank">1</span>
+            <span class="thumb" aria-hidden="true"><img src="../artwork/990b5e9d9d091aa5c83b.webp" alt="" loading="lazy"></span>
+            <div class="row-body">
+              <div class="row-title">Hello, World</div>
+              <div class="row-sub">K-391</div>
+              <div class="row-meta">13 plays · 1h</div>
+            </div>
+          </div>
+          
+          <div class="row">
+            <span class="rank">2</span>
+            <span class="thumb" aria-hidden="true"><img src="../artwork/ad0530adf1edc3676415.webp" alt="" loading="lazy"></span>
+            <div class="row-body">
+              <div class="row-title">Mawloud Sanat 80</div>
+              <div class="row-sub">Hamza Namira</div>
+              <div class="row-meta">11 plays · 37m</div>
+            </div>
+          </div>
+          
+          <div class="row">
+            <span class="rank">3</span>
+            <span class="thumb" aria-hidden="true"><img src="../artwork/fa4f56110055eb6afff9.webp" alt="" loading="lazy"></span>
+            <div class="row-body">
+              <div class="row-title">Different World</div>
+              <div class="row-sub">Alan Walker</div>
+              <div class="row-meta">8 plays · 36m</div>
+            </div>
+          </div>
+          
+          <div class="row">
+            <span class="rank">4</span>
+            <span class="thumb" aria-hidden="true"><img src="../artwork/55a7d0973c26e56fec4f.jpg" alt="" loading="lazy"></span>
+            <div class="row-body">
+              <div class="row-title"><a class="lfm" href="https://listenbrainz.org/release/c8fc45e2-42a4-4c91-9385-7ad25254a7f7/" target="_blank" rel="noopener noreferrer">Red</a></div>
+              <div class="row-sub">Taylor Swift</div>
+              <div class="row-meta">7 plays · 8m 36s</div>
+            </div>
+          </div>
+          
+          <div class="row">
+            <span class="rank">5</span>
+            <span class="thumb" aria-hidden="true"><img src="../artwork/9d1bdad1e6a81c2fef64.jpg" alt="" loading="lazy"></span>
+            <div class="row-body">
+              <div class="row-title">On My Own</div>
+              <div class="row-sub">Far Out</div>
+              <div class="row-meta">6 plays · 27m</div>
+            </div>
+          </div>
+          
+          <div class="row">
+            <span class="rank">6</span>
+            <span class="thumb" aria-hidden="true"><img src="../artwork/36b4f17c283df5fd5a4a.jpg" alt="" loading="lazy"></span>
+            <div class="row-body">
+              <div class="row-title">Are We Alone</div>
+              <div class="row-sub">NIVIRO</div>
+              <div class="row-meta">5 plays · 26m</div>
+            </div>
+          </div>
+          
+          <div class="row">
+            <span class="rank">7</span>
+            <span class="thumb" aria-hidden="true"><img src="../artwork/b3ec97678c2c77deba00.webp" alt="" loading="lazy"></span>
+            <div class="row-body">
+              <div class="row-title">Shine On</div>
+              <div class="row-sub">Elektronomia</div>
+              <div class="row-meta">5 plays · 19m</div>
+            </div>
+          </div>
+          
+          <div class="row">
+            <span class="rank">8</span>
+            <span class="thumb" aria-hidden="true"><img src="../artwork/cf86c1c5ee632335e3ae.jpg" alt="" loading="lazy"></span>
+            <div class="row-body">
+              <div class="row-title">Flares</div>
+              <div class="row-sub">NIVIRO</div>
+              <div class="row-meta">5 plays · 17m</div>
+            </div>
+          </div>
+          
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Top tracks</h3><span>plays · time</span></div>
+        
+        <div class="rank-list">
+          
+          <div class="row">
+            <span class="rank">1</span>
+            <span class="thumb" aria-hidden="true"><img src="../artwork/fa4f56110055eb6afff9.webp" alt="" loading="lazy"></span>
+            <div class="row-body">
+              <div class="row-title">Darkside</div>
+              <div class="row-sub">Alan Walker · Different World</div>
+              <div class="row-meta">7 plays · 33m</div>
+            </div>
+          </div>
+          
+          <div class="row">
+            <span class="rank">2</span>
+            <span class="thumb" aria-hidden="true"><img src="../artwork/9d1bdad1e6a81c2fef64.jpg" alt="" loading="lazy"></span>
+            <div class="row-body">
+              <div class="row-title">On My Own</div>
+              <div class="row-sub">Far Out · On My Own</div>
+              <div class="row-meta">6 plays · 27m</div>
+            </div>
+          </div>
+          
+          <div class="row">
+            <span class="rank">3</span>
+            <span class="thumb" aria-hidden="true"><img src="../artwork/36b4f17c283df5fd5a4a.jpg" alt="" loading="lazy"></span>
+            <div class="row-body">
+              <div class="row-title">Are We Alone</div>
+              <div class="row-sub">NIVIRO · Are We Alone</div>
+              <div class="row-meta">5 plays · 26m</div>
+            </div>
+          </div>
+          
+          <div class="row">
+            <span class="rank">4</span>
+            <span class="thumb" aria-hidden="true"><img src="../artwork/b3ec97678c2c77deba00.webp" alt="" loading="lazy"></span>
+            <div class="row-body">
+              <div class="row-title">Shine On</div>
+              <div class="row-sub">Elektronomia · Shine On</div>
+              <div class="row-meta">5 plays · 19m</div>
+            </div>
+          </div>
+          
+          <div class="row">
+            <span class="rank">5</span>
+            <span class="thumb" aria-hidden="true"><img src="../artwork/cf86c1c5ee632335e3ae.jpg" alt="" loading="lazy"></span>
+            <div class="row-body">
+              <div class="row-title">Flares</div>
+              <div class="row-sub">NIVIRO · Flares</div>
+              <div class="row-meta">5 plays · 17m</div>
+            </div>
+          </div>
+          
+          <div class="row">
+            <span class="rank">6</span>
+            <span class="thumb" aria-hidden="true"><img src="../artwork/cba97a229a4eac113e26.jpg" alt="" loading="lazy"></span>
+            <div class="row-body">
+              <div class="row-title">Getaway</div>
+              <div class="row-sub">Syn Cole · Getaway</div>
+              <div class="row-meta">5 plays · 16m</div>
+            </div>
+          </div>
+          
+          <div class="row">
+            <span class="rank">7</span>
+            <span class="thumb" aria-hidden="true"><img src="../artwork/7446e9301e6a9dabd37c.webp" alt="" loading="lazy"></span>
+            <div class="row-body">
+              <div class="row-title">Close To The Sun</div>
+              <div class="row-sub">TheFatRat · Close To The Sun</div>
+              <div class="row-meta">5 plays · 16m</div>
+            </div>
+          </div>
+          
+          <div class="row">
+            <span class="rank">8</span>
+            <span class="thumb" aria-hidden="true"><img src="../artwork/ca0cda8e6c0411127fbb.jpg" alt="" loading="lazy"></span>
+            <div class="row-body">
+              <div class="row-title">The Labyrinth</div>
+              <div class="row-sub">NIVIRO · The Labyrinth</div>
+              <div class="row-meta">5 plays · 15m</div>
+            </div>
+          </div>
+          
+        </div>
+      </div>
+    </div>
+  </section>
+
+  
+  <section id="lyrics" aria-labelledby="lyrics-title">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">Lyrics</div>
+        <h2 id="lyrics-title">Words that stayed</h2>
+      </div>
+      <p>Lines from the year's most-played tracks with cached lyrics.</p>
+    </div>
+    <div class="lyrics-grid">
+      
+      <article class="lyric-card">
+        <header class="lyric-card-head">
+          <span class="lyric-number" aria-hidden="true">1</span>
+          <div>
+            <h3>Do Or Die (feat. Tina Stachowiak)</h3>
+            <div class="lyric-card-artist">Axel Johansson</div>
+          </div>
+        </header>
+        <div class="lyric-lines" tabindex="0" aria-label="Lyrics for Do Or Die (feat. Tina Stachowiak)">
+          
+          <p class="review-lyric-line tone-texture">Wait</p>
+          
+          <p class="review-lyric-line tone-texture">Has the show come to an end now?</p>
+          
+          <p class="review-lyric-line tone-featured">Empty seats and velvet roll down</p>
+          
+          <p class="review-lyric-line tone-texture">For you and I</p>
+          
+          <p class="review-lyric-line tone-texture">If I never let go</p>
+          
+          <p class="review-lyric-line tone-texture">If I never ever try</p>
+          
+          <p class="review-lyric-line tone-featured">If we keep slamming doors</p>
+          
+          <p class="review-lyric-line tone-texture">Or make love all night</p>
+          
+          <p class="review-lyric-line tone-texture">Am I just afraid to be alone</p>
+          
+          <p class="review-lyric-line tone-featured">Or too scared to join the show?</p>
+          
+          <p class="review-lyric-line tone-texture">For you I</p>
+          
+          <p class="review-lyric-line tone-texture">We do or die</p>
+          
+          <p class="review-lyric-line tone-featured">Don&#39;t sleep away the daylight</p>
+          
+          <p class="review-lyric-line tone-texture">I know the dark won&#39;t guide me home</p>
+          
+          <p class="review-lyric-line tone-featured">It&#39;s gonna be alright</p>
+          
+          <p class="review-lyric-line tone-texture">You&#39;re gonna lead me right back home</p>
+          
+          <p class="review-lyric-line tone-texture">Am I just afraid to be alone</p>
+          
+          <p class="review-lyric-line tone-featured">Or too scared to join the show?</p>
+          
+          <p class="review-lyric-line tone-texture">For you I</p>
+          
+          <p class="review-lyric-line tone-texture">We do or die</p>
+          
+          <p class="review-lyric-line tone-texture">Am I just afraid to be alone</p>
+          
+          <p class="review-lyric-line tone-featured">Or too scared to join the show?</p>
+          
+          <p class="review-lyric-line tone-texture">For you I</p>
+          
+          <p class="review-lyric-line tone-texture">We do or die</p>
+          
+          <p class="review-lyric-line tone-texture">Wait</p>
+          
+          <p class="review-lyric-line tone-texture">Slowly everything turns black now</p>
+          
+          <p class="review-lyric-line tone-texture">Only shadows in this ghost town</p>
+          
+          <p class="review-lyric-line tone-texture">For you and I</p>
+          
+          <p class="review-lyric-line tone-texture">If I never let go</p>
+          
+          <p class="review-lyric-line tone-texture">If I never ever try</p>
+          
+          <p class="review-lyric-line tone-featured">If we keep slamming doors</p>
+          
+          <p class="review-lyric-line tone-texture">Or make love all night</p>
+          
+          <p class="review-lyric-line tone-texture">Am I just afraid to be alone</p>
+          
+          <p class="review-lyric-line tone-featured">Or too scared to join the show?</p>
+          
+          <p class="review-lyric-line tone-texture">For you I</p>
+          
+          <p class="review-lyric-line tone-texture">We do or die</p>
+          
+          <p class="review-lyric-line tone-featured">Don&#39;t sleep away the daylight</p>
+          
+          <p class="review-lyric-line tone-texture">I know the dark won&#39;t guide me home</p>
+          
+          <p class="review-lyric-line tone-featured">It&#39;s gonna be alright</p>
+          
+          <p class="review-lyric-line tone-texture">You&#39;re gonna lead me right back home</p>
+          
+          <p class="review-lyric-line tone-texture">Am I just afraid to be alone</p>
+          
+          <p class="review-lyric-line tone-featured">Or too scared to join the show?</p>
+          
+          <p class="review-lyric-line tone-texture">For you I</p>
+          
+          <p class="review-lyric-line tone-texture">We do or die</p>
+          
+          <p class="review-lyric-line tone-texture">Am I just afraid to be alone</p>
+          
+          <p class="review-lyric-line tone-featured">Or too scared to join the show?</p>
+          
+          <p class="review-lyric-line tone-texture">For you I</p>
+          
+          <p class="review-lyric-line tone-texture">We do or die</p>
+          
+          <p class="review-lyric-line tone-texture">Oh-oh-oh-oh, oh, oh, oh</p>
+          
+          <p class="review-lyric-line tone-texture">Am I just afraid to be alone</p>
+          
+          <p class="review-lyric-line tone-featured">Or too scared to join the show?</p>
+          
+          <p class="review-lyric-line tone-texture">For you I</p>
+          
+          <p class="review-lyric-line tone-texture">We do or die</p>
+          
+        </div>
+      </article>
+      
+      <article class="lyric-card">
+        <header class="lyric-card-head">
+          <span class="lyric-number" aria-hidden="true">2</span>
+          <div>
+            <h3>I Knew You Were Trouble.</h3>
+            <div class="lyric-card-artist">Taylor Swift</div>
+          </div>
+        </header>
+        <div class="lyric-lines" tabindex="0" aria-label="Lyrics for I Knew You Were Trouble.">
+          
+          <p class="review-lyric-line tone-texture">Once upon a time, a few mistakes ago</p>
+          
+          <p class="review-lyric-line tone-texture">I was in your sights, you got me alone</p>
+          
+          <p class="review-lyric-line tone-texture">You found me, you found me</p>
+          
+          <p class="review-lyric-line tone-texture">You found me</p>
+          
+          <p class="review-lyric-line tone-texture">I guess you didn&#39;t care, and I guess I liked that</p>
+          
+          <p class="review-lyric-line tone-texture">And when I fell hard, you took a step back</p>
+          
+          <p class="review-lyric-line tone-texture">Without me, without me</p>
+          
+          <p class="review-lyric-line tone-texture">Without me</p>
+          
+          <p class="review-lyric-line tone-texture">And he&#39;s long gone</p>
+          
+          <p class="review-lyric-line tone-texture">When he&#39;s next to me</p>
+          
+          <p class="review-lyric-line tone-texture">And I realize</p>
+          
+          <p class="review-lyric-line tone-featured">The blame is on me</p>
+          
+          <p class="review-lyric-line tone-texture">&#39;Cause I knew you were trouble when you walked in</p>
+          
+          <p class="review-lyric-line tone-featured">So shame on me now</p>
+          
+          <p class="review-lyric-line tone-featured">Flew me to places I&#39;d never been</p>
+          
+          <p class="review-lyric-line tone-featured">&#39;Til you put me down, oh</p>
+          
+          <p class="review-lyric-line tone-texture">I knew you were trouble when you walked in</p>
+          
+          <p class="review-lyric-line tone-featured">So shame on me now</p>
+          
+          <p class="review-lyric-line tone-featured">Flew me to places I&#39;d never been</p>
+          
+          <p class="review-lyric-line tone-featured">Now I&#39;m lyin&#39; on the cold hard ground</p>
+          
+          <p class="review-lyric-line tone-texture">Oh, oh</p>
+          
+          <p class="review-lyric-line tone-texture">Trouble, trouble, trouble</p>
+          
+          <p class="review-lyric-line tone-texture">Oh, oh</p>
+          
+          <p class="review-lyric-line tone-texture">Trouble, trouble, trouble</p>
+          
+          <p class="review-lyric-line tone-featured">No apologies, he&#39;ll never see you cry</p>
+          
+          <p class="review-lyric-line tone-featured">Pretends he doesn&#39;t know that he&#39;s the reason why</p>
+          
+          <p class="review-lyric-line tone-featured">You&#39;re drowning, you&#39;re drowning</p>
+          
+          <p class="review-lyric-line tone-featured">You&#39;re drowning</p>
+          
+          <p class="review-lyric-line tone-featured">And I heard you moved on from whispers on the street</p>
+          
+          <p class="review-lyric-line tone-featured">A new notch in your belt is all I&#39;ll ever be</p>
+          
+          <p class="review-lyric-line tone-texture">And now I see, now I see</p>
+          
+          <p class="review-lyric-line tone-texture">Now I see</p>
+          
+          <p class="review-lyric-line tone-texture">He was long gone</p>
+          
+          <p class="review-lyric-line tone-texture">When he met me</p>
+          
+          <p class="review-lyric-line tone-texture">And I realize</p>
+          
+          <p class="review-lyric-line tone-texture">The joke is on me, yeah</p>
+          
+          <p class="review-lyric-line tone-texture">I knew you were trouble when you walked in (oh)</p>
+          
+          <p class="review-lyric-line tone-featured">So shame on me now</p>
+          
+          <p class="review-lyric-line tone-featured">Flew me to places I&#39;d never been</p>
+          
+          <p class="review-lyric-line tone-featured">&#39;Til you put me down, oh</p>
+          
+          <p class="review-lyric-line tone-texture">I knew you were trouble when you walked in</p>
+          
+          <p class="review-lyric-line tone-featured">So shame on me now</p>
+          
+          <p class="review-lyric-line tone-featured">Flew me to places I&#39;d never been (yeah)</p>
+          
+          <p class="review-lyric-line tone-featured">Now I&#39;m lyin&#39; on the cold hard ground</p>
+          
+          <p class="review-lyric-line tone-texture">Oh, oh (yeah)</p>
+          
+          <p class="review-lyric-line tone-texture">Trouble, trouble, trouble (trouble)</p>
+          
+          <p class="review-lyric-line tone-texture">Oh, oh</p>
+          
+          <p class="review-lyric-line tone-texture">Trouble, trouble, trouble</p>
+          
+          <p class="review-lyric-line tone-featured">And the saddest fear</p>
+          
+          <p class="review-lyric-line tone-featured">Comes creepin&#39; in</p>
+          
+          <p class="review-lyric-line tone-texture">That you never loved me</p>
+          
+          <p class="review-lyric-line tone-texture">Or her, or anyone, or anything</p>
+          
+          <p class="review-lyric-line tone-texture">Yeah</p>
+          
+          <p class="review-lyric-line tone-texture">I knew you were trouble when you walked in</p>
+          
+          <p class="review-lyric-line tone-featured">So shame on me now</p>
+          
+          <p class="review-lyric-line tone-featured">Flew me to places I&#39;d never been (never been)</p>
+          
+          <p class="review-lyric-line tone-featured">&#39;Til you put me down, oh</p>
+          
+          <p class="review-lyric-line tone-texture">I knew you were trouble when you walked in (knew it right there)</p>
+          
+          <p class="review-lyric-line tone-featured">So shame on me now (knew it right there)</p>
+          
+          <p class="review-lyric-line tone-featured">Flew me to places I&#39;d never been (ooh)</p>
+          
+          <p class="review-lyric-line tone-featured">Now I&#39;m lyin&#39; on the cold hard ground</p>
+          
+          <p class="review-lyric-line tone-texture">Oh, oh</p>
+          
+          <p class="review-lyric-line tone-texture">Trouble, trouble, trouble (oh)</p>
+          
+          <p class="review-lyric-line tone-texture">Oh, oh</p>
+          
+          <p class="review-lyric-line tone-texture">Trouble, trouble, trouble (trouble)</p>
+          
+          <p class="review-lyric-line tone-texture">&#39;Cause I knew you were trouble when you walked in</p>
+          
+          <p class="review-lyric-line tone-texture">Trouble, trouble, trouble</p>
+          
+          <p class="review-lyric-line tone-texture">&#39;Cause I knew you were trouble when you walked in</p>
+          
+          <p class="review-lyric-line tone-texture">Trouble, trouble, trouble</p>
+          
+        </div>
+      </article>
+      
+    </div>
+  </section>
+  
+
+  <section id="firsts" aria-labelledby="firsts-title">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">Firsts</div>
+        <h2 id="firsts-title">Where the year started</h2>
+      </div>
+      <p>The first play of the year, and the first new artists, tracks, and albums in the cache.</p>
+    </div>
+    
+    <div class="firsts">
+      
+      <div class="first">
+        <div class="first-label">First play</div>
+        <div class="first-title">Howling</div>
+        <div class="first-sub">Cartoon · Howling</div>
+        <div class="first-when">Jan 1, 2021 · 16:07</div>
+      </div>
+      
+      <div class="first">
+        <div class="first-label">First new track</div>
+        <div class="first-title">Burn Down This Room</div>
+        <div class="first-sub">Ruben</div>
+        <div class="first-when">Jan 1, 2021 · 16:25</div>
+      </div>
+      
+      <div class="first">
+        <div class="first-label">First new album</div>
+        <div class="first-title">Burn Down This Room</div>
+        <div class="first-sub">Ruben</div>
+        <div class="first-when">Jan 1, 2021 · 16:25</div>
+      </div>
+      
+      <div class="first">
+        <div class="first-label">First new artist</div>
+        <div class="first-title">Ruben</div>
+        <div class="first-sub">first heard on Burn Down This Room</div>
+        <div class="first-when">Jan 1, 2021 · 16:25</div>
+      </div>
+      
+    </div>
+  </section>
+  
+  <footer>
+    <div class="footer-copy">
+      <span>2021 in music · @anelgarhy.bsky.social · EET (UTC&#43;02:00)</span>
+      <span class="theme-credit">Theme colors derived from the artwork of “On My Own — Far Out · On My Own”, the top track of the year.</span>
+    </div>
+    <span><a href="../index.html">Back to listening stats</a></span>
+  </footer>
+</main>
+</body>
+</html>

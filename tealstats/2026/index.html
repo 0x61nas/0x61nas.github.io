@@ -78,6 +78,11 @@ a:hover, a:focus-visible { color: var(--accent); }
 .nav::-webkit-scrollbar { display: none; }
 .nav a { padding: .42rem .68rem; border-radius: 999px; color: var(--muted); font-size: .8rem; font-weight: 600; white-space: nowrap; }
 .nav a:hover, .nav a:focus-visible { background: var(--surface-2); color: var(--text); }
+.archive-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; width: min(1120px, 100%); margin: 0 auto; padding: .9rem clamp(1rem, 4vw, 2rem) 0; color: var(--muted); font-size: .68rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+.year-switcher { display: flex; flex-wrap: wrap; gap: .3rem; }
+.year-switcher a { padding: .28rem .6rem; border: 1px solid var(--border); border-radius: 999px; background: color-mix(in srgb, var(--surface) 78%, transparent); color: var(--muted); font-size: .72rem; font-weight: 700; letter-spacing: 0; text-transform: none; font-variant-numeric: tabular-nums; }
+.year-switcher a:hover, .year-switcher a:focus-visible { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 32%, var(--border)); }
+.year-switcher a.current { background: var(--accent); border-color: transparent; color: var(--accent-ink); }
 main { width: min(1120px, 100%); margin: 0 auto; padding: 1.25rem clamp(1rem, 4vw, 2rem) 3rem; }
 section { scroll-margin-top: 4.5rem; }
 
@@ -243,7 +248,7 @@ footer a { color: var(--text); font-weight: 600; }
   * { transition: none !important; }
 }
 @media print {
-  .topbar, .record-wrap, .nav { display: none; }
+  .topbar, .record-wrap, .nav, .archive-bar { display: none; }
   body { background: #fff; color: #111; }
   .card, .metric, .stat-card, .first, .rhythm-card, .lyric-card { box-shadow: none; border-color: #ddd; break-inside: avoid; }
   .lyric-lines { max-height: none; overflow: visible; }
@@ -271,6 +276,22 @@ footer a { color: var(--text); font-weight: 600; }
     
   </nav>
 </header>
+
+<div class="archive-bar">
+  <span>Years</span>
+  <nav class="year-switcher" aria-label="Year in review archive">
+    <a href="../2026/" class="current">2026</a>
+    <a href="../2025/" class="year-link">2025</a>
+    <a href="../2024/" class="year-link">2024</a>
+    <a href="../2023/" class="year-link">2023</a>
+    <a href="../2022/" class="year-link">2022</a>
+    <a href="../2021/" class="year-link">2021</a>
+    <a href="../2020/" class="year-link">2020</a>
+    <a href="../2019/" class="year-link">2019</a>
+    
+  </nav>
+</div>
+
 <main>
   <section class="hero" aria-labelledby="review-title">
     
