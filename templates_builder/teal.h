@@ -601,6 +601,11 @@ typedef struct YearReviewMonth {
     int Plays;
     double Seconds;
     double Bar;
+    char *TopTrackName;
+    char *TopTrackArtist;
+    char *TopTrackImage;
+    char *TopTrackURL;
+    int TopTrackPlays;
 } YearReviewMonth;
 
 typedef struct YearReviewLink {

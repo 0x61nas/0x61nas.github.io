@@ -180,7 +180,17 @@ section { margin-top: clamp(2rem, 4.5vw, 3.25rem); }
 .stat-detail { margin-top: .32rem; color: var(--muted); font-size: .73rem; line-height: 1.4; overflow-wrap: anywhere; }
 
 .rhythm-card { padding: clamp(1rem, 2vw, 1.35rem); border: 1px solid var(--border); border-radius: var(--radius); background: linear-gradient(165deg, color-mix(in srgb, var(--surface) 84%PCT;%, var(--accent-soft)), var(--surface) 70%PCT;%); box-shadow: var(--shadow); }
+.rhythm-layout { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: clamp(1rem, 2.5vw, 1.75rem); align-items: start; }
 .month-chart { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: end; gap: clamp(.28rem, 1.1vw, .65rem); height: 13rem; padding-top: .4rem; }
+.month-top-strip { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem .8rem; }
+.month-top { display: grid; grid-template-columns: 2.1rem minmax(0, 1fr); gap: .55rem; align-items: center; min-width: 0; padding: .25rem; border-radius: .65rem; }
+.month-top-thumb { display: grid; place-items: center; width: 2.1rem; height: 2.1rem; overflow: hidden; border: 1px solid var(--border); border-radius: .5rem; background: var(--surface-2); color: var(--accent); font-size: .84rem; }
+.month-top-thumb img { display: block; width: 100%PCT;%; height: 100%PCT;%; object-fit: cover; }
+.month-top-body { min-width: 0; }
+.month-top-label { color: var(--accent); font-size: .6rem; font-weight: 750; letter-spacing: .1em; text-transform: uppercase; }
+.month-top-title { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: .78rem; font-weight: 700; line-height: 1.2; letter-spacing: -.01em; overflow-wrap: anywhere; }
+.month-top-title a:hover { color: var(--accent); }
+.month-top-meta { margin-top: .1rem; color: var(--muted); font-size: .66rem; overflow-wrap: anywhere; }
 .month-col { display: flex; flex-direction: column; align-items: center; gap: .35rem; height: 100%PCT;%; min-width: 0; }
 .month-track { display: flex; flex: 1 1 auto; align-items: flex-end; width: 100%PCT;%; min-height: 0; }
 .month-fill { display: block; width: 100%PCT;%; min-height: 3px; border-radius: .48rem .48rem .16rem .16rem; background: linear-gradient(180deg, var(--accent-2), var(--accent)); opacity: .85; transition: opacity .2s ease; }
@@ -237,6 +247,7 @@ footer a { color: var(--text); font-weight: 600; }
   .record { width: min(100%PCT;%, 260px); }
   .record-caption { max-width: 260px; }
   .grid-3 { grid-template-columns: 1fr; }
+  .rhythm-layout { grid-template-columns: 1fr; }
   .month-plays { display: none; }
 }
 @media (max-width: 620px) {
@@ -443,20 +454,51 @@ teal_out_esc(out, r->TopTrackArtist); }
         <div class="eyebrow">Rhythm</div>
         <h2 id="rhythm-title">Month by month</h2>
       </div>
-      <p>Plays in each month of %teal_out_ll(out, (long long)(r->Year));%. Hover a bar for time and totals.</p>
+      <p>Plays in each month of %teal_out_ll(out, (long long)(r->Year));%, with the top song of each month beside the chart. Hover a bar for time and totals.</p>
     </div>
     <div class="rhythm-card">
-      <div class="month-chart">
-        %for (size_t i_3 = 0; i_3 < (r->Months).count; ++i_3) {
+      <div class="rhythm-layout">
+        <div class="month-chart">
+          %for (size_t i_3 = 0; i_3 < (r->Months).count; ++i_3) {
 %%__auto_type mo_3 = &(r->Months).items[i_3];
 %
-        <div class="month-col" title="%teal_out_esc(out, mo_3->Title);%">
-          <div class="month-track"><span class="month-fill" style="%teal_out_cssh(out, mo_3->Bar);%"></span></div>
-          <div class="month-label">%teal_out_esc(out, mo_3->Label);%</div>
-          <div class="month-plays">%teal_out_num(out, (long long)(mo_3->Plays));%</div>
-        </div>
-        %}
+          <div class="month-col" title="%teal_out_esc(out, mo_3->Title);%">
+            <div class="month-track"><span class="month-fill" style="%teal_out_cssh(out, mo_3->Bar);%"></span></div>
+            <div class="month-label">%teal_out_esc(out, mo_3->Label);%</div>
+            <div class="month-plays">%teal_out_num(out, (long long)(mo_3->Plays));%</div>
+          </div>
+          %}
 %
+        </div>
+        <div>
+          <div class="card-head"><h3>Top song each month</h3><span>cover · plays</span></div>
+          <div class="month-top-strip">
+            %for (size_t i_15 = 0; i_15 < (r->Months).count; ++i_15) {
+%%__auto_type mt_15 = &(r->Months).items[i_15];
+%
+            <div class="month-top">
+              <span class="month-top-thumb" aria-hidden="true">%if (((mt_15->TopTrackImage) && (mt_15->TopTrackImage)[0])) {
+%<img src="%teal_out_esc(out, mt_15->TopTrackImage);%" alt="" loading="lazy">%} else {
+%♪%}
+%</span>
+              <div class="month-top-body">
+                <div class="month-top-label">%teal_out_esc(out, mt_15->Label);%</div>
+                %if (((mt_15->TopTrackName) && (mt_15->TopTrackName)[0])) {
+%<div class="month-top-title">%if (((mt_15->TopTrackURL) && (mt_15->TopTrackURL)[0])) {
+%<a class="lfm" href="%teal_out_esc(out, mt_15->TopTrackURL);%" target="_blank" rel="noopener noreferrer">%teal_out_esc(out, mt_15->TopTrackName);%</a>%} else {
+teal_out_esc(out, mt_15->TopTrackName); }
+%</div>
+                <div class="month-top-meta">%if (((mt_15->TopTrackArtist) && (mt_15->TopTrackArtist)[0])) {
+%<span>%teal_out_esc(out, mt_15->TopTrackArtist);% · </span>%}
+%<span>%teal_out_num(out, (long long)(mt_15->TopTrackPlays));% plays</span></div>%} else {
+%<div class="month-top-title">No plays</div>%}
+%
+              </div>
+            </div>
+            %}
+%
+          </div>
+        </div>
       </div>
     </div>
   </section>

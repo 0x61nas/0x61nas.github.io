@@ -266,6 +266,8 @@ playlist export under `<output dir>/<year>/playlist/`. Review pages include a
 year switcher for all review years found in the output directory. The "What
 changed" section shows returning and dropped artist favorites, songs played in
 all 12 months, one-season hits, and new artists that returned in later years.
+The "Rhythm" section pairs the month chart with the top song and cover art for
+each month.
 
 - `-year-review auto` generates every year with plays once in December when the
   current year's page is missing.

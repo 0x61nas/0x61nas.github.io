@@ -176,7 +176,17 @@ section { margin-top: clamp(2rem, 4.5vw, 3.25rem); }
 .stat-detail { margin-top: .32rem; color: var(--muted); font-size: .73rem; line-height: 1.4; overflow-wrap: anywhere; }
 
 .rhythm-card { padding: clamp(1rem, 2vw, 1.35rem); border: 1px solid var(--border); border-radius: var(--radius); background: linear-gradient(165deg, color-mix(in srgb, var(--surface) 84%, var(--accent-soft)), var(--surface) 70%); box-shadow: var(--shadow); }
+.rhythm-layout { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: clamp(1rem, 2.5vw, 1.75rem); align-items: start; }
 .month-chart { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: end; gap: clamp(.28rem, 1.1vw, .65rem); height: 13rem; padding-top: .4rem; }
+.month-top-strip { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem .8rem; }
+.month-top { display: grid; grid-template-columns: 2.1rem minmax(0, 1fr); gap: .55rem; align-items: center; min-width: 0; padding: .25rem; border-radius: .65rem; }
+.month-top-thumb { display: grid; place-items: center; width: 2.1rem; height: 2.1rem; overflow: hidden; border: 1px solid var(--border); border-radius: .5rem; background: var(--surface-2); color: var(--accent); font-size: .84rem; }
+.month-top-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.month-top-body { min-width: 0; }
+.month-top-label { color: var(--accent); font-size: .6rem; font-weight: 750; letter-spacing: .1em; text-transform: uppercase; }
+.month-top-title { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: .78rem; font-weight: 700; line-height: 1.2; letter-spacing: -.01em; overflow-wrap: anywhere; }
+.month-top-title a:hover { color: var(--accent); }
+.month-top-meta { margin-top: .1rem; color: var(--muted); font-size: .66rem; overflow-wrap: anywhere; }
 .month-col { display: flex; flex-direction: column; align-items: center; gap: .35rem; height: 100%; min-width: 0; }
 .month-track { display: flex; flex: 1 1 auto; align-items: flex-end; width: 100%; min-height: 0; }
 .month-fill { display: block; width: 100%; min-height: 3px; border-radius: .48rem .48rem .16rem .16rem; background: linear-gradient(180deg, var(--accent-2), var(--accent)); opacity: .85; transition: opacity .2s ease; }
@@ -233,6 +243,7 @@ footer a { color: var(--text); font-weight: 600; }
   .record { width: min(100%, 260px); }
   .record-caption { max-width: 260px; }
   .grid-3 { grid-template-columns: 1fr; }
+  .rhythm-layout { grid-template-columns: 1fr; }
   .month-plays { display: none; }
 }
 @media (max-width: 620px) {
@@ -497,83 +508,199 @@ footer a { color: var(--text); font-weight: 600; }
         <div class="eyebrow">Rhythm</div>
         <h2 id="rhythm-title">Month by month</h2>
       </div>
-      <p>Plays in each month of 2023. Hover a bar for time and totals.</p>
+      <p>Plays in each month of 2023, with the top song of each month beside the chart. Hover a bar for time and totals.</p>
     </div>
     <div class="rhythm-card">
-      <div class="month-chart">
-        
-        <div class="month-col" title="January: 1,029 plays · 52h 12m">
-          <div class="month-track"><span class="month-fill" style="height:89.091%"></span></div>
-          <div class="month-label">Jan</div>
-          <div class="month-plays">1,029</div>
+      <div class="rhythm-layout">
+        <div class="month-chart">
+          
+          <div class="month-col" title="January: 1,029 plays · 52h 12m · top: Anti-Hero (35 plays)">
+            <div class="month-track"><span class="month-fill" style="height:89.091%"></span></div>
+            <div class="month-label">Jan</div>
+            <div class="month-plays">1,029</div>
+          </div>
+          
+          <div class="month-col" title="February: 544 plays · 27h 8m · top: Mess It Up (12 plays)">
+            <div class="month-track"><span class="month-fill" style="height:47.100%"></span></div>
+            <div class="month-label">Feb</div>
+            <div class="month-plays">544</div>
+          </div>
+          
+          <div class="month-col" title="March: 1,155 plays · 53h 50m · top: Let You Go (141 plays)">
+            <div class="month-track"><span class="month-fill" style="height:100.000%"></span></div>
+            <div class="month-label">Mar</div>
+            <div class="month-plays">1,155</div>
+          </div>
+          
+          <div class="month-col" title="April: 602 plays · 27h 33m · top: Love Triangle (16 plays)">
+            <div class="month-track"><span class="month-fill" style="height:52.121%"></span></div>
+            <div class="month-label">Apr</div>
+            <div class="month-plays">602</div>
+          </div>
+          
+          <div class="month-col" title="May: 212 plays · 9h 4m · top: Let&#39;s Call It Love (48 plays)">
+            <div class="month-track"><span class="month-fill" style="height:18.355%"></span></div>
+            <div class="month-label">May</div>
+            <div class="month-plays">212</div>
+          </div>
+          
+          <div class="month-col" title="June: 818 plays · 34h 26m · top: Miracles (feat. Tina Stachowiak) (11 plays)">
+            <div class="month-track"><span class="month-fill" style="height:70.823%"></span></div>
+            <div class="month-label">Jun</div>
+            <div class="month-plays">818</div>
+          </div>
+          
+          <div class="month-col" title="July: 1,100 plays · 54h 24m · top: ALIEN (33 plays)">
+            <div class="month-track"><span class="month-fill" style="height:95.238%"></span></div>
+            <div class="month-label">Jul</div>
+            <div class="month-plays">1,100</div>
+          </div>
+          
+          <div class="month-col" title="August: 498 plays · 25h 9m · top: Intro III (8 plays)">
+            <div class="month-track"><span class="month-fill" style="height:43.117%"></span></div>
+            <div class="month-label">Aug</div>
+            <div class="month-plays">498</div>
+          </div>
+          
+          <div class="month-col" title="September: 524 plays · 22h 34m · top: Shut Up (5 plays)">
+            <div class="month-track"><span class="month-fill" style="height:45.368%"></span></div>
+            <div class="month-label">Sep</div>
+            <div class="month-plays">524</div>
+          </div>
+          
+          <div class="month-col" title="October: 54 plays · 1h 54m · top: she&#39;s all yours (5 plays)">
+            <div class="month-track"><span class="month-fill" style="height:4.675%"></span></div>
+            <div class="month-label">Oct</div>
+            <div class="month-plays">54</div>
+          </div>
+          
+          <div class="month-col" title="November: 338 plays · 14h 41m · top: PainHub (6 plays)">
+            <div class="month-track"><span class="month-fill" style="height:29.264%"></span></div>
+            <div class="month-label">Nov</div>
+            <div class="month-plays">338</div>
+          </div>
+          
+          <div class="month-col" title="December: 312 plays · 14h 12m · top: Do It (6 plays)">
+            <div class="month-track"><span class="month-fill" style="height:27.013%"></span></div>
+            <div class="month-label">Dec</div>
+            <div class="month-plays">312</div>
+          </div>
+          
         </div>
-        
-        <div class="month-col" title="February: 544 plays · 27h 8m">
-          <div class="month-track"><span class="month-fill" style="height:47.100%"></span></div>
-          <div class="month-label">Feb</div>
-          <div class="month-plays">544</div>
+        <div>
+          <div class="card-head"><h3>Top song each month</h3><span>cover · plays</span></div>
+          <div class="month-top-strip">
+            
+            <div class="month-top">
+              <span class="month-top-thumb" aria-hidden="true"><img src="../artwork/496c74610a3effdc3250.jpg" alt="" loading="lazy"></span>
+              <div class="month-top-body">
+                <div class="month-top-label">Jan</div>
+                <div class="month-top-title"><a class="lfm" href="https://listenbrainz.org/track/6bb9e766-97a5-440f-9173-99515493d2d4/" target="_blank" rel="noopener noreferrer">Anti-Hero</a></div>
+                <div class="month-top-meta"><span>Taylor Swift · </span><span>35 plays</span></div>
+              </div>
+            </div>
+            
+            <div class="month-top">
+              <span class="month-top-thumb" aria-hidden="true"><img src="../artwork/29b6c9117503aa57cec7.jpg" alt="" loading="lazy"></span>
+              <div class="month-top-body">
+                <div class="month-top-label">Feb</div>
+                <div class="month-top-title"><a class="lfm" href="https://listenbrainz.org/track/92a979ec-b4d8-4641-9e5c-215a8264f315/" target="_blank" rel="noopener noreferrer">Mess It Up</a></div>
+                <div class="month-top-meta"><span>Gracie Abrams · </span><span>12 plays</span></div>
+              </div>
+            </div>
+            
+            <div class="month-top">
+              <span class="month-top-thumb" aria-hidden="true"><img src="../artwork/abf9349f52b88e799b4e.jpg" alt="" loading="lazy"></span>
+              <div class="month-top-body">
+                <div class="month-top-label">Mar</div>
+                <div class="month-top-title">Let You Go</div>
+                <div class="month-top-meta"><span>Fakti · </span><span>141 plays</span></div>
+              </div>
+            </div>
+            
+            <div class="month-top">
+              <span class="month-top-thumb" aria-hidden="true"><img src="../artwork/eeb2e2b9fa49cd330212.jpg" alt="" loading="lazy"></span>
+              <div class="month-top-body">
+                <div class="month-top-label">Apr</div>
+                <div class="month-top-title">Love Triangle</div>
+                <div class="month-top-meta"><span>GJan · </span><span>16 plays</span></div>
+              </div>
+            </div>
+            
+            <div class="month-top">
+              <span class="month-top-thumb" aria-hidden="true"><img src="../artwork/7f976bfbc509f203cc95.jpg" alt="" loading="lazy"></span>
+              <div class="month-top-body">
+                <div class="month-top-label">May</div>
+                <div class="month-top-title"><a class="lfm" href="https://listenbrainz.org/track/9da546d3-fc3c-4a27-8c54-3c0e25e8425f/" target="_blank" rel="noopener noreferrer">Let&#39;s Call It Love</a></div>
+                <div class="month-top-meta"><span>LUNAX · </span><span>48 plays</span></div>
+              </div>
+            </div>
+            
+            <div class="month-top">
+              <span class="month-top-thumb" aria-hidden="true"><img src="../artwork/548d6e49cc0b6885532f.webp" alt="" loading="lazy"></span>
+              <div class="month-top-body">
+                <div class="month-top-label">Jun</div>
+                <div class="month-top-title">Miracles (feat. Tina Stachowiak)</div>
+                <div class="month-top-meta"><span>Axel Johansson · </span><span>11 plays</span></div>
+              </div>
+            </div>
+            
+            <div class="month-top">
+              <span class="month-top-thumb" aria-hidden="true"><img src="../artwork/e38d137e8bce3fc34d4a.jpg" alt="" loading="lazy"></span>
+              <div class="month-top-body">
+                <div class="month-top-label">Jul</div>
+                <div class="month-top-title"><a class="lfm" href="https://listenbrainz.org/track/fba15e88-e835-4da3-8d74-3a4d1f103dee/" target="_blank" rel="noopener noreferrer">ALIEN</a></div>
+                <div class="month-top-meta"><span>FLØRE · </span><span>33 plays</span></div>
+              </div>
+            </div>
+            
+            <div class="month-top">
+              <span class="month-top-thumb" aria-hidden="true"><img src="../artwork/71a1748bbdfbffb0e70c.jpg" alt="" loading="lazy"></span>
+              <div class="month-top-body">
+                <div class="month-top-label">Aug</div>
+                <div class="month-top-title">Intro III</div>
+                <div class="month-top-meta"><span>NF · </span><span>8 plays</span></div>
+              </div>
+            </div>
+            
+            <div class="month-top">
+              <span class="month-top-thumb" aria-hidden="true"><img src="../artwork/ede3fdeb66d42c6ae34f.jpg" alt="" loading="lazy"></span>
+              <div class="month-top-body">
+                <div class="month-top-label">Sep</div>
+                <div class="month-top-title"><a class="lfm" href="https://listenbrainz.org/track/012611a7-0953-4ba6-9dfd-f273f543a86a/" target="_blank" rel="noopener noreferrer">Shut Up</a></div>
+                <div class="month-top-meta"><span>Alan Walker · </span><span>5 plays</span></div>
+              </div>
+            </div>
+            
+            <div class="month-top">
+              <span class="month-top-thumb" aria-hidden="true"><img src="../artwork/d9fc8a141ebe5d8911b0.jpg" alt="" loading="lazy"></span>
+              <div class="month-top-body">
+                <div class="month-top-label">Oct</div>
+                <div class="month-top-title">she&#39;s all yours</div>
+                <div class="month-top-meta"><span>Loote · </span><span>5 plays</span></div>
+              </div>
+            </div>
+            
+            <div class="month-top">
+              <span class="month-top-thumb" aria-hidden="true"><img src="../artwork/6cec3a64de4a89c5c94b.jpg" alt="" loading="lazy"></span>
+              <div class="month-top-body">
+                <div class="month-top-label">Nov</div>
+                <div class="month-top-title">PainHub</div>
+                <div class="month-top-meta"><span>salem ilese · </span><span>6 plays</span></div>
+              </div>
+            </div>
+            
+            <div class="month-top">
+              <span class="month-top-thumb" aria-hidden="true"><img src="../artwork/eeb2e2b9fa49cd330212.jpg" alt="" loading="lazy"></span>
+              <div class="month-top-body">
+                <div class="month-top-label">Dec</div>
+                <div class="month-top-title"><a class="lfm" href="https://listenbrainz.org/track/bb3c2d45-bf52-445d-b6d1-43150ee469d8/" target="_blank" rel="noopener noreferrer">Do It</a></div>
+                <div class="month-top-meta"><span>GJan · </span><span>6 plays</span></div>
+              </div>
+            </div>
+            
+          </div>
         </div>
-        
-        <div class="month-col" title="March: 1,155 plays · 53h 50m">
-          <div class="month-track"><span class="month-fill" style="height:100.000%"></span></div>
-          <div class="month-label">Mar</div>
-          <div class="month-plays">1,155</div>
-        </div>
-        
-        <div class="month-col" title="April: 602 plays · 27h 33m">
-          <div class="month-track"><span class="month-fill" style="height:52.121%"></span></div>
-          <div class="month-label">Apr</div>
-          <div class="month-plays">602</div>
-        </div>
-        
-        <div class="month-col" title="May: 212 plays · 9h 4m">
-          <div class="month-track"><span class="month-fill" style="height:18.355%"></span></div>
-          <div class="month-label">May</div>
-          <div class="month-plays">212</div>
-        </div>
-        
-        <div class="month-col" title="June: 818 plays · 34h 26m">
-          <div class="month-track"><span class="month-fill" style="height:70.823%"></span></div>
-          <div class="month-label">Jun</div>
-          <div class="month-plays">818</div>
-        </div>
-        
-        <div class="month-col" title="July: 1,100 plays · 54h 24m">
-          <div class="month-track"><span class="month-fill" style="height:95.238%"></span></div>
-          <div class="month-label">Jul</div>
-          <div class="month-plays">1,100</div>
-        </div>
-        
-        <div class="month-col" title="August: 498 plays · 25h 9m">
-          <div class="month-track"><span class="month-fill" style="height:43.117%"></span></div>
-          <div class="month-label">Aug</div>
-          <div class="month-plays">498</div>
-        </div>
-        
-        <div class="month-col" title="September: 524 plays · 22h 34m">
-          <div class="month-track"><span class="month-fill" style="height:45.368%"></span></div>
-          <div class="month-label">Sep</div>
-          <div class="month-plays">524</div>
-        </div>
-        
-        <div class="month-col" title="October: 54 plays · 1h 54m">
-          <div class="month-track"><span class="month-fill" style="height:4.675%"></span></div>
-          <div class="month-label">Oct</div>
-          <div class="month-plays">54</div>
-        </div>
-        
-        <div class="month-col" title="November: 338 plays · 14h 41m">
-          <div class="month-track"><span class="month-fill" style="height:29.264%"></span></div>
-          <div class="month-label">Nov</div>
-          <div class="month-plays">338</div>
-        </div>
-        
-        <div class="month-col" title="December: 312 plays · 14h 12m">
-          <div class="month-track"><span class="month-fill" style="height:27.013%"></span></div>
-          <div class="month-label">Dec</div>
-          <div class="month-plays">312</div>
-        </div>
-        
       </div>
     </div>
   </section>

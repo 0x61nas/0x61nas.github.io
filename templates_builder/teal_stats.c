@@ -2129,6 +2129,22 @@ TealYearReview *teal_build_year_review(const PlayVec *plays, const char *handle,
     {
         int max_month = 0;
         TyrCountAgg *mc[12] = {0};
+        StringMap month_tracks[12] = {0};
+        for (size_t pi = 0; pi < plays->count; ++pi) {
+            const Play *p = &plays->items[pi];
+            if (t_local_year(p->Played) != year) continue;
+            int mo = t_local_month(p->Played);
+            if (mo < 1 || mo > 12) continue;
+            char *tk = tyr_track_key(p);
+            TyrCountAgg *tc = map_get(&month_tracks[mo - 1], tk);
+            if (!tc) {
+                tc = xcalloc(1, sizeof(*tc));
+                map_set(&month_tracks[mo - 1], tk, tc);
+            }
+            tc->plays++;
+            tc->secs += p->Duration;
+            free(tk);
+        }
         for (int m = 1; m <= 12; ++m) {
             char *key = xfmt("%04d-%02d", year, m);
             mc[m - 1] = map_get(&cur.month_stats, key);
@@ -2141,11 +2157,49 @@ TealYearReview *teal_build_year_review(const PlayVec *plays, const char *handle,
             item.Plays = mc[m - 1] ? mc[m - 1]->plays : 0;
             item.Seconds = mc[m - 1] ? mc[m - 1]->secs : 0;
             item.Bar = t_percent((double)item.Plays, (double)max_month);
+            StringMap *mt = &month_tracks[m - 1];
+            const char *best_key = NULL;
+            TyrCountAgg *best = NULL;
+            for (size_t k = 0; k < mt->cap; ++k) {
+                const char *key = mt->entries[k].key;
+                TyrCountAgg *c = mt->entries[k].val;
+                if (!key || !c) continue;
+                if (!best || c->plays > best->plays ||
+                    (c->plays == best->plays && c->secs > best->secs)) {
+                    best = c;
+                    best_key = key;
+                }
+            }
+            if (best && best_key) {
+                TyrTrack *bt = map_get(&cur.tracks, best_key);
+                if (bt) {
+                    item.TopTrackName = xstrdup(t_safe(bt->name));
+                    item.TopTrackArtist = xstrdup(t_safe(bt->artist));
+                    item.TopTrackImage = xstrdup(t_safe(bt->image));
+                    item.TopTrackURL = tyr_track_url(page, bt->source, bt->source_url,
+                                                     bt->artist, bt->release, bt->name);
+                    item.TopTrackPlays = best->plays;
+                }
+            }
             char *ps = t_num(item.Plays);
             char *dur = t_dur(item.Seconds);
-            item.Title = xfmt("%s: %s plays · %s", TYR_MONTH_FULL[m - 1], ps, dur);
+            if (item.TopTrackName && *item.TopTrackName) {
+                char *tp = t_num(item.TopTrackPlays);
+                item.Title = xfmt("%s: %s plays · %s · top: %s (%s plays)",
+                                  TYR_MONTH_FULL[m - 1], ps, dur, item.TopTrackName, tp);
+                free(tp);
+            } else {
+                item.Title = xfmt("%s: %s plays · %s", TYR_MONTH_FULL[m - 1], ps, dur);
+            }
             free(ps); free(dur);
             VEC_APPEND(r->Months, item);
+        }
+        for (int m = 0; m < 12; ++m) {
+            for (size_t k = 0; k < month_tracks[m].cap; ++k) {
+                free(month_tracks[m].entries[k].key);
+                free(month_tracks[m].entries[k].val);
+            }
+            free(month_tracks[m].entries);
         }
     }
 
