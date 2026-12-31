@@ -185,6 +185,7 @@ section { margin-top: clamp(2rem, 4.5vw, 3.25rem); }
 .month-plays { color: var(--faint); font-size: .58rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; }
+.insights-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: .75rem; }
 .card { padding: clamp(.9rem, 1.8vw, 1.1rem); border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); }
 .card-head { display: flex; align-items: baseline; justify-content: space-between; gap: .75rem; margin-bottom: .8rem; }
 .card-head h3 { margin: 0; font-size: .98rem; letter-spacing: -.025em; }
@@ -269,6 +270,7 @@ footer a { color: var(--text); font-weight: 600; }
     <a href="#totals">Totals</a>
     <a href="#highlights">Highlights</a>
     <a href="#rhythm">Rhythm</a>
+    <a href="#changes">Changes</a>
     <a href="#top">Top</a>
     <a href="#lyrics">Lyrics</a>
     <a href="playlist/">Playlist</a>
@@ -576,6 +578,203 @@ footer a { color: var(--text); font-weight: 600; }
     </div>
   </section>
   
+
+  <section id="changes" aria-labelledby="changes-title">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">Year over year</div>
+        <h2 id="changes-title">What changed</h2>
+      </div>
+      <p>Returning and dropped favorites, songs that lasted all year, one-season hits, and new artists who stayed.</p>
+    </div>
+    <div class="insights-grid">
+      <div class="card">
+        <div class="card-head"><h3>Returning favorites</h3><span>played before and again</span></div>
+        
+        <div class="rank-list">
+          
+          <div class="row">
+            <span class="rank">1</span>
+            <span class="thumb" aria-hidden="true">♪</span>
+            <div class="row-body">
+              <div class="row-title"><a class="lfm" href="https://listenbrainz.org/artist/6925db17-f35e-42f3-a4eb-84ee6bf5d4b0/" target="_blank" rel="noopener noreferrer">Olivia Rodrigo</a></div>
+              <div class="row-sub">first heard in 2022 · last before in 2025</div>
+              <div class="row-meta">431 plays in 2026 · 411 before</div>
+            </div>
+          </div>
+          
+          <div class="row">
+            <span class="rank">2</span>
+            <span class="thumb" aria-hidden="true">♪</span>
+            <div class="row-body">
+              <div class="row-title"><a class="lfm" href="https://listenbrainz.org/artist/026128bb-a1c3-49cd-bdb0-3526057d3f32/" target="_blank" rel="noopener noreferrer">MARINA</a></div>
+              <div class="row-sub">first heard in 2025 · last before in 2025</div>
+              <div class="row-meta">423 plays in 2026 · 219 before</div>
+            </div>
+          </div>
+          
+          <div class="row">
+            <span class="rank">3</span>
+            <span class="thumb" aria-hidden="true">♪</span>
+            <div class="row-body">
+              <div class="row-title"><a class="lfm" href="https://listenbrainz.org/artist/b398a03b-d56d-4b88-b82a-1bbc24ce3d6e/" target="_blank" rel="noopener noreferrer">Capital Lights</a></div>
+              <div class="row-sub">first heard in 2025 · last before in 2025</div>
+              <div class="row-meta">340 plays in 2026 · 2 before</div>
+            </div>
+          </div>
+          
+          <div class="row">
+            <span class="rank">4</span>
+            <span class="thumb" aria-hidden="true">♪</span>
+            <div class="row-body">
+              <div class="row-title"><a class="lfm" href="https://musicbrainz.org/artist/4449ccf6-c948-4d33-aa97-b6ad98ce4b5b" target="_blank" rel="noopener noreferrer">Metric</a></div>
+              <div class="row-sub">first heard in 2025 · last before in 2025</div>
+              <div class="row-meta">328 plays in 2026 · 220 before</div>
+            </div>
+          </div>
+          
+          <div class="row">
+            <span class="rank">5</span>
+            <span class="thumb" aria-hidden="true">♪</span>
+            <div class="row-body">
+              <div class="row-title"><a class="lfm" href="https://listenbrainz.org/artist/c1e3d0da-5d3a-411f-8335-2be260445324/" target="_blank" rel="noopener noreferrer">Nightcore Berlin</a></div>
+              <div class="row-sub">first heard in 2025 · last before in 2025</div>
+              <div class="row-meta">287 plays in 2026 · 391 before</div>
+            </div>
+          </div>
+          
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Dropped favorites</h3><span>absent this year</span></div>
+        
+        <div class="rank-list">
+          
+          <div class="row">
+            <span class="rank">1</span>
+            <span class="thumb" aria-hidden="true">♪</span>
+            <div class="row-body">
+              <div class="row-title"><a class="lfm" href="https://listenbrainz.org/artist/c78ae69b-a593-414b-a9ba-46c826245986/" target="_blank" rel="noopener noreferrer">FLETCHER</a></div>
+              <div class="row-sub">last played in 2025</div>
+              <div class="row-meta">229 earlier plays · none in 2026</div>
+            </div>
+          </div>
+          
+          <div class="row">
+            <span class="rank">2</span>
+            <span class="thumb" aria-hidden="true">♪</span>
+            <div class="row-body">
+              <div class="row-title"><a class="lfm" href="https://listenbrainz.org/artist/c62e0aeb-d7e2-406a-9036-d14881661e0e/" target="_blank" rel="noopener noreferrer">(G)I-DLE</a></div>
+              <div class="row-sub">last played in 2025</div>
+              <div class="row-meta">223 earlier plays · none in 2026</div>
+            </div>
+          </div>
+          
+          <div class="row">
+            <span class="rank">3</span>
+            <span class="thumb" aria-hidden="true">♪</span>
+            <div class="row-body">
+              <div class="row-title">ITZY</div>
+              <div class="row-sub">last played in 2024</div>
+              <div class="row-meta">113 earlier plays · none in 2026</div>
+            </div>
+          </div>
+          
+          <div class="row">
+            <span class="rank">4</span>
+            <span class="thumb" aria-hidden="true">♪</span>
+            <div class="row-body">
+              <div class="row-title">Dreamcatcher</div>
+              <div class="row-sub">last played in 2025</div>
+              <div class="row-meta">100 earlier plays · none in 2026</div>
+            </div>
+          </div>
+          
+          <div class="row">
+            <span class="rank">5</span>
+            <span class="thumb" aria-hidden="true">♪</span>
+            <div class="row-body">
+              <div class="row-title">YOUHA</div>
+              <div class="row-sub">last played in 2024</div>
+              <div class="row-meta">77 earlier plays · none in 2026</div>
+            </div>
+          </div>
+          
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Songs in all 12 months</h3><span>every month</span></div>
+        <div class="note">No song was played in all 12 months of 2026.</div>
+        <div class="rank-list">
+          
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>One-season hits</h3><span>only in this year</span></div>
+        
+        <div class="rank-list">
+          
+          <div class="row">
+            <span class="rank">1</span>
+            <span class="thumb" aria-hidden="true"><img src="../artwork/4128a4177bf6c8c8ec90.jpg" alt="" loading="lazy"></span>
+            <div class="row-body">
+              <div class="row-title"><a class="lfm" href="https://listenbrainz.org/track/ec1130a4-5087-4783-8cfd-2a61896b6ce6/" target="_blank" rel="noopener noreferrer">gxxgle maps</a></div>
+              <div class="row-sub">Story Untold · gxxgle maps</div>
+              <div class="row-meta">110 plays · only in 2026</div>
+            </div>
+          </div>
+          
+          <div class="row">
+            <span class="rank">2</span>
+            <span class="thumb" aria-hidden="true"><img src="../artwork/80838939500fe48d318f.jpg" alt="" loading="lazy"></span>
+            <div class="row-body">
+              <div class="row-title"><a class="lfm" href="https://listenbrainz.org/track/3b99482e-2226-46f7-9211-978c1c4cbfe4/" target="_blank" rel="noopener noreferrer">Coldfront Heatstroke</a></div>
+              <div class="row-sub">Capital Lights · Rhythm &#39;N&#39; Moves</div>
+              <div class="row-meta">76 plays · only in 2026</div>
+            </div>
+          </div>
+          
+          <div class="row">
+            <span class="rank">3</span>
+            <span class="thumb" aria-hidden="true"><img src="../artwork/45a2e6cde3a4d1fadc74.jpg" alt="" loading="lazy"></span>
+            <div class="row-body">
+              <div class="row-title"><a class="lfm" href="https://listenbrainz.org/track/393a29b6-18eb-47eb-aa00-dd779504bdf4/" target="_blank" rel="noopener noreferrer">So Obvious</a></div>
+              <div class="row-sub">Runner Runner · Runner Runner</div>
+              <div class="row-meta">75 plays · only in 2026</div>
+            </div>
+          </div>
+          
+          <div class="row">
+            <span class="rank">4</span>
+            <span class="thumb" aria-hidden="true"><img src="../artwork/db861a69c21062a100de.jpg" alt="" loading="lazy"></span>
+            <div class="row-body">
+              <div class="row-title">Ghost of my Hometown</div>
+              <div class="row-sub">The Strike · Faint of Heart</div>
+              <div class="row-meta">58 plays · only in 2026</div>
+            </div>
+          </div>
+          
+          <div class="row">
+            <span class="rank">5</span>
+            <span class="thumb" aria-hidden="true"><img src="../artwork/80838939500fe48d318f.jpg" alt="" loading="lazy"></span>
+            <div class="row-body">
+              <div class="row-title"><a class="lfm" href="https://listenbrainz.org/track/a040e3b9-4bce-43dc-afad-e71b25ac95f3/" target="_blank" rel="noopener noreferrer">Caroline</a></div>
+              <div class="row-sub">Capital Lights · Rhythm &#39;N&#39; Moves</div>
+              <div class="row-meta">56 plays · only in 2026</div>
+            </div>
+          </div>
+          
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>New artists who stayed</h3><span>back in later years</span></div>
+        <div class="note">No new artists from 2026 returned in a later year.</div>
+        <div class="rank-list">
+          
+        </div>
+      </div>
+    </div>
+  </section>
 
   <section id="top" aria-labelledby="top-title">
     <div class="section-head">

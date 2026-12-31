@@ -653,6 +653,11 @@ typedef struct {
     LyricSongVec LyricSongs;
     YearReviewFirstVec Firsts;
     YearReviewLinkVec ArchiveYears;
+    YearReviewItemVec ReturningArtists;
+    YearReviewItemVec DroppedArtists;
+    YearReviewItemVec AllYearTracks;
+    YearReviewItemVec OneSeasonTracks;
+    YearReviewItemVec StayingArtists;
 } TealYearReview;
 
 typedef struct PageMeta {

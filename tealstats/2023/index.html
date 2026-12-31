@@ -185,6 +185,7 @@ section { margin-top: clamp(2rem, 4.5vw, 3.25rem); }
 .month-plays { color: var(--faint); font-size: .58rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; }
+.insights-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: .75rem; }
 .card { padding: clamp(.9rem, 1.8vw, 1.1rem); border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); }
 .card-head { display: flex; align-items: baseline; justify-content: space-between; gap: .75rem; margin-bottom: .8rem; }
 .card-head h3 { margin: 0; font-size: .98rem; letter-spacing: -.025em; }
@@ -269,6 +270,7 @@ footer a { color: var(--text); font-weight: 600; }
     <a href="#totals">Totals</a>
     <a href="#highlights">Highlights</a>
     <a href="#rhythm">Rhythm</a>
+    <a href="#changes">Changes</a>
     <a href="#top">Top</a>
     <a href="#lyrics">Lyrics</a>
     <a href="playlist/">Playlist</a>
@@ -576,6 +578,253 @@ footer a { color: var(--text); font-weight: 600; }
     </div>
   </section>
   
+
+  <section id="changes" aria-labelledby="changes-title">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">Year over year</div>
+        <h2 id="changes-title">What changed</h2>
+      </div>
+      <p>Returning and dropped favorites, songs that lasted all year, one-season hits, and new artists who stayed.</p>
+    </div>
+    <div class="insights-grid">
+      <div class="card">
+        <div class="card-head"><h3>Returning favorites</h3><span>played before and again</span></div>
+        
+        <div class="rank-list">
+          
+          <div class="row">
+            <span class="rank">1</span>
+            <span class="thumb" aria-hidden="true">♪</span>
+            <div class="row-body">
+              <div class="row-title"><a class="lfm" href="https://listenbrainz.org/artist/bced494a-26d3-47a1-98d6-4fbe27d80fb9/" target="_blank" rel="noopener noreferrer">Alan Walker</a></div>
+              <div class="row-sub">first heard in 2020 · last before in 2022</div>
+              <div class="row-meta">309 plays in 2023 · 113 before</div>
+            </div>
+          </div>
+          
+          <div class="row">
+            <span class="rank">2</span>
+            <span class="thumb" aria-hidden="true">♪</span>
+            <div class="row-body">
+              <div class="row-title"><a class="lfm" href="https://listenbrainz.org/artist/c62e0aeb-d7e2-406a-9036-d14881661e0e/" target="_blank" rel="noopener noreferrer">(G)I-DLE</a></div>
+              <div class="row-sub">first heard in 2022 · last before in 2022</div>
+              <div class="row-meta">210 plays in 2023 · 4 before</div>
+            </div>
+          </div>
+          
+          <div class="row">
+            <span class="rank">3</span>
+            <span class="thumb" aria-hidden="true">♪</span>
+            <div class="row-body">
+              <div class="row-title"><a class="lfm" href="https://musicbrainz.org/artist/04af2581-6692-4f14-a7fe-151a36f20368" target="_blank" rel="noopener noreferrer">Cascada</a></div>
+              <div class="row-sub">first heard in 2022 · last before in 2022</div>
+              <div class="row-meta">206 plays in 2023 · 2 before</div>
+            </div>
+          </div>
+          
+          <div class="row">
+            <span class="rank">4</span>
+            <span class="thumb" aria-hidden="true">♪</span>
+            <div class="row-body">
+              <div class="row-title"><a class="lfm" href="https://listenbrainz.org/artist/adb0a3ee-7dd1-49ab-9dce-adcbfcf82477/" target="_blank" rel="noopener noreferrer">Fakti</a></div>
+              <div class="row-sub">first heard in 2022 · last before in 2022</div>
+              <div class="row-meta">162 plays in 2023 · 52 before</div>
+            </div>
+          </div>
+          
+          <div class="row">
+            <span class="rank">5</span>
+            <span class="thumb" aria-hidden="true">♪</span>
+            <div class="row-body">
+              <div class="row-title"><a class="lfm" href="https://listenbrainz.org/artist/cc91bb2e-7330-4f9e-ae04-4f78f49e3155/" target="_blank" rel="noopener noreferrer">Vicetone</a></div>
+              <div class="row-sub">first heard in 2020 · last before in 2022</div>
+              <div class="row-meta">158 plays in 2023 · 17 before</div>
+            </div>
+          </div>
+          
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Dropped favorites</h3><span>absent this year</span></div>
+        
+        <div class="rank-list">
+          
+          <div class="row">
+            <span class="rank">1</span>
+            <span class="thumb" aria-hidden="true">♪</span>
+            <div class="row-body">
+              <div class="row-title">Lvly</div>
+              <div class="row-sub">last played in 2021</div>
+              <div class="row-meta">82 earlier plays · none in 2023</div>
+            </div>
+          </div>
+          
+          <div class="row">
+            <span class="rank">2</span>
+            <span class="thumb" aria-hidden="true">♪</span>
+            <div class="row-body">
+              <div class="row-title">Elijah N</div>
+              <div class="row-sub">last played in 2021</div>
+              <div class="row-meta">38 earlier plays · none in 2023</div>
+            </div>
+          </div>
+          
+          <div class="row">
+            <span class="rank">3</span>
+            <span class="thumb" aria-hidden="true">♪</span>
+            <div class="row-body">
+              <div class="row-title">waykap</div>
+              <div class="row-sub">last played in 2022</div>
+              <div class="row-meta">36 earlier plays · none in 2023</div>
+            </div>
+          </div>
+          
+          <div class="row">
+            <span class="rank">4</span>
+            <span class="thumb" aria-hidden="true">♪</span>
+            <div class="row-body">
+              <div class="row-title">Tape Machines</div>
+              <div class="row-sub">last played in 2022</div>
+              <div class="row-meta">35 earlier plays · none in 2023</div>
+            </div>
+          </div>
+          
+          <div class="row">
+            <span class="rank">5</span>
+            <span class="thumb" aria-hidden="true">♪</span>
+            <div class="row-body">
+              <div class="row-title">Mondays</div>
+              <div class="row-sub">last played in 2022</div>
+              <div class="row-meta">29 earlier plays · none in 2023</div>
+            </div>
+          </div>
+          
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Songs in all 12 months</h3><span>every month</span></div>
+        <div class="note">No song was played in all 12 months of 2023.</div>
+        <div class="rank-list">
+          
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>One-season hits</h3><span>only in this year</span></div>
+        
+        <div class="rank-list">
+          
+          <div class="row">
+            <span class="rank">1</span>
+            <span class="thumb" aria-hidden="true"><img src="../artwork/f23b491f2b1548fe995e.jpg" alt="" loading="lazy"></span>
+            <div class="row-body">
+              <div class="row-title">#Twenty</div>
+              <div class="row-sub">ITZY · CRAZY IN LOVE</div>
+              <div class="row-meta">16 plays · only in 2023</div>
+            </div>
+          </div>
+          
+          <div class="row">
+            <span class="rank">2</span>
+            <span class="thumb" aria-hidden="true"><img src="../artwork/dbb1cfb80202451ceb1e.jpg" alt="" loading="lazy"></span>
+            <div class="row-body">
+              <div class="row-title">Ghost Town</div>
+              <div class="row-sub">VINAI · Ghost Town</div>
+              <div class="row-meta">14 plays · only in 2023</div>
+            </div>
+          </div>
+          
+          <div class="row">
+            <span class="rank">3</span>
+            <span class="thumb" aria-hidden="true"><img src="../artwork/a8f50e4b9670db13ebe0.jpg" alt="" loading="lazy"></span>
+            <div class="row-body">
+              <div class="row-title">HWAA</div>
+              <div class="row-sub">(G)I-DLE · I burn</div>
+              <div class="row-meta">14 plays · only in 2023</div>
+            </div>
+          </div>
+          
+          <div class="row">
+            <span class="rank">4</span>
+            <span class="thumb" aria-hidden="true"><img src="../artwork/d64ac97b66c0fb35e7c2.jpg" alt="" loading="lazy"></span>
+            <div class="row-body">
+              <div class="row-title">Wishful Thinking</div>
+              <div class="row-sub">Gracie Abrams · This Is What It Feels Like</div>
+              <div class="row-meta">14 plays · only in 2023</div>
+            </div>
+          </div>
+          
+          <div class="row">
+            <span class="rank">5</span>
+            <span class="thumb" aria-hidden="true"><img src="../artwork/0dadb183364ea5e69161.jpg" alt="" loading="lazy"></span>
+            <div class="row-body">
+              <div class="row-title">Nxde</div>
+              <div class="row-sub">(G)I-DLE · I love</div>
+              <div class="row-meta">12 plays · only in 2023</div>
+            </div>
+          </div>
+          
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>New artists who stayed</h3><span>back in later years</span></div>
+        
+        <div class="rank-list">
+          
+          <div class="row">
+            <span class="rank">1</span>
+            <span class="thumb" aria-hidden="true">♪</span>
+            <div class="row-body">
+              <div class="row-title"><a class="lfm" href="https://listenbrainz.org/artist/a68f5dfe-1103-49c2-ae80-353937840f29/" target="_blank" rel="noopener noreferrer">SICK LEGEND</a></div>
+              <div class="row-sub">first heard in 2023 · last played in 2026</div>
+              <div class="row-meta">159 plays in 2023 · 325 in later years</div>
+            </div>
+          </div>
+          
+          <div class="row">
+            <span class="rank">2</span>
+            <span class="thumb" aria-hidden="true">♪</span>
+            <div class="row-body">
+              <div class="row-title"><a class="lfm" href="https://listenbrainz.org/artist/13a900b2-862b-4c71-b9c9-c5afab1502fc/" target="_blank" rel="noopener noreferrer">DJ Gollum</a></div>
+              <div class="row-sub">first heard in 2023 · last played in 2026</div>
+              <div class="row-meta">141 plays in 2023 · 34 in later years</div>
+            </div>
+          </div>
+          
+          <div class="row">
+            <span class="rank">3</span>
+            <span class="thumb" aria-hidden="true">♪</span>
+            <div class="row-body">
+              <div class="row-title"><a class="lfm" href="https://listenbrainz.org/artist/f72ae5b5-829f-47b3-a8ef-d2ab5fb8ef7d/" target="_blank" rel="noopener noreferrer">LUNAX</a></div>
+              <div class="row-sub">first heard in 2023 · last played in 2026</div>
+              <div class="row-meta">115 plays in 2023 · 164 in later years</div>
+            </div>
+          </div>
+          
+          <div class="row">
+            <span class="rank">4</span>
+            <span class="thumb" aria-hidden="true">♪</span>
+            <div class="row-body">
+              <div class="row-title">Kesha</div>
+              <div class="row-sub">first heard in 2023 · last played in 2026</div>
+              <div class="row-meta">112 plays in 2023 · 210 in later years</div>
+            </div>
+          </div>
+          
+          <div class="row">
+            <span class="rank">5</span>
+            <span class="thumb" aria-hidden="true">♪</span>
+            <div class="row-body">
+              <div class="row-title">W&amp;W</div>
+              <div class="row-sub">first heard in 2023 · last played in 2026</div>
+              <div class="row-meta">97 plays in 2023 · 183 in later years</div>
+            </div>
+          </div>
+          
+        </div>
+      </div>
+    </div>
+  </section>
 
   <section id="top" aria-labelledby="top-title">
     <div class="section-head">

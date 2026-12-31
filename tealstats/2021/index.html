@@ -185,6 +185,7 @@ section { margin-top: clamp(2rem, 4.5vw, 3.25rem); }
 .month-plays { color: var(--faint); font-size: .58rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; }
+.insights-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: .75rem; }
 .card { padding: clamp(.9rem, 1.8vw, 1.1rem); border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); }
 .card-head { display: flex; align-items: baseline; justify-content: space-between; gap: .75rem; margin-bottom: .8rem; }
 .card-head h3 { margin: 0; font-size: .98rem; letter-spacing: -.025em; }
@@ -269,6 +270,7 @@ footer a { color: var(--text); font-weight: 600; }
     <a href="#totals">Totals</a>
     <a href="#highlights">Highlights</a>
     <a href="#rhythm">Rhythm</a>
+    <a href="#changes">Changes</a>
     <a href="#top">Top</a>
     <a href="#lyrics">Lyrics</a>
     <a href="playlist/">Playlist</a>
@@ -576,6 +578,253 @@ footer a { color: var(--text); font-weight: 600; }
     </div>
   </section>
   
+
+  <section id="changes" aria-labelledby="changes-title">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">Year over year</div>
+        <h2 id="changes-title">What changed</h2>
+      </div>
+      <p>Returning and dropped favorites, songs that lasted all year, one-season hits, and new artists who stayed.</p>
+    </div>
+    <div class="insights-grid">
+      <div class="card">
+        <div class="card-head"><h3>Returning favorites</h3><span>played before and again</span></div>
+        
+        <div class="rank-list">
+          
+          <div class="row">
+            <span class="rank">1</span>
+            <span class="thumb" aria-hidden="true">♪</span>
+            <div class="row-body">
+              <div class="row-title"><a class="lfm" href="https://listenbrainz.org/artist/58484563-56a3-490c-8a91-dd23b63401f3/" target="_blank" rel="noopener noreferrer">NIVIRO</a></div>
+              <div class="row-sub">first heard in 2020 · last before in 2020</div>
+              <div class="row-meta">44 plays in 2021 · 26 before</div>
+            </div>
+          </div>
+          
+          <div class="row">
+            <span class="rank">2</span>
+            <span class="thumb" aria-hidden="true">♪</span>
+            <div class="row-body">
+              <div class="row-title"><a class="lfm" href="https://listenbrainz.org/artist/bced494a-26d3-47a1-98d6-4fbe27d80fb9/" target="_blank" rel="noopener noreferrer">Alan Walker</a></div>
+              <div class="row-sub">first heard in 2020 · last before in 2020</div>
+              <div class="row-meta">22 plays in 2021 · 61 before</div>
+            </div>
+          </div>
+          
+          <div class="row">
+            <span class="rank">3</span>
+            <span class="thumb" aria-hidden="true">♪</span>
+            <div class="row-body">
+              <div class="row-title"><a class="lfm" href="https://listenbrainz.org/artist/95c7dae9-682a-4e00-b707-1fa24a924ffe/" target="_blank" rel="noopener noreferrer">K-391</a></div>
+              <div class="row-sub">first heard in 2020 · last before in 2020</div>
+              <div class="row-meta">21 plays in 2021 · 18 before</div>
+            </div>
+          </div>
+          
+          <div class="row">
+            <span class="rank">4</span>
+            <span class="thumb" aria-hidden="true">♪</span>
+            <div class="row-body">
+              <div class="row-title"><a class="lfm" href="https://listenbrainz.org/artist/740d185a-5d12-41a0-85c1-570f9ad61868/" target="_blank" rel="noopener noreferrer">Hamza Namira</a></div>
+              <div class="row-sub">first heard in 2019 · last before in 2020</div>
+              <div class="row-meta">18 plays in 2021 · 92 before</div>
+            </div>
+          </div>
+          
+          <div class="row">
+            <span class="rank">5</span>
+            <span class="thumb" aria-hidden="true">♪</span>
+            <div class="row-body">
+              <div class="row-title"><a class="lfm" href="https://listenbrainz.org/artist/7d3ec1fb-c3f1-4853-915e-871c0718eae4/" target="_blank" rel="noopener noreferrer">TheFatRat</a></div>
+              <div class="row-sub">first heard in 2020 · last before in 2020</div>
+              <div class="row-meta">9 plays in 2021 · 12 before</div>
+            </div>
+          </div>
+          
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Dropped favorites</h3><span>absent this year</span></div>
+        
+        <div class="rank-list">
+          
+          <div class="row">
+            <span class="rank">1</span>
+            <span class="thumb" aria-hidden="true">♪</span>
+            <div class="row-body">
+              <div class="row-title">Amr Diab</div>
+              <div class="row-sub">last played in 2020</div>
+              <div class="row-meta">16 earlier plays · none in 2021</div>
+            </div>
+          </div>
+          
+          <div class="row">
+            <span class="rank">2</span>
+            <span class="thumb" aria-hidden="true">♪</span>
+            <div class="row-body">
+              <div class="row-title">Mohamed Hamaki</div>
+              <div class="row-sub">last played in 2020</div>
+              <div class="row-meta">13 earlier plays · none in 2021</div>
+            </div>
+          </div>
+          
+          <div class="row">
+            <span class="rank">3</span>
+            <span class="thumb" aria-hidden="true">♪</span>
+            <div class="row-body">
+              <div class="row-title">Love Beans</div>
+              <div class="row-sub">last played in 2020</div>
+              <div class="row-meta">11 earlier plays · none in 2021</div>
+            </div>
+          </div>
+          
+          <div class="row">
+            <span class="rank">4</span>
+            <span class="thumb" aria-hidden="true">♪</span>
+            <div class="row-body">
+              <div class="row-title">Aiyo</div>
+              <div class="row-sub">last played in 2020</div>
+              <div class="row-meta">10 earlier plays · none in 2021</div>
+            </div>
+          </div>
+          
+          <div class="row">
+            <span class="rank">5</span>
+            <span class="thumb" aria-hidden="true">♪</span>
+            <div class="row-body">
+              <div class="row-title">Tamer Hosny</div>
+              <div class="row-sub">last played in 2020</div>
+              <div class="row-meta">9 earlier plays · none in 2021</div>
+            </div>
+          </div>
+          
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Songs in all 12 months</h3><span>every month</span></div>
+        <div class="note">No song was played in all 12 months of 2021.</div>
+        <div class="rank-list">
+          
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>One-season hits</h3><span>only in this year</span></div>
+        
+        <div class="rank-list">
+          
+          <div class="row">
+            <span class="rank">1</span>
+            <span class="thumb" aria-hidden="true"><img src="../artwork/2d48908e9e7bdb646308.jpg" alt="" loading="lazy"></span>
+            <div class="row-body">
+              <div class="row-title">Dance Monkey</div>
+              <div class="row-sub">Janet Hill · Big Hits 2020</div>
+              <div class="row-meta">4 plays · only in 2021</div>
+            </div>
+          </div>
+          
+          <div class="row">
+            <span class="rank">2</span>
+            <span class="thumb" aria-hidden="true"><img src="../artwork/990b5e9d9d091aa5c83b.webp" alt="" loading="lazy"></span>
+            <div class="row-body">
+              <div class="row-title">Electrode</div>
+              <div class="row-sub">K-391 · Hello, World</div>
+              <div class="row-meta">3 plays · only in 2021</div>
+            </div>
+          </div>
+          
+          <div class="row">
+            <span class="rank">3</span>
+            <span class="thumb" aria-hidden="true"><img src="../artwork/990b5e9d9d091aa5c83b.webp" alt="" loading="lazy"></span>
+            <div class="row-body">
+              <div class="row-title">Fantastic</div>
+              <div class="row-sub">K-391 · Hello, World</div>
+              <div class="row-meta">3 plays · only in 2021</div>
+            </div>
+          </div>
+          
+          <div class="row">
+            <span class="rank">4</span>
+            <span class="thumb" aria-hidden="true"><img src="../artwork/11a0138ee374220884c7.jpg" alt="" loading="lazy"></span>
+            <div class="row-body">
+              <div class="row-title">Flashes</div>
+              <div class="row-sub">NIVIRO · Flashes</div>
+              <div class="row-meta">3 plays · only in 2021</div>
+            </div>
+          </div>
+          
+          <div class="row">
+            <span class="rank">5</span>
+            <span class="thumb" aria-hidden="true"><img src="../artwork/4ed740ad03c89d966153.jpg" alt="" loading="lazy"></span>
+            <div class="row-body">
+              <div class="row-title">Kuyenda</div>
+              <div class="row-sub">Lennart Schroot · Kuyenda</div>
+              <div class="row-meta">3 plays · only in 2021</div>
+            </div>
+          </div>
+          
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>New artists who stayed</h3><span>back in later years</span></div>
+        
+        <div class="rank-list">
+          
+          <div class="row">
+            <span class="rank">1</span>
+            <span class="thumb" aria-hidden="true">♪</span>
+            <div class="row-body">
+              <div class="row-title">O-Zone</div>
+              <div class="row-sub">first heard in 2021 · last played in 2025</div>
+              <div class="row-meta">4 plays in 2021 · 3 in later years</div>
+            </div>
+          </div>
+          
+          <div class="row">
+            <span class="rank">2</span>
+            <span class="thumb" aria-hidden="true">♪</span>
+            <div class="row-body">
+              <div class="row-title">Major Lazer</div>
+              <div class="row-sub">first heard in 2021 · last played in 2025</div>
+              <div class="row-meta">4 plays in 2021 · 1 in later years</div>
+            </div>
+          </div>
+          
+          <div class="row">
+            <span class="rank">3</span>
+            <span class="thumb" aria-hidden="true">♪</span>
+            <div class="row-body">
+              <div class="row-title">Waterflame</div>
+              <div class="row-sub">first heard in 2021 · last played in 2026</div>
+              <div class="row-meta">4 plays in 2021 · 1 in later years</div>
+            </div>
+          </div>
+          
+          <div class="row">
+            <span class="rank">4</span>
+            <span class="thumb" aria-hidden="true">♪</span>
+            <div class="row-body">
+              <div class="row-title">Yonetro</div>
+              <div class="row-sub">first heard in 2021 · last played in 2025</div>
+              <div class="row-meta">3 plays in 2021 · 26 in later years</div>
+            </div>
+          </div>
+          
+          <div class="row">
+            <span class="rank">5</span>
+            <span class="thumb" aria-hidden="true">♪</span>
+            <div class="row-body">
+              <div class="row-title">Breathless</div>
+              <div class="row-sub">first heard in 2021 · last played in 2025</div>
+              <div class="row-meta">3 plays in 2021 · 1 in later years</div>
+            </div>
+          </div>
+          
+        </div>
+      </div>
+    </div>
+  </section>
 
   <section id="top" aria-labelledby="top-title">
     <div class="section-head">

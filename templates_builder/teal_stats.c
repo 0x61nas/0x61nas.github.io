@@ -1556,6 +1556,224 @@ static int tyr_cmp_play_ptr(const void *a, const void *b)
     return t_compare_time(pa->Played, pb->Played);
 }
 
+typedef struct TyrTrackHist {
+    char *name;
+    char *artist;
+    char *album;
+    char *release;
+    char *image;
+    char *source;
+    char *source_url;
+    int cur_plays;
+    int prior_plays;
+    int later_plays;
+    int first_year;
+    int last_year;
+    int last_prior_year;
+    unsigned cur_months;
+} TyrTrackHist;
+
+typedef struct TyrArtistHist {
+    char *name;
+    int cur_plays;
+    int prior_plays;
+    int later_plays;
+    int first_year;
+    int last_year;
+    int last_prior_year;
+} TyrArtistHist;
+
+static int tyr_int_desc(int a, int b)
+{
+    return (a < b) - (a > b);
+}
+
+static void tyr_artist_hist_add(StringMap *map, const char *name, int y, int year)
+{
+    if (!name || !*name) return;
+    char *key = t_lower_utf8(name);
+    TyrArtistHist *a = map_get(map, key);
+    if (!a) {
+        a = xcalloc(1, sizeof(*a));
+        a->name = xstrdup(name);
+        map_set(map, key, a);
+    }
+    if (y < year) {
+        a->prior_plays++;
+        if (y > a->last_prior_year) a->last_prior_year = y;
+    } else if (y == year) {
+        a->cur_plays++;
+    } else {
+        a->later_plays++;
+    }
+    if (a->first_year == 0 || y < a->first_year) a->first_year = y;
+    if (y > a->last_year) a->last_year = y;
+    free(key);
+}
+
+static void tyr_collect_history(const PlayVec *plays, int year, const char *art_prefix,
+                                StringMap *track_hist, StringMap *artist_hist)
+{
+    for (size_t i = 0; i < plays->count; ++i) {
+        const Play *p = &plays->items[i];
+        int y = t_local_year(p->Played);
+        char *tkey = tyr_track_key(p);
+        TyrTrackHist *t = map_get(track_hist, tkey);
+        if (!t) {
+            t = xcalloc(1, sizeof(*t));
+            t->name = xstrdup(t_safe(p->Track));
+            t->artist = xstrdup(t_safe(p->ArtistCredit));
+            t->album = xstrdup(t_safe(p->Album));
+            t->release = xstrdup(t_safe(p->Release));
+            t->image = tyr_image_url(art_prefix, p->ArtworkFile);
+            t->source = xstrdup(t_safe(p->Source));
+            t->source_url = xstrdup(t_safe(p->SourceURL));
+            map_set(track_hist, tkey, t);
+        } else {
+            if ((!t->image || !*t->image) && p->ArtworkFile && *p->ArtworkFile) {
+                free(t->image);
+                t->image = tyr_image_url(art_prefix, p->ArtworkFile);
+            }
+            if ((!t->release || !*t->release) && p->Release && *p->Release) {
+                free(t->release);
+                t->release = xstrdup(p->Release);
+            }
+            if ((!t->source || !*t->source) && p->Source && *p->Source) {
+                free(t->source);
+                t->source = xstrdup(p->Source);
+            }
+            if ((!t->source_url || !*t->source_url) && p->SourceURL && *p->SourceURL) {
+                free(t->source_url);
+                t->source_url = xstrdup(p->SourceURL);
+            }
+        }
+        if (y < year) {
+            t->prior_plays++;
+            if (y > t->last_prior_year) t->last_prior_year = y;
+        } else if (y == year) {
+            t->cur_plays++;
+            int mo = t_local_month(p->Played);
+            if (mo >= 1 && mo <= 12) t->cur_months |= 1u << (mo - 1);
+        } else {
+            t->later_plays++;
+        }
+        if (t->first_year == 0 || y < t->first_year) t->first_year = y;
+        if (y > t->last_year) t->last_year = y;
+        free(tkey);
+
+        if (p->ArtistNames.count == 0) {
+            char *name = tyr_play_artist(p);
+            if (*name) tyr_artist_hist_add(artist_hist, name, y, year);
+            free(name);
+        } else {
+            for (size_t j = 0; j < p->ArtistNames.count; ++j)
+                tyr_artist_hist_add(artist_hist, p->ArtistNames.items[j], y, year);
+        }
+    }
+}
+
+static int tyr_cmp_artist_returning(const void *a, const void *b)
+{
+    const TyrArtistHist *x = *(TyrArtistHist * const *)a;
+    const TyrArtistHist *y = *(TyrArtistHist * const *)b;
+    int c = tyr_int_desc(x->cur_plays, y->cur_plays);
+    if (c) return c;
+    c = tyr_int_desc(x->prior_plays, y->prior_plays);
+    if (c) return c;
+    return strcmp(t_safe(x->name), t_safe(y->name));
+}
+
+static int tyr_cmp_artist_dropped(const void *a, const void *b)
+{
+    const TyrArtistHist *x = *(TyrArtistHist * const *)a;
+    const TyrArtistHist *y = *(TyrArtistHist * const *)b;
+    int c = tyr_int_desc(x->prior_plays, y->prior_plays);
+    if (c) return c;
+    c = tyr_int_desc(x->last_prior_year, y->last_prior_year);
+    if (c) return c;
+    return strcmp(t_safe(x->name), t_safe(y->name));
+}
+
+static int tyr_cmp_artist_staying(const void *a, const void *b)
+{
+    const TyrArtistHist *x = *(TyrArtistHist * const *)a;
+    const TyrArtistHist *y = *(TyrArtistHist * const *)b;
+    int c = tyr_int_desc(x->cur_plays, y->cur_plays);
+    if (c) return c;
+    c = tyr_int_desc(x->later_plays, y->later_plays);
+    if (c) return c;
+    return strcmp(t_safe(x->name), t_safe(y->name));
+}
+
+static int tyr_cmp_track_allyear(const void *a, const void *b)
+{
+    const TyrTrackHist *x = *(TyrTrackHist * const *)a;
+    const TyrTrackHist *y = *(TyrTrackHist * const *)b;
+    int c = tyr_int_desc(x->cur_plays, y->cur_plays);
+    if (c) return c;
+    c = strcmp(t_safe(x->name), t_safe(y->name));
+    if (c) return c;
+    return strcmp(t_safe(x->artist), t_safe(y->artist));
+}
+
+static int tyr_cmp_track_oneseason(const void *a, const void *b)
+{
+    return tyr_cmp_track_allyear(a, b);
+}
+
+static char *tyr_track_subtitle(const char *artist, const char *album)
+{
+    if (artist && *artist && album && *album) return xfmt("%s · %s", artist, album);
+    if (artist && *artist) return xstrdup(artist);
+    return xstrdup(t_safe(album));
+}
+
+static void tyr_add_hist_artist(YearReviewItemVec *out, const TyrArtistHist *a, int rank,
+                                char *subtitle, char *detail, const TealPageData *page)
+{
+    YearReviewItem item = {0};
+    item.rank = rank;
+    item.title = xstrdup(t_safe(a->name));
+    item.subtitle = subtitle;
+    item.detail = detail;
+    item.image = xstrdup("");
+    item.url = tyr_artist_url(page, a->name);
+    VEC_APPEND(*out, item);
+}
+
+static void tyr_add_hist_track(YearReviewItemVec *out, const TyrTrackHist *t, int rank,
+                               char *subtitle, char *detail, const TealPageData *page)
+{
+    YearReviewItem item = {0};
+    item.rank = rank;
+    item.title = xstrdup(t_safe(t->name));
+    item.subtitle = subtitle;
+    item.detail = detail;
+    item.image = xstrdup(t_safe(t->image));
+    item.url = tyr_track_url(page, t->source, t->source_url, t->artist, t->release, t->name);
+    VEC_APPEND(*out, item);
+}
+
+static void tyr_free_history(StringMap *tracks, StringMap *artists)
+{
+    for (size_t i = 0; i < tracks->cap; ++i) {
+        free(tracks->entries[i].key);
+        TyrTrackHist *t = tracks->entries[i].val;
+        if (t) {
+            free(t->name); free(t->artist); free(t->album); free(t->release);
+            free(t->image); free(t->source); free(t->source_url);
+            free(t);
+        }
+    }
+    free(tracks->entries);
+    for (size_t i = 0; i < artists->cap; ++i) {
+        free(artists->entries[i].key);
+        TyrArtistHist *a = artists->entries[i].val;
+        if (a) { free(a->name); free(a); }
+    }
+    free(artists->entries);
+}
+
 TealYearReview *teal_build_year_review(const PlayVec *plays, const char *handle, int year,
                                        const char *tz_label, const char *art_prefix,
                                        const TealPageData *page)
@@ -1686,6 +1904,93 @@ TealYearReview *teal_build_year_review(const PlayVec *plays, const char *handle,
         r->TopTrackArtistURL = tyr_artist_url(page, top->artist);
         r->TopTrackPlays = top->plays;
         r->TopTrackSeconds = top->secs;
+    }
+
+    /* Year-over-year and habit insights. */
+    {
+        StringMap track_hist = {0}, artist_hist = {0};
+        tyr_collect_history(plays, year, art_prefix, &track_hist, &artist_hist);
+        const size_t insight_limit = 5;
+        TyrArtistHist **artists = xcalloc(artist_hist.count ? artist_hist.count : 1, sizeof(*artists));
+        size_t an = 0;
+
+        for (size_t i = 0; i < artist_hist.cap; ++i) {
+            TyrArtistHist *a = artist_hist.entries[i].val;
+            if (a && a->prior_plays > 0 && a->cur_plays > 0) artists[an++] = a;
+        }
+        if (an > 1) qsort(artists, an, sizeof(*artists), tyr_cmp_artist_returning);
+        for (size_t i = 0; i < an && i < insight_limit; ++i) {
+            TyrArtistHist *a = artists[i];
+            char *cur = t_num(a->cur_plays), *before = t_num(a->prior_plays);
+            char *sub = xfmt("first heard in %d · last before in %d", a->first_year, a->last_prior_year);
+            char *detail = xfmt("%s plays in %d · %s before", cur, year, before);
+            tyr_add_hist_artist(&r->ReturningArtists, a, (int)i + 1, sub, detail, page);
+            free(cur); free(before);
+        }
+
+        an = 0;
+        for (size_t i = 0; i < artist_hist.cap; ++i) {
+            TyrArtistHist *a = artist_hist.entries[i].val;
+            if (a && a->prior_plays >= 5 && a->cur_plays == 0) artists[an++] = a;
+        }
+        if (an > 1) qsort(artists, an, sizeof(*artists), tyr_cmp_artist_dropped);
+        for (size_t i = 0; i < an && i < insight_limit; ++i) {
+            TyrArtistHist *a = artists[i];
+            char *before = t_num(a->prior_plays);
+            char *sub = xfmt("last played in %d", a->last_prior_year);
+            char *detail = xfmt("%s earlier plays · none in %d", before, year);
+            tyr_add_hist_artist(&r->DroppedArtists, a, (int)i + 1, sub, detail, page);
+            free(before);
+        }
+
+        an = 0;
+        for (size_t i = 0; i < artist_hist.cap; ++i) {
+            TyrArtistHist *a = artist_hist.entries[i].val;
+            if (a && a->prior_plays == 0 && a->cur_plays > 0 && a->later_plays > 0) artists[an++] = a;
+        }
+        if (an > 1) qsort(artists, an, sizeof(*artists), tyr_cmp_artist_staying);
+        for (size_t i = 0; i < an && i < insight_limit; ++i) {
+            TyrArtistHist *a = artists[i];
+            char *cur = t_num(a->cur_plays), *later = t_num(a->later_plays);
+            char *sub = xfmt("first heard in %d · last played in %d", a->first_year, a->last_year);
+            char *detail = xfmt("%s plays in %d · %s in later years", cur, year, later);
+            tyr_add_hist_artist(&r->StayingArtists, a, (int)i + 1, sub, detail, page);
+            free(cur); free(later);
+        }
+        free(artists);
+
+        TyrTrackHist **tracks = xcalloc(track_hist.count ? track_hist.count : 1, sizeof(*tracks));
+        size_t tn = 0;
+        for (size_t i = 0; i < track_hist.cap; ++i) {
+            TyrTrackHist *t = track_hist.entries[i].val;
+            if (t && t->cur_plays > 0 && t->cur_months == 0xFFFu) tracks[tn++] = t;
+        }
+        if (tn > 1) qsort(tracks, tn, sizeof(*tracks), tyr_cmp_track_allyear);
+        for (size_t i = 0; i < tn && i < insight_limit; ++i) {
+            TyrTrackHist *t = tracks[i];
+            char *plays_s = t_num(t->cur_plays);
+            char *sub = tyr_track_subtitle(t->artist, t->album);
+            char *detail = xfmt("%s plays · 12 of 12 months", plays_s);
+            tyr_add_hist_track(&r->AllYearTracks, t, (int)i + 1, sub, detail, page);
+            free(plays_s);
+        }
+
+        tn = 0;
+        for (size_t i = 0; i < track_hist.cap; ++i) {
+            TyrTrackHist *t = track_hist.entries[i].val;
+            if (t && t->cur_plays >= 3 && t->prior_plays == 0 && t->later_plays == 0) tracks[tn++] = t;
+        }
+        if (tn > 1) qsort(tracks, tn, sizeof(*tracks), tyr_cmp_track_oneseason);
+        for (size_t i = 0; i < tn && i < insight_limit; ++i) {
+            TyrTrackHist *t = tracks[i];
+            char *plays_s = t_num(t->cur_plays);
+            char *sub = tyr_track_subtitle(t->artist, t->album);
+            char *detail = xfmt("%s plays · only in %d", plays_s, year);
+            tyr_add_hist_track(&r->OneSeasonTracks, t, (int)i + 1, sub, detail, page);
+            free(plays_s);
+        }
+        free(tracks);
+        tyr_free_history(&track_hist, &artist_hist);
     }
 
     /* Highlights for the year. */
