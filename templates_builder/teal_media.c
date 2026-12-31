@@ -2150,6 +2150,87 @@ bool teal_resolve_lyrics(TealHttp *hc, LyricsConfig *cfg, const PlayVec *plays, 
     return true;
 }
 
+int teal_fetch_year_lyrics(TealHttp *hc, LyricsConfig *cfg, const PlayVec *plays, int year,
+                           StringMap *entries, int max_songs)
+{
+    if (!hc || !cfg || !plays || !entries || max_songs < 1 || cfg->Offline) return 0;
+    LyricTopTrackVec top = top_tracks_by_plays(plays, year);
+    if (top.count == 0) { free(top.items); return 0; }
+    bool jf_configured = false;
+    char *ju = trim_dup(cfg->JellyfinURL ? cfg->JellyfinURL : "");
+    char *jk = trim_dup(cfg->JellyfinKey ? cfg->JellyfinKey : "");
+    jf_configured = *ju && *jk;
+    free(ju); free(jk);
+    int found = 0, fetched_new = 0, attempts = 0;
+    int max_attempts = max_songs * 3;
+    size_t progress_total = top.count;
+    if (progress_total > (size_t)max_attempts) progress_total = (size_t)max_attempts;
+    Progress *prog = progress_start("review lyrics", progress_total, cfg->Quiet);
+    const double retry_after = 7 * 24 * 3600.0;
+    for (size_t ti = 0; ti < top.count && found < max_songs && attempts < max_attempts; ++ti) {
+        LyricTopTrack *track = &top.items[ti];
+        char *key = t_track_cache_id(track->Key);
+        LyricsRecord *rec = map_get(entries, key);
+        if (rec && rec->Lines.count > 0) {
+            found++;
+            attempts++;
+            free(key);
+            progress_set(prog, (size_t)attempts, track->Name);
+            continue;
+        }
+        if (rec && rec->Missing && !cfg->Refresh && t_since_seconds(rec->CheckedAt) < retry_after) {
+            attempts++;
+            free(key);
+            progress_set(prog, (size_t)attempts, track->Name);
+            continue;
+        }
+        attempts++;
+        progress_set(prog, (size_t)attempts, track->Name);
+        LyricsRecord *got = NULL;
+        bool jf_failed = false;
+        if (jf_configured) {
+            char *e = NULL;
+            if (!fetch_jellyfin_lyrics(hc, cfg, track, &got, &e)) {
+                jf_failed = true;
+                if (!cfg->Quiet) fprintf(stderr, "lyrics: %s — %s: Jellyfin: %s\n", t_safe(track->Name), t_safe(track->Artist), e ? e : "error");
+                free(e);
+            }
+        }
+        bool lrclib_failed = false;
+        if (!got) {
+            bool was_blocked = cfg->LrclibBlocked;
+            char *le = NULL;
+            if (!fetch_lrclib_lyrics(hc, cfg, track, &got, &le)) {
+                lrclib_failed = true;
+                if (!was_blocked && !cfg->Quiet) fprintf(stderr, "lyrics: %s — %s: LRCLIB: %s\n", t_safe(track->Name), t_safe(track->Artist), le ? le : "error");
+                free(le);
+            }
+            if (!cfg->LrclibBlocked) teal_sleep_seconds(0.35);
+        }
+        if (lrclib_failed) { free(key); continue; }
+        if (!got || got->Lines.count == 0) {
+            if (jf_failed) { free(key); continue; }
+            LyricsRecord *miss = xcalloc(1, sizeof(LyricsRecord));
+            miss->TrackKey = xstrdup(t_safe(track->Key));
+            miss->Track = xstrdup(t_safe(track->Name));
+            miss->Artist = xstrdup(t_safe(track->Artist));
+            miss->Album = xstrdup(t_safe(track->Album));
+            miss->Missing = true;
+            miss->CheckedAt = t_now_time();
+            map_set(entries, key, miss);
+            free(key);
+            continue;
+        }
+        map_set(entries, key, got);
+        free(key);
+        found++;
+        fetched_new++;
+    }
+    progress_finish(prog, NULL);
+    free(top.items);
+    return fetched_new;
+}
+
 void teal_apply_lyrics(TealPageData *page, LyricsResult *result)
 {
     if (!page || result->Songs.count == 0) return;

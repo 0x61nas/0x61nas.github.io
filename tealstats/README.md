@@ -431,6 +431,9 @@ is no dictionary panel, translation, or fixed overlay.
 Raw lyric lines are cached in `cache.json`, so `-offline` rebuilds the backdrop
 without contacting Jellyfin or LRCLIB. Tracks without lyrics are skipped; use
 `-lyrics-refresh` to retry them. Set `-lyrics=false` to leave the backdrop out.
+When a year review is generated online, it fetches missing lyrics for that
+year's top tracks through the same Jellyfin and LRCLIB path, then saves them to
+the cache. This lets older review pages show lyric cards too.
 
 ## Last.fm links
 

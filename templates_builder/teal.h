@@ -930,6 +930,8 @@ typedef struct LyricsResult {
 } LyricsResult;
 
 bool teal_resolve_lyrics(TealHttp *hc, LyricsConfig *cfg, const PlayVec *plays, StringMap *cached, LyricsResult *result);
+int teal_fetch_year_lyrics(TealHttp *hc, LyricsConfig *cfg, const PlayVec *plays, int year,
+                           StringMap *entries, int max_songs);
 void teal_apply_lyrics(TealPageData *page, LyricsResult *result);
 void teal_build_year_lyrics(const PlayVec *plays, int year, StringMap *cached, int max_songs,
                             LyricSongVec *songs_out, int *distinct_out);

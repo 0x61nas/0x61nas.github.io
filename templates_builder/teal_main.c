@@ -1142,15 +1142,15 @@ static bool run_main(int argc, char **argv, char **err_out)
         }
     }
     LyricsResult lyricsResult = {0};
+    LyricsConfig lyricsCfg = {0};
     if (lyricsFlag && !page->Empty) {
-        LyricsConfig cfg = {0};
-        cfg.JellyfinURL = jellyfinURL;
-        cfg.JellyfinKey = jellyfinKey;
-        cfg.TopN = lyricsTopFlag;
-        cfg.Offline = offlineFlag;
-        cfg.Refresh = lyricsRefresh && !offlineFlag;
-        cfg.Quiet = quietFlag;
-        if (teal_resolve_lyrics(&hc, &cfg, &plays, &data->Lyrics, &lyricsResult)) {
+        lyricsCfg.JellyfinURL = jellyfinURL;
+        lyricsCfg.JellyfinKey = jellyfinKey;
+        lyricsCfg.TopN = lyricsTopFlag;
+        lyricsCfg.Offline = offlineFlag;
+        lyricsCfg.Refresh = lyricsRefresh && !offlineFlag;
+        lyricsCfg.Quiet = quietFlag;
+        if (teal_resolve_lyrics(&hc, &lyricsCfg, &plays, &data->Lyrics, &lyricsResult)) {
             teal_apply_lyrics(page, &lyricsResult);
             lyricsEntries = &lyricsResult.Entries;
             if (!quietFlag && lyricsResult.Songs.count > 0) {
@@ -1215,20 +1215,6 @@ static bool run_main(int argc, char **argv, char **err_out)
         }
     }
     if (!genreEntries) genreEntries = teal_genre_new();
-    if (!offlineFlag) {
-        TealDataCache *built = teal_cache_build(data->Meta, &plays,
-                                                haveLastfm ? &lastfmLinks : NULL,
-                                                haveLastfm ? &lastfmKnown : NULL,
-                                                &artworkEntries, data);
-        built->Lyrics = *lyricsEntries;
-        built->Genres = genreEntries;
-        char *sverr = NULL;
-        if (!teal_cache_save(cachePath, built, &sverr)) {
-            if (!quietFlag) fprintf(stderr, "cache: %s\n", sverr ? sverr : "save failed");
-            free(sverr);
-        }
-        data = built;
-    }
     if (playlistsFlag && !page->Empty) {
         char *playlistsDir = trim_alloc(playlistsDirF);
         if (!*playlistsDir) { free(playlistsDir); playlistsDir = t_path_join(outDir, "playlists"); }
@@ -1311,7 +1297,12 @@ static bool run_main(int argc, char **argv, char **err_out)
         char *reviewPrefix = artwork_prefix(reviewDir, artDir);
         TealYearReview *review = teal_build_year_review(&plays, handle, year, tzLabel, reviewPrefix, page);
         if (dynamicTheme) teal_apply_year_review_theme(review, artDir);
-        teal_build_year_lyrics(&plays, year, &data->Lyrics, 4, &review->LyricSongs, NULL);
+        if (lyricsFlag && !page->Empty) {
+            int fetched = teal_fetch_year_lyrics(&hc, &lyricsCfg, &plays, year, lyricsEntries, 4);
+            if (!quietFlag && fetched > 0)
+                fprintf(stderr, "lyrics: fetched %d track%s for %d\n", fetched, fetched == 1 ? "" : "s", year);
+        }
+        teal_build_year_lyrics(&plays, year, lyricsEntries, 4, &review->LyricSongs, NULL);
         for (size_t yi = 0; yi < archiveYears.count; ++yi) {
             YearReviewLink link = {0};
             link.Year = archiveYears.items[yi];
@@ -1353,6 +1344,20 @@ static bool run_main(int argc, char **argv, char **err_out)
         }
         if (!quietFlag) fprintf(stderr, "wrote %s (%d plays, %d artists)\n", reviewPath, (int)review->Plays, review->UniqueArtists);
         free(base); free(backURL); free(reviewPrefix); free(yearStr); free(reviewDir); free(reviewPath);
+    }
+    if (!offlineFlag) {
+        TealDataCache *built = teal_cache_build(data->Meta, &plays,
+                                                haveLastfm ? &lastfmLinks : NULL,
+                                                haveLastfm ? &lastfmKnown : NULL,
+                                                &artworkEntries, data);
+        built->Lyrics = *lyricsEntries;
+        built->Genres = genreEntries;
+        char *sverr = NULL;
+        if (!teal_cache_save(cachePath, built, &sverr)) {
+            if (!quietFlag) fprintf(stderr, "cache: %s\n", sverr ? sverr : "save failed");
+            free(sverr);
+        }
+        data = built;
     }
     if (generateLog) {
         char *logDir = t_path_join(outDir, "log");
