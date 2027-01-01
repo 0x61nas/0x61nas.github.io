@@ -477,9 +477,9 @@ static bool export_one_playlist(ExportContext *ctx, const char *path, char **err
             ctx->result->Unchanged++;
         } else {
             if (!jf_playlist_items_call(ctx->hc, ctx->base, ctx->headers, existing_id, ctx->user_id,
-                                        "EntryIds", &cur_entries, true, err)) goto cleanup;
-            if (!jf_playlist_items_call(ctx->hc, ctx->base, ctx->headers, existing_id, ctx->user_id,
                                         "Ids", &found, false, err)) goto cleanup;
+            if (!jf_playlist_items_call(ctx->hc, ctx->base, ctx->headers, existing_id, ctx->user_id,
+                                        "EntryIds", &cur_entries, true, err)) goto cleanup;
             action = "updated";
             ctx->result->Updated++;
         }
