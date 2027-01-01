@@ -421,6 +421,9 @@ repo identity, live status record settings, and cached artwork are reused.
 Artwork lookups and external link checks are disabled: only covers already on
 disk and link answers already in the cache can appear. The page is still fully
 rebuilt, including the live widget, which keeps polling the PDS in the browser.
+Offline builds use the cache `syncedAt` time (falling back to `generatedAt`) as
+the build time, so repeated offline builds from the same cache give the same
+output.
 
 ## Live now-playing
 

@@ -346,6 +346,7 @@ static void expand_cache(MusicStatsDataCache *file)
 {
     MusicStatsDataCache *cache = musicStats_cache_new_empty();
     cache->Version = file->Version;
+    cache->GeneratedAt = file->GeneratedAt;
     cache->Meta = file->Meta;
     cache->Artists = file->Artists;
     cache->Albums = file->Albums;
@@ -454,6 +455,7 @@ bool musicStats_cache_load(const char *path, MusicStatsDataCache **out, char **e
     }
     MusicStatsDataCache *file = musicStats_cache_new_empty();
     file->Version = version;
+    file->GeneratedAt = jtime(root, "generatedAt");
     parse_meta(j_get(root, "meta"), &file->Meta);
 
     const JVal *artists = j_get(root, "artists");
@@ -854,6 +856,9 @@ static void write_stats(Buffer *b, const MusicStatsPageData *p)
 
 bool musicStats_cache_save(const char *path, MusicStatsDataCache *c, char **err)
 {
+    Time generatedAt = c->GeneratedAt;
+    if (!generatedAt.valid) generatedAt = c->Meta.SyncedAt;
+    if (!generatedAt.valid) generatedAt = t_now_time();
     MusicStatsPageData *sp = NULL;
     if (c->Plays.count) {
         if (str_nonempty(c->Meta.TZ)) tz_set_location(c->Meta.TZ, NULL);
@@ -863,7 +868,7 @@ bool musicStats_cache_save(const char *path, MusicStatsDataCache *c, char **err)
         pm.Collection = c->Meta.Collection;
         pm.PDS = c->Meta.PDS;
         pm.TZLabel = c->Meta.TZ;
-        pm.GeneratedAt = t_now_time();
+        pm.GeneratedAt = generatedAt;
         pm.RecordCount = c->Meta.RecordCount;
         pm.Skipped = c->Meta.Skipped;
         pm.InvalidDurations = c->Meta.InvalidDurations;
@@ -897,7 +902,6 @@ bool musicStats_cache_save(const char *path, MusicStatsDataCache *c, char **err)
     Buffer b = {0};
     buf_cstr(&b, "{\n  \"schema\": "); js(&b, MUSICSTATS_DATA_CACHE_SCHEMA);
     buf_fmt(&b, ",\n  \"version\": %d,\n  \"generatedAt\": ", MUSICSTATS_DATA_CACHE_VERSION);
-    Time generatedAt = t_now_time();
     write_time_value(&b, generatedAt);
     buf_cstr(&b, ",\n  \"meta\": "); write_meta(&b, &c->Meta); buf_cstr(&b, ",\n");
     buf_cstr(&b, "  \"stats\": ");

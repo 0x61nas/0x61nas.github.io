@@ -62,7 +62,7 @@ Subsequent runs reuse cached metadata and existing poster files. Use `-metadata-
 ../templates_builder/build/moviesStats -offline -out index.html
 ```
 
-`-offline` renders entirely from `cache.json` and the existing `artwork/` directory. It does not contact the PDS or the metadata API. If `-tz` is not passed, the time zone stored in the cache is reused.
+`-offline` renders entirely from `cache.json` and the existing `artwork/` directory. It does not contact the PDS or the metadata API. If `-tz` is not passed, the time zone stored in the cache is reused. Offline builds use the cache `synced_at` time as the build time, so repeated offline builds from the same cache give the same output.
 
 ## Flags
 

@@ -172,6 +172,7 @@ typedef struct MusicStatsCacheMeta {
 
 typedef struct MusicStatsDataCache {
     int Version;
+    Time GeneratedAt;
     MusicStatsCacheMeta Meta;
     StringMap Artists;   /* ArtistRecord* */
     StringMap Albums;    /* AlbumRecord* */
@@ -992,7 +993,7 @@ void musicStats_apply_year_review_theme(MusicStatsYearReview *review, const char
 bool musicStats_generate_year_playlist(const PlayVec *plays, int year, const char *review_dir,
                                  const char *output_path, const char *artwork_dir,
                                  const StringMap *artwork_entries, const StringMap *lastfm_links,
-                                 int *track_count_out, double *total_time_out, char **err);
+                                 Time now, int *track_count_out, double *total_time_out, char **err);
 bool musicStats_generate_playlists(const PlayVec *plays, PlaylistConfig *cfg, PlaylistSummaryVec *summaries,
                              PlaylistSummaryVec *artist_playlists, PlaylistSummaryVec *genre_playlists,
                              DaylistLinkVec *daylist_archive, char **dir_label, char **err);

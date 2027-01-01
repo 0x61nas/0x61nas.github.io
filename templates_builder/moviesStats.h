@@ -475,7 +475,7 @@ void attach_artist_photos(HttpClient *hc, PageData *page, const char *prefix,
 PageData *build_page(DataCache *cache, PageOptions *opts);
 void apply_theme(PageData *page, const char *art_dir);
 bool write_page(const char *path, PageData *page, char **err);
-MoviesStatsYearReview *moviesStats_build_year_review(DataCache *cache, int year, const char *tz_label, const char *art_prefix);
+MoviesStatsYearReview *moviesStats_build_year_review(DataCache *cache, int year, const char *tz_label, const char *art_prefix, Time generated_at);
 bool write_year_review_page(const char *path, MoviesStatsYearReview *review, const char *back_url, char **err);
 
 #endif

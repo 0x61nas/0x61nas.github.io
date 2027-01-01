@@ -691,7 +691,8 @@ MusicStatsPageData *musicStats_build_page(PlayVec *plays, PageMeta *m, int topN,
 
     int firstYear = t_local_year(startDate);
     int lastYear = t_local_year(endDate);
-    Time nowLocal = t_now_time();
+    Time nowLocal = m->GeneratedAt;
+    if (!nowLocal.valid) nowLocal = t_now_time();
     Time todayCivil = t_civil_utc(t_local_year(nowLocal), t_local_month(nowLocal), t_local_day(nowLocal));
     int defaultYear = t_local_year(nowLocal);
     if (defaultYear < firstYear || defaultYear > lastYear) defaultYear = lastYear;
@@ -1783,7 +1784,7 @@ MusicStatsYearReview *musicStats_build_year_review(const PlayVec *plays, const c
     r->PreviousYear = year - 1;
     r->Handle = xstrdup(t_safe(handle));
     r->TZLabel = xstrdup(t_safe(tz_label));
-    r->GeneratedAt = t_now_time();
+    r->GeneratedAt = page && page->GeneratedAt.valid ? page->GeneratedAt : t_now_time();
     if (*r->Handle) r->Title = xfmt("%d in music · @%s", year, r->Handle);
     else r->Title = xfmt("%d in music", year);
 

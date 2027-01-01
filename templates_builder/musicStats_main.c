@@ -1193,7 +1193,14 @@ static bool run_main(int argc, char **argv, char **err_out)
     }
     (void)toolkitMode; (void)toolkitImported;
 
-    Time now = t_now_time();
+    Time now;
+    if (offlineFlag) {
+        now = data->Meta.SyncedAt;
+        if (!now.valid) now = data->GeneratedAt;
+        if (!now.valid) now = (Time){ .sec = 0, .nsec = 0, .valid = true };
+    } else {
+        now = t_now_time();
+    }
     char *tzLabel = tz_label_now(now);
     PageMeta m = {0};
     m.Handle = handle;
@@ -1424,7 +1431,7 @@ static bool run_main(int argc, char **argv, char **err_out)
             double playlistSeconds = 0;
             char *yerr = NULL;
             if (!musicStats_generate_year_playlist(&plays, year, reviewDir, outFlag, artDir,
-                                             &artworkEntries, &page->LastFMLinks,
+                                             &artworkEntries, &page->LastFMLinks, now,
                                              &playlistTracks, &playlistSeconds, &yerr)) {
                 if (err_out) *err_out = yerr ? yerr : xstrdup("generate year playlist failed");
                 else free(yerr);

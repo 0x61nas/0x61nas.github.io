@@ -1602,13 +1602,13 @@ static char *moviesStats_show_review_title(const DataCache *cache, const char *i
     return xfmt("Show %s", moviesStats_review_safe(id));
 }
 
-MoviesStatsYearReview *moviesStats_build_year_review(DataCache *cache, int year, const char *tz_label, const char *art_prefix)
+MoviesStatsYearReview *moviesStats_build_year_review(DataCache *cache, int year, const char *tz_label, const char *art_prefix, Time generated_at)
 {
     MoviesStatsYearReview *r = xcalloc(1, sizeof(*r));
     r->year = year;
     r->previous_year = year - 1;
     r->tz_label = xstrdup(moviesStats_review_safe(tz_label));
-    r->generated_at = moviesStats_review_now();
+    r->generated_at = generated_at.valid ? generated_at : moviesStats_review_now();
     r->handle = xstrdup(moviesStats_review_safe(cache->meta.handle));
     if (cache->profile.display_name && *cache->profile.display_name) r->name = xstrdup(cache->profile.display_name);
     else if (*r->handle) r->name = xstrdup(r->handle);

@@ -331,7 +331,13 @@ static int run(CliOptions *o)
         prefix = xstrdup(cache->meta.art_prefix);
     }
 
-    Time now = time_now();
+    Time now;
+    if (o->offline) {
+        now = cache->meta.synced_at;
+        if (!now.valid) now = (Time){ .sec = 0, .nsec = 0, .valid = true };
+    } else {
+        now = time_now();
+    }
     char *zone = zone_name_at(now);
     int offset = tz_offset_at(now);
     char *off = format_tz_offset(offset);
@@ -383,7 +389,7 @@ static int run(CliOptions *o)
     }
     if (generate_review) {
         char *review_prefix = artwork_prefix(review_dir, art_dir);
-        MoviesStatsYearReview *review = moviesStats_build_year_review(cache, review_year, tz_label, review_prefix);
+        MoviesStatsYearReview *review = moviesStats_build_year_review(cache, review_year, tz_label, review_prefix, now);
         const char *base = strrchr(o->out, '/');
         base = base ? base + 1 : o->out;
         char *back_url = xfmt("../%s", base);

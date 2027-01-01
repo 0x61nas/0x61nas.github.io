@@ -750,7 +750,7 @@ static PtdVec build_year_playlist_tracks(const PlayVec *plays, int year, int lim
 bool musicStats_generate_year_playlist(const PlayVec *plays, int year, const char *review_dir,
                                  const char *output_path, const char *artwork_dir,
                                  const StringMap *artwork_entries, const StringMap *lastfm_links,
-                                 int *track_count_out, double *total_time_out, char **err)
+                                 Time now, int *track_count_out, double *total_time_out, char **err)
 {
     if (track_count_out) *track_count_out = 0;
     if (total_time_out) *total_time_out = 0;
@@ -782,7 +782,7 @@ bool musicStats_generate_year_playlist(const PlayVec *plays, int year, const cha
     cfg.OutputPath = output_path && *output_path ? path_abs(output_path) : xstrdup("");
     cfg.Dir = xstrdup(play_dir);
     cfg.ArtworkDir = artwork_dir && *artwork_dir ? path_abs(artwork_dir) : xstrdup("");
-    cfg.Now = t_now_time();
+    cfg.Now = now.valid ? now : t_now_time();
     if (artwork_entries) cfg.ArtworkEntries = *artwork_entries;
     if (lastfm_links) cfg.LastFMLinks = *lastfm_links;
     Playlist pl = make_playlist("year", "year", title, title, eyebrow, desc, &data, page_path, "", &cfg);
