@@ -877,6 +877,8 @@ bool teal_http_get(TealHttp *hc, const char *url, const char *accept, const Stri
                    const char *user_agent, bool retry, Buffer *body, int *status, StringMap *resp_headers, char **err);
 bool teal_http_post(TealHttp *hc, const char *url, const char *body_json, const StringMap *headers,
                     Buffer *resp, int *status_out, StringMap *resp_headers, bool retry_rate_limit, char **err);
+bool teal_http_delete(TealHttp *hc, const char *url, const StringMap *headers,
+                      Buffer *resp, int *status_out, StringMap *resp_headers, bool retry_rate_limit, char **err);
 bool teal_get_json(TealHttp *hc, const char *url, const char *accept, const StringMap *headers, JVal **out, char **err);
 bool teal_get_json_headers(TealHttp *hc, const char *url, const StringMap *headers, JVal **out, char **err);
 bool teal_get_json_no_retry(TealHttp *hc, const char *url, JVal **out, int *status, StringMap *rh, char **err);
@@ -990,6 +992,22 @@ bool teal_generate_year_playlist(const PlayVec *plays, int year, const char *rev
 bool teal_generate_playlists(const PlayVec *plays, PlaylistConfig *cfg, PlaylistSummaryVec *summaries,
                              PlaylistSummaryVec *artist_playlists, PlaylistSummaryVec *genre_playlists,
                              DaylistLinkVec *daylist_archive, char **dir_label, char **err);
+
+typedef struct PlaylistExportConfig {
+    char *URL;
+    char *Key;
+    char *OutDir;
+    char *PlaylistsDir;
+    bool Quiet;
+} PlaylistExportConfig;
+
+typedef struct PlaylistExportResult {
+    int Playlists, Created, Updated, Unchanged, Skipped;
+    int Tracks, Found, Missing;
+} PlaylistExportResult;
+
+bool teal_export_jellyfin_playlists(TealHttp *hc, const PlaylistExportConfig *cfg,
+                                    PlaylistExportResult *result, char **err);
 
 /* ---------- render ---------- */
 typedef struct TealLogPage {

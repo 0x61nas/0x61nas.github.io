@@ -95,6 +95,7 @@ nix develop
 | `-lyrics-top` | `20` | Number of top tracks to read lyrics from |
 | `-lyrics-refresh` | `false` | Re-fetch cached lyrics |
 | `-playlists` | `true` | Generate static playlist pages under `<output dir>/playlists` |
+| `-export-playlists` | `false` | Export or update the generated playlists on Jellyfin after generation |
 | `-playlists-dir` | `<output dir>/playlists` | Playlist output directory |
 | `-daylist-refresh` | `false` | Regenerate today's Daylist page and `tracks.txt` even if they already exist |
 | `-daylist-rebuild-all` | `false` | Generate/overwrite Daylists for every active historical date plus today |
@@ -250,6 +251,29 @@ playlists/
 ├── artist/<artist-slug>/{index.html,tracks.txt}
 └── genre/<genre-slug>/{index.html,tracks.txt}
 ```
+
+### Exporting playlists to Jellyfin
+
+Pass `-export-playlists` to a normal run, or use the `export-playlists`
+subcommand to export the existing generated playlist files without rebuilding
+the pages:
+
+```sh
+../templates_builder/build/tealstats export-playlists \
+  -jellyfin-url "$JELLYFIN_URL" -jellyfin-api-key "$JELLYFIN_API_KEY"
+# or simply, when JELLYFIN_URL and JELLYFIN_API_KEY are exported:
+../templates_builder/build/tealstats export-playlists
+```
+
+The exporter reads every `tracks.txt` under `<output dir>/playlists` (or
+`-playlists-dir`) and every `<year>/playlist/tracks.txt` under the output
+directory. For each playlist it searches the Jellyfin server for each track by
+name, artist, and album. Tracks that are found are added to a Jellyfin playlist
+with the same name; missing tracks are written to `missing-traks.txt` next to
+that playlist's `tracks.txt`, in the same plain-text format. Existing playlists
+with the same name are updated only when their item list changed. The
+subcommand accepts `-jellyfin-url`, `-jellyfin-api-key`, `-out`,
+`-playlists-dir`, `-timeout`, and `-quiet`.
 
 Playlist pages use relative links and relative artwork paths, so they work from
 `file://` or a static host. Daylist pages resolve the same stylesheet, artwork,

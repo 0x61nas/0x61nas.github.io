@@ -213,7 +213,8 @@ static void print_usage(void *ctx, FILE *stream, bool main_cmd)
     cli_print_usage(ctx, stream);
     if (main_cmd) {
         fprintf(stream, "\nSubcommands:\n"
-                        "    fix-durations    Repair missing play durations from a Spotify export\n");
+                        "    fix-durations    Repair missing play durations from a Spotify export\n"
+                        "    export-playlists Export or update generated playlists on Jellyfin\n");
     }
 }
 
@@ -761,6 +762,84 @@ static bool run_fix_durations(int argc, char **argv, char **err_out)
     return true;
 }
 
+static bool run_export_playlists(int argc, char **argv, char **err_out)
+{
+    void *ctx = flag_c_new("tealstats export-playlists");
+    bool help = false, short_help = false, quiet = false;
+    char *jellyfinURLFlag = NULL, *jellyfinKeyFlag = NULL;
+    char *outFlag = NULL, *playlistsDirFlag = NULL, *timeoutStr = NULL;
+    flag_c_str_var(ctx, &jellyfinURLFlag, "jellyfin-url", NULL, "Jellyfin base URL (or JELLYFIN_URL)");
+    flag_c_str_var(ctx, &jellyfinKeyFlag, "jellyfin-api-key", NULL, "Jellyfin API key (or JELLYFIN_API_KEY / JELLYFIN_TOKEN)");
+    flag_c_str_var(ctx, &outFlag, "out", "index.html", "Main page path; its directory is scanned for year playlists");
+    flag_c_str_var(ctx, &playlistsDirFlag, "playlists-dir", NULL, "Playlist directory (default <output dir>/playlists)");
+    flag_c_str_var(ctx, &timeoutStr, "timeout", "30s", "Per-request HTTP timeout (for example 30s, 2m)");
+    flag_c_bool_var(ctx, &quiet, "quiet", false, "Suppress progress output");
+    flag_c_bool_var(ctx, &help, "help", false, "Show this help message and exit");
+    flag_c_bool_var(ctx, &short_help, "h", false, "Short form of -help");
+
+    CliBoolFlag bools[] = {
+        {"quiet", &quiet}, {"help", &help}, {"h", &short_help},
+    };
+    static const char *const value_flags[] = {
+        "jellyfin-url", "jellyfin-api-key", "out", "playlists-dir", "timeout",
+    };
+    char *parse_err = NULL;
+    bool ok = cli_flag_parse(ctx, argc > 0 ? argc - 1 : 0, argv + 1,
+                             bools, sizeof(bools) / sizeof(bools[0]),
+                             value_flags, sizeof(value_flags) / sizeof(value_flags[0]),
+                             &parse_err);
+    if (!ok) {
+        char *msg = parse_err ? parse_err : cli_flag_error_text(ctx);
+        if (err_out) *err_out = msg; else free(msg);
+        flag_c_free(ctx);
+        return false;
+    }
+    if (help || short_help) {
+        print_usage(ctx, stdout, false);
+        flag_c_free(ctx);
+        exit(0);
+    }
+    flag_c_free(ctx);
+    char *jellyfinURL = jellyfinURLFlag ? jellyfinURLFlag : env_or("JELLYFIN_URL", "");
+    char *jellyfinKey = jellyfinKeyFlag ? jellyfinKeyFlag : env_first("JELLYFIN_API_KEY", "JELLYFIN_TOKEN");
+    double timeout = DEFAULT_HTTP_TIMEOUT;
+    if (!parse_duration_seconds(timeoutStr, &timeout)) {
+        if (err_out) *err_out = xfmt("invalid value \"%s\" for flag -timeout: parse error", timeoutStr);
+        return false;
+    }
+    if (timeout <= 0) { if (err_out) *err_out = xstrdup("-timeout must be greater than zero"); return false; }
+    char *urlTrim = trim_alloc(jellyfinURL), *keyTrim = trim_alloc(jellyfinKey);
+    if (!*urlTrim || !*keyTrim) {
+        if (err_out) *err_out = xstrdup("export-playlists requires -jellyfin-url and -jellyfin-api-key (or JELLYFIN_URL and JELLYFIN_API_KEY)");
+        free(urlTrim); free(keyTrim);
+        return false;
+    }
+    free(urlTrim); free(keyTrim);
+    char *outDir = path_dir(outFlag && *outFlag ? outFlag : "index.html");
+    char *playlistsDir = trim_alloc(playlistsDirFlag ? playlistsDirFlag : "");
+    if (!*playlistsDir) { free(playlistsDir); playlistsDir = t_path_join(outDir, "playlists"); }
+    TealHttp hc = { .timeout_secs = timeout };
+    PlaylistExportConfig ecfg = {0};
+    ecfg.URL = jellyfinURL;
+    ecfg.Key = jellyfinKey;
+    ecfg.OutDir = outDir;
+    ecfg.PlaylistsDir = playlistsDir;
+    ecfg.Quiet = quiet;
+    PlaylistExportResult result = {0};
+    char *eerr = NULL;
+    bool okExport = teal_export_jellyfin_playlists(&hc, &ecfg, &result, &eerr);
+    if (!okExport) {
+        if (err_out) *err_out = eerr ? eerr : xstrdup("export playlists failed");
+        else free(eerr);
+    } else if (!quiet) {
+        fprintf(stderr, "export-playlists: %d playlists (%d created, %d updated, %d unchanged, %d skipped), %d tracks found, %d missing\n",
+                result.Playlists, result.Created, result.Updated, result.Unchanged, result.Skipped,
+                result.Found, result.Missing);
+    }
+    free(outDir); free(playlistsDir);
+    return okExport;
+}
+
 /* ---------------- main run ---------------- */
 static char *tz_label_now(Time now)
 {
@@ -796,6 +875,7 @@ static bool run_main(int argc, char **argv, char **err_out)
     char *artworkDirFlag = NULL;
     char *jellyfinURLFlag = NULL, *jellyfinKeyFlag = NULL;
     bool lyricsFlag = true, lyricsRefresh = false, playlistsFlag = true, daylistRefresh = false, daylistRebuild = false, genreRefresh = false, youtubeFlag = false;
+    bool exportPlaylistsFlag = false;
     char *playlistsDirF = NULL;
     char *audioDBKeyFlag = NULL, *discogsTokenFlag = NULL;
     char *yearReviewFlag = NULL;
@@ -839,6 +919,7 @@ static bool run_main(int argc, char **argv, char **err_out)
     flag_c_uint64_var(ctx, &lyricsTopParsed, "lyrics-top", 20, "Number of top tracks to read lyrics from");
     flag_c_bool_var(ctx, &lyricsRefresh, "lyrics-refresh", false, "Re-fetch cached lyrics");
     flag_c_bool_var(ctx, &playlistsFlag, "playlists", true, "Generate static playlist pages under <output dir>/playlists");
+    flag_c_bool_var(ctx, &exportPlaylistsFlag, "export-playlists", false, "Export or update generated playlists on Jellyfin after generation");
     flag_c_str_var(ctx, &playlistsDirF, "playlists-dir", NULL, "Playlist output directory (default <output dir>/playlists)");
     flag_c_bool_var(ctx, &daylistRefresh, "daylist-refresh", false, "Regenerate today's Daylist page and tracks.txt");
     flag_c_bool_var(ctx, &daylistRebuild, "daylist-rebuild-all", false, "Generate or overwrite Daylists for every active historical date");
@@ -858,6 +939,7 @@ static bool run_main(int argc, char **argv, char **err_out)
         {"try-missig-art", &tryMissigArt}, {"try-missing-art", &tryMissingArt},
         {"dynamic-theme", &dynamicTheme}, {"lyrics", &lyricsFlag},
         {"lyrics-refresh", &lyricsRefresh}, {"playlists", &playlistsFlag},
+        {"export-playlists", &exportPlaylistsFlag},
         {"daylist-refresh", &daylistRefresh}, {"daylist-rebuild-all", &daylistRebuild},
         {"genre-refresh", &genreRefresh}, {"youtube", &youtubeFlag},
         {"help", &help}, {"h", &short_help},
@@ -920,6 +1002,15 @@ static bool run_main(int argc, char **argv, char **err_out)
     lyricsTopFlag = (int)lyricsTopParsed;
     workersFlag = (int)workersParsed;
     if (!playlistsFlag && (daylistRefresh || daylistRebuild)) { if (err_out) *err_out = xstrdup("-daylist-refresh and -daylist-rebuild-all require -playlists=true"); return false; }
+    if (exportPlaylistsFlag) {
+        char *ju = trim_alloc(jellyfinURL), *jk = trim_alloc(jellyfinKey);
+        if (!*ju || !*jk) {
+            free(ju); free(jk);
+            if (err_out) *err_out = xstrdup("-export-playlists requires -jellyfin-url and -jellyfin-api-key (or JELLYFIN_URL and JELLYFIN_API_KEY)");
+            return false;
+        }
+        free(ju); free(jk);
+    }
     if (timeoutFlag <= 0) { if (err_out) *err_out = xstrdup("-timeout must be greater than zero"); return false; }
     if (!titleFlag) titleFlag = "";
     if (!pdsFlag) pdsFlag = "";
@@ -1111,6 +1202,8 @@ static bool run_main(int argc, char **argv, char **err_out)
     char *outDir = path_dir(outFlag);
     char *artDir = trim_alloc(artworkDirFlag);
     if (!*artDir) { free(artDir); artDir = t_path_join(outDir, "artwork"); }
+    char *playlistsDir = trim_alloc(playlistsDirF);
+    if (!*playlistsDir) { free(playlistsDir); playlistsDir = t_path_join(outDir, "playlists"); }
 
     if (artworkFlag && !page->Empty) {
         char *absOutDir = path_abs(outDir);
@@ -1216,11 +1309,9 @@ static bool run_main(int argc, char **argv, char **err_out)
     }
     if (!genreEntries) genreEntries = teal_genre_new();
     if (playlistsFlag && !page->Empty) {
-        char *playlistsDir = trim_alloc(playlistsDirF);
-        if (!*playlistsDir) { free(playlistsDir); playlistsDir = t_path_join(outDir, "playlists"); }
         PlaylistConfig pcfg = {0};
         pcfg.OutputPath = xstrdup(outFlag);
-        pcfg.Dir = playlistsDir;
+        pcfg.Dir = xstrdup(playlistsDir);
         pcfg.ArtworkDir = xstrdup(artDir);
         pcfg.Now = now;
         pcfg.RefreshToday = daylistRefresh;
@@ -1359,6 +1450,26 @@ static bool run_main(int argc, char **argv, char **err_out)
         }
         data = built;
     }
+    if (exportPlaylistsFlag) {
+        PlaylistExportConfig ecfg = {0};
+        ecfg.URL = jellyfinURL;
+        ecfg.Key = jellyfinKey;
+        ecfg.OutDir = outDir;
+        ecfg.PlaylistsDir = playlistsDir;
+        ecfg.Quiet = quietFlag;
+        PlaylistExportResult eres = {0};
+        char *eerr = NULL;
+        if (!teal_export_jellyfin_playlists(&hc, &ecfg, &eres, &eerr)) {
+            if (err_out) *err_out = eerr ? eerr : xstrdup("export playlists failed");
+            else free(eerr);
+            return false;
+        }
+        if (!quietFlag) {
+            fprintf(stderr, "export-playlists: %d playlists (%d created, %d updated, %d unchanged, %d skipped), %d tracks found, %d missing\n",
+                    eres.Playlists, eres.Created, eres.Updated, eres.Unchanged, eres.Skipped,
+                    eres.Found, eres.Missing);
+        }
+    }
     if (generateLog) {
         char *logDir = t_path_join(outDir, "log");
         char *logPath = t_path_join(logDir, "index.html");
@@ -1385,6 +1496,13 @@ int main(int argc, char **argv)
     if (argc > 1 && strcmp(argv[1], "fix-durations") == 0) {
         if (!run_fix_durations(argc - 1, argv + 1, &err)) {
             fprintf(stderr, "%s fix-durations: %s\n", APP_NAME, err ? err : "error");
+            return 1;
+        }
+        return 0;
+    }
+    if (argc > 1 && strcmp(argv[1], "export-playlists") == 0) {
+        if (!run_export_playlists(argc - 1, argv + 1, &err)) {
+            fprintf(stderr, "%s export-playlists: %s\n", APP_NAME, err ? err : "error");
             return 1;
         }
         return 0;

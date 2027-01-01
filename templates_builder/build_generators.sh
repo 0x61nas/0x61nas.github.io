@@ -62,7 +62,7 @@ build_tealstats() {
   build_tealstats_headers
   "$CC" $CFLAGS -I"$SRC" -I"$BUILD" -o "$BUILD/tealstats" \
     "$SRC/teal_main.c" "$SRC/atproto.c" "$SRC/teal_util.c" "$SRC/teal_cache.c" "$SRC/teal_net.c" \
-    "$SRC/teal_http.c" "$SRC/teal_media.c" "$SRC/teal_stats.c" "$SRC/teal_playlist.c" "$SRC/teal_render.c" \
+    "$SRC/teal_http.c" "$SRC/teal_media.c" "$SRC/teal_stats.c" "$SRC/teal_playlist.c" "$SRC/teal_export.c" "$SRC/teal_render.c" \
     "$SRC/ops_util.c" "$SRC/ops_json.c" "$SRC/ops_image.c" -lm -pthread
 }
 

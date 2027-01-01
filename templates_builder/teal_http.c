@@ -285,8 +285,8 @@ bool teal_http_get(TealHttp *hc, const char *url, const char *accept, const Stri
     return http_get_inner(hc, url, accept, headers, user_agent, retry ? 4 : 1, body, status, resp_headers, err);
 }
 
-bool teal_http_post(TealHttp *hc, const char *url, const char *body_json, const StringMap *headers,
-                    Buffer *resp, int *status_out, StringMap *resp_headers, bool retry_rate_limit, char **err)
+static bool http_write_inner(const char *method, TealHttp *hc, const char *url, const char *body_json, const StringMap *headers,
+                             Buffer *resp, int *status_out, StringMap *resp_headers, bool retry_rate_limit, char **err)
 {
     double timeout = (hc && hc->timeout_secs > 0) ? hc->timeout_secs : 30.0;
     double retry_after = 0;
@@ -320,8 +320,8 @@ bool teal_http_post(TealHttp *hc, const char *url, const char *body_json, const 
         if (fd < 0) { unlink(body_path); unlink(resp_path); unlink(hdr_path); free(body_path); free(resp_path); free(hdr_path); free(err_path); if (err) *err = xstrdup(strerror(errno)); return false; }
         close(fd);
         Buffer cmd = {0};
-        buf_fmt(&cmd, "curl -sS -L -X POST --max-time %.3f -A %s -D %s -o %s -w '%%{http_code}'",
-                timeout, teal_shell_quote(T_UA), teal_shell_quote(hdr_path), teal_shell_quote(resp_path));
+        buf_fmt(&cmd, "curl -sS -L -X %s --max-time %.3f -A %s -D %s -o %s -w '%%{http_code}'",
+                method, timeout, teal_shell_quote(T_UA), teal_shell_quote(hdr_path), teal_shell_quote(resp_path));
         if (body_json) {
             char *data_arg = xfmt("@%s", body_path);
             buf_fmt(&cmd, " --data-binary %s -H %s", teal_shell_quote(data_arg), teal_shell_quote("Content-Type: application/json"));
@@ -358,7 +358,7 @@ bool teal_http_post(TealHttp *hc, const char *url, const char *body_json, const 
             unlink(body_path); unlink(resp_path); unlink(hdr_path); unlink(err_path);
             free(body_path); free(resp_path); free(hdr_path); free(err_path);
             free(last_err);
-            last_err = xfmt("POST %s failed: %s", url, cerr);
+            last_err = xfmt("%s %s failed: %s", method, url, cerr);
             free(cerr);
             continue;
         }
@@ -393,9 +393,21 @@ bool teal_http_post(TealHttp *hc, const char *url, const char *body_json, const 
         free(last_err);
         last_err = api_err;
     }
-    if (err) *err = xfmt("POST %s failed after 4 attempts: %s", url, last_err ? last_err : "unknown error");
+    if (err) *err = xfmt("%s %s failed after 4 attempts: %s", method, url, last_err ? last_err : "unknown error");
     else free(last_err);
     return false;
+}
+
+bool teal_http_post(TealHttp *hc, const char *url, const char *body_json, const StringMap *headers,
+                    Buffer *resp, int *status_out, StringMap *resp_headers, bool retry_rate_limit, char **err)
+{
+    return http_write_inner("POST", hc, url, body_json, headers, resp, status_out, resp_headers, retry_rate_limit, err);
+}
+
+bool teal_http_delete(TealHttp *hc, const char *url, const StringMap *headers,
+                      Buffer *resp, int *status_out, StringMap *resp_headers, bool retry_rate_limit, char **err)
+{
+    return http_write_inner("DELETE", hc, url, NULL, headers, resp, status_out, resp_headers, retry_rate_limit, err);
 }
 
 bool teal_get_json(TealHttp *hc, const char *url, const char *accept, const StringMap *headers, JVal **out, char **err)
