@@ -827,8 +827,8 @@ static bool run_export_playlists(int argc, char **argv, char **err_out)
         if (err_out) *err_out = eerr ? eerr : xstrdup("export playlists failed");
         else free(eerr);
     } else if (!quiet) {
-        fprintf(stderr, "export-playlists: %d created, %d updated, %d unchanged, %d skipped; %d tracks found, %d missing\n",
-                result.Created, result.Updated, result.Unchanged, result.Skipped,
+        fprintf(stderr, "export-playlists: %d created, %d updated, %d unchanged, %d skipped, %d removed, %d protected; %d tracks found, %d missing\n",
+                result.Created, result.Updated, result.Unchanged, result.Skipped, result.Removed, result.Protected,
                 result.Found, result.Missing);
     }
     free(outDir); free(playlistsDir);
@@ -1463,8 +1463,8 @@ static bool run_main(int argc, char **argv, char **err_out)
             return false;
         }
         if (!quietFlag) {
-            fprintf(stderr, "export-playlists: %d created, %d updated, %d unchanged, %d skipped; %d tracks found, %d missing\n",
-                    eres.Created, eres.Updated, eres.Unchanged, eres.Skipped,
+            fprintf(stderr, "export-playlists: %d created, %d updated, %d unchanged, %d skipped, %d removed, %d protected; %d tracks found, %d missing\n",
+                    eres.Created, eres.Updated, eres.Unchanged, eres.Skipped, eres.Removed, eres.Protected,
                     eres.Found, eres.Missing);
         }
     }

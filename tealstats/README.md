@@ -272,11 +272,18 @@ directory. For each playlist it searches the Jellyfin server for each track by
 name, artist, and album. Tracks that are found are added to a Jellyfin playlist
 with the same name; missing tracks are written to `missing-traks.txt` next to
 that playlist's `tracks.txt`, in the same plain-text format. Existing playlists
-with the same name are updated only when their item list changed. Pass
+that the exporter created are updated only when their item list changed. Pass
 `-refresh` to the subcommand or to a main run with `-export-playlists` to
-force update existing playlists even when their item list is unchanged. The
-subcommand accepts `-jellyfin-url`, `-jellyfin-api-key`, `-out`,
-`-playlists-dir`, `-refresh`, `-timeout`, and `-quiet`.
+force update existing playlists even when their item list is unchanged.
+
+The exporter records the Jellyfin playlists it owns in
+`<output dir>/jellyfin-playlists.json`. A Jellyfin playlist with the same name
+that is not in this manifest is left untouched and reported as protected. When
+a local playlist disappears, the exporter removes its owned Jellyfin playlist
+and drops it from the manifest. Delete the manifest to make the exporter treat
+all existing Jellyfin playlists as hand-made again. The subcommand accepts
+`-jellyfin-url`, `-jellyfin-api-key`, `-out`, `-playlists-dir`, `-refresh`,
+`-timeout`, and `-quiet`.
 
 Playlist pages use relative links and relative artwork paths, so they work from
 `file://` or a static host. Daylist pages resolve the same stylesheet, artwork,

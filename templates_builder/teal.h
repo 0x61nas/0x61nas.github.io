@@ -1006,7 +1006,7 @@ typedef struct PlaylistExportConfig {
 } PlaylistExportConfig;
 
 typedef struct PlaylistExportResult {
-    int Created, Updated, Unchanged, Skipped, Found, Missing;
+    int Created, Updated, Unchanged, Skipped, Removed, Protected, Found, Missing;
 } PlaylistExportResult;
 
 bool teal_export_jellyfin_playlists(TealHttp *hc, const PlaylistExportConfig *cfg,

@@ -29,6 +29,10 @@ typedef struct ExportContext {
     const StringMap *headers;
     const char *user_id;
     const StringMap *existing;
+    const StringMap *existing_by_id;
+    StringMap *manifest;
+    StringMap *next_manifest;
+    StringMap *seen;
     StringMap *match_cache;
     bool refresh;
     bool quiet;
@@ -216,6 +220,74 @@ static void free_string_map(StringMap *m)
     memset(m, 0, sizeof(*m));
 }
 
+static bool manifest_load(const char *path, StringMap *out, char **err)
+{
+    if (!t_file_exists(path)) return true;
+    size_t len = 0;
+    char *data = t_read_file(path, &len);
+    if (!data) {
+        if (err) *err = xfmt("read %s: %s", path, strerror(errno));
+        return false;
+    }
+    char *jerr = NULL;
+    JVal *root = json_parse(data, len, &jerr);
+    free(data);
+    if (!root) {
+        if (err) *err = xfmt("parse %s: %s", path, jerr ? jerr : "invalid JSON");
+        free(jerr);
+        return false;
+    }
+    free(jerr);
+    const JVal *playlists = j_get(root, "playlists");
+    int version = (int)j_int(root, "version", 0);
+    if (version != 1 || !playlists || playlists->type != J_OBJECT) {
+        if (err) *err = xfmt("read %s: unsupported playlist manifest", path);
+        teal_json_free(root);
+        return false;
+    }
+    for (size_t i = 0; i < j_len(playlists); ++i) {
+        const char *key = NULL;
+        const JVal *v = j_field_at(playlists, i, &key);
+        const char *id = j_string_value(v);
+        if (!key || !*key || !id || !*id) {
+            if (err) *err = xfmt("read %s: playlist manifest entry is invalid", path);
+            teal_json_free(root);
+            return false;
+        }
+        char *nk = t_lower_utf8(key);
+        map_set_cstr(out, nk, id);
+        free(nk);
+    }
+    teal_json_free(root);
+    return true;
+}
+
+static bool manifest_save(const char *path, const StringMap *manifest, char **err)
+{
+    Buffer b = {0};
+    buf_cstr(&b, "{\n  \"version\": 1,\n  \"playlists\": {");
+    size_t count = 0;
+    char **keys = map_sorted_keys(manifest, &count);
+    for (size_t i = 0; i < count; ++i) {
+        if (i) buf_cstr(&b, ",");
+        buf_cstr(&b, "\n    ");
+        t_json_write_string(&b, keys[i]);
+        buf_cstr(&b, ": ");
+        t_json_write_string(&b, (const char *)map_get(manifest, keys[i]));
+    }
+    if (count) buf_char(&b, '\n');
+    buf_cstr(&b, "  }\n}\n");
+    free(keys);
+    char *werr = NULL;
+    bool ok = t_write_atomic(path, b.data, b.len, &werr);
+    if (!ok) {
+        if (err) *err = xfmt("write %s: %s", path, werr ? werr : "failed");
+        else free(werr);
+    }
+    free(b.data);
+    return ok;
+}
+
 static bool jf_get_json(TealHttp *hc, const char *url, const StringMap *headers, JVal **out, char **err)
 {
     char *e = NULL;
@@ -263,7 +335,7 @@ static char *jf_user_id(TealHttp *hc, const char *base, const StringMap *headers
 }
 
 static bool jf_list_playlists(TealHttp *hc, const char *base, const StringMap *headers, const char *user_id,
-                              StringMap *by_name, char **err)
+                              StringMap *by_name, StringMap *by_id, char **err)
 {
     char *uid = url_query_escape(user_id);
     char *url = xfmt("%s/Items?IncludeItemTypes=Playlist&Recursive=true&Limit=1000&userId=%s", base, uid);
@@ -284,6 +356,7 @@ static bool jf_list_playlists(TealHttp *hc, const char *base, const StringMap *h
         if (!*name || !*id) continue;
         char *key = t_lower_utf8(name);
         map_set_cstr(by_name, key, id);
+        map_set_cstr(by_id, id, name);
         free(key);
     }
     teal_json_free(root);
@@ -377,9 +450,33 @@ static bool jf_playlist_items_call(TealHttp *hc, const char *base, const StringM
     return ok;
 }
 
-static bool jf_create_playlist(TealHttp *hc, const char *base, const StringMap *headers, const char *user_id,
-                               const char *name, const StrVec *item_ids, char **err)
+static bool jf_delete_playlist(TealHttp *hc, const char *base, const StringMap *headers, const char *playlist_id, char **err)
 {
+    char *esc = url_path_escape(playlist_id);
+    char *url = xfmt("%s/Items/%s", base, esc);
+    Buffer resp = {0};
+    int status = 0;
+    char *e = NULL;
+    bool ok = teal_http_delete(hc, url, headers, &resp, &status, NULL, false, &e);
+    if (!ok && status == 404) {
+        ok = true;
+        free(e);
+        e = NULL;
+    }
+    if (!ok) {
+        if (err) *err = xfmt("delete Jellyfin playlist %s: %s", playlist_id, e ? e : "request failed");
+        free(e);
+    }
+    free(resp.data);
+    free(url);
+    free(esc);
+    return ok;
+}
+
+static bool jf_create_playlist(TealHttp *hc, const char *base, const StringMap *headers, const char *user_id,
+                               const char *name, const StrVec *item_ids, char **id_out, char **err)
+{
+    if (id_out) *id_out = NULL;
     Buffer body = {0};
     buf_cstr(&body, "{\"Name\":");
     t_json_write_string(&body, name);
@@ -398,6 +495,28 @@ static bool jf_create_playlist(TealHttp *hc, const char *base, const StringMap *
     if (!ok) {
         if (err) *err = xfmt("create Jellyfin playlist %s: %s", name, e ? e : "request failed");
         free(e);
+    } else {
+        char *id = xstrdup("");
+        if (resp.data && resp.len > 0) {
+            char *jerr = NULL;
+            JVal *root = json_parse(resp.data, resp.len, &jerr);
+            if (root) {
+                char *got = trim_dup(j_str(root, "Id"));
+                free(id);
+                id = got;
+                teal_json_free(root);
+            }
+            free(jerr);
+        }
+        if (!*id) {
+            if (err) *err = xfmt("create Jellyfin playlist %s: response has no playlist id", name);
+            free(id);
+            ok = false;
+        } else if (id_out) {
+            *id_out = id;
+        } else {
+            free(id);
+        }
     }
     free(resp.data); free(url); free(body.data);
     return ok;
@@ -430,6 +549,7 @@ static bool write_missing_file(const ExportPlaylist *pl, const ExportTrackVec *m
 static bool export_one_playlist(ExportContext *ctx, const char *path, char **err)
 {
     ExportPlaylist pl = {0};
+    char *name_key = NULL;
     StrVec found = {0}, cur_items = {0}, cur_entries = {0};
     ExportTrackVec missing = {0};
     bool ok = false;
@@ -465,38 +585,54 @@ static bool export_one_playlist(ExportContext *ctx, const char *path, char **err
     }
     if (!write_missing_file(&pl, &missing, err)) goto cleanup;
 
-    char *name_key = t_lower_utf8(pl.Title);
+    name_key = t_lower_utf8(pl.Title);
+    map_set_cstr(ctx->seen, name_key, "1");
     const char *existing_id = map_get_cstr(ctx->existing, name_key);
-    free(name_key);
+    const char *owned_id = map_get_cstr(ctx->manifest, name_key);
+    bool owned = owned_id && *owned_id && map_has(ctx->existing_by_id, owned_id) &&
+                 (!existing_id || !*existing_id || strcmp(existing_id, owned_id) == 0);
     const char *action = "skipped";
-    if (existing_id && *existing_id) {
-        if (!jf_get_playlist_entries(ctx->hc, ctx->base, ctx->headers, existing_id, ctx->user_id,
+    if (owned) {
+        if (!jf_get_playlist_entries(ctx->hc, ctx->base, ctx->headers, owned_id, ctx->user_id,
                                      &cur_items, &cur_entries, err)) goto cleanup;
         if (!ctx->refresh && strvec_is_same(&cur_items, &found)) {
             action = "unchanged";
             ctx->result->Unchanged++;
         } else {
-            if (!jf_playlist_items_call(ctx->hc, ctx->base, ctx->headers, existing_id, ctx->user_id,
+            if (!jf_playlist_items_call(ctx->hc, ctx->base, ctx->headers, owned_id, ctx->user_id,
                                         "Ids", &found, false, err)) goto cleanup;
-            if (!jf_playlist_items_call(ctx->hc, ctx->base, ctx->headers, existing_id, ctx->user_id,
+            if (!jf_playlist_items_call(ctx->hc, ctx->base, ctx->headers, owned_id, ctx->user_id,
                                         "EntryIds", &cur_entries, true, err)) goto cleanup;
             action = "updated";
             ctx->result->Updated++;
         }
+        map_set_cstr(ctx->next_manifest, name_key, owned_id);
+    } else if (existing_id && *existing_id) {
+        action = "protected";
+        ctx->result->Protected++;
     } else if (found.count > 0) {
-        if (!jf_create_playlist(ctx->hc, ctx->base, ctx->headers, ctx->user_id, pl.Title, &found, err)) goto cleanup;
+        char *new_id = NULL;
+        if (!jf_create_playlist(ctx->hc, ctx->base, ctx->headers, ctx->user_id, pl.Title, &found, &new_id, err)) goto cleanup;
+        map_set_cstr(ctx->next_manifest, name_key, new_id);
+        free(new_id);
         action = "created";
         ctx->result->Created++;
     } else {
         ctx->result->Skipped++;
     }
     if (!ctx->quiet) {
-        fprintf(stderr, "export-playlists: %s %s (%zu found, %zu missing)\n",
-                action, t_safe(pl.Title), found.count, missing.count);
+        if (strcmp(action, "protected") == 0) {
+            fprintf(stderr, "export-playlists: protected %s (Jellyfin playlist with this name is not in the manifest)\n",
+                    t_safe(pl.Title));
+        } else {
+            fprintf(stderr, "export-playlists: %s %s (%zu found, %zu missing)\n",
+                    action, t_safe(pl.Title), found.count, missing.count);
+        }
     }
     ok = true;
 
 cleanup:
+    free(name_key);
     free(found.items);
     free(missing.items);
     free_strvec_strings(&cur_items);
@@ -540,28 +676,57 @@ bool teal_export_jellyfin_playlists(TealHttp *hc, const PlaylistExportConfig *cf
 
     bool ok = false;
     char *user_id = NULL;
-    StringMap existing = {0}, match_cache = {0};
-    if (files.count == 0) {
+    StringMap existing = {0}, existing_by_id = {0}, match_cache = {0};
+    StringMap manifest = {0}, next_manifest = {0}, seen = {0};
+    const char *out_dir = cfg && cfg->OutDir && *cfg->OutDir ? cfg->OutDir : ".";
+    char *manifest_path = t_path_join(out_dir, "jellyfin-playlists.json");
+    if (!manifest_load(manifest_path, &manifest, err)) goto cleanup;
+    if (files.count == 0 && map_count(&manifest) == 0) {
         if (!quiet) fprintf(stderr, "export-playlists: no playlist tracks.txt files found\n");
         ok = true;
         goto cleanup;
     }
     user_id = jf_user_id(hc, base, &headers, err);
     if (!user_id) goto cleanup;
-    if (!jf_list_playlists(hc, base, &headers, user_id, &existing, err)) goto cleanup;
+    if (!jf_list_playlists(hc, base, &headers, user_id, &existing, &existing_by_id, err)) goto cleanup;
     ExportContext ctx = {
         .hc = hc, .base = base, .headers = &headers, .user_id = user_id,
-        .existing = &existing, .match_cache = &match_cache,
+        .existing = &existing, .existing_by_id = &existing_by_id,
+        .manifest = &manifest, .next_manifest = &next_manifest, .seen = &seen,
+        .match_cache = &match_cache,
         .refresh = cfg && cfg->Refresh, .quiet = quiet, .result = &local,
     };
     for (size_t i = 0; i < files.count; ++i) {
         if (!export_one_playlist(&ctx, files.items[i], err)) goto cleanup;
     }
+    size_t stale_count = 0;
+    char **stale_keys = map_sorted_keys(&manifest, &stale_count);
+    bool removed_ok = true;
+    for (size_t i = 0; i < stale_count; ++i) {
+        const char *key = stale_keys[i];
+        if (map_has(&seen, key)) continue;
+        const char *id = map_get_cstr(&manifest, key);
+        if (!id || !*id || !map_has(&existing_by_id, id)) continue;
+        if (!jf_delete_playlist(hc, base, &headers, id, err)) {
+            removed_ok = false;
+            break;
+        }
+        local.Removed++;
+        if (!quiet) fprintf(stderr, "export-playlists: removed %s\n", t_safe(key));
+    }
+    free(stale_keys);
+    if (!removed_ok) goto cleanup;
+    if (!manifest_save(manifest_path, &next_manifest, err)) goto cleanup;
     ok = true;
 
 cleanup:
+    free(manifest_path);
     free(user_id);
     free_string_map(&existing);
+    free_string_map(&existing_by_id);
+    free_string_map(&manifest);
+    free_string_map(&next_manifest);
+    free_string_map(&seen);
     free_string_map(&match_cache);
     free_string_map(&headers);
     for (size_t i = 0; i < files.count; ++i) free(files.items[i]);
