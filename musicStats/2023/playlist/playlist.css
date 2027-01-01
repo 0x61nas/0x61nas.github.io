@@ -8,6 +8,7 @@
   --border: rgba(16, 22, 20, 0.10);
   --accent: #0d9488;
   --accent-soft: rgba(13, 148, 136, 0.11);
+  --accent-ink: #04211e;
   --shadow: 0 1px 2px rgba(16, 22, 20, 0.04), 0 18px 50px rgba(16, 22, 20, 0.06);
   --radius: 1rem;
 }
@@ -21,6 +22,7 @@
     --border: rgba(237, 245, 242, 0.11);
     --accent: #2dd4bf;
     --accent-soft: rgba(45, 212, 191, 0.13);
+    --accent-ink: #04211e;
     --shadow: 0 1px 2px rgba(0, 0, 0, 0.22), 0 22px 60px rgba(0, 0, 0, 0.28);
   }
 }
@@ -67,8 +69,8 @@ h1 { margin: .45rem 0 .75rem; font-size: clamp(2.3rem, 6vw, 4.5rem); line-height
 .playlist-meta { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: 1rem; }
 .playlist-meta span { padding: .35rem .7rem; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--muted); font-size: .74rem; font-weight: 650; }
 .playlist-actions { display: flex; flex-wrap: wrap; gap: .55rem; margin-top: 1.1rem; }
-.playlist-button { display: inline-flex; align-items: center; padding: .55rem .85rem; border-radius: 999px; background: var(--accent); color: #04211e; font-size: .79rem; font-weight: 800; text-decoration: none; }
-.playlist-button:hover { color: #04211e; filter: brightness(1.08); }
+.playlist-button { display: inline-flex; align-items: center; padding: .55rem .85rem; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: .79rem; font-weight: 800; text-decoration: none; }
+.playlist-button:hover { color: var(--accent-ink); filter: brightness(1.08); }
 .playlist-button.secondary { border: 1px solid var(--border); background: var(--surface); color: var(--text); }
 .playlist-cover-stack { position: relative; min-height: 260px; }
 .playlist-cover {
@@ -103,6 +105,7 @@ h1 { margin: .45rem 0 .75rem; font-size: clamp(2.3rem, 6vw, 4.5rem); line-height
 .playlist-empty { padding: 2rem; color: var(--muted); text-align: center; }
 .playlist-footer { margin-top: 1.2rem; color: var(--muted); font-size: .74rem; }
 .playlist-footer code { color: var(--text); }
+.playlist-footer .theme-credit { margin-top: .35rem; color: var(--faint, var(--muted)); font-size: .72rem; }
 @media (max-width: 760px) {
   .playlist-hero { grid-template-columns: 1fr; }
   .playlist-cover-stack { display: none; }
