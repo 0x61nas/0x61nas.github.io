@@ -269,8 +269,10 @@ the pages:
 
 The exporter reads every `tracks.txt` under `<output dir>/playlists` (or
 `-playlists-dir`) and every `<year>/playlist/tracks.txt` under the output
-directory. For each playlist it searches the Jellyfin server for each track by
-name, artist, and album. Tracks that are found are added to a Jellyfin playlist
+directory. It fetches the Jellyfin audio library once and matches each track by
+name, artist, and album. If the library fetch fails or a track has no local
+match, it falls back to searching the Jellyfin server for that track. Tracks
+that are found are added to a Jellyfin playlist
 with the same name; missing tracks are written to `missing-traks.txt` next to
 that playlist's `tracks.txt`, in the same plain-text format. Existing playlists
 that the exporter created are updated only when their item list changed. Pass

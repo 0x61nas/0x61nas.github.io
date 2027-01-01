@@ -23,6 +23,23 @@ typedef struct ExportPlaylist {
     ExportTrackVec Tracks;
 } ExportPlaylist;
 
+typedef struct ExportLibItem {
+    char *ID;
+    char *Name;
+    char *Artist;
+    char *Album;
+} ExportLibItem;
+
+typedef struct ExportLibItemVec {
+    ExportLibItem *items;
+    size_t count, cap;
+} ExportLibItemVec;
+
+typedef struct ExportAudioLibrary {
+    StringMap by_title;
+    size_t count;
+} ExportAudioLibrary;
+
 typedef struct ExportContext {
     TealHttp *hc;
     const char *base;
@@ -34,6 +51,7 @@ typedef struct ExportContext {
     StringMap *next_manifest;
     StringMap *seen;
     StringMap *match_cache;
+    const ExportAudioLibrary *library;
     bool refresh;
     bool dry_run;
     bool quiet;
@@ -398,6 +416,127 @@ static void free_strvec_strings(StrVec *v)
     memset(v, 0, sizeof(*v));
 }
 
+static void export_library_add(ExportAudioLibrary *lib, const JVal *it, StringMap *seen)
+{
+    const char *id = j_str(it, "Id");
+    const char *name = j_str(it, "Name");
+    if (!*id || !*name) return;
+    if (map_has(seen, id)) return;
+    map_set_bool(seen, id, true);
+    const char *aa = j_str(it, "AlbumArtist");
+    char *artist = NULL;
+    if (*aa) {
+        artist = xstrdup(aa);
+    } else {
+        const JVal *artists = j_get(it, "Artists");
+        const char *a0 = j_len(artists) ? j_string_value(j_at(artists, 0)) : "";
+        artist = xstrdup(a0 ? a0 : "");
+    }
+    char *key = t_normalize_art_name(name);
+    ExportLibItemVec *vec = map_get(&lib->by_title, key);
+    if (!vec) {
+        vec = xcalloc(1, sizeof(*vec));
+        map_set(&lib->by_title, key, vec);
+    }
+    free(key);
+    if (vec->count == vec->cap) {
+        vec->cap = vec->cap ? vec->cap * 2 : 8;
+        vec->items = realloc(vec->items, vec->cap * sizeof(*vec->items));
+        if (!vec->items) { fprintf(stderr, "out of memory\n"); exit(1); }
+    }
+    ExportLibItem item = {
+        .ID = xstrdup(id),
+        .Name = xstrdup(name),
+        .Artist = artist,
+        .Album = xstrdup(j_str(it, "Album")),
+    };
+    vec->items[vec->count++] = item;
+    lib->count++;
+}
+
+static void export_library_free(ExportAudioLibrary *lib);
+
+static bool export_library_fetch(TealHttp *hc, const char *base, const StringMap *headers,
+                                 ExportAudioLibrary *lib, char **err)
+{
+    StringMap seen = {0};
+    int start = 0;
+    for (;;) {
+        char *url = xfmt("%s/Items?Fields=Album%%2CArtists%%2CAlbumArtist&IncludeItemTypes=Audio&Recursive=true&Limit=1000&StartIndex=%d",
+                           base, start);
+        JVal *root = NULL;
+        char *e = NULL;
+        bool ok = jf_get_json(hc, url, headers, &root, &e);
+        free(url);
+        if (!ok) {
+            if (err) *err = xfmt("read Jellyfin audio library: %s", e ? e : "request failed");
+            free(e);
+            for (size_t i = 0; i < seen.cap; ++i) free(seen.entries[i].key);
+            free(seen.entries);
+            export_library_free(lib);
+            return false;
+        }
+        const JVal *items = j_get(root, "Items");
+        size_t n = j_len(items);
+        for (size_t i = 0; i < n; ++i) export_library_add(lib, j_at(items, i), &seen);
+        int total = (int)j_int(root, "TotalRecordCount", 0);
+        teal_json_free(root);
+        if (n == 0) break;
+        start += (int)n;
+        if (total > 0 && start >= total) break;
+    }
+    for (size_t i = 0; i < seen.cap; ++i) free(seen.entries[i].key);
+    free(seen.entries);
+    return true;
+}
+
+static void export_library_free(ExportAudioLibrary *lib)
+{
+    if (!lib) return;
+    for (size_t i = 0; i < lib->by_title.cap; ++i) {
+        if (!lib->by_title.entries[i].key) continue;
+        free(lib->by_title.entries[i].key);
+        ExportLibItemVec *vec = lib->by_title.entries[i].val;
+        if (vec) {
+            for (size_t j = 0; j < vec->count; ++j) {
+                free(vec->items[j].ID);
+                free(vec->items[j].Name);
+                free(vec->items[j].Artist);
+                free(vec->items[j].Album);
+            }
+            free(vec->items);
+            free(vec);
+        }
+    }
+    free(lib->by_title.entries);
+    memset(lib, 0, sizeof(*lib));
+}
+
+static bool export_library_match(const ExportAudioLibrary *lib, const ExportTrack *tr, char **id_out)
+{
+    *id_out = NULL;
+    if (!lib) return false;
+    char *nt = t_normalize_art_name(tr->Name);
+    ExportLibItemVec *vec = map_get(&lib->by_title, nt);
+    free(nt);
+    double best = 0;
+    const ExportLibItem *best_item = NULL;
+    if (vec) {
+        for (size_t i = 0; i < vec->count; ++i) {
+            const ExportLibItem *it = &vec->items[i];
+            double score = 0.72 * t_art_name_score(t_safe(tr->Name), it->Name) +
+                0.23 * t_art_name_score(t_safe(tr->Artist), it->Artist) +
+                0.05 * t_art_name_score(t_safe(tr->Album), it->Album);
+            if (score < 0.62 || score <= best) continue;
+            best = score;
+            best_item = it;
+        }
+    }
+    if (!best_item) return false;
+    *id_out = xstrdup(best_item->ID);
+    return true;
+}
+
 static bool jf_get_playlist_entries(TealHttp *hc, const char *base, const StringMap *headers, const char *playlist_id,
                                     const char *user_id, StrVec *item_ids, StrVec *entry_ids, char **err)
 {
@@ -564,14 +703,17 @@ static bool export_one_playlist(ExportContext *ctx, const char *path, char **err
         free(lk); free(la); free(lb);
         char *mid = map_get(ctx->match_cache, cache_key);
         if (!mid) {
-            char *id = NULL, *serr = NULL;
-            if (!teal_jellyfin_find_audio_id(ctx->hc, ctx->base, ctx->headers, tr->Name, tr->Artist, tr->Album,
-                                             false, &id, &serr)) {
-                if (err) *err = xfmt("search Jellyfin for %s: %s", t_safe(tr->Name), serr ? serr : "request failed");
-                free(serr); free(id); free(cache_key);
-                goto cleanup;
+            char *id = NULL;
+            if (!export_library_match(ctx->library, tr, &id)) {
+                char *serr = NULL;
+                if (!teal_jellyfin_find_audio_id(ctx->hc, ctx->base, ctx->headers, tr->Name, tr->Artist, tr->Album,
+                                                 false, &id, &serr)) {
+                    if (err) *err = xfmt("search Jellyfin for %s: %s", t_safe(tr->Name), serr ? serr : "request failed");
+                    free(serr); free(id); free(cache_key);
+                    goto cleanup;
+                }
+                free(serr);
             }
-            free(serr);
             mid = id ? id : xstrdup("");
             map_set(ctx->match_cache, cache_key, mid);
         }
@@ -709,11 +851,19 @@ bool teal_export_jellyfin_playlists(TealHttp *hc, const PlaylistExportConfig *cf
     user_id = jf_user_id(hc, base, &headers, err);
     if (!user_id) goto cleanup;
     if (!jf_list_playlists(hc, base, &headers, user_id, &existing, &existing_by_id, err)) goto cleanup;
+    ExportAudioLibrary library = {0};
+    if (files.count > 0) {
+        char *lib_err = NULL;
+        if (!export_library_fetch(hc, base, &headers, &library, &lib_err)) {
+            if (!quiet) fprintf(stderr, "export-playlists: Jellyfin library: %s\n", lib_err ? lib_err : "error");
+        }
+        free(lib_err);
+    }
     ExportContext ctx = {
         .hc = hc, .base = base, .headers = &headers, .user_id = user_id,
         .existing = &existing, .existing_by_id = &existing_by_id,
         .manifest = &manifest, .next_manifest = &next_manifest, .seen = &seen,
-        .match_cache = &match_cache,
+        .match_cache = &match_cache, .library = library.count ? &library : NULL,
         .refresh = cfg && cfg->Refresh, .dry_run = cfg && cfg->DryRun,
         .quiet = quiet, .result = &local,
     };
@@ -747,6 +897,7 @@ bool teal_export_jellyfin_playlists(TealHttp *hc, const PlaylistExportConfig *cf
     ok = true;
 
 cleanup:
+    export_library_free(&library);
     free(manifest_path);
     free(user_id);
     free_string_map(&existing);
