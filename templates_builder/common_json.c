@@ -1,4 +1,4 @@
-#include "moviesStats.h"
+#include "common.h"
 
 typedef struct {
     const char *text;
@@ -389,14 +389,14 @@ const JVal *j_field_at(const JVal *obj, size_t index, const char **key)
     return obj->items[index];
 }
 
-void musicStats_json_free(JVal *v)
+void json_free(JVal *v)
 {
     if (!v) return;
     if (v->type == J_STRING) free(v->string);
     if (v->type == J_ARRAY || v->type == J_OBJECT) {
         for (size_t i = 0; i < v->len; ++i) {
             if (v->type == J_OBJECT) free(v->keys[i]);
-            musicStats_json_free(v->items[i]);
+            json_free(v->items[i]);
         }
         free(v->items);
         if (v->type == J_OBJECT) free(v->keys);

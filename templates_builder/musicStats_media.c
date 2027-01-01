@@ -170,7 +170,7 @@ void musicStats_apply_artwork_theme(MusicStatsPageData *page, ArtworkResult *res
         if (!path || !*path) path = play->Artwork;
         if (!path || !*path) continue;
         double hue, sat, hue2, sat2;
-        if (!musicStats_extract_artwork_theme(path, &hue, &sat, &hue2, &sat2)) continue;
+        if (!extract_artwork_theme(path, &hue, &sat, &hue2, &sat2)) continue;
         free(page->ThemeCSS); page->ThemeCSS = artwork_theme_css(hue, sat, hue2, sat2);
         free(page->ThemeColorLight); page->ThemeColorLight = hsl_hex(hue, 0.20, 0.973);
         free(page->ThemeColorDark); page->ThemeColorDark = hsl_hex(hue, 0.22, 0.055);
@@ -196,7 +196,7 @@ void musicStats_apply_year_review_theme(MusicStatsYearReview *review, const char
             free(base);
         }
         double hue, sat, hue2, sat2;
-        bool ok = musicStats_extract_artwork_theme(path, &hue, &sat, &hue2, &sat2);
+        bool ok = extract_artwork_theme(path, &hue, &sat, &hue2, &sat2);
         free(path);
         if (!ok) continue;
         free(review->ThemeCSS); review->ThemeCSS = artwork_theme_css(hue, sat, hue2, sat2);
@@ -421,7 +421,7 @@ static char *html_title(const char *html)
     return out;
 }
 
-static bool lastfm_check_api(MusicStatsHttp *hc, const char *key, const LastfmCandidate *c, bool *known, char **err)
+static bool lastfm_check_api(HttpClient *hc, const char *key, const LastfmCandidate *c, bool *known, char **err)
 {
     // Sorted query parameters like Go url.Values.Encode: album, api_key, artist, autocorrect, format, method, track
     Buffer q = {0};
@@ -453,25 +453,25 @@ static bool lastfm_check_api(MusicStatsHttp *hc, const char *key, const LastfmCa
     long long api_err = j_int(root, "error", 0);
     if (api_err != 0) {
         const char *msg = j_str(root, "message");
-        musicStats_json_free(root);
+        json_free(root);
         if (api_err == 6) { *known = true; return false; }
         if (err) *err = xfmt("Last.fm API: %s (error %lld)", msg, api_err);
         return false;
     }
     if (status < 200 || status >= 300) {
-        musicStats_json_free(root);
+        json_free(root);
         if (err) *err = xfmt("Last.fm API: HTTP %d", status);
         return false;
     }
     const char *field = c->Kind;
     const JVal *v = j_get(root, field);
     bool exists = v && v->type != J_NULL && !(v->type == J_OBJECT && v->len == 0) && !(v->type == J_STRING && !*j_str(root, field));
-    musicStats_json_free(root);
+    json_free(root);
     *known = true;
     return exists;
 }
 
-static bool lastfm_check_page(MusicStatsHttp *hc, const LastfmCandidate *c, bool *known, bool *blocked, char **err)
+static bool lastfm_check_page(HttpClient *hc, const LastfmCandidate *c, bool *known, bool *blocked, char **err)
 {
     *blocked = false;
     StringMap headers = {0};
@@ -518,7 +518,7 @@ static bool lastfm_check_page(MusicStatsHttp *hc, const LastfmCandidate *c, bool
     return exists;
 }
 
-static bool lastfm_check(MusicStatsHttp *hc, LastfmConfig *cfg, const LastfmCandidate *c, bool *known, bool *blocked, char **err)
+static bool lastfm_check(HttpClient *hc, LastfmConfig *cfg, const LastfmCandidate *c, bool *known, bool *blocked, char **err)
 {
     bool exists = false;
     *known = false;
@@ -545,7 +545,7 @@ static bool is_lastfm_url(const char *url)
    provider failures, so a down or rate-limited provider is skipped quickly
    instead of retrying with long backoff for every candidate. Request-specific
    4xx answers do not count as a provider outage. */
-static JVal *link_get_json(MusicStatsHttp *hc, const char *url, const StringMap *headers, bool *failed)
+static JVal *link_get_json(HttpClient *hc, const char *url, const StringMap *headers, bool *failed)
 {
     Buffer body = {0};
     int status = 0;
@@ -573,7 +573,7 @@ static JVal *link_get_json(MusicStatsHttp *hc, const char *url, const StringMap 
     return root;
 }
 
-static JVal *lb_recording_search(MusicStatsHttp *hc, const char *query, bool *failed)
+static JVal *lb_recording_search(HttpClient *hc, const char *query, bool *failed)
 {
     if (!query || !*query) return NULL;
     char *eq = url_query_escape(query);
@@ -584,11 +584,11 @@ static JVal *lb_recording_search(MusicStatsHttp *hc, const char *query, bool *fa
     root = link_get_json(hc, url, NULL, failed);
     free(url);
     if (!root) return NULL;
-    if (root->type != J_ARRAY) { musicStats_json_free(root); return NULL; }
+    if (root->type != J_ARRAY) { json_free(root); return NULL; }
     return root;
 }
 
-static char *lb_artist_url(MusicStatsHttp *hc, const LastfmCandidate *c, bool *failed)
+static char *lb_artist_url(HttpClient *hc, const LastfmCandidate *c, bool *failed)
 {
     if (!c->Artist || !*c->Artist) return NULL;
     JVal *root = lb_recording_search(hc, c->Artist, failed);
@@ -611,7 +611,7 @@ static char *lb_artist_url(MusicStatsHttp *hc, const LastfmCandidate *c, bool *f
         free(url);
         if (!meta) break;
         const JVal *rec = j_get(meta, rid);
-        if (!rec || rec->type != J_OBJECT) { musicStats_json_free(meta); continue; }
+        if (!rec || rec->type != J_OBJECT) { json_free(meta); continue; }
         const JVal *artists = j_get(j_get(rec, "artist"), "artists");
         double best = 0;
         for (size_t j = 0; j < j_len(artists); ++j) {
@@ -624,14 +624,14 @@ static char *lb_artist_url(MusicStatsHttp *hc, const LastfmCandidate *c, bool *f
             free(out);
             out = xfmt("https://listenbrainz.org/artist/%s/", mbid);
         }
-        musicStats_json_free(meta);
+        json_free(meta);
         if (out) break;
     }
-    musicStats_json_free(root);
+    json_free(root);
     return out;
 }
 
-static char *lb_release_url(MusicStatsHttp *hc, const LastfmCandidate *c, bool *failed)
+static char *lb_release_url(HttpClient *hc, const LastfmCandidate *c, bool *failed)
 {
     if (!c->Artist || !*c->Artist || !c->Album || !*c->Album) return NULL;
     char *raw = xfmt("%s %s", c->Artist, c->Album);
@@ -654,11 +654,11 @@ static char *lb_release_url(MusicStatsHttp *hc, const LastfmCandidate *c, bool *
         free(out);
         out = xfmt("https://listenbrainz.org/release/%s/", mid);
     }
-    musicStats_json_free(root);
+    json_free(root);
     return out;
 }
 
-static char *lb_track_url(MusicStatsHttp *hc, const LastfmCandidate *c, bool *failed)
+static char *lb_track_url(HttpClient *hc, const LastfmCandidate *c, bool *failed)
 {
     if (!c->Artist || !*c->Artist || !c->Track || !*c->Track) return NULL;
     char *raw = xfmt("%s %s", c->Artist, c->Track);
@@ -688,11 +688,11 @@ static char *lb_track_url(MusicStatsHttp *hc, const LastfmCandidate *c, bool *fa
         free(out);
         out = xfmt("https://listenbrainz.org/track/%s/", mid);
     }
-    musicStats_json_free(root);
+    json_free(root);
     return out;
 }
 
-static char *listenbrainz_lookup(MusicStatsHttp *hc, const LastfmCandidate *c, bool *failed)
+static char *listenbrainz_lookup(HttpClient *hc, const LastfmCandidate *c, bool *failed)
 {
     if (strcmp(c->Kind, "artist") == 0) return lb_artist_url(hc, c, failed);
     if (strcmp(c->Kind, "album") == 0) return lb_release_url(hc, c, failed);
@@ -712,7 +712,7 @@ static char *discogs_page_url(const char *uri)
     return out;
 }
 
-static char *discogs_lookup(MusicStatsHttp *hc, LastfmConfig *cfg, const LastfmCandidate *c, bool *failed)
+static char *discogs_lookup(HttpClient *hc, LastfmConfig *cfg, const LastfmCandidate *c, bool *failed)
 {
     char *token = trim_dup(cfg->DiscogsToken ? cfg->DiscogsToken : "");
     if (!*token) { free(token); return NULL; }
@@ -783,7 +783,7 @@ static char *discogs_lookup(MusicStatsHttp *hc, LastfmConfig *cfg, const LastfmC
         free(best_url);
         best_url = candidate;
     }
-    musicStats_json_free(root);
+    json_free(root);
     return best_url;
 }
 
@@ -799,7 +799,7 @@ static char *lucene_phrase(const char *s)
     return b.data ? b.data : xstrdup("\"\"");
 }
 
-static JVal *musicbrainz_search(MusicStatsHttp *hc, const char *entity, const char *query, bool *failed)
+static JVal *musicbrainz_search(HttpClient *hc, const char *entity, const char *query, bool *failed)
 {
     char *eq = url_query_escape(query);
     char *url = xfmt("https://musicbrainz.org/ws/2/%s/?query=%s&fmt=json&limit=5", entity, eq);
@@ -824,7 +824,7 @@ static char *mb_artist_credit(const JVal *item)
     return b.data ? b.data : xstrdup("");
 }
 
-static char *mb_artist_url(MusicStatsHttp *hc, const LastfmCandidate *c, bool *failed)
+static char *mb_artist_url(HttpClient *hc, const LastfmCandidate *c, bool *failed)
 {
     if (!c->Artist || !*c->Artist) return NULL;
     char *p = lucene_phrase(c->Artist);
@@ -844,11 +844,11 @@ static char *mb_artist_url(MusicStatsHttp *hc, const LastfmCandidate *c, bool *f
         free(out);
         out = xfmt("https://musicbrainz.org/artist/%s", id);
     }
-    musicStats_json_free(root);
+    json_free(root);
     return out;
 }
 
-static char *mb_release_url(MusicStatsHttp *hc, const LastfmCandidate *c, bool *failed)
+static char *mb_release_url(HttpClient *hc, const LastfmCandidate *c, bool *failed)
 {
     if (!c->Artist || !*c->Artist || !c->Album || !*c->Album) return NULL;
     char *pa = lucene_phrase(c->Artist), *pr = lucene_phrase(c->Album);
@@ -873,11 +873,11 @@ static char *mb_release_url(MusicStatsHttp *hc, const LastfmCandidate *c, bool *
         free(out);
         out = xfmt("https://musicbrainz.org/release/%s", id);
     }
-    musicStats_json_free(root);
+    json_free(root);
     return out;
 }
 
-static char *mb_recording_url(MusicStatsHttp *hc, const LastfmCandidate *c, bool *failed)
+static char *mb_recording_url(HttpClient *hc, const LastfmCandidate *c, bool *failed)
 {
     if (!c->Artist || !*c->Artist || !c->Track || !*c->Track) return NULL;
     char *pa = lucene_phrase(c->Artist), *pt = lucene_phrase(c->Track);
@@ -914,11 +914,11 @@ static char *mb_recording_url(MusicStatsHttp *hc, const LastfmCandidate *c, bool
         free(out);
         out = xfmt("https://musicbrainz.org/recording/%s", id);
     }
-    musicStats_json_free(root);
+    json_free(root);
     return out;
 }
 
-static char *musicbrainz_lookup(MusicStatsHttp *hc, const LastfmCandidate *c, bool *failed)
+static char *musicbrainz_lookup(HttpClient *hc, const LastfmCandidate *c, bool *failed)
 {
     if (strcmp(c->Kind, "artist") == 0) return mb_artist_url(hc, c, failed);
     if (strcmp(c->Kind, "album") == 0) return mb_release_url(hc, c, failed);
@@ -1006,7 +1006,7 @@ typedef enum LinkProvider {
 } LinkProvider;
 
 typedef struct LinkWork {
-    MusicStatsHttp *hc;
+    HttpClient *hc;
     LastfmConfig *cfg;
     LinkJob *jobs;
     Progress *Prog;
@@ -1050,9 +1050,9 @@ static bool link_provider_record(LinkWork *w, LinkProvider p, bool failed)
     return newly_blocked;
 }
 
-static MusicStatsHttp link_http_copy(LinkWork *w)
+static HttpClient link_http_copy(LinkWork *w)
 {
-    MusicStatsHttp h = { .timeout_secs = 30.0 };
+    HttpClient h = { .timeout_secs = 30.0 };
     if (w->hc) h = *w->hc;
     if (w->deadline > 0) {
         double rem = w->deadline - link_mono_now();
@@ -1073,7 +1073,7 @@ static void link_job_run(LinkWork *w, LinkJob *job)
     char *url = NULL;
     bool failed = false;
     if (!link_provider_is_blocked(w, LINK_PROVIDER_LB)) {
-        MusicStatsHttp lhc = link_http_copy(w);
+        HttpClient lhc = link_http_copy(w);
         url = listenbrainz_lookup(&lhc, c, &failed);
         if (!url && failed && link_budget_exhausted(w)) {
             job->outcome = LINK_OUT_SKIPPED;
@@ -1089,7 +1089,7 @@ static void link_job_run(LinkWork *w, LinkJob *job)
     }
     if (!url && !link_provider_is_blocked(w, LINK_PROVIDER_DISCOGS)) {
         failed = false;
-        MusicStatsHttp lhc = link_http_copy(w);
+        HttpClient lhc = link_http_copy(w);
         url = discogs_lookup(&lhc, cfg, c, &failed);
         if (!url && failed && link_budget_exhausted(w)) {
             job->outcome = LINK_OUT_SKIPPED;
@@ -1105,7 +1105,7 @@ static void link_job_run(LinkWork *w, LinkJob *job)
     }
     if (!url && !link_provider_is_blocked(w, LINK_PROVIDER_MB)) {
         failed = false;
-        MusicStatsHttp lhc = link_http_copy(w);
+        HttpClient lhc = link_http_copy(w);
         url = musicbrainz_lookup(&lhc, c, &failed);
         if (!url && failed && link_budget_exhausted(w)) {
             job->outcome = LINK_OUT_SKIPPED;
@@ -1151,7 +1151,7 @@ static void link_job_run(LinkWork *w, LinkJob *job)
     }
     bool known = false, page_blocked = false;
     char *e = NULL;
-    MusicStatsHttp lhc = link_http_copy(w);
+    HttpClient lhc = link_http_copy(w);
     bool exists = lastfm_check(&lhc, cfg, c, &known, &page_blocked, &e);
     bool budget_cut = link_budget_exhausted(w);
     if (e && !cfg->Quiet && !budget_cut) fprintf(stderr, "lastfm: %s: %s\n", c->URL, e);
@@ -1196,7 +1196,7 @@ static void link_job_worker(void *ctx, size_t index)
     progress_advance(w->Prog, c && c->Artist && *c->Artist ? c->Artist : (c ? c->Track : NULL));
 }
 
-bool musicStats_resolve_lastfm(MusicStatsHttp *hc, LastfmConfig *cfg, MusicStatsPageData *page, LastfmResult *result)
+bool musicStats_resolve_lastfm(HttpClient *hc, LastfmConfig *cfg, MusicStatsPageData *page, LastfmResult *result)
 {
     memset(result, 0, sizeof(*result));
     if (!cfg->Known) cfg->Known = xcalloc(1, sizeof(StringMap));
@@ -1613,7 +1613,7 @@ static LyricTopTrackVec top_tracks_by_plays(const PlayVec *plays, int year)
     return out;
 }
 
-static bool fetch_jellyfin_lyrics(MusicStatsHttp *hc, LyricsConfig *cfg, const LyricTopTrack *track, LyricsRecord **out, char **err);
+static bool fetch_jellyfin_lyrics(HttpClient *hc, LyricsConfig *cfg, const LyricTopTrack *track, LyricsRecord **out, char **err);
 
 static void clone_lyrics_map(const StringMap *in, StringMap *out)
 {
@@ -1626,7 +1626,7 @@ static void clone_lyrics_map(const StringMap *in, StringMap *out)
     }
 }
 
-static bool fetch_jellyfin_lyrics(MusicStatsHttp *hc, LyricsConfig *cfg, const LyricTopTrack *track, LyricsRecord **out, char **err)
+static bool fetch_jellyfin_lyrics(HttpClient *hc, LyricsConfig *cfg, const LyricTopTrack *track, LyricsRecord **out, char **err)
 {
     *out = NULL;
     char *base = t_jellyfin_base_url(cfg->JellyfinURL);
@@ -1672,7 +1672,7 @@ static bool fetch_jellyfin_lyrics(MusicStatsHttp *hc, LyricsConfig *cfg, const L
         char *text = clean_space(raw);
         if (*text) VEC_APPEND(rec->Lines, text); else free(text);
     }
-    musicStats_json_free(lyrics_root);
+    json_free(lyrics_root);
     if (rec->Lines.count == 0) {
         free(rec->TrackKey); free(rec->Track); free(rec->Artist); free(rec->Album); free(rec->Source); free(rec->SourceID); free(rec->Lines.items); free(rec);
         rec = NULL;
@@ -1682,7 +1682,7 @@ static bool fetch_jellyfin_lyrics(MusicStatsHttp *hc, LyricsConfig *cfg, const L
     return true;
 }
 
-bool musicStats_jellyfin_find_audio_id(MusicStatsHttp *hc, const char *base, const StringMap *headers,
+bool musicStats_jellyfin_find_audio_id(HttpClient *hc, const char *base, const StringMap *headers,
                                  const char *track, const char *artist, const char *album,
                                  bool prefer_lyrics, char **id_out, char **err)
 {
@@ -1722,7 +1722,7 @@ bool musicStats_jellyfin_find_audio_id(MusicStatsHttp *hc, const char *base, con
         best = it;
     }
     if (best) *id_out = xstrdup(j_str(best, "Id"));
-    musicStats_json_free(root);
+    json_free(root);
     return true;
 }
 
@@ -1785,7 +1785,7 @@ static LyricsRecord *lrclib_record_from_json(const JVal *obj, const LyricTopTrac
     return rec;
 }
 
-static bool lrclib_request_json(MusicStatsHttp *hc, LyricsConfig *cfg, const char *url, JVal **out, char **err)
+static bool lrclib_request_json(HttpClient *hc, LyricsConfig *cfg, const char *url, JVal **out, char **err)
 {
     *out = NULL;
     double retry_after = 0;
@@ -1900,7 +1900,7 @@ static const JVal *lrclib_pick_result(const JVal *arr, const LyricTopTrack *trac
     return best;
 }
 
-static bool fetch_lrclib_lyrics(MusicStatsHttp *hc, LyricsConfig *cfg, const LyricTopTrack *track, LyricsRecord **out, char **err)
+static bool fetch_lrclib_lyrics(HttpClient *hc, LyricsConfig *cfg, const LyricTopTrack *track, LyricsRecord **out, char **err)
 {
     *out = NULL;
     if (cfg->LrclibBlocked) {
@@ -1919,7 +1919,7 @@ static bool fetch_lrclib_lyrics(MusicStatsHttp *hc, LyricsConfig *cfg, const Lyr
         if (!ok) { if (err) *err = e; else free(e); return false; }
         if (root) {
             LyricsRecord *rec = lrclib_record_from_json(root, track);
-            musicStats_json_free(root);
+            json_free(root);
             if (rec) { *out = rec; return true; }
         }
     }
@@ -1937,7 +1937,7 @@ static bool fetch_lrclib_lyrics(MusicStatsHttp *hc, LyricsConfig *cfg, const Lyr
     if (root) {
         const JVal *best = lrclib_pick_result(root, track);
         LyricsRecord *rec = best ? lrclib_record_from_json(best, track) : NULL;
-        musicStats_json_free(root);
+        json_free(root);
         *out = rec;
     }
     return true;
@@ -2044,7 +2044,7 @@ static bool build_lyric_songs(const LyricTopTrackVec *selected, StringMap *entri
     return true;
 }
 
-bool musicStats_resolve_lyrics(MusicStatsHttp *hc, LyricsConfig *cfg, const PlayVec *plays, StringMap *cached, LyricsResult *result)
+bool musicStats_resolve_lyrics(HttpClient *hc, LyricsConfig *cfg, const PlayVec *plays, StringMap *cached, LyricsResult *result)
 {
     memset(result, 0, sizeof(*result));
     if (cfg->TopN < 1) cfg->TopN = 20;
@@ -2142,7 +2142,7 @@ bool musicStats_resolve_lyrics(MusicStatsHttp *hc, LyricsConfig *cfg, const Play
     return true;
 }
 
-int musicStats_fetch_year_lyrics(MusicStatsHttp *hc, LyricsConfig *cfg, const PlayVec *plays, int year,
+int musicStats_fetch_year_lyrics(HttpClient *hc, LyricsConfig *cfg, const PlayVec *plays, int year,
                            StringMap *entries, int max_songs)
 {
     if (!hc || !cfg || !plays || !entries || max_songs < 1 || cfg->Offline) return 0;
@@ -2429,7 +2429,7 @@ static const char *jf_artist(const JfGenreItem *it)
     return "";
 }
 
-static bool jf_get_json(MusicStatsHttp *hc, const char *url, const StringMap *headers, JVal **out, char **err)
+static bool jf_get_json(HttpClient *hc, const char *url, const StringMap *headers, JVal **out, char **err)
 {
     Buffer body = {0};
     char *e = NULL;
@@ -2518,7 +2518,7 @@ static JfGenreItem *jf_add_item(StringMap *index, JfGenreItem item)
     return &vec->items[vec->count - 1];
 }
 
-static JVal *jf_get_page(MusicStatsHttp *hc, const char *base, const StringMap *headers,
+static JVal *jf_get_page(HttpClient *hc, const char *base, const StringMap *headers,
                          const char *item_type, int start, int *raw_n, int *total_n, char **err)
 {
     char *et = url_query_escape(item_type);
@@ -2534,14 +2534,14 @@ static JVal *jf_get_page(MusicStatsHttp *hc, const char *base, const StringMap *
     return root;
 }
 
-static bool fetch_jf_items(MusicStatsHttp *hc, const char *base, const StringMap *headers,
+static bool fetch_jf_items(HttpClient *hc, const char *base, const StringMap *headers,
                            const char *item_type, JfGenreItemVec *out, char **err)
 {
     int raw_first = 0, total = 0;
     JVal *root = jf_get_page(hc, base, headers, item_type, 0, &raw_first, &total, err);
     if (!root) return false;
     jf_collect_items(root, out);
-    musicStats_json_free(root);
+    json_free(root);
     if (raw_first <= 0 || total <= raw_first) return true;
     int step = raw_first;
     for (int start = step; start < total; start += step) {
@@ -2549,7 +2549,7 @@ static bool fetch_jf_items(MusicStatsHttp *hc, const char *base, const StringMap
         JVal *r2 = jf_get_page(hc, base, headers, item_type, start, &rn, &tn, err);
         if (!r2) return false;
         jf_collect_items(r2, out);
-        musicStats_json_free(r2);
+        json_free(r2);
     }
     StringMap seen = {0};
     size_t w = 0;
@@ -2593,7 +2593,7 @@ static void jf_free_library(JfGenreLibrary *lib)
     free(lib);
 }
 
-static JfGenreLibrary *fetch_jf_library(MusicStatsHttp *hc, GenreConfig *cfg, char **err)
+static JfGenreLibrary *fetch_jf_library(HttpClient *hc, GenreConfig *cfg, char **err)
 {
     char *base = t_jellyfin_base_url(cfg->JellyfinURL ? cfg->JellyfinURL : "");
     if (!*base) { free(base); return NULL; }
@@ -2684,7 +2684,7 @@ static void jf_match_library(const JfGenreLibrary *lib, const GenreTrack *tr,
     }
 }
 
-static bool jf_search_items(MusicStatsHttp *hc, const char *base, const StringMap *headers,
+static bool jf_search_items(HttpClient *hc, const char *base, const StringMap *headers,
                             const char *item_type, const char *term, JfGenreItemVec *out, char **err)
 {
     if (!term || !*term) return true;
@@ -2697,7 +2697,7 @@ static bool jf_search_items(MusicStatsHttp *hc, const char *base, const StringMa
     free(u);
     if (!ok) return false;
     jf_collect_items(root, out);
-    musicStats_json_free(root);
+    json_free(root);
     return true;
 }
 
@@ -2755,7 +2755,7 @@ typedef struct JfSearchTask {
 } JfSearchTask;
 
 typedef struct JfSearchWork {
-    MusicStatsHttp *hc;
+    HttpClient *hc;
     const char *base;
     const StringMap *headers;
     JfSearchTask *tasks;
@@ -2835,7 +2835,7 @@ static void append_genre_track(GenreTrackVec *v, const GenreTrack *tr)
     v->items[v->count++] = *tr;
 }
 
-static void resolve_jellyfin_genres(MusicStatsHttp *hc, GenreConfig *cfg, const GenreTrackVec *needs,
+static void resolve_jellyfin_genres(HttpClient *hc, GenreConfig *cfg, const GenreTrackVec *needs,
                                     GenreCache *entries, GenreTrackVec *unresolved, int *jellyfin_count)
 {
     char *base = t_jellyfin_base_url(cfg->JellyfinURL ? cfg->JellyfinURL : "");
@@ -3084,7 +3084,7 @@ static GenreFetchResult genre_fetch_json(GenreConfig *cfg, const char *provider,
         out.err = xstrdup("genre lookup budget exhausted");
         return out;
     }
-    MusicStatsHttp ghc = { .timeout_secs = 30.0 };
+    HttpClient ghc = { .timeout_secs = 30.0 };
     if (t_genre_deadline > 0) {
         double rem = t_genre_deadline - link_mono_now();
         if (rem < 0.25) rem = 0.25;
@@ -3161,7 +3161,7 @@ static FallbackResult lookup_audiodb_artist(GenreConfig *cfg, const char *artist
         out.source = xstrdup("TheAudioDB");
         out.source_id = xstrdup(j_str(best_it, "idArtist"));
     } else { free(best_g.items); }
-    musicStats_json_free(fr.root);
+    json_free(fr.root);
     return out;
 }
 
@@ -3195,7 +3195,7 @@ static FallbackResult lookup_audiodb_album(GenreConfig *cfg, const char *artist,
     if (best_it) {
         out.genres = best_g; out.source = xstrdup("TheAudioDB"); out.source_id = xstrdup(j_str(best_it, "idAlbum"));
     } else { free(best_g.items); }
-    musicStats_json_free(fr.root);
+    json_free(fr.root);
     return out;
 }
 
@@ -3226,7 +3226,7 @@ static FallbackResult lookup_itunes_artist(GenreConfig *cfg, const char *artist)
         out.genres = best_g; out.source = xstrdup("iTunes");
         out.source_id = xfmt("%lld", j_int(best_it, "artistId", 0));
     } else { free(best_g.items); }
-    musicStats_json_free(fr.root);
+    json_free(fr.root);
     return out;
 }
 
@@ -3267,7 +3267,7 @@ static FallbackResult lookup_itunes_album(GenreConfig *cfg, const char *artist, 
         out.genres = best_g; out.source = xstrdup("iTunes");
         out.source_id = xfmt("%lld", j_int(best_it, "collectionId", 0));
     } else { free(best_g.items); }
-    musicStats_json_free(fr.root);
+    json_free(fr.root);
     return out;
 }
 
@@ -3438,7 +3438,7 @@ static void run_genre_album_tasks(GenreConfig *cfg, GenreCache *entries, const G
     free(list.items);
 }
 
-GenreResult musicStats_resolve_genres(MusicStatsHttp *hc, GenreConfig *cfg, const PlayVec *plays, GenreCache *cached)
+GenreResult musicStats_resolve_genres(HttpClient *hc, GenreConfig *cfg, const PlayVec *plays, GenreCache *cached)
 {
     GenreResult result = {0};
     result.Entries = musicStats_genre_clone(cached);

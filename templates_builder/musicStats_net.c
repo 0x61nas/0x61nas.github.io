@@ -87,7 +87,7 @@ static int repo_record_rkey_desc(const void *a, const void *b)
     return strcmp(rb->RKey ? rb->RKey : "", ra->RKey ? ra->RKey : "");
 }
 
-bool musicStats_fetch_plays(MusicStatsHttp *hc, const char *pds, const char *repo, const char *collection,
+bool musicStats_fetch_plays(HttpClient *hc, const char *pds, const char *repo, const char *collection,
                       int max_records, bool quiet, StringMap *stop_at,
                       PlayVec **plays_out, int *skipped_out, int *invalid_out, char **err)
 {
@@ -136,7 +136,7 @@ bool musicStats_fetch_plays(MusicStatsHttp *hc, const char *pds, const char *rep
         free(u.data);
         const JVal *records = j_get(root, "records");
         size_t nrec = j_len(records);
-        if (nrec == 0) { musicStats_json_free(root); break; }
+        if (nrec == 0) { json_free(root); break; }
         for (size_t i = 0; i < nrec; ++i) {
             const JVal *rec = j_at(records, i);
             const char *uri = j_str(rec, "uri");
@@ -164,7 +164,7 @@ bool musicStats_fetch_plays(MusicStatsHttp *hc, const char *pds, const char *rep
         const char *next = j_str(root, "cursor");
         if (!*next || strcmp(next, cursor) == 0) { done = true; }
         else { free(cursor); cursor = xstrdup(next); }
-        musicStats_json_free(root);
+        json_free(root);
     }
     free(base); free(cursor);
     musicStats_stable_sort_plays(plays);
@@ -195,7 +195,7 @@ void musicStats_stable_sort_plays(PlayVec *v)
     free(tmp);
 }
 
-bool musicStats_fetch_toolkit_use(MusicStatsHttp *hc, const char *pds, const char *repo, bool quiet,
+bool musicStats_fetch_toolkit_use(HttpClient *hc, const char *pds, const char *repo, bool quiet,
                             ToolkitUseInfo *info, char **err)
 {
     info->Mode = xstrdup("");
@@ -248,7 +248,7 @@ bool musicStats_fetch_toolkit_use(MusicStatsHttp *hc, const char *pds, const cha
         const char *next = j_str(root, "cursor");
         bool stop = !*next || strcmp(next, cursor) == 0 || nrec == 0;
         if (!stop) { free(cursor); cursor = xstrdup(next); }
-        musicStats_json_free(root);
+        json_free(root);
         if (stop) break;
     }
     if (!quiet && raw_count > 0) {
@@ -300,11 +300,11 @@ static bool yt_dlp_lookup(const char *track, const char *artist, YtMeta *out, ch
     out->ID = xstrdup(j_str(root, "id"));
     out->Missing = false;
     out->Error = xstrdup("");
-    musicStats_json_free(root);
+    json_free(root);
     return true;
 }
 
-StringMap *musicStats_enrich_youtube(MusicStatsHttp *hc, PlayVec *plays, StringMap *cache, bool quiet)
+StringMap *musicStats_enrich_youtube(HttpClient *hc, PlayVec *plays, StringMap *cache, bool quiet)
 {
     (void)hc;
     StringMap *by_album = xcalloc(1, sizeof(StringMap));
@@ -446,7 +446,7 @@ static ArtworkHit lookup_youtube_artwork(ArtworkConfig *cfg, ArtworkRequest *req
     return hit;
 }
 
-static ArtworkHit lookup_jellyfin_artwork(MusicStatsHttp *hc, ArtworkConfig *cfg, ArtworkRequest *req)
+static ArtworkHit lookup_jellyfin_artwork(HttpClient *hc, ArtworkConfig *cfg, ArtworkRequest *req)
 {
     ArtworkHit hit = {0};
     char *base = t_jellyfin_base_url(cfg->JellyfinURL);
@@ -494,7 +494,7 @@ static ArtworkHit lookup_jellyfin_artwork(MusicStatsHttp *hc, ArtworkConfig *cfg
         best = score;
         free(best_id); best_id = xstrdup(pick);
     }
-    musicStats_json_free(root);
+    json_free(root);
     if (*best_id) {
         char *esc = url_path_escape(best_id);
         hit.URL = xfmt("%s/Items/%s/Images/Primary?maxWidth=400&maxHeight=400&quality=90", base, esc);
@@ -508,7 +508,7 @@ static ArtworkHit lookup_jellyfin_artwork(MusicStatsHttp *hc, ArtworkConfig *cfg
     return hit;
 }
 
-static ArtworkHit lookup_audiodb(MusicStatsHttp *hc, ArtworkConfig *cfg, ArtworkRequest *req)
+static ArtworkHit lookup_audiodb(HttpClient *hc, ArtworkConfig *cfg, ArtworkRequest *req)
 {
     ArtworkHit hit = {0};
     char *key = trim_dup(cfg->AudioDBKey ? cfg->AudioDBKey : "");
@@ -533,7 +533,7 @@ static ArtworkHit lookup_audiodb(MusicStatsHttp *hc, ArtworkConfig *cfg, Artwork
             if (!*image) continue;
             best = score; free(best_url); best_url = xstrdup(image);
         }
-        musicStats_json_free(root);
+        json_free(root);
         if (*best_url) hit.URL = best_url; else free(best_url);
         free(ekey);
         return hit;
@@ -558,12 +558,12 @@ static ArtworkHit lookup_audiodb(MusicStatsHttp *hc, ArtworkConfig *cfg, Artwork
         if (!*image) continue;
         best = score; free(best_url); best_url = xstrdup(image);
     }
-    musicStats_json_free(root);
+    json_free(root);
     if (*best_url) hit.URL = best_url; else free(best_url);
     return hit;
 }
 
-static ArtworkHit lookup_discogs(MusicStatsHttp *hc, ArtworkConfig *cfg, ArtworkRequest *req)
+static ArtworkHit lookup_discogs(HttpClient *hc, ArtworkConfig *cfg, ArtworkRequest *req)
 {
     ArtworkHit hit = {0};
     char *token = trim_dup(cfg->DiscogsToken ? cfg->DiscogsToken : "");
@@ -596,12 +596,12 @@ static ArtworkHit lookup_discogs(MusicStatsHttp *hc, ArtworkConfig *cfg, Artwork
         if (!*image) continue;
         best = score; free(best_url); best_url = xstrdup(image);
     }
-    musicStats_json_free(root);
+    json_free(root);
     if (*best_url) hit.URL = best_url; else free(best_url);
     return hit;
 }
 
-static ArtworkHit lookup_itunes(MusicStatsHttp *hc, ArtworkConfig *cfg, ArtworkRequest *req)
+static ArtworkHit lookup_itunes(HttpClient *hc, ArtworkConfig *cfg, ArtworkRequest *req)
 {
     (void)cfg;
     ArtworkHit hit = {0};
@@ -630,12 +630,12 @@ static ArtworkHit lookup_itunes(MusicStatsHttp *hc, ArtworkConfig *cfg, ArtworkR
             best_url = xfmt("%.*s400x400bb%s", (int)pre, art100, up + 9);
         } else best_url = xstrdup(art100);
     }
-    musicStats_json_free(root);
+    json_free(root);
     if (*best_url) hit.URL = best_url; else free(best_url);
     return hit;
 }
 
-static ArtworkHit lookup_deezer(MusicStatsHttp *hc, ArtworkConfig *cfg, ArtworkRequest *req)
+static ArtworkHit lookup_deezer(HttpClient *hc, ArtworkConfig *cfg, ArtworkRequest *req)
 {
     (void)cfg;
     ArtworkHit hit = {0};
@@ -668,7 +668,7 @@ static ArtworkHit lookup_deezer(MusicStatsHttp *hc, ArtworkConfig *cfg, ArtworkR
         if (score < 0.6 || score <= best || !*image) continue;
         best = score; free(best_url); best_url = xstrdup(image);
     }
-    musicStats_json_free(root);
+    json_free(root);
     if (*best_url) hit.URL = best_url; else free(best_url);
     return hit;
 }
@@ -683,7 +683,7 @@ static bool image_extension(const char *data, size_t len, const char **ext)
     return false;
 }
 
-static char *store_artwork(MusicStatsHttp *hc, ArtworkConfig *cfg, const char *key, ArtworkHit *hit, ArtworkEntry *old, char **err)
+static char *store_artwork(HttpClient *hc, ArtworkConfig *cfg, const char *key, ArtworkHit *hit, ArtworkEntry *old, char **err)
 {
     Buffer body = {0};
     char *e = NULL;
@@ -730,7 +730,7 @@ static void art_hit_free(ArtworkHit *hit)
     hit->Headers = (StringMap){0};
 }
 
-static void resolve_artwork_request(MusicStatsHttp *hc, ArtworkConfig *cfg, ArtworkPendingJob *job)
+static void resolve_artwork_request(HttpClient *hc, ArtworkConfig *cfg, ArtworkPendingJob *job)
 {
     ArtworkRequest *req = job->req;
     const char *provider_names[7];
@@ -781,7 +781,7 @@ static void resolve_artwork_request(MusicStatsHttp *hc, ArtworkConfig *cfg, Artw
 }
 
 typedef struct ArtworkWork {
-    MusicStatsHttp *hc;
+    HttpClient *hc;
     ArtworkConfig *cfg;
     ArtworkPendingJob *jobs;
     Progress *Prog;
@@ -796,7 +796,7 @@ static void artwork_work_one(void *ctx, size_t index)
     free(dn);
 }
 
-bool musicStats_resolve_artwork(MusicStatsHttp *hc, ArtworkConfig *cfg, const PlayVec *plays,
+bool musicStats_resolve_artwork(HttpClient *hc, ArtworkConfig *cfg, const PlayVec *plays,
                           ArtworkResult *result, char **err)
 {
     memset(result, 0, sizeof(*result));

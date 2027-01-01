@@ -49,7 +49,7 @@ typedef struct ExportAudioLibrary {
 } ExportAudioLibrary;
 
 typedef struct ExportContext {
-    MusicStatsHttp *hc;
+    HttpClient *hc;
     const char *base;
     const StringMap *headers;
     const char *user_id;
@@ -353,7 +353,7 @@ static bool manifest_load(const char *path, StringMap *out, char **err)
     int version = (int)j_int(root, "version", 0);
     if (version != 1 || !playlists || playlists->type != J_OBJECT) {
         if (err) *err = xfmt("read %s: unsupported playlist manifest", path);
-        musicStats_json_free(root);
+        json_free(root);
         return false;
     }
     for (size_t i = 0; i < j_len(playlists); ++i) {
@@ -362,14 +362,14 @@ static bool manifest_load(const char *path, StringMap *out, char **err)
         const char *id = j_string_value(v);
         if (!key || !*key || !id || !*id) {
             if (err) *err = xfmt("read %s: playlist manifest entry is invalid", path);
-            musicStats_json_free(root);
+            json_free(root);
             return false;
         }
         char *nk = t_lower_utf8(key);
         map_set_cstr(out, nk, id);
         free(nk);
     }
-    musicStats_json_free(root);
+    json_free(root);
     return true;
 }
 
@@ -416,7 +416,7 @@ static bool export_manifest_checkpoint(const ExportContext *ctx, char **err)
     return ok;
 }
 
-static bool jf_get_json(MusicStatsHttp *hc, const char *url, const StringMap *headers, JVal **out, char **err)
+static bool jf_get_json(HttpClient *hc, const char *url, const StringMap *headers, JVal **out, char **err)
 {
     char *e = NULL;
     bool ok = musicStats_get_json_headers(hc, url, headers, out, &e);
@@ -428,7 +428,7 @@ static bool jf_get_json(MusicStatsHttp *hc, const char *url, const StringMap *he
     return true;
 }
 
-static char *jf_user_id(MusicStatsHttp *hc, const char *base, const StringMap *headers, char **err)
+static char *jf_user_id(HttpClient *hc, const char *base, const StringMap *headers, char **err)
 {
     char *last_err = NULL;
     char *url = xfmt("%s/Users/Me", base);
@@ -436,7 +436,7 @@ static char *jf_user_id(MusicStatsHttp *hc, const char *base, const StringMap *h
     char *e = NULL;
     if (jf_get_json(hc, url, headers, &root, &e)) {
         char *id = trim_dup(j_str(root, "Id"));
-        musicStats_json_free(root);
+        json_free(root);
         free(url);
         if (*id) return id;
         free(id);
@@ -449,7 +449,7 @@ static char *jf_user_id(MusicStatsHttp *hc, const char *base, const StringMap *h
     e = NULL;
     if (jf_get_json(hc, url, headers, &root, &e)) {
         char *id = j_len(root) > 0 ? trim_dup(j_str(j_at(root, 0), "Id")) : xstrdup("");
-        musicStats_json_free(root);
+        json_free(root);
         if (*id) { free(url); free(last_err); return id; }
         free(id);
     } else {
@@ -462,7 +462,7 @@ static char *jf_user_id(MusicStatsHttp *hc, const char *base, const StringMap *h
     return NULL;
 }
 
-static bool jf_list_playlists(MusicStatsHttp *hc, const char *base, const StringMap *headers, const char *user_id,
+static bool jf_list_playlists(HttpClient *hc, const char *base, const StringMap *headers, const char *user_id,
                               StringMap *by_name, StringMap *by_id, char **err)
 {
     char *uid = url_query_escape(user_id);
@@ -487,7 +487,7 @@ static bool jf_list_playlists(MusicStatsHttp *hc, const char *base, const String
         map_set_cstr(by_id, id, name);
         free(key);
     }
-    musicStats_json_free(root);
+    json_free(root);
     return true;
 }
 
@@ -674,7 +674,7 @@ static void export_library_add(ExportAudioLibrary *lib, const JVal *it, StringMa
 
 static void export_library_free(ExportAudioLibrary *lib);
 
-static bool export_library_fetch(MusicStatsHttp *hc, const char *base, const StringMap *headers,
+static bool export_library_fetch(HttpClient *hc, const char *base, const StringMap *headers,
                                  ExportAudioLibrary *lib, char **err)
 {
     StringMap seen = {0};
@@ -698,7 +698,7 @@ static bool export_library_fetch(MusicStatsHttp *hc, const char *base, const Str
         size_t n = j_len(items);
         for (size_t i = 0; i < n; ++i) export_library_add(lib, j_at(items, i), &seen);
         int total = (int)j_int(root, "TotalRecordCount", 0);
-        musicStats_json_free(root);
+        json_free(root);
         if (n == 0) break;
         start += (int)n;
         if (total > 0 && start >= total) break;
@@ -792,7 +792,7 @@ static bool export_library_match(const ExportAudioLibrary *lib, const ExportTrac
     return true;
 }
 
-static bool jf_get_playlist_entries(MusicStatsHttp *hc, const char *base, const StringMap *headers, const char *playlist_id,
+static bool jf_get_playlist_entries(HttpClient *hc, const char *base, const StringMap *headers, const char *playlist_id,
                                     const char *user_id, StrVec *item_ids, StrVec *entry_ids, char **err)
 {
     char *esc = url_path_escape(playlist_id);
@@ -814,17 +814,17 @@ static bool jf_get_playlist_entries(MusicStatsHttp *hc, const char *base, const 
         const char *eid = j_str(it, "PlaylistItemId");
         if (!*iid || !*eid) {
             if (err) *err = xfmt("read Jellyfin playlist %s: entry has no item id or playlist entry id", playlist_id);
-            musicStats_json_free(root);
+            json_free(root);
             return false;
         }
         VEC_APPEND(*item_ids, trim_dup(iid));
         VEC_APPEND(*entry_ids, trim_dup(eid));
     }
-    musicStats_json_free(root);
+    json_free(root);
     return true;
 }
 
-static bool jf_playlist_items_call(MusicStatsHttp *hc, const char *base, const StringMap *headers, const char *playlist_id,
+static bool jf_playlist_items_call(HttpClient *hc, const char *base, const StringMap *headers, const char *playlist_id,
                                    const char *user_id, const char *param, const StrVec *ids, bool remove, char **err)
 {
     if (ids->count == 0) return true;
@@ -845,7 +845,7 @@ static bool jf_playlist_items_call(MusicStatsHttp *hc, const char *base, const S
     return ok;
 }
 
-static bool jf_delete_playlist(MusicStatsHttp *hc, const char *base, const StringMap *headers, const char *playlist_id, char **err)
+static bool jf_delete_playlist(HttpClient *hc, const char *base, const StringMap *headers, const char *playlist_id, char **err)
 {
     char *esc = url_path_escape(playlist_id);
     char *url = xfmt("%s/Items/%s", base, esc);
@@ -868,7 +868,7 @@ static bool jf_delete_playlist(MusicStatsHttp *hc, const char *base, const Strin
     return ok;
 }
 
-static bool jf_create_playlist(MusicStatsHttp *hc, const char *base, const StringMap *headers, const char *user_id,
+static bool jf_create_playlist(HttpClient *hc, const char *base, const StringMap *headers, const char *user_id,
                                const char *name, const StrVec *item_ids, char **id_out, char **err)
 {
     if (id_out) *id_out = NULL;
@@ -899,7 +899,7 @@ static bool jf_create_playlist(MusicStatsHttp *hc, const char *base, const Strin
                 char *got = trim_dup(j_str(root, "Id"));
                 free(id);
                 id = got;
-                musicStats_json_free(root);
+                json_free(root);
             }
             free(jerr);
         }
@@ -1062,7 +1062,7 @@ cleanup:
     return ok;
 }
 
-bool musicStats_export_jellyfin_playlists(MusicStatsHttp *hc, const PlaylistExportConfig *cfg,
+bool musicStats_export_jellyfin_playlists(HttpClient *hc, const PlaylistExportConfig *cfg,
                                     PlaylistExportResult *result, char **err)
 {
     PlaylistExportResult local = {0};

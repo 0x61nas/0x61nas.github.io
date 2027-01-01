@@ -157,7 +157,7 @@ static char *api_error_message(int status, const char *body, size_t len)
             else if (name[0]) out = xfmt("HTTP %d: %s", status, name);
             else out = xfmt("HTTP %d: %s", status, msg);
         }
-        musicStats_json_free(root);
+        json_free(root);
         if (out) return out;
     }
     char *snip = body_snippet(body ? body : "", len);
@@ -166,7 +166,7 @@ static char *api_error_message(int status, const char *body, size_t len)
     return out;
 }
 
-static bool http_get_inner(MusicStatsHttp *hc, const char *url, const char *accept, const StringMap *headers,
+static bool http_get_inner(HttpClient *hc, const char *url, const char *accept, const StringMap *headers,
                            const char *user_agent, int attempts, Buffer *body, int *status_out,
                            StringMap *resp_headers, char **err)
 {
@@ -279,13 +279,13 @@ static bool http_get_inner(MusicStatsHttp *hc, const char *url, const char *acce
     return false;
 }
 
-bool musicStats_http_get(MusicStatsHttp *hc, const char *url, const char *accept, const StringMap *headers,
+bool musicStats_http_get(HttpClient *hc, const char *url, const char *accept, const StringMap *headers,
                    const char *user_agent, bool retry, Buffer *body, int *status, StringMap *resp_headers, char **err)
 {
     return http_get_inner(hc, url, accept, headers, user_agent, retry ? 4 : 1, body, status, resp_headers, err);
 }
 
-static bool http_write_inner(const char *method, MusicStatsHttp *hc, const char *url, const char *body_json, const StringMap *headers,
+static bool http_write_inner(const char *method, HttpClient *hc, const char *url, const char *body_json, const StringMap *headers,
                              Buffer *resp, int *status_out, StringMap *resp_headers, bool retry_rate_limit, char **err)
 {
     double timeout = (hc && hc->timeout_secs > 0) ? hc->timeout_secs : 30.0;
@@ -398,19 +398,19 @@ static bool http_write_inner(const char *method, MusicStatsHttp *hc, const char 
     return false;
 }
 
-bool musicStats_http_post(MusicStatsHttp *hc, const char *url, const char *body_json, const StringMap *headers,
+bool musicStats_http_post(HttpClient *hc, const char *url, const char *body_json, const StringMap *headers,
                     Buffer *resp, int *status_out, StringMap *resp_headers, bool retry_rate_limit, char **err)
 {
     return http_write_inner("POST", hc, url, body_json, headers, resp, status_out, resp_headers, retry_rate_limit, err);
 }
 
-bool musicStats_http_delete(MusicStatsHttp *hc, const char *url, const StringMap *headers,
+bool musicStats_http_delete(HttpClient *hc, const char *url, const StringMap *headers,
                       Buffer *resp, int *status_out, StringMap *resp_headers, bool retry_rate_limit, char **err)
 {
     return http_write_inner("DELETE", hc, url, NULL, headers, resp, status_out, resp_headers, retry_rate_limit, err);
 }
 
-bool musicStats_get_json(MusicStatsHttp *hc, const char *url, const char *accept, const StringMap *headers, JVal **out, char **err)
+bool musicStats_get_json(HttpClient *hc, const char *url, const char *accept, const StringMap *headers, JVal **out, char **err)
 {
     Buffer body = {0};
     char *e = NULL;
@@ -431,12 +431,12 @@ bool musicStats_get_json(MusicStatsHttp *hc, const char *url, const char *accept
     return true;
 }
 
-bool musicStats_get_json_headers(MusicStatsHttp *hc, const char *url, const StringMap *headers, JVal **out, char **err)
+bool musicStats_get_json_headers(HttpClient *hc, const char *url, const StringMap *headers, JVal **out, char **err)
 {
     return musicStats_get_json(hc, url, "application/json", headers, out, err);
 }
 
-bool musicStats_get_json_no_retry(MusicStatsHttp *hc, const char *url, JVal **out, int *status, StringMap *rh, char **err)
+bool musicStats_get_json_no_retry(HttpClient *hc, const char *url, JVal **out, int *status, StringMap *rh, char **err)
 {
     Buffer body = {0};
     int code = 0;

@@ -448,7 +448,7 @@ bool musicStats_cache_load(const char *path, MusicStatsDataCache **out, char **e
     if (!schema_ok || version != MUSICSTATS_DATA_CACHE_VERSION) {
         if (err) *err = xfmt("unsupported cache header %c%s%c v%d; expected %c%s%c or %c%s%c v%d (remove the old cache and run online once)",
                              '"', schema, '"', version, '"', MUSICSTATS_DATA_CACHE_SCHEMA, '"', '"', MUSICSTATS_LEGACY_DATA_CACHE_SCHEMA, '"', MUSICSTATS_DATA_CACHE_VERSION);
-        musicStats_json_free(root);
+        json_free(root);
         free(text);
         return false;
     }
@@ -498,7 +498,7 @@ bool musicStats_cache_load(const char *path, MusicStatsDataCache **out, char **e
     }
     expand_cache(file);
     file->LegacySchema = legacy;
-    musicStats_json_free(root);
+    json_free(root);
     free(text);
     *out = file;
     return true;
@@ -1117,7 +1117,7 @@ bool musicStats_artwork_cache_load(const char *dir, StringMap *entries, char **e
     char *jerr = NULL;
     JVal *root = json_parse(text, len, &jerr);
     if (!root) { free(text); if (err) *err = xstrdup(jerr ? jerr : "parse error"); return false; }
-    if ((int)j_int(root, "version", 0) != 1) { musicStats_json_free(root); free(text); return true; }
+    if ((int)j_int(root, "version", 0) != 1) { json_free(root); free(text); return true; }
     const JVal *obj = j_get(root, "entries");
     for (size_t i = 0; i < j_len(obj); ++i) {
         const char *key = NULL; const JVal *v = j_field_at(obj, i, &key);
@@ -1130,7 +1130,7 @@ bool musicStats_artwork_cache_load(const char *dir, StringMap *entries, char **e
         e->CheckedAt = jtime(v, "checked_at");
         map_set(entries, key, e);
     }
-    musicStats_json_free(root);
+    json_free(root);
     free(text);
     return true;
 }

@@ -155,14 +155,15 @@ The generator sources live in `templates_builder/`:
 
 ```text
 templates_builder/
-├── moviesStats.h     shared data model and declarations
+├── common.h               shared base types, helpers, and declarations
+├── common_util.c          shared strings, time, paths, URLs, SHA-256, maps
+├── common_json.c          shared JSON parser
+├── common_image.c         shared stb_image theme and dominant-hue sampling
+├── moviesStats.h          moviesStats data model and declarations
 ├── moviesStats_main.c     CLI, defaults, validation, and orchestration
-├── moviesStats_util.c     strings, time, time zones, paths, URLs, SHA-256, maps
-├── moviesStats_json.c     JSON parser
 ├── moviesStats_cache.c    cache load/save
 ├── moviesStats_net.c      HTTP, identity, records, metadata, artwork
 ├── moviesStats_stats.c    aggregation, charts, heatmaps, theme selection
-├── moviesStats_image.c    dominant-hue image sampling (stb_image)
 ├── moviesStats_render.c   template rendering and atomic page write
 └── stb_image.h    vendored image decoder
 ```

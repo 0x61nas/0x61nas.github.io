@@ -53,8 +53,8 @@ build_musicStats_headers() {
 build_moviesStats() {
   build_moviesStats_headers
   "$CC" $CFLAGS -I"$SRC" -I"$BUILD" -o "$BUILD/moviesStats" \
-    "$SRC/moviesStats_main.c" "$SRC/moviesStats_util.c" "$SRC/moviesStats_json.c" "$SRC/moviesStats_cache.c" \
-    "$SRC/moviesStats_net.c" "$SRC/moviesStats_stats.c" "$SRC/moviesStats_image.c" "$SRC/moviesStats_render.c" \
+    "$SRC/moviesStats_main.c" "$SRC/common_util.c" "$SRC/common_json.c" "$SRC/moviesStats_cache.c" \
+    "$SRC/moviesStats_net.c" "$SRC/moviesStats_stats.c" "$SRC/common_image.c" "$SRC/moviesStats_render.c" \
     "$SRC/atproto.c" "$SRC/musicStats_http.c" "$SRC/musicStats_util.c" -lm -pthread
 }
 
@@ -63,7 +63,7 @@ build_musicStats() {
   "$CC" $CFLAGS -I"$SRC" -I"$BUILD" -o "$BUILD/musicStats" \
     "$SRC/musicStats_main.c" "$SRC/atproto.c" "$SRC/musicStats_util.c" "$SRC/musicStats_cache.c" "$SRC/musicStats_net.c" \
     "$SRC/musicStats_http.c" "$SRC/musicStats_media.c" "$SRC/musicStats_stats.c" "$SRC/musicStats_playlist.c" "$SRC/musicStats_export.c" "$SRC/musicStats_render.c" \
-    "$SRC/moviesStats_util.c" "$SRC/moviesStats_json.c" "$SRC/moviesStats_image.c" -lm -pthread
+    "$SRC/common_util.c" "$SRC/common_json.c" "$SRC/common_image.c" -lm -pthread
 }
 
 build_manuals() {

@@ -1,5 +1,5 @@
 #define _GNU_SOURCE
-#include "moviesStats.h"
+#include "common.h"
 
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic push
@@ -109,7 +109,7 @@ static double th_hue_dist(double a, double b)
     return d;
 }
 
-bool musicStats_extract_artwork_theme(const char *path, double *hue_out, double *sat_out, double *hue2_out, double *sat2_out)
+bool extract_artwork_theme(const char *path, double *hue_out, double *sat_out, double *hue2_out, double *sat2_out)
 {
     if (!path || !*path) return false;
     FILE *f = fopen(path, "rb");

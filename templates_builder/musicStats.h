@@ -1,7 +1,7 @@
 #ifndef MUSICSTATS_H
 #define MUSICSTATS_H
 
-#include "moviesStats.h"
+#include "common.h"
 
 #define MUSICSTATS_APP_NAME "musicStats"
 #define MUSICSTATS_APP_VERSION "0.5.0"
@@ -875,21 +875,21 @@ struct HttpResult {
 };
 void musicStats_sleep_seconds(double seconds);
 char *musicStats_shell_quote(const char *s);
-bool musicStats_http_get(MusicStatsHttp *hc, const char *url, const char *accept, const StringMap *headers,
+bool musicStats_http_get(HttpClient *hc, const char *url, const char *accept, const StringMap *headers,
                    const char *user_agent, bool retry, Buffer *body, int *status, StringMap *resp_headers, char **err);
-bool musicStats_http_post(MusicStatsHttp *hc, const char *url, const char *body_json, const StringMap *headers,
+bool musicStats_http_post(HttpClient *hc, const char *url, const char *body_json, const StringMap *headers,
                     Buffer *resp, int *status_out, StringMap *resp_headers, bool retry_rate_limit, char **err);
-bool musicStats_http_delete(MusicStatsHttp *hc, const char *url, const StringMap *headers,
+bool musicStats_http_delete(HttpClient *hc, const char *url, const StringMap *headers,
                       Buffer *resp, int *status_out, StringMap *resp_headers, bool retry_rate_limit, char **err);
-bool musicStats_get_json(MusicStatsHttp *hc, const char *url, const char *accept, const StringMap *headers, JVal **out, char **err);
-bool musicStats_get_json_headers(MusicStatsHttp *hc, const char *url, const StringMap *headers, JVal **out, char **err);
-bool musicStats_get_json_no_retry(MusicStatsHttp *hc, const char *url, JVal **out, int *status, StringMap *rh, char **err);
-bool musicStats_fetch_plays(MusicStatsHttp *hc, const char *pds, const char *repo, const char *collection,
+bool musicStats_get_json(HttpClient *hc, const char *url, const char *accept, const StringMap *headers, JVal **out, char **err);
+bool musicStats_get_json_headers(HttpClient *hc, const char *url, const StringMap *headers, JVal **out, char **err);
+bool musicStats_get_json_no_retry(HttpClient *hc, const char *url, JVal **out, int *status, StringMap *rh, char **err);
+bool musicStats_fetch_plays(HttpClient *hc, const char *pds, const char *repo, const char *collection,
                       int max_records, bool quiet, StringMap *stop_at,
                       PlayVec **plays, int *skipped, int *invalid_durations, char **err);
-bool musicStats_fetch_toolkit_use(MusicStatsHttp *hc, const char *pds, const char *repo, bool quiet,
+bool musicStats_fetch_toolkit_use(HttpClient *hc, const char *pds, const char *repo, bool quiet,
                             ToolkitUseInfo *info, char **err);
-StringMap *musicStats_enrich_youtube(MusicStatsHttp *hc, PlayVec *plays, StringMap *cache, bool quiet);
+StringMap *musicStats_enrich_youtube(HttpClient *hc, PlayVec *plays, StringMap *cache, bool quiet);
 void musicStats_stable_sort_plays(PlayVec *v);
 
 typedef struct ArtworkConfig {
@@ -908,11 +908,10 @@ typedef struct ArtworkConfig {
     int Workers;
 } ArtworkConfig;
 
-bool musicStats_resolve_artwork(MusicStatsHttp *hc, ArtworkConfig *cfg, const PlayVec *plays,
+bool musicStats_resolve_artwork(HttpClient *hc, ArtworkConfig *cfg, const PlayVec *plays,
                           ArtworkResult *result, char **err);
 void musicStats_apply_artwork(MusicStatsPageData *page, ArtworkResult *result);
 void musicStats_apply_artwork_theme(MusicStatsPageData *page, ArtworkResult *result, const PlayVec *plays);
-bool musicStats_extract_artwork_theme(const char *path, double *hue, double *sat, double *hue2, double *sat2);
 
 typedef struct LyricsConfig {
     char *JellyfinURL;
@@ -933,11 +932,11 @@ typedef struct LyricsResult {
     StrVec Sources;
 } LyricsResult;
 
-bool musicStats_jellyfin_find_audio_id(MusicStatsHttp *hc, const char *base, const StringMap *headers,
+bool musicStats_jellyfin_find_audio_id(HttpClient *hc, const char *base, const StringMap *headers,
                                  const char *track, const char *artist, const char *album,
                                  bool prefer_lyrics, char **id_out, char **err);
-bool musicStats_resolve_lyrics(MusicStatsHttp *hc, LyricsConfig *cfg, const PlayVec *plays, StringMap *cached, LyricsResult *result);
-int musicStats_fetch_year_lyrics(MusicStatsHttp *hc, LyricsConfig *cfg, const PlayVec *plays, int year,
+bool musicStats_resolve_lyrics(HttpClient *hc, LyricsConfig *cfg, const PlayVec *plays, StringMap *cached, LyricsResult *result);
+int musicStats_fetch_year_lyrics(HttpClient *hc, LyricsConfig *cfg, const PlayVec *plays, int year,
                            StringMap *entries, int max_songs);
 void musicStats_apply_lyrics(MusicStatsPageData *page, LyricsResult *result);
 void musicStats_build_year_lyrics(const PlayVec *plays, int year, StringMap *cached, int max_songs,
@@ -964,7 +963,7 @@ typedef struct LastfmResult {
     int Skipped;
 } LastfmResult;
 
-bool musicStats_resolve_lastfm(MusicStatsHttp *hc, LastfmConfig *cfg, MusicStatsPageData *page, LastfmResult *result);
+bool musicStats_resolve_lastfm(HttpClient *hc, LastfmConfig *cfg, MusicStatsPageData *page, LastfmResult *result);
 void musicStats_apply_lastfm(MusicStatsPageData *page, LastfmResult *result, const char *cache_path);
 typedef void (*MusicStatsParallelFn)(void *ctx, size_t index);
 void musicStats_parallel_for(size_t count, int workers, MusicStatsParallelFn fn, void *ctx);
@@ -981,7 +980,7 @@ typedef struct GenreConfig {
     bool Quiet;
     int Workers;
 } GenreConfig;
-GenreResult musicStats_resolve_genres(MusicStatsHttp *hc, GenreConfig *cfg, const PlayVec *plays, GenreCache *cached);
+GenreResult musicStats_resolve_genres(HttpClient *hc, GenreConfig *cfg, const PlayVec *plays, GenreCache *cached);
 
 /* ---------- stats/playlists ---------- */
 MusicStatsPageData *musicStats_build_page(PlayVec *plays, PageMeta *m, int topN, int recentN, bool fullLog, const char *title);
@@ -1015,7 +1014,7 @@ typedef struct PlaylistExportResult {
     int Created, Updated, Unchanged, Skipped, Removed, Protected, Found, Missing;
 } PlaylistExportResult;
 
-bool musicStats_export_jellyfin_playlists(MusicStatsHttp *hc, const PlaylistExportConfig *cfg,
+bool musicStats_export_jellyfin_playlists(HttpClient *hc, const PlaylistExportConfig *cfg,
                                     PlaylistExportResult *result, char **err);
 
 /* ---------- render ---------- */

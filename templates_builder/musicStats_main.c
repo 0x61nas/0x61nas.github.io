@@ -459,7 +459,7 @@ static bool record_duration_seconds(const JVal *obj, double *out)
 }
 
 
-static bool apply_writes_batch(MusicStatsHttp *hc, const char *pds, const char *repo,
+static bool apply_writes_batch(HttpClient *hc, const char *pds, const char *repo,
                                AtSession *sess, const char *collection,
                                const DurationFix *fixes, int start, int end, char **err)
 {
@@ -636,7 +636,7 @@ static bool run_fix_durations(int argc, char **argv, char **err_out)
         return false;
     }
 
-    MusicStatsHttp hc = { .timeout_secs = timeout };
+    HttpClient hc = { .timeout_secs = timeout };
     char *identifier = xstrdup(*handleTrim ? handleTrim : "");
     if (!*identifier) { free(identifier); identifier = trim_alloc(repoFlag); }
     if (!*identifier) { if (err_out) *err_out = xstrdup("missing -handle or -repo"); return false; }
@@ -819,7 +819,7 @@ static bool run_export_playlists(int argc, char **argv, char **err_out)
     char *outDir = path_dir(outFlag && *outFlag ? outFlag : "index.html");
     char *playlistsDir = trim_alloc(playlistsDirFlag ? playlistsDirFlag : "");
     if (!*playlistsDir) { free(playlistsDir); playlistsDir = t_path_join(outDir, "playlists"); }
-    MusicStatsHttp hc = { .timeout_secs = timeout };
+    HttpClient hc = { .timeout_secs = timeout };
     PlaylistExportConfig ecfg = {0};
     ecfg.URL = jellyfinURL;
     ecfg.Key = jellyfinKey;
@@ -1079,7 +1079,7 @@ static bool run_main(int argc, char **argv, char **err_out)
         return false;
     }
 
-    MusicStatsHttp hc = { .timeout_secs = timeoutFlag };
+    HttpClient hc = { .timeout_secs = timeoutFlag };
     char *did = NULL, *handle = NULL, *pds = NULL, *collection = NULL;
     PlayVec plays = {0};
     int skipped = 0, invalidDurations = 0;
