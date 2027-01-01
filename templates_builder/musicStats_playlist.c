@@ -667,6 +667,19 @@ static Playlist make_playlist(const char *kind, const char *slug, const char *ti
     pl.HomeURL = (cfg->OutputPath && *cfg->OutputPath) ? t_rel_url(ld, cfg->OutputPath) : xstrdup("");
     pl.RawTracksURL = xstrdup("tracks.txt");
     pl.HasArtwork = has_art;
+    if (cfg && cfg->DynamicTheme) {
+        for (size_t i = 0; i < data->count; ++i) {
+            const PlaylistTrackData *d = &data->items[i];
+            const char *file = artwork_file_for_entries(&cfg->ArtworkEntries, d->AlbumKey, d->Key);
+            if (!file || !*file) continue;
+            char *path = (cfg->ArtworkDir && *cfg->ArtworkDir) ? t_path_join(cfg->ArtworkDir, file) : xstrdup(file);
+            bool ok = musicStats_theme_from_artwork(path, d->Name, d->Artist,
+                                                    &pl.ThemeCSS, &pl.ThemeColorLight,
+                                                    &pl.ThemeColorDark, &pl.ThemeFrom);
+            free(path);
+            if (ok) break;
+        }
+    }
     free(page_dir);
     return pl;
 }
@@ -750,7 +763,8 @@ static PtdVec build_year_playlist_tracks(const PlayVec *plays, int year, int lim
 bool musicStats_generate_year_playlist(const PlayVec *plays, int year, const char *review_dir,
                                  const char *output_path, const char *artwork_dir,
                                  const StringMap *artwork_entries, const StringMap *lastfm_links,
-                                 Time now, int *track_count_out, double *total_time_out, char **err)
+                                 bool dynamic_theme, Time now, int *track_count_out,
+                                 double *total_time_out, char **err)
 {
     if (track_count_out) *track_count_out = 0;
     if (total_time_out) *total_time_out = 0;
@@ -785,6 +799,7 @@ bool musicStats_generate_year_playlist(const PlayVec *plays, int year, const cha
     cfg.Now = now.valid ? now : t_now_time();
     if (artwork_entries) cfg.ArtworkEntries = *artwork_entries;
     if (lastfm_links) cfg.LastFMLinks = *lastfm_links;
+    cfg.DynamicTheme = dynamic_theme;
     Playlist pl = make_playlist("year", "year", title, title, eyebrow, desc, &data, page_path, "", &cfg);
     bool ok = write_playlist_page_impl(&pl, page_path, err);
     if (ok) {

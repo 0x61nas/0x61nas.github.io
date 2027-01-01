@@ -8,7 +8,7 @@ The page has no external CSS or fonts at load time. Album and track covers are
 downloaded once into a local artwork cache and referenced with relative URLs, so
 the page works from `file://` and from any static host. Light and dark mode
 follow `prefers-color-scheme`; the accent palette can optionally be derived from
-the latest month's most-played track artwork.
+the first track with artwork on each page and playlist.
 
 All charts and tables are static HTML/CSS. The main page's only JavaScript is
 the now-playing widget, which polls the repo's PDS once a second; pass
@@ -84,7 +84,7 @@ nix develop
 | `-artwork-dir` | `<output dir>/artwork` | Artwork cache directory |
 | `-artwork-refresh` | `false` | Re-check covers that were previously marked missing |
 | `-try-missig-art` | `false` | Retry only missing covers now; `-try-missing-art` is an alias |
-| `-dynamic-theme` | `true` | Derive theme colors from the latest month's top track artwork |
+| `-dynamic-theme` | `true` | Derive theme colors from the first track with artwork on each page and playlist |
 | `-lastfm` | `true` | Link artist, album, and track names to music sites: ListenBrainz, Discogs, MusicBrainz, then Last.fm |
 | `-lastfm-api-key` | `$LASTFM_API_KEY` | Last.fm API key for the final fallback, optional (`$LASTFM_KEY` also works) |
 | `-lastfm-refresh` | `false` | Re-check every cached external music link |
@@ -470,12 +470,13 @@ remembered as missing for seven days so repeated runs stay fast;
 and skips covers already on disk, so only missing artwork is retried. Pass
 `-artwork=false` to skip artwork entirely and emit a page without any images.
 
-With `-dynamic-theme` (the default), the generator ranks tracks by plays in the
-latest month of data, reads the artwork of the most-played track, and derives
-the accent, background, surface, border, and chart colors from it. If that image
-is unavailable or cannot be decoded, it falls back down the ranking; if nothing
-works, the default teal palette is kept. Disable it with
-`-dynamic-theme=false`. The chosen track is named in the footer.
+With `-dynamic-theme` (the default), each page and playlist reads the artwork
+of the first title on that page that has one, and derives the accent,
+background, surface, border, and chart colors from it. If that image cannot be
+decoded, it moves to the next title with artwork; if nothing works, the default
+teal palette is kept. This applies to the main page, year reviews, the play log,
+and all playlist pages. Disable it with `-dynamic-theme=false`. The chosen track
+is named in the footer.
 
 Example with a local Jellyfin server:
 

@@ -438,6 +438,10 @@ typedef struct Playlist {
     char *HomeURL;
     char *RawTracksURL;
     bool HasArtwork;
+    char *ThemeCSS;
+    char *ThemeColorLight;
+    char *ThemeColorDark;
+    char *ThemeFrom;
 } Playlist;
 
 typedef struct PlaylistTrackData {
@@ -478,6 +482,7 @@ typedef struct PlaylistConfig {
     GenreCache *Genres;
     StringMap ArtworkEntries; /* key -> ArtworkEntry* */
     StringMap LastFMLinks;
+    bool DynamicTheme;
 } PlaylistConfig;
 
 typedef struct ArtworkEntry {
@@ -884,6 +889,8 @@ bool musicStats_resolve_artwork(HttpClient *hc, ArtworkConfig *cfg, const PlayVe
                           ArtworkResult *result, char **err);
 void musicStats_apply_artwork(MusicStatsPageData *page, ArtworkResult *result);
 void musicStats_apply_artwork_theme(MusicStatsPageData *page, ArtworkResult *result, const PlayVec *plays);
+bool musicStats_theme_from_artwork(const char *path, const char *title, const char *artist,
+                                   char **css, char **light, char **dark, char **from);
 
 typedef struct LyricsConfig {
     char *JellyfinURL;
@@ -964,7 +971,8 @@ void musicStats_apply_year_review_theme(MusicStatsYearReview *review, const char
 bool musicStats_generate_year_playlist(const PlayVec *plays, int year, const char *review_dir,
                                  const char *output_path, const char *artwork_dir,
                                  const StringMap *artwork_entries, const StringMap *lastfm_links,
-                                 Time now, int *track_count_out, double *total_time_out, char **err);
+                                 bool dynamic_theme, Time now, int *track_count_out,
+                                 double *total_time_out, char **err);
 bool musicStats_generate_playlists(const PlayVec *plays, PlaylistConfig *cfg, PlaylistSummaryVec *summaries,
                              PlaylistSummaryVec *artist_playlists, PlaylistSummaryVec *genre_playlists,
                              DaylistLinkVec *daylist_archive, char **dir_label, char **err);
@@ -997,10 +1005,15 @@ typedef struct MusicStatsLogPage {
     StrVec Artists;
     char *BackURL;
     int Count;
+    char *ThemeCSS;
+    char *ThemeColorLight;
+    char *ThemeColorDark;
+    char *ThemeFrom;
 } MusicStatsLogPage;
 
 bool musicStats_write_page(const char *path, MusicStatsPageData *page, char **err);
-bool musicStats_write_log_page(const char *path, MusicStatsPageData *page, const char *back_url, const char *art_prefix, char **err);
+bool musicStats_write_log_page(const char *path, MusicStatsPageData *page, const char *back_url, const char *art_prefix,
+                               const char *art_dir, bool dynamic_theme, char **err);
 bool musicStats_write_year_review(const char *path, MusicStatsYearReview *review, const char *back_url, char **err);
 bool musicStats_render_playlist_page(Playlist *pl, Buffer *out);
 char *musicStats_format_tracklist(const char *title, const PlaylistTrackVec *tracks);

@@ -810,7 +810,7 @@ musicStats_out_esc(out, it_6->title); }
     <div class="footer-copy">
       <span>%musicStats_out_esc(out, r->Title);% · %musicStats_out_esc(out, r->TZLabel);%</span>
       %if (((r->ThemeFrom) && (r->ThemeFrom)[0])) {
-%<span class="theme-credit">Theme colors derived from the artwork of “%musicStats_out_esc(out, r->ThemeFrom);%”, the top track of the year.</span>%}
+%<span class="theme-credit">Theme colors derived from the artwork of “%musicStats_out_esc(out, r->ThemeFrom);%”, the first track with artwork.</span>%}
 %
     </div>
     <span><a href="%musicStats_out_esc(out, back_url);%">Back to listening stats</a></span>

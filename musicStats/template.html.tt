@@ -1796,7 +1796,7 @@ footer a:hover { text-decoration: underline; }
 %
       %if (((p->ThemeFrom) && (p->ThemeFrom)[0])) {
 %<p>Theme colors derived from the artwork of “%musicStats_out_esc(out, p->ThemeFrom);
-%”, the most-played track in the latest month of data.</p>%}
+%”, the first track with artwork.</p>%}
 %
     </div>
   </div>

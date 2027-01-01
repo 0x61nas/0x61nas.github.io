@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <meta name="generator" content="musicStats">
+%if (((log->ThemeColorLight) && (log->ThemeColorLight)[0])) {
+%<meta name="theme-color" content="%musicStats_out_esc(out, log->ThemeColorLight);%" media="(prefers-color-scheme: light)">%}
+%
+%if (((log->ThemeColorDark) && (log->ThemeColorDark)[0])) {
+%<meta name="theme-color" content="%musicStats_out_esc(out, log->ThemeColorDark);%" media="(prefers-color-scheme: dark)">%}
+%
 <meta name="description" content="The full teal.fm play log, with search and year or artist filters.">
 <title>Play log · %musicStats_out_esc(out, p->Title);%</title>
 <link rel="icon" href="data:image/svg+xml,%PCT;%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%PCT;%3E%PCT;%3Ccircle cx='32' cy='32' r='30' fill='%PCT;%2314b8a6'/%PCT;%3E%PCT;%3Cpath d='M26 20l20 12-20 12z' fill='%PCT;%23052e2b'/%PCT;%3E%PCT;%3C/svg%PCT;%3E">
@@ -119,6 +125,7 @@ td.cover-cell, th.cover-cell { width: 2.5rem; padding-right: .2rem; padding-left
 footer { margin-top: 1.5rem; color: var(--muted); font-size: .72rem; text-align: center; }
 footer a { color: var(--accent); text-decoration: none; }
 footer a:hover { text-decoration: underline; }
+.theme-credit { margin-top: .3rem; color: var(--faint); }
 @media (max-width: 820px) {
   .controls { grid-template-columns: 1fr 1fr; }
   .control.search { grid-column: 1 / -1; }
@@ -133,6 +140,10 @@ footer a:hover { text-decoration: underline; }
   * { transition: none !important; }
 }
 </style>
+%if (((log->ThemeCSS) && (log->ThemeCSS)[0])) {
+%<style id="artwork-theme">%musicStats_out_raw(out, log->ThemeCSS);%
+</style>%}
+%
 </head>
 <body>
 <header class="topbar">
@@ -199,6 +210,9 @@ footer a:hover { text-decoration: underline; }
 
   <footer>
     <span>Generated %musicStats_out_esc_free(out, t_go_datetime(p->GeneratedAt));% · %musicStats_out_esc(out, p->TZLabel);% · <a href="%musicStats_out_esc(out, log->BackURL);%">Back to listening stats</a></span>
+    %if (((log->ThemeFrom) && (log->ThemeFrom)[0])) {
+%<div class="theme-credit">Theme colors derived from the artwork of “%musicStats_out_esc(out, log->ThemeFrom);%”.</div>%}
+%
   </footer>
 </main>
 <script type="application/json" id="log-data">%musicStats_out_raw(out, log->DataJSON);%</script>

@@ -921,7 +921,7 @@ static bool run_main(int argc, char **argv, char **err_out)
     flag_c_bool_var(ctx, &artworkRefresh, "artwork-refresh", false, "Re-check covers that were previously marked missing");
     flag_c_bool_var(ctx, &tryMissigArt, "try-missig-art", false, "Retry only missing covers now (alias: -try-missing-art)");
     flag_c_bool_var(ctx, &tryMissingArt, "try-missing-art", false, "Alias for -try-missig-art");
-    flag_c_bool_var(ctx, &dynamicTheme, "dynamic-theme", true, "Derive theme colors from the latest month's top track artwork");
+    flag_c_bool_var(ctx, &dynamicTheme, "dynamic-theme", true, "Derive theme colors from the first track with artwork on each page and playlist");
     flag_c_str_var(ctx, &jellyfinURLFlag, "jellyfin-url", NULL, "Jellyfin base URL for artwork fallback (or JELLYFIN_URL)");
     flag_c_str_var(ctx, &jellyfinKeyFlag, "jellyfin-api-key", NULL, "Jellyfin API key (or JELLYFIN_API_KEY / JELLYFIN_TOKEN)");
     flag_c_bool_var(ctx, &lyricsFlag, "lyrics", true, "Build the page-wide lyric backdrop from Jellyfin lyrics, with LRCLIB fallback");
@@ -1344,6 +1344,7 @@ static bool run_main(int argc, char **argv, char **err_out)
         pcfg.Genres = genreEntries;
         pcfg.ArtworkEntries = artworkEntries;
         pcfg.LastFMLinks = page->LastFMLinks;
+        pcfg.DynamicTheme = dynamicTheme;
         PlaylistSummaryVec summaries = {0}, artistPlaylists = {0}, genrePlaylists = {0};
         DaylistLinkVec daylistArchive = {0};
         char *dirLabel = NULL;
@@ -1432,8 +1433,8 @@ static bool run_main(int argc, char **argv, char **err_out)
             double playlistSeconds = 0;
             char *yerr = NULL;
             if (!musicStats_generate_year_playlist(&plays, year, reviewDir, outFlag, artDir,
-                                             &artworkEntries, &page->LastFMLinks, now,
-                                             &playlistTracks, &playlistSeconds, &yerr)) {
+                                             &artworkEntries, &page->LastFMLinks, dynamicTheme,
+                                             now, &playlistTracks, &playlistSeconds, &yerr)) {
                 if (err_out) *err_out = yerr ? yerr : xstrdup("generate year playlist failed");
                 else free(yerr);
                 free(base); free(backURL); free(reviewPrefix);
@@ -1508,7 +1509,7 @@ static bool run_main(int argc, char **argv, char **err_out)
         char *base = t_path_base(outFlag);
         char *backURL = xfmt("../%s", base);
         char *lerr = NULL;
-        if (!musicStats_write_log_page(logPath, page, backURL, logArtPrefix, &lerr)) {
+        if (!musicStats_write_log_page(logPath, page, backURL, logArtPrefix, artDir, dynamicTheme, &lerr)) {
             if (err_out) *err_out = lerr ? lerr : xstrdup("write play log failed");
             free(base); free(backURL); free(logArtPrefix); free(logDir); free(logPath);
             return false;

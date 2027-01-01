@@ -157,34 +157,46 @@ static char *artwork_theme_css(double hue, double sat, double hue2, double sat2)
     return out;
 }
 
+bool musicStats_theme_from_artwork(const char *path, const char *title, const char *artist,
+                                   char **css, char **light, char **dark, char **from)
+{
+    if (!path || !*path) return false;
+    double hue, sat, hue2, sat2;
+    if (!extract_artwork_theme(path, &hue, &sat, &hue2, &sat2)) return false;
+    if (css) { free(*css); *css = artwork_theme_css(hue, sat, hue2, sat2); }
+    if (light) { free(*light); *light = hsl_hex(hue, 0.20, 0.973); }
+    if (dark) { free(*dark); *dark = hsl_hex(hue, 0.22, 0.055); }
+    if (from) {
+        free(*from);
+        const char *t = t_safe(title);
+        const char *a = t_safe(artist);
+        if (*t && *a) *from = xfmt("%s — %s", t, a);
+        else if (*t) *from = xstrdup(t);
+        else *from = xstrdup(a);
+    }
+    return true;
+}
+
 void musicStats_apply_artwork_theme(MusicStatsPageData *page, ArtworkResult *result, const PlayVec *plays)
 {
     (void)plays;
-    size_t n = page->TopTracks.count;
-    if (n > 12) n = 12;
-    for (size_t i = 0; i < n; ++i) {
+    for (size_t i = 0; i < page->TopTracks.count; ++i) {
         TrackStat *play = &page->TopTracks.items[i];
         const char *path = NULL;
         if (result && play->AlbumKey) path = map_get_cstr(&result->LocalPaths, play->AlbumKey);
         if ((!path || !*path) && result && play->Key) path = map_get_cstr(&result->LocalPaths, play->Key);
         if (!path || !*path) path = play->Artwork;
         if (!path || !*path) continue;
-        double hue, sat, hue2, sat2;
-        if (!extract_artwork_theme(path, &hue, &sat, &hue2, &sat2)) continue;
-        free(page->ThemeCSS); page->ThemeCSS = artwork_theme_css(hue, sat, hue2, sat2);
-        free(page->ThemeColorLight); page->ThemeColorLight = hsl_hex(hue, 0.20, 0.973);
-        free(page->ThemeColorDark); page->ThemeColorDark = hsl_hex(hue, 0.22, 0.055);
-        free(page->ThemeFrom); page->ThemeFrom = xfmt("%s — %s", t_safe(play->Name), t_safe(play->ArtistName));
-        return;
+        if (musicStats_theme_from_artwork(path, play->Name, play->ArtistName,
+                                           &page->ThemeCSS, &page->ThemeColorLight,
+                                           &page->ThemeColorDark, &page->ThemeFrom)) return;
     }
 }
 
 void musicStats_apply_year_review_theme(MusicStatsYearReview *review, const char *art_dir)
 {
     if (!review || review->Empty) return;
-    size_t n = review->TopTracks.count;
-    if (n > 12) n = 12;
-    for (size_t i = 0; i < n; ++i) {
+    for (size_t i = 0; i < review->TopTracks.count; ++i) {
         const char *image = review->TopTracks.items[i].image;
         if (!image || !*image) continue;
         char *path = NULL;
@@ -195,19 +207,14 @@ void musicStats_apply_year_review_theme(MusicStatsYearReview *review, const char
             path = t_path_join(art_dir ? art_dir : "", base);
             free(base);
         }
-        double hue, sat, hue2, sat2;
-        bool ok = extract_artwork_theme(path, &hue, &sat, &hue2, &sat2);
+        bool use_top = i == 0 && review->TopTrackName && *review->TopTrackName;
+        const char *title = use_top ? review->TopTrackName : review->TopTracks.items[i].title;
+        const char *artist = use_top ? review->TopTrackArtist : review->TopTracks.items[i].subtitle;
+        bool ok = musicStats_theme_from_artwork(path, title, artist,
+                                                &review->ThemeCSS, &review->ThemeColorLight,
+                                                &review->ThemeColorDark, &review->ThemeFrom);
         free(path);
-        if (!ok) continue;
-        free(review->ThemeCSS); review->ThemeCSS = artwork_theme_css(hue, sat, hue2, sat2);
-        free(review->ThemeColorLight); review->ThemeColorLight = hsl_hex(hue, 0.20, 0.973);
-        free(review->ThemeColorDark); review->ThemeColorDark = hsl_hex(hue, 0.22, 0.055);
-        free(review->ThemeFrom);
-        if (i == 0 && review->TopTrackName && *review->TopTrackName)
-            review->ThemeFrom = xfmt("%s — %s", t_safe(review->TopTrackName), t_safe(review->TopTrackArtist));
-        else
-            review->ThemeFrom = xfmt("%s — %s", t_safe(review->TopTracks.items[i].title), t_safe(review->TopTracks.items[i].subtitle));
-        return;
+        if (ok) return;
     }
 }
 

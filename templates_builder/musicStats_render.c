@@ -111,12 +111,26 @@ static int cmp_str_ptr(const void *a, const void *b)
     return strcmp(t_safe(x), t_safe(y));
 }
 
-static MusicStatsLogPage build_log_page(MusicStatsPageData *page, const char *back_url, const char *art_prefix)
+static MusicStatsLogPage build_log_page(MusicStatsPageData *page, const char *back_url, const char *art_prefix,
+                                        const char *art_dir, bool dynamic_theme)
 {
     MusicStatsLogPage log = {0};
     log.Source = page;
     log.BackURL = xstrdup(t_safe(back_url));
     log.Count = (int)page->FullLog.count;
+    if (dynamic_theme) {
+        for (size_t i = 0; i < page->FullLog.count; ++i) {
+            const PlayRow *r = &page->FullLog.items[i];
+            if (!r->Artwork || !*r->Artwork) continue;
+            char *base = t_path_base(r->Artwork);
+            char *path = (art_dir && *art_dir) ? t_path_join(art_dir, base) : xstrdup(base);
+            bool ok = musicStats_theme_from_artwork(path, r->Track, r->ArtistName,
+                                                    &log.ThemeCSS, &log.ThemeColorLight,
+                                                    &log.ThemeColorDark, &log.ThemeFrom);
+            free(base); free(path);
+            if (ok) break;
+        }
+    }
     Buffer b = {0};
     buf_char(&b, '[');
     StringMap seenYears = {0}, seenArtists = {0};
@@ -169,9 +183,10 @@ static MusicStatsLogPage build_log_page(MusicStatsPageData *page, const char *ba
     return log;
 }
 
-bool musicStats_write_log_page(const char *path, MusicStatsPageData *page, const char *back_url, const char *art_prefix, char **err)
+bool musicStats_write_log_page(const char *path, MusicStatsPageData *page, const char *back_url, const char *art_prefix,
+                               const char *art_dir, bool dynamic_theme, char **err)
 {
-    MusicStatsLogPage lp = build_log_page(page, back_url, art_prefix);
+    MusicStatsLogPage lp = build_log_page(page, back_url, art_prefix, art_dir, dynamic_theme);
     MusicStatsPageData *p = page;
     MusicStatsLogPage *log = &lp;
     Buffer buf = {0};
@@ -185,6 +200,10 @@ bool musicStats_write_log_page(const char *path, MusicStatsPageData *page, const
     free(buf.data);
     free(lp.DataJSON);
     free(lp.BackURL);
+    free(lp.ThemeCSS);
+    free(lp.ThemeColorLight);
+    free(lp.ThemeColorDark);
+    free(lp.ThemeFrom);
     for (size_t i = 0; i < lp.Years.count; ++i) free(lp.Years.items[i]);
     free(lp.Years.items);
     for (size_t i = 0; i < lp.Artists.count; ++i) free(lp.Artists.items[i]);
