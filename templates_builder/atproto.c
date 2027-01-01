@@ -11,7 +11,7 @@ static char *atproto_xrpc_url(const char *pds, const char *method)
     return url;
 }
 
-void teal_parse_at_uri(const char *raw, char **repo, char **collection, char **err)
+void musicStats_parse_at_uri(const char *raw, char **repo, char **collection, char **err)
 {
     *repo = NULL; *collection = NULL;
     char *t = trim_dup(raw ? raw : "");
@@ -42,7 +42,7 @@ void teal_parse_at_uri(const char *raw, char **repo, char **collection, char **e
     free(t);
 }
 
-static bool resolve_handle(TealHttp *hc, const char *handle, char **did, char **err)
+static bool resolve_handle(MusicStatsHttp *hc, const char *handle, char **did, char **err)
 {
     const char *bases[2] = {
         "https://public.api.bsky.app/xrpc/com.atproto.identity.resolveHandle",
@@ -55,12 +55,12 @@ static bool resolve_handle(TealHttp *hc, const char *handle, char **did, char **
         free(q);
         JVal *root = NULL;
         char *e = NULL;
-        if (!teal_get_json(hc, u, NULL, NULL, &root, &e)) { free(u); free(last); last = e; continue; }
+        if (!musicStats_get_json(hc, u, NULL, NULL, &root, &e)) { free(u); free(last); last = e; continue; }
         const char *d = j_str(root, "did");
-        if (starts_with(d, "did:")) { *did = xstrdup(d); teal_json_free(root); free(u); free(last); return true; }
+        if (starts_with(d, "did:")) { *did = xstrdup(d); musicStats_json_free(root); free(u); free(last); return true; }
         free(last);
         last = xfmt("unexpected DID '%s'", d);
-        teal_json_free(root);
+        musicStats_json_free(root);
         free(u);
     }
     if (err) *err = xfmt("resolve handle '%s': %s", handle, last ? last : "unknown error");
@@ -68,7 +68,7 @@ static bool resolve_handle(TealHttp *hc, const char *handle, char **did, char **
     return false;
 }
 
-static bool fetch_did_document(TealHttp *hc, const char *did, JVal **out, char **err)
+static bool fetch_did_document(MusicStatsHttp *hc, const char *did, JVal **out, char **err)
 {
     char *u = NULL;
     if (starts_with(did, "did:plc:")) {
@@ -87,7 +87,7 @@ static bool fetch_did_document(TealHttp *hc, const char *did, JVal **out, char *
         return false;
     }
     char *e = NULL;
-    bool ok = teal_get_json(hc, u, NULL, NULL, out, &e);
+    bool ok = musicStats_get_json(hc, u, NULL, NULL, out, &e);
     free(u);
     if (!ok) { if (err) *err = e; else free(e); return false; }
     return true;
@@ -108,7 +108,7 @@ static char *find_pds(const JVal *doc)
     return xstrdup("");
 }
 
-bool teal_resolve_identity(TealHttp *hc, const char *repo, const char *pds_override,
+bool musicStats_resolve_identity(MusicStatsHttp *hc, const char *repo, const char *pds_override,
                            char **did_out, char **handle_out, char **pds_out, char **err)
 {
     char *repo_trim = trim_dup(repo ? repo : "");
@@ -147,7 +147,7 @@ bool teal_resolve_identity(TealHttp *hc, const char *repo, const char *pds_overr
         }
     }
     char *pds = *pds_ov ? xstrdup(pds_ov) : find_pds(doc);
-    teal_json_free(doc);
+    musicStats_json_free(doc);
     if (!*pds) {
         if (err) *err = xfmt("DID document for %s has no atproto PDS service", did);
         free(did); free(handle); free(pds); free(pds_ov); free(doc_err);
@@ -163,7 +163,7 @@ bool teal_resolve_identity(TealHttp *hc, const char *repo, const char *pds_overr
     return true;
 }
 
-char *atproto_handle_for_did(TealHttp *hc, const char *did)
+char *atproto_handle_for_did(MusicStatsHttp *hc, const char *did)
 {
     JVal *doc = NULL;
     char *e = NULL;
@@ -174,7 +174,7 @@ char *atproto_handle_for_did(TealHttp *hc, const char *did)
         const char *s = j_string_value(j_at(aka, i));
         if (s && starts_with(s, "at://")) { free(out); out = xstrdup(s + 5); break; }
     }
-    teal_json_free(doc);
+    musicStats_json_free(doc);
     return out;
 }
 
@@ -201,12 +201,12 @@ static void free_headers(StringMap *headers)
     memset(headers, 0, sizeof(*headers));
 }
 
-static JVal *post_for_json(TealHttp *hc, const char *url, const char *body,
+static JVal *post_for_json(MusicStatsHttp *hc, const char *url, const char *body,
                            const StringMap *headers, char **err)
 {
     Buffer resp = {0};
     char *e = NULL;
-    bool ok = teal_http_post(hc, url, body, headers, &resp, NULL, NULL, false, &e);
+    bool ok = musicStats_http_post(hc, url, body, headers, &resp, NULL, NULL, false, &e);
     if (!ok) {
         free(resp.data);
         if (err) *err = e ? e : xstrdup("request failed");
@@ -225,7 +225,7 @@ static JVal *post_for_json(TealHttp *hc, const char *url, const char *body,
     return root;
 }
 
-bool atproto_create_session(TealHttp *hc, const char *pds, const char *handle,
+bool atproto_create_session(MusicStatsHttp *hc, const char *pds, const char *handle,
                             const char *password, AtSession *sess, char **err)
 {
     char *endpoint = atproto_xrpc_url(pds, "com.atproto.server.createSession");
@@ -244,7 +244,7 @@ bool atproto_create_session(TealHttp *hc, const char *pds, const char *handle,
     sess->RefreshJwt = xstrdup(j_str(root, "refreshJwt"));
     sess->Handle = xstrdup(j_str(root, "handle"));
     sess->DID = xstrdup(j_str(root, "did"));
-    teal_json_free(root);
+    musicStats_json_free(root);
     if (!*sess->AccessJwt || !*sess->RefreshJwt) {
         if (err) *err = xstrdup("PDS returned no session tokens");
         at_session_free(sess);
@@ -253,7 +253,7 @@ bool atproto_create_session(TealHttp *hc, const char *pds, const char *handle,
     return true;
 }
 
-static bool atproto_refresh_session(TealHttp *hc, const char *pds, AtSession *sess, char **err)
+static bool atproto_refresh_session(MusicStatsHttp *hc, const char *pds, AtSession *sess, char **err)
 {
     char *endpoint = atproto_xrpc_url(pds, "com.atproto.server.refreshSession");
     StringMap headers = {0};
@@ -263,7 +263,7 @@ static bool atproto_refresh_session(TealHttp *hc, const char *pds, AtSession *se
     free(endpoint);
     if (!root) return false;
     const char *aj = j_str(root, "accessJwt");
-    if (!*aj) { teal_json_free(root); if (err) *err = xstrdup("PDS returned no access token while refreshing session"); return false; }
+    if (!*aj) { musicStats_json_free(root); if (err) *err = xstrdup("PDS returned no access token while refreshing session"); return false; }
     free(sess->AccessJwt); sess->AccessJwt = xstrdup(aj);
     const char *rj = j_str(root, "refreshJwt");
     if (*rj) { free(sess->RefreshJwt); sess->RefreshJwt = xstrdup(rj); }
@@ -271,11 +271,11 @@ static bool atproto_refresh_session(TealHttp *hc, const char *pds, AtSession *se
     if (*hd) { free(sess->Handle); sess->Handle = xstrdup(hd); }
     const char *dd = j_str(root, "did");
     if (*dd) { free(sess->DID); sess->DID = xstrdup(dd); }
-    teal_json_free(root);
+    musicStats_json_free(root);
     return true;
 }
 
-bool atproto_post_authed(TealHttp *hc, const char *pds, AtSession *sess,
+bool atproto_post_authed(MusicStatsHttp *hc, const char *pds, AtSession *sess,
                          const char *method, const char *body_json, char **err)
 {
     char *url = atproto_xrpc_url(pds, method);
@@ -286,7 +286,7 @@ bool atproto_post_authed(TealHttp *hc, const char *pds, AtSession *sess,
         Buffer resp = {0};
         int status = 0;
         char *e = NULL;
-        bool ok = teal_http_post(hc, url, body_json, &headers, &resp, &status, NULL, false, &e);
+        bool ok = musicStats_http_post(hc, url, body_json, &headers, &resp, &status, NULL, false, &e);
         free(resp.data);
         free_headers(&headers);
         if (ok) { free(url); free(last_err); return true; }
@@ -642,7 +642,7 @@ static JVal *cbor_to_jval(const CborVal *cb, char **err)
         v->type = J_ARRAY;
         for (size_t i = 0; i < cb->item_count; ++i) {
             JVal *item = cbor_to_jval(cb->items[i], err);
-            if (!item) { teal_json_free(v); return NULL; }
+            if (!item) { musicStats_json_free(v); return NULL; }
             jval_append(v, NULL, item);
         }
         return v;
@@ -654,12 +654,12 @@ static JVal *cbor_to_jval(const CborVal *cb, char **err)
             const CborVal *ck = cb->pairs[i].key;
             if (!ck || ck->kind != CBOR_TEXT) {
                 if (err && !*err) *err = xstrdup("record object has a non-text key");
-                teal_json_free(v);
+                musicStats_json_free(v);
                 return NULL;
             }
             char *key = xstrndup(ck->data, ck->data_len);
             JVal *item = cbor_to_jval(cb->pairs[i].value, err);
-            if (!item) { free(key); teal_json_free(v); return NULL; }
+            if (!item) { free(key); musicStats_json_free(v); return NULL; }
             jval_append(v, key, item);
         }
         return v;
@@ -1011,7 +1011,7 @@ static bool atproto_records_from_car(const unsigned char *car, size_t len, const
     return ok;
 }
 
-static bool atproto_download_repo_car(TealHttp *hc, const char *pds, const char *did,
+static bool atproto_download_repo_car(MusicStatsHttp *hc, const char *pds, const char *did,
                                       Buffer *car_out, char **err)
 {
     char *base = atproto_xrpc_url(pds, "com.atproto.sync.getRepo");
@@ -1021,7 +1021,7 @@ static bool atproto_download_repo_car(TealHttp *hc, const char *pds, const char 
     free(qdid);
     Buffer body = {0};
     char *e = NULL;
-    bool ok = teal_http_get(hc, url, "application/vnd.ipld.car", NULL, NULL, true,
+    bool ok = musicStats_http_get(hc, url, "application/vnd.ipld.car", NULL, NULL, true,
                             &body, NULL, NULL, &e);
     free(url);
     if (!ok) {
@@ -1036,18 +1036,18 @@ static bool atproto_download_repo_car(TealHttp *hc, const char *pds, const char 
 
 static char *car_cache_dir(void)
 {
-    const char *override = getenv("TEALSTATS_CAR_CACHE");
+    const char *override = getenv("MUSICSTATS_CAR_CACHE");
     if (override && *override) return xstrdup(override);
     const char *xdg = getenv("XDG_CACHE_HOME");
-    if (xdg && *xdg) return t_path_join(xdg, "tealstats");
+    if (xdg && *xdg) return t_path_join(xdg, "musicStats");
     const char *home = getenv("HOME");
     if (home && *home) {
         char *cache = t_path_join(home, ".cache");
-        char *dir = t_path_join(cache, "tealstats");
+        char *dir = t_path_join(cache, "musicStats");
         free(cache);
         return dir;
     }
-    return xstrdup("/tmp/tealstats-cache");
+    return xstrdup("/tmp/musicStats-cache");
 }
 
 static void car_cache_paths(const char *did, char **car_out, char **rev_out)
@@ -1061,7 +1061,7 @@ static void car_cache_paths(const char *did, char **car_out, char **rev_out)
     free(base);
 }
 
-static char *fetch_repo_revision(TealHttp *hc, const char *pds, const char *did)
+static char *fetch_repo_revision(MusicStatsHttp *hc, const char *pds, const char *did)
 {
     char *base = atproto_xrpc_url(pds, "com.atproto.sync.getLatestCommit");
     char *qdid = url_query_escape(did);
@@ -1069,13 +1069,13 @@ static char *fetch_repo_revision(TealHttp *hc, const char *pds, const char *did)
     free(base); free(qdid);
     JVal *root = NULL;
     char *e = NULL;
-    bool ok = teal_get_json(hc, url, NULL, NULL, &root, &e);
+    bool ok = musicStats_get_json(hc, url, NULL, NULL, &root, &e);
     free(url);
     if (!ok) { free(e); return xstrdup(""); }
     const char *rev = j_str(root, "rev");
     if (!*rev) rev = j_str(root, "cid");
     char *out = xstrdup(rev);
-    teal_json_free(root);
+    musicStats_json_free(root);
     return out;
 }
 
@@ -1125,7 +1125,7 @@ static void remove_car_cache(const char *did)
     free(rev_path);
 }
 
-static bool atproto_fetch_repo_car(TealHttp *hc, const char *pds, const char *did,
+static bool atproto_fetch_repo_car(MusicStatsHttp *hc, const char *pds, const char *did,
                                    bool allow_cache_read, bool quiet,
                                    Buffer *car_out, bool *from_cache, char **err)
 {
@@ -1167,7 +1167,7 @@ static JVal *jval_clone(const JVal *src)
     return v;
 }
 
-static bool atproto_list_collection_records(TealHttp *hc, const char *pds, const char *did,
+static bool atproto_list_collection_records(MusicStatsHttp *hc, const char *pds, const char *did,
                                              const char *collection, bool quiet,
                                              AtRepoRecordVec *out, char **err)
 {
@@ -1192,7 +1192,7 @@ static bool atproto_list_collection_records(TealHttp *hc, const char *pds, const
         free(q.data);
         JVal *root = NULL;
         char *e = NULL;
-        if (!teal_get_json(hc, url, NULL, NULL, &root, &e)) {
+        if (!musicStats_get_json(hc, url, NULL, NULL, &root, &e)) {
             free(url);
             if (err) *err = e ? e : xstrdup("request failed"); else free(e);
             goto done;
@@ -1200,7 +1200,7 @@ static bool atproto_list_collection_records(TealHttp *hc, const char *pds, const
         free(url);
         const JVal *records = j_get(root, "records");
         size_t n = j_len(records);
-        if (n == 0) { teal_json_free(root); break; }
+        if (n == 0) { musicStats_json_free(root); break; }
         for (size_t i = 0; i < n; ++i) {
             const JVal *rec = j_at(records, i);
             const char *uri = j_str(rec, "uri");
@@ -1222,7 +1222,7 @@ static bool atproto_list_collection_records(TealHttp *hc, const char *pds, const
         const char *next = j_str(root, "cursor");
         bool stop = !*next || strcmp(next, cursor) == 0;
         if (!stop) { free(cursor); cursor = xstrdup(next); }
-        teal_json_free(root);
+        musicStats_json_free(root);
         if (stop) break;
     }
     ok = true;
@@ -1236,7 +1236,7 @@ done:
     return ok;
 }
 
-bool atproto_fetch_collection_records(TealHttp *hc, const char *pds, const char *did,
+bool atproto_fetch_collection_records(MusicStatsHttp *hc, const char *pds, const char *did,
                                       const char *collection, bool quiet,
                                       AtRepoRecordVec *out, char **err)
 {
@@ -1285,7 +1285,7 @@ void atproto_records_free(AtRepoRecordVec *records)
     for (size_t i = 0; i < records->count; ++i) {
         free(records->items[i].URI);
         free(records->items[i].RKey);
-        teal_json_free(records->items[i].Value);
+        musicStats_json_free(records->items[i].Value);
     }
     free(records->items);
     memset(records, 0, sizeof(*records));

@@ -109,7 +109,7 @@ static double th_hue_dist(double a, double b)
     return d;
 }
 
-bool teal_extract_artwork_theme(const char *path, double *hue_out, double *sat_out, double *hue2_out, double *sat2_out)
+bool musicStats_extract_artwork_theme(const char *path, double *hue_out, double *sat_out, double *hue2_out, double *sat2_out)
 {
     if (!path || !*path) return false;
     FILE *f = fopen(path, "rb");

@@ -1,5 +1,5 @@
 {
-  description = "anas's website - anashs server, tealstats, and opnshelfstats";
+  description = "anas's website - anashs server, musicStats, and opnshelfstats";
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
@@ -128,38 +128,38 @@
           };
         };
 
-      mkTealstats =
+      mkMusicStats =
         system:
         let
           pkgs = nixpkgs.legacyPackages.${system};
         in
         pkgs.stdenv.mkDerivation {
-          pname = "tealstats";
+          pname = "musicStats";
           inherit version;
           src = pkgs.lib.cleanSource ./.;
 
           buildPhase = ''
             runHook preBuild
-            sh templates_builder/build_generators.sh "$PWD/build" tealstats
+            sh templates_builder/build_generators.sh "$PWD/build" musicStats
             runHook postBuild
           '';
 
           installPhase = ''
             runHook preInstall
-            install -Dm755 build/tealstats $out/libexec/tealstats
+            install -Dm755 build/musicStats $out/libexec/musicStats
             mkdir -p $out/bin
-            cat > $out/bin/tealstats <<EOF
+            cat > $out/bin/musicStats <<EOF
             #!/bin/sh
             export PATH="${pkgs.curl}/bin:\$PATH"
-            exec $out/libexec/tealstats "\$@"
+            exec $out/libexec/musicStats "\$@"
             EOF
-            chmod +x $out/bin/tealstats
+            chmod +x $out/bin/musicStats
             runHook postInstall
           '';
 
           meta = with pkgs.lib; {
             description = "Generate a static teal.fm listening stats page with cached artwork and offline data";
-            mainProgram = "tealstats";
+            mainProgram = "musicStats";
             platforms = platforms.unix;
           };
         };
@@ -209,7 +209,7 @@
         homepage = mkHomepage system;
         anashs = mkAnashs system;
         opnshelfstats = mkopnshelfstats system;
-        tealstats = mkTealstats system;
+        musicStats = mkMusicStats system;
         manuals = mkManuals system;
         default = self.packages.${system}.homepage;
       });
@@ -250,9 +250,9 @@
             description = "Generate the Opnshelf watch-stats page";
           };
         };
-        tealstats = {
+        musicStats = {
           type = "app";
-          program = "${self.packages.${system}.tealstats}/bin/tealstats";
+          program = "${self.packages.${system}.musicStats}/bin/musicStats";
           meta = {
             description = "Generate the teal.fm listening stats page";
           };

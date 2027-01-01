@@ -8,7 +8,7 @@ CC=${CC:-cc}
 CFLAGS=${CFLAGS:--O2 -Wall -Wextra}
 
 if [ "$#" -lt 2 ]; then
-  echo "usage: $0 <build-dir> <target>... (targets: manuals, opnshelfstats, tealstats, all)" >&2
+  echo "usage: $0 <build-dir> <target>... (targets: manuals, opnshelfstats, musicStats, all)" >&2
   exit 2
 fi
 
@@ -43,11 +43,11 @@ build_opnshelfstats_headers() {
   build_header opnshelfstats/review_template.html.tt ops_review_page.h
 }
 
-build_tealstats_headers() {
-  build_header tealstats/template.html.tt tealstats_page.h
-  build_header tealstats/playlist_template.html.tt playlist_page.h
-  build_header tealstats/review_template.html.tt teal_review_page.h
-  build_header tealstats/log_template.html.tt teal_log_page.h
+build_musicStats_headers() {
+  build_header musicStats/template.html.tt musicStats_page.h
+  build_header musicStats/playlist_template.html.tt playlist_page.h
+  build_header musicStats/review_template.html.tt musicStats_review_page.h
+  build_header musicStats/log_template.html.tt musicStats_log_page.h
 }
 
 build_opnshelfstats() {
@@ -55,14 +55,14 @@ build_opnshelfstats() {
   "$CC" $CFLAGS -I"$SRC" -I"$BUILD" -o "$BUILD/opnshelfstats" \
     "$SRC/ops_main.c" "$SRC/ops_util.c" "$SRC/ops_json.c" "$SRC/ops_cache.c" \
     "$SRC/ops_net.c" "$SRC/ops_stats.c" "$SRC/ops_image.c" "$SRC/ops_render.c" \
-    "$SRC/atproto.c" "$SRC/teal_http.c" "$SRC/teal_util.c" -lm -pthread
+    "$SRC/atproto.c" "$SRC/musicStats_http.c" "$SRC/musicStats_util.c" -lm -pthread
 }
 
-build_tealstats() {
-  build_tealstats_headers
-  "$CC" $CFLAGS -I"$SRC" -I"$BUILD" -o "$BUILD/tealstats" \
-    "$SRC/teal_main.c" "$SRC/atproto.c" "$SRC/teal_util.c" "$SRC/teal_cache.c" "$SRC/teal_net.c" \
-    "$SRC/teal_http.c" "$SRC/teal_media.c" "$SRC/teal_stats.c" "$SRC/teal_playlist.c" "$SRC/teal_export.c" "$SRC/teal_render.c" \
+build_musicStats() {
+  build_musicStats_headers
+  "$CC" $CFLAGS -I"$SRC" -I"$BUILD" -o "$BUILD/musicStats" \
+    "$SRC/musicStats_main.c" "$SRC/atproto.c" "$SRC/musicStats_util.c" "$SRC/musicStats_cache.c" "$SRC/musicStats_net.c" \
+    "$SRC/musicStats_http.c" "$SRC/musicStats_media.c" "$SRC/musicStats_stats.c" "$SRC/musicStats_playlist.c" "$SRC/musicStats_export.c" "$SRC/musicStats_render.c" \
     "$SRC/ops_util.c" "$SRC/ops_json.c" "$SRC/ops_image.c" -lm -pthread
 }
 
@@ -104,10 +104,10 @@ for target in "$@"; do
   case "$target" in
     manuals) build_manuals ;;
     opnshelfstats) build_opnshelfstats ;;
-    tealstats) build_tealstats ;;
+    musicStats) build_musicStats ;;
     all)
       build_manuals
-      build_tealstats
+      build_musicStats
       ;;
     *)
       echo "unknown target: $target" >&2

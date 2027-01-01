@@ -507,10 +507,10 @@ typedef struct {
     YearReviewFirstVec firsts;
 } OpsYearReview;
 
-typedef struct TealHttp {
+typedef struct MusicStatsHttp {
     double timeout_secs;
-} TealHttp;
-typedef TealHttp HttpClient;
+} MusicStatsHttp;
+typedef MusicStatsHttp HttpClient;
 
 typedef struct {
     MovieWatchVec movies;
@@ -627,7 +627,7 @@ const JVal *j_at(const JVal *val, size_t index);
 const char *j_string_value(const JVal *val);
 double j_number_value(const JVal *val);
 const JVal *j_field_at(const JVal *obj, size_t index, const char **key);
-void teal_json_free(JVal *v);
+void musicStats_json_free(JVal *v);
 
 // Cache.
 DataCache *cache_new_empty(void);

@@ -4,7 +4,7 @@ Source for [thatsillyman.win](https://thatsillyman.win). The main product is the
 
 ## Nix flake
 
-The root `flake.nix` packages the homepage (website content + `anashs`), and also exposes the `tealstats`/`openshelfstats` generators.
+The root `flake.nix` packages the homepage (website content + `anashs`), and also exposes the `musicStats`/`openshelfstats` generators.
 
 ```sh
 # serve the packaged homepage (builds, then serves the installed site)
