@@ -1,7 +1,7 @@
 #ifndef MUSICSTATS_H
 #define MUSICSTATS_H
 
-#include "opnshelf.h"
+#include "moviesStats.h"
 
 #define MUSICSTATS_APP_NAME "musicStats"
 #define MUSICSTATS_APP_VERSION "0.5.0"

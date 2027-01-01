@@ -1,5 +1,5 @@
 #define _GNU_SOURCE
-#include "opnshelf.h"
+#include "moviesStats.h"
 #include "atproto.h"
 #include <unistd.h>
 #include <sys/types.h>
@@ -7,7 +7,7 @@
 
 #define TMDB_IMAGE_BASE "https://image.tmdb.org/t/p/w500"
 #define MAX_RESPONSE_BYTES (16u << 20)
-#define APP_USER_AGENT "opnshelfstats/0.1.0"
+#define APP_USER_AGENT "moviesStats/0.1.0"
 
 static const char *all_collections[] = {
     "xyz.opnshelf.episode",
@@ -181,11 +181,11 @@ bool http_fetch(HttpClient *hc, const char *url, const char *accept, Buffer *bod
         }
         retry_after = 0;
 
-        char *body_path = xfmt("/tmp/openshelfstats-body-XXXXXX");
+        char *body_path = xfmt("/tmp/moviesStats-body-XXXXXX");
         int fd = mkstemp(body_path);
         if (fd < 0) { free(body_path); if (err) *err = xstrdup(strerror(errno)); return false; }
         close(fd);
-        char *hdr_path = xfmt("/tmp/openshelfstats-hdr-XXXXXX");
+        char *hdr_path = xfmt("/tmp/moviesStats-hdr-XXXXXX");
         fd = mkstemp(hdr_path);
         if (fd < 0) { unlink(body_path); free(body_path); free(hdr_path); if (err) *err = xstrdup(strerror(errno)); return false; }
         close(fd);
@@ -618,7 +618,7 @@ static bool write_file_atomic(const char *path, const char *data, size_t len, co
         free(dir);
         return false;
     }
-    char *tmpl = path_join(dir, ".openshelfstats-XXXXXX");
+    char *tmpl = path_join(dir, ".moviesStats-XXXXXX");
     int fd = mkstemp(tmpl);
     if (fd < 0) {
         if (err_out) *err_out = xstrdup(strerror(errno));

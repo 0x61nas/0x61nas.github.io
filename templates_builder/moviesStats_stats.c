@@ -1,5 +1,5 @@
 #define _GNU_SOURCE
-#include "opnshelf.h"
+#include "moviesStats.h"
 
 static const char *short_months_s[] = {"Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"};
 static const char *long_months_s[] = {"January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"};
@@ -495,7 +495,7 @@ PageData *build_page(DataCache *cache, PageOptions *opts)
         prefix_use = prefix;
     }
 
-    page->app_name = xstrdup("opnshelfstats");
+    page->app_name = xstrdup("moviesStats");
     page->app_version = xstrdup("0.1.0");
     page->handle = xstrdup(cache->meta.handle);
     page->did = xstrdup(cache->meta.did);
@@ -546,7 +546,7 @@ PageData *build_page(DataCache *cache, PageOptions *opts)
     if (trimmed_title[0] != '\0') {
         page->title = xstrdup(opts->title);
     } else {
-        page->title = xfmt("%s · Opnshelf stats", page->display_name);
+        page->title = xfmt("%s · moviesStats", page->display_name);
     }
     free(trimmed_title);
 
@@ -1433,12 +1433,12 @@ void apply_theme(PageData *page, const char *art_dir)
 /* Year in review                                                             */
 /* ========================================================================== */
 
-static const char *ops_review_safe(const char *s)
+static const char *moviesStats_review_safe(const char *s)
 {
     return s ? s : "";
 }
 
-static Time ops_review_now(void)
+static Time moviesStats_review_now(void)
 {
     struct timespec ts;
     if (clock_gettime(CLOCK_REALTIME, &ts) != 0) {
@@ -1449,22 +1449,22 @@ static Time ops_review_now(void)
 
 /* ========================================================================== */
 
-typedef struct OpsMovieYr {
+typedef struct MoviesStatsMovieYr {
     char *id;
     int watches;
     double minutes;
     Time last;
-} OpsMovieYr;
+} MoviesStatsMovieYr;
 
-typedef struct OpsShowYr {
+typedef struct MoviesStatsShowYr {
     char *id;
     int episodes;
     double minutes;
     StringMap seasons;
     Time last;
-} OpsShowYr;
+} MoviesStatsShowYr;
 
-typedef struct OpsYearAgg {
+typedef struct MoviesStatsYearAgg {
     int movie_watches;
     int episode_watches;
     int rating_count;
@@ -1472,9 +1472,9 @@ typedef struct OpsYearAgg {
     StringMap movies;
     StringMap shows;
     StringMap days;
-} OpsYearAgg;
+} MoviesStatsYearAgg;
 
-static int ops_local_year(Time when)
+static int moviesStats_local_year(Time when)
 {
     time_t sec = (time_t)when.sec;
     struct tm tm;
@@ -1482,24 +1482,24 @@ static int ops_local_year(Time when)
     return tm.tm_year + 1900;
 }
 
-static void ops_add_day(OpsYearAgg *agg, Time when)
+static void moviesStats_add_day(MoviesStatsYearAgg *agg, Time when)
 {
     char *key = local_date_key(when);
     map_set(&agg->days, key, (void *)1);
     free(key);
 }
 
-static void ops_add_movie_watch(OpsYearAgg *agg, DataCache *cache, MovieWatch *w)
+static void moviesStats_add_movie_watch(MoviesStatsYearAgg *agg, DataCache *cache, MovieWatch *w)
 {
     agg->movie_watches++;
     MovieMeta *meta = map_get(&cache->movie_meta, w->movie_id);
     double minutes = meta ? meta->runtime : 0;
     agg->minutes += minutes;
-    ops_add_day(agg, w->watched);
-    OpsMovieYr *m = map_get(&agg->movies, w->movie_id);
+    moviesStats_add_day(agg, w->watched);
+    MoviesStatsMovieYr *m = map_get(&agg->movies, w->movie_id);
     if (!m) {
         m = xcalloc(1, sizeof(*m));
-        m->id = xstrdup(ops_review_safe(w->movie_id));
+        m->id = xstrdup(moviesStats_review_safe(w->movie_id));
         map_set(&agg->movies, w->movie_id, m);
     }
     m->watches++;
@@ -1507,7 +1507,7 @@ static void ops_add_movie_watch(OpsYearAgg *agg, DataCache *cache, MovieWatch *w
     if (!m->last.valid || time_after(w->watched, m->last)) m->last = w->watched;
 }
 
-static void ops_add_episode_watch(OpsYearAgg *agg, DataCache *cache, EpisodeWatch *e)
+static void moviesStats_add_episode_watch(MoviesStatsYearAgg *agg, DataCache *cache, EpisodeWatch *e)
 {
     agg->episode_watches++;
     char *ek = episode_key_str(e->show_id, e->season, e->episode);
@@ -1519,11 +1519,11 @@ static void ops_add_episode_watch(OpsYearAgg *agg, DataCache *cache, EpisodeWatc
         if (sm) minutes = sm->episode_runtime;
     }
     agg->minutes += minutes;
-    ops_add_day(agg, e->watched);
-    OpsShowYr *s = map_get(&agg->shows, e->show_id);
+    moviesStats_add_day(agg, e->watched);
+    MoviesStatsShowYr *s = map_get(&agg->shows, e->show_id);
     if (!s) {
         s = xcalloc(1, sizeof(*s));
-        s->id = xstrdup(ops_review_safe(e->show_id));
+        s->id = xstrdup(moviesStats_review_safe(e->show_id));
         map_set(&agg->shows, e->show_id, s);
     }
     s->episodes++;
@@ -1534,36 +1534,36 @@ static void ops_add_episode_watch(OpsYearAgg *agg, DataCache *cache, EpisodeWatc
     if (!s->last.valid || time_after(e->watched, s->last)) s->last = e->watched;
 }
 
-static int ops_cmp_movie_yr(const void *a, const void *b)
+static int moviesStats_cmp_movie_yr(const void *a, const void *b)
 {
-    const OpsMovieYr *x = *(OpsMovieYr * const *)a;
-    const OpsMovieYr *y = *(OpsMovieYr * const *)b;
+    const MoviesStatsMovieYr *x = *(MoviesStatsMovieYr * const *)a;
+    const MoviesStatsMovieYr *y = *(MoviesStatsMovieYr * const *)b;
     if (x->watches != y->watches) return y->watches - x->watches;
     if (x->minutes != y->minutes) return (y->minutes > x->minutes) - (y->minutes < x->minutes);
     if (time_after(x->last, y->last)) return -1;
     if (time_less(x->last, y->last)) return 1;
-    return strcmp(ops_review_safe(x->id), ops_review_safe(y->id));
+    return strcmp(moviesStats_review_safe(x->id), moviesStats_review_safe(y->id));
 }
 
-static int ops_cmp_show_yr(const void *a, const void *b)
+static int moviesStats_cmp_show_yr(const void *a, const void *b)
 {
-    const OpsShowYr *x = *(OpsShowYr * const *)a;
-    const OpsShowYr *y = *(OpsShowYr * const *)b;
+    const MoviesStatsShowYr *x = *(MoviesStatsShowYr * const *)a;
+    const MoviesStatsShowYr *y = *(MoviesStatsShowYr * const *)b;
     if (x->episodes != y->episodes) return y->episodes - x->episodes;
     if (x->minutes != y->minutes) return (y->minutes > x->minutes) - (y->minutes < x->minutes);
     if (time_after(x->last, y->last)) return -1;
     if (time_less(x->last, y->last)) return 1;
-    return strcmp(ops_review_safe(x->id), ops_review_safe(y->id));
+    return strcmp(moviesStats_review_safe(x->id), moviesStats_review_safe(y->id));
 }
 
-static void ops_add_review_metric(YearReviewMetricVec *out, const char *label,
+static void moviesStats_add_review_metric(YearReviewMetricVec *out, const char *label,
                                   const char *current, const char *previous,
                                   double cur_value, double prev_value)
 {
     YearReviewMetric m = {0};
-    m.label = xstrdup(ops_review_safe(label));
-    m.current = xstrdup(ops_review_safe(current));
-    m.previous = xstrdup(ops_review_safe(previous));
+    m.label = xstrdup(moviesStats_review_safe(label));
+    m.current = xstrdup(moviesStats_review_safe(current));
+    m.previous = xstrdup(moviesStats_review_safe(previous));
     if (prev_value <= 0) {
         m.change = xstrdup(cur_value > 0 ? "New this year" : "—");
         m.up = cur_value > 0;
@@ -1577,60 +1577,60 @@ static void ops_add_review_metric(YearReviewMetricVec *out, const char *label,
     VEC_APPEND(*out, m);
 }
 
-static void ops_add_review_first(YearReviewFirstVec *out, const char *label, const char *title,
+static void moviesStats_add_review_first(YearReviewFirstVec *out, const char *label, const char *title,
                                  char *subtitle, Time when)
 {
     YearReviewFirst f = {0};
-    f.label = xstrdup(ops_review_safe(label));
-    f.title = xstrdup(ops_review_safe(title));
+    f.label = xstrdup(moviesStats_review_safe(label));
+    f.title = xstrdup(moviesStats_review_safe(title));
     f.subtitle = subtitle ? subtitle : xstrdup("");
     f.when = format_datetime(when);
     VEC_APPEND(*out, f);
 }
 
-static char *ops_movie_review_title(const DataCache *cache, const char *id)
+static char *moviesStats_movie_review_title(const DataCache *cache, const char *id)
 {
     MovieMeta *m = map_get(&cache->movie_meta, id);
     if (m && m->title && *m->title) return xstrdup(m->title);
-    return xfmt("Movie %s", ops_review_safe(id));
+    return xfmt("Movie %s", moviesStats_review_safe(id));
 }
 
-static char *ops_show_review_title(const DataCache *cache, const char *id)
+static char *moviesStats_show_review_title(const DataCache *cache, const char *id)
 {
     ShowMeta *m = map_get(&cache->show_meta, id);
     if (m && m->name && *m->name) return xstrdup(m->name);
-    return xfmt("Show %s", ops_review_safe(id));
+    return xfmt("Show %s", moviesStats_review_safe(id));
 }
 
-OpsYearReview *ops_build_year_review(DataCache *cache, int year, const char *tz_label, const char *art_prefix)
+MoviesStatsYearReview *moviesStats_build_year_review(DataCache *cache, int year, const char *tz_label, const char *art_prefix)
 {
-    OpsYearReview *r = xcalloc(1, sizeof(*r));
+    MoviesStatsYearReview *r = xcalloc(1, sizeof(*r));
     r->year = year;
     r->previous_year = year - 1;
-    r->tz_label = xstrdup(ops_review_safe(tz_label));
-    r->generated_at = ops_review_now();
-    r->handle = xstrdup(ops_review_safe(cache->meta.handle));
+    r->tz_label = xstrdup(moviesStats_review_safe(tz_label));
+    r->generated_at = moviesStats_review_now();
+    r->handle = xstrdup(moviesStats_review_safe(cache->meta.handle));
     if (cache->profile.display_name && *cache->profile.display_name) r->name = xstrdup(cache->profile.display_name);
     else if (*r->handle) r->name = xstrdup(r->handle);
     else r->name = xstrdup("Opnshelf");
 
-    OpsYearAgg cur = {0}, prev = {0};
+    MoviesStatsYearAgg cur = {0}, prev = {0};
     for (size_t i = 0; i < cache->movies.count; ++i) {
         MovieWatch *w = &cache->movies.items[i];
-        int y = ops_local_year(w->watched);
-        if (y == year) ops_add_movie_watch(&cur, cache, w);
-        else if (y == year - 1) ops_add_movie_watch(&prev, cache, w);
+        int y = moviesStats_local_year(w->watched);
+        if (y == year) moviesStats_add_movie_watch(&cur, cache, w);
+        else if (y == year - 1) moviesStats_add_movie_watch(&prev, cache, w);
     }
     for (size_t i = 0; i < cache->episodes.count; ++i) {
         EpisodeWatch *e = &cache->episodes.items[i];
-        int y = ops_local_year(e->watched);
-        if (y == year) ops_add_episode_watch(&cur, cache, e);
-        else if (y == year - 1) ops_add_episode_watch(&prev, cache, e);
+        int y = moviesStats_local_year(e->watched);
+        if (y == year) moviesStats_add_episode_watch(&cur, cache, e);
+        else if (y == year - 1) moviesStats_add_episode_watch(&prev, cache, e);
     }
     RatingRecord *first_rating = NULL;
     for (size_t i = 0; i < cache->ratings.count; ++i) {
         RatingRecord *rating = &cache->ratings.items[i];
-        int y = ops_local_year(rating->created);
+        int y = moviesStats_local_year(rating->created);
         if (y == year) {
             cur.rating_count++;
             if (!first_rating || time_less(rating->created, first_rating->created)) first_rating = rating;
@@ -1652,57 +1652,57 @@ OpsYearReview *ops_build_year_review(DataCache *cache, int year, const char *tz_
 
     {
         char *c = format_comma(cur.movie_watches), *p = format_comma(prev.movie_watches);
-        ops_add_review_metric(&r->metrics, "Films watched", c, p, cur.movie_watches, prev.movie_watches);
+        moviesStats_add_review_metric(&r->metrics, "Films watched", c, p, cur.movie_watches, prev.movie_watches);
         free(c); free(p);
     }
     {
         char *c = format_comma(cur.episode_watches), *p = format_comma(prev.episode_watches);
-        ops_add_review_metric(&r->metrics, "Episodes watched", c, p, cur.episode_watches, prev.episode_watches);
+        moviesStats_add_review_metric(&r->metrics, "Episodes watched", c, p, cur.episode_watches, prev.episode_watches);
         free(c); free(p);
     }
     {
         char *c = format_hours_func(cur.minutes), *p = format_hours_func(prev.minutes);
-        ops_add_review_metric(&r->metrics, "Watch time", c, p, cur.minutes, prev.minutes);
+        moviesStats_add_review_metric(&r->metrics, "Watch time", c, p, cur.minutes, prev.minutes);
         free(c); free(p);
     }
     {
         int ca = (int)map_count(&cur.movies), pa = (int)map_count(&prev.movies);
         char *c = format_comma(ca), *p = format_comma(pa);
-        ops_add_review_metric(&r->metrics, "Unique films", c, p, ca, pa);
+        moviesStats_add_review_metric(&r->metrics, "Unique films", c, p, ca, pa);
         free(c); free(p);
     }
     {
         int ca = (int)map_count(&cur.shows), pa = (int)map_count(&prev.shows);
         char *c = format_comma(ca), *p = format_comma(pa);
-        ops_add_review_metric(&r->metrics, "Unique shows", c, p, ca, pa);
+        moviesStats_add_review_metric(&r->metrics, "Unique shows", c, p, ca, pa);
         free(c); free(p);
     }
     {
         int ca = (int)map_count(&cur.days), pa = (int)map_count(&prev.days);
         char *c = format_comma(ca), *p = format_comma(pa);
-        ops_add_review_metric(&r->metrics, "Active days", c, p, ca, pa);
+        moviesStats_add_review_metric(&r->metrics, "Active days", c, p, ca, pa);
         free(c); free(p);
     }
     {
         char *c = format_comma(cur.rating_count), *p = format_comma(prev.rating_count);
-        ops_add_review_metric(&r->metrics, "Ratings", c, p, cur.rating_count, prev.rating_count);
+        moviesStats_add_review_metric(&r->metrics, "Ratings", c, p, cur.rating_count, prev.rating_count);
         free(c); free(p);
     }
 
     const size_t limit = 5;
     size_t mn = map_count(&cur.movies);
-    OpsMovieYr **movies = xcalloc(mn ? mn : 1, sizeof(*movies));
+    MoviesStatsMovieYr **movies = xcalloc(mn ? mn : 1, sizeof(*movies));
     size_t mi = 0;
     for (size_t i = 0; i < cur.movies.cap; ++i) {
         if (cur.movies.entries[i].key && cur.movies.entries[i].val) movies[mi++] = cur.movies.entries[i].val;
     }
-    if (mi > 1) qsort(movies, mi, sizeof(*movies), ops_cmp_movie_yr);
+    if (mi > 1) qsort(movies, mi, sizeof(*movies), moviesStats_cmp_movie_yr);
     for (size_t i = 0; i < mi && i < limit; ++i) {
-        OpsMovieYr *m = movies[i];
+        MoviesStatsMovieYr *m = movies[i];
         MovieMeta *meta = map_get(&cache->movie_meta, m->id);
         YearReviewItem item = {0};
         item.rank = (int)i + 1;
-        item.title = ops_movie_review_title(cache, m->id);
+        item.title = moviesStats_movie_review_title(cache, m->id);
         if (meta) {
             char *yr = year_of(meta->release_date);
             char *dur = format_duration(meta->runtime);
@@ -1724,18 +1724,18 @@ OpsYearReview *ops_build_year_review(DataCache *cache, int year, const char *tz_
     free(movies);
 
     size_t sn = map_count(&cur.shows);
-    OpsShowYr **shows = xcalloc(sn ? sn : 1, sizeof(*shows));
+    MoviesStatsShowYr **shows = xcalloc(sn ? sn : 1, sizeof(*shows));
     size_t si = 0;
     for (size_t i = 0; i < cur.shows.cap; ++i) {
         if (cur.shows.entries[i].key && cur.shows.entries[i].val) shows[si++] = cur.shows.entries[i].val;
     }
-    if (si > 1) qsort(shows, si, sizeof(*shows), ops_cmp_show_yr);
+    if (si > 1) qsort(shows, si, sizeof(*shows), moviesStats_cmp_show_yr);
     for (size_t i = 0; i < si && i < limit; ++i) {
-        OpsShowYr *s = shows[i];
+        MoviesStatsShowYr *s = shows[i];
         ShowMeta *meta = map_get(&cache->show_meta, s->id);
         YearReviewItem item = {0};
         item.rank = (int)i + 1;
-        item.title = ops_show_review_title(cache, s->id);
+        item.title = moviesStats_show_review_title(cache, s->id);
         if (meta) {
             char *yr = year_of(meta->first_air_date);
             char *fg = first_genre(&meta->genres);
@@ -1762,12 +1762,12 @@ OpsYearReview *ops_build_year_review(DataCache *cache, int year, const char *tz_
     EpisodeWatch *first_episode = NULL;
     for (size_t i = 0; i < cache->movies.count; ++i) {
         MovieWatch *w = &cache->movies.items[i];
-        if (ops_local_year(w->watched) != year) continue;
+        if (moviesStats_local_year(w->watched) != year) continue;
         if (!first_movie || time_less(w->watched, first_movie->watched)) first_movie = w;
     }
     for (size_t i = 0; i < cache->episodes.count; ++i) {
         EpisodeWatch *e = &cache->episodes.items[i];
-        if (ops_local_year(e->watched) != year) continue;
+        if (moviesStats_local_year(e->watched) != year) continue;
         if (!first_episode || time_less(e->watched, first_episode->watched)) first_episode = e;
     }
     Time first_time = {0};
@@ -1780,19 +1780,19 @@ OpsYearReview *ops_build_year_review(DataCache *cache, int year, const char *tz_
     if (has_first) {
         bool is_episode = first_episode && time_equal(first_episode->watched, first_time);
         if (is_episode) {
-            char *title = ops_show_review_title(cache, first_episode->show_id);
+            char *title = moviesStats_show_review_title(cache, first_episode->show_id);
             char *ek = episode_key_str(first_episode->show_id, first_episode->season, first_episode->episode);
             EpisodeMeta *em = map_get(&cache->episode_meta, ek);
             free(ek);
             char *sub;
             if (em && em->name && *em->name) sub = xfmt("S%02dE%02d · %s", first_episode->season, first_episode->episode, em->name);
             else sub = xfmt("S%02dE%02d", first_episode->season, first_episode->episode);
-            ops_add_review_first(&r->firsts, "First watch", title, sub, first_time);
+            moviesStats_add_review_first(&r->firsts, "First watch", title, sub, first_time);
             free(title);
         } else {
-            char *title = ops_movie_review_title(cache, first_movie->movie_id);
+            char *title = moviesStats_movie_review_title(cache, first_movie->movie_id);
             char *sub = xstrdup("film");
-            ops_add_review_first(&r->firsts, "First watch", title, sub, first_time);
+            moviesStats_add_review_first(&r->firsts, "First watch", title, sub, first_time);
             free(title);
         }
     }
@@ -1800,45 +1800,45 @@ OpsYearReview *ops_build_year_review(DataCache *cache, int year, const char *tz_
     StringMap seen_movies_before = {0}, seen_shows_before = {0};
     for (size_t i = 0; i < cache->movies.count; ++i) {
         MovieWatch *w = &cache->movies.items[i];
-        if (ops_local_year(w->watched) < year) map_set(&seen_movies_before, w->movie_id, (void *)1);
+        if (moviesStats_local_year(w->watched) < year) map_set(&seen_movies_before, w->movie_id, (void *)1);
     }
     for (size_t i = 0; i < cache->episodes.count; ++i) {
         EpisodeWatch *e = &cache->episodes.items[i];
-        if (ops_local_year(e->watched) < year) map_set(&seen_shows_before, e->show_id, (void *)1);
+        if (moviesStats_local_year(e->watched) < year) map_set(&seen_shows_before, e->show_id, (void *)1);
     }
 
     MovieWatch *new_movie = NULL;
     for (size_t i = 0; i < cache->movies.count; ++i) {
         MovieWatch *w = &cache->movies.items[i];
-        if (ops_local_year(w->watched) != year) continue;
+        if (moviesStats_local_year(w->watched) != year) continue;
         if (map_has(&seen_movies_before, w->movie_id)) continue;
         if (!new_movie || time_less(w->watched, new_movie->watched)) new_movie = w;
     }
     if (new_movie) {
-        char *title = ops_movie_review_title(cache, new_movie->movie_id);
+        char *title = moviesStats_movie_review_title(cache, new_movie->movie_id);
         char *sub = xstrdup("first watch");
-        ops_add_review_first(&r->firsts, "First new film", title, sub, new_movie->watched);
+        moviesStats_add_review_first(&r->firsts, "First new film", title, sub, new_movie->watched);
         free(title);
     }
 
     EpisodeWatch *new_show = NULL;
     for (size_t i = 0; i < cache->episodes.count; ++i) {
         EpisodeWatch *e = &cache->episodes.items[i];
-        if (ops_local_year(e->watched) != year) continue;
+        if (moviesStats_local_year(e->watched) != year) continue;
         if (map_has(&seen_shows_before, e->show_id)) continue;
         if (!new_show || time_less(e->watched, new_show->watched)) new_show = e;
     }
     if (new_show) {
-        char *title = ops_show_review_title(cache, new_show->show_id);
+        char *title = moviesStats_show_review_title(cache, new_show->show_id);
         char *sub = xfmt("S%02dE%02d", new_show->season, new_show->episode);
-        ops_add_review_first(&r->firsts, "First new show", title, sub, new_show->watched);
+        moviesStats_add_review_first(&r->firsts, "First new show", title, sub, new_show->watched);
         free(title);
     }
 
     if (first_rating) {
         RatedCard card = rated_card_for(cache, art_prefix, first_rating);
-        char *sub = xfmt("%d/10 · %s", first_rating->rating, ops_review_safe(card.kind));
-        ops_add_review_first(&r->firsts, "First rating", card.title, sub, first_rating->created);
+        char *sub = xfmt("%d/10 · %s", first_rating->rating, moviesStats_review_safe(card.kind));
+        moviesStats_add_review_first(&r->firsts, "First rating", card.title, sub, first_rating->created);
     }
     return r;
 }

@@ -1,5 +1,5 @@
-#ifndef OPNSHELF_H
-#define OPNSHELF_H
+#ifndef MOVIESSTATS_H
+#define MOVIESSTATS_H
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -505,7 +505,7 @@ typedef struct {
     YearReviewItemVec top_films;
     YearReviewItemVec top_shows;
     YearReviewFirstVec firsts;
-} OpsYearReview;
+} MoviesStatsYearReview;
 
 typedef struct MusicStatsHttp {
     double timeout_secs;
@@ -657,7 +657,7 @@ void progress_finish(Progress *p, const char *detail);
 PageData *build_page(DataCache *cache, PageOptions *opts);
 void apply_theme(PageData *page, const char *art_dir);
 bool write_page(const char *path, PageData *page, char **err);
-OpsYearReview *ops_build_year_review(DataCache *cache, int year, const char *tz_label, const char *art_prefix);
-bool write_year_review_page(const char *path, OpsYearReview *review, const char *back_url, char **err);
+MoviesStatsYearReview *moviesStats_build_year_review(DataCache *cache, int year, const char *tz_label, const char *art_prefix);
+bool write_year_review_page(const char *path, MoviesStatsYearReview *review, const char *back_url, char **err);
 
 #endif

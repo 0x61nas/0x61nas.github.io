@@ -1,5 +1,5 @@
 #define _GNU_SOURCE
-#include "opnshelf.h"
+#include "moviesStats.h"
 #include <unistd.h>
 
 DataCache *cache_new_empty(void)
@@ -803,7 +803,7 @@ bool cache_save(const char *path, DataCache *cache, char **err)
         free(w.b.data);
         return false;
     }
-    char *tmpl = path_join(dir, ".openshelfstats-cache-XXXXXX");
+    char *tmpl = path_join(dir, ".moviesStats-cache-XXXXXX");
     int fd = mkstemp(tmpl);
     if (fd < 0) {
         if (err) *err = xfmt("%s", strerror(errno));

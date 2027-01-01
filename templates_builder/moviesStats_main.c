@@ -1,5 +1,5 @@
 #define _GNU_SOURCE
-#include "opnshelf.h"
+#include "moviesStats.h"
 #include "atproto.h"
 #include <unistd.h>
 
@@ -7,7 +7,7 @@
 #include "flag.h"
 #include "cli_flags.h"
 
-#define APP_NAME "opnshelfstats"
+#define APP_NAME "moviesStats"
 #define APP_VERSION "0.1.0"
 #define DEFAULT_REPO "did:plc:3bccblko4lpuzhhpootcbhqm"
 #define DEFAULT_API "https://api.opnshelf.xyz"
@@ -383,7 +383,7 @@ static int run(CliOptions *o)
     }
     if (generate_review) {
         char *review_prefix = artwork_prefix(review_dir, art_dir);
-        OpsYearReview *review = ops_build_year_review(cache, review_year, tz_label, review_prefix);
+        MoviesStatsYearReview *review = moviesStats_build_year_review(cache, review_year, tz_label, review_prefix);
         const char *base = strrchr(o->out, '/');
         base = base ? base + 1 : o->out;
         char *back_url = xfmt("../%s", base);

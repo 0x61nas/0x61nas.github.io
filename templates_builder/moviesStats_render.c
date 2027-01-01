@@ -1,5 +1,5 @@
 #define _GNU_SOURCE
-#include "opnshelf.h"
+#include "moviesStats.h"
 #include <unistd.h>
 
 static void render_esc(Buffer *out, const char *s)
@@ -42,16 +42,16 @@ static void render_page(Buffer *out, PageData *p)
 {
 #define OUT(data, size) buf_append((out), (data), (size))
 #define PCT buf_char((out), '%')
-#include "opnshelfstats_page.h"
+#include "moviesStats_page.h"
 #undef PCT
 #undef OUT
 }
 
-static void render_year_review_page(Buffer *out, OpsYearReview *r, const char *back_url)
+static void render_year_review_page(Buffer *out, MoviesStatsYearReview *r, const char *back_url)
 {
 #define OUT(data, size) buf_append((out), (data), (size))
 #define PCT buf_char((out), '%')
-#include "ops_review_page.h"
+#include "moviesStats_review_page.h"
 #undef PCT
 #undef OUT
 }
@@ -132,16 +132,16 @@ bool write_page(const char *path, PageData *page, char **err)
 {
     Buffer out = {0};
     render_page(&out, page);
-    bool ok = write_buffer_atomic(path, &out, "openshelfstats", err);
+    bool ok = write_buffer_atomic(path, &out, "moviesStats", err);
     free(out.data);
     return ok;
 }
 
-bool write_year_review_page(const char *path, OpsYearReview *review, const char *back_url, char **err)
+bool write_year_review_page(const char *path, MoviesStatsYearReview *review, const char *back_url, char **err)
 {
     Buffer out = {0};
     render_year_review_page(&out, review, back_url);
-    bool ok = write_buffer_atomic(path, &out, "openshelfstats-review", err);
+    bool ok = write_buffer_atomic(path, &out, "moviesStats-review", err);
     free(out.data);
     return ok;
 }

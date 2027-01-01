@@ -8,7 +8,7 @@ CC=${CC:-cc}
 CFLAGS=${CFLAGS:--O2 -Wall -Wextra}
 
 if [ "$#" -lt 2 ]; then
-  echo "usage: $0 <build-dir> <target>... (targets: manuals, opnshelfstats, musicStats, all)" >&2
+  echo "usage: $0 <build-dir> <target>... (targets: manuals, moviesStats, musicStats, all)" >&2
   exit 2
 fi
 
@@ -38,9 +38,9 @@ build_manuals_headers() {
   build_header resources/openbsd/syscall-table/index.html.tt openbsd_page.h
 }
 
-build_opnshelfstats_headers() {
-  build_header opnshelfstats/template.html.tt opnshelfstats_page.h
-  build_header opnshelfstats/review_template.html.tt ops_review_page.h
+build_moviesStats_headers() {
+  build_header moviesStats/template.html.tt moviesStats_page.h
+  build_header moviesStats/review_template.html.tt moviesStats_review_page.h
 }
 
 build_musicStats_headers() {
@@ -50,11 +50,11 @@ build_musicStats_headers() {
   build_header musicStats/log_template.html.tt musicStats_log_page.h
 }
 
-build_opnshelfstats() {
-  build_opnshelfstats_headers
-  "$CC" $CFLAGS -I"$SRC" -I"$BUILD" -o "$BUILD/opnshelfstats" \
-    "$SRC/ops_main.c" "$SRC/ops_util.c" "$SRC/ops_json.c" "$SRC/ops_cache.c" \
-    "$SRC/ops_net.c" "$SRC/ops_stats.c" "$SRC/ops_image.c" "$SRC/ops_render.c" \
+build_moviesStats() {
+  build_moviesStats_headers
+  "$CC" $CFLAGS -I"$SRC" -I"$BUILD" -o "$BUILD/moviesStats" \
+    "$SRC/moviesStats_main.c" "$SRC/moviesStats_util.c" "$SRC/moviesStats_json.c" "$SRC/moviesStats_cache.c" \
+    "$SRC/moviesStats_net.c" "$SRC/moviesStats_stats.c" "$SRC/moviesStats_image.c" "$SRC/moviesStats_render.c" \
     "$SRC/atproto.c" "$SRC/musicStats_http.c" "$SRC/musicStats_util.c" -lm -pthread
 }
 
@@ -63,7 +63,7 @@ build_musicStats() {
   "$CC" $CFLAGS -I"$SRC" -I"$BUILD" -o "$BUILD/musicStats" \
     "$SRC/musicStats_main.c" "$SRC/atproto.c" "$SRC/musicStats_util.c" "$SRC/musicStats_cache.c" "$SRC/musicStats_net.c" \
     "$SRC/musicStats_http.c" "$SRC/musicStats_media.c" "$SRC/musicStats_stats.c" "$SRC/musicStats_playlist.c" "$SRC/musicStats_export.c" "$SRC/musicStats_render.c" \
-    "$SRC/ops_util.c" "$SRC/ops_json.c" "$SRC/ops_image.c" -lm -pthread
+    "$SRC/moviesStats_util.c" "$SRC/moviesStats_json.c" "$SRC/moviesStats_image.c" -lm -pthread
 }
 
 build_manuals() {
@@ -95,7 +95,7 @@ build_manuals() {
   "$CC" $CFLAGS -I"$SRC" -I"$BUILD" -o "$BUILD/syscall-table" "$SRC/syscall_table.c"
   "$CC" $CFLAGS -I"$SRC" -I"$BUILD" -o "$BUILD/freebsd-syscalls" "$SRC/freebsd_syscalls.c"
   "$CC" $CFLAGS -I"$SRC" -I"$BUILD" -o "$BUILD/openbsd-syscalls" "$SRC/openbsd_syscalls.c"
-  build_opnshelfstats
+  build_moviesStats
 }
 
 build_tt
@@ -103,7 +103,7 @@ build_tt
 for target in "$@"; do
   case "$target" in
     manuals) build_manuals ;;
-    opnshelfstats) build_opnshelfstats ;;
+    moviesStats) build_moviesStats ;;
     musicStats) build_musicStats ;;
     all)
       build_manuals

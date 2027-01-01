@@ -1,5 +1,5 @@
 {
-  description = "anas's website - anashs server, musicStats, and opnshelfstats";
+  description = "anas's website - anashs server, musicStats, and moviesStats";
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
@@ -92,38 +92,38 @@
           };
         };
 
-      mkopnshelfstats =
+      mkMoviesStats =
         system:
         let
           pkgs = nixpkgs.legacyPackages.${system};
         in
         pkgs.stdenv.mkDerivation {
-          pname = "opnshelfstats";
+          pname = "moviesStats";
           inherit version;
           src = pkgs.lib.cleanSource ./.;
 
           buildPhase = ''
             runHook preBuild
-            sh templates_builder/build_generators.sh "$PWD/build" opnshelfstats
+            sh templates_builder/build_generators.sh "$PWD/build" moviesStats
             runHook postBuild
           '';
 
           installPhase = ''
             runHook preInstall
-            install -Dm755 build/opnshelfstats $out/libexec/opnshelfstats
+            install -Dm755 build/moviesStats $out/libexec/moviesStats
             mkdir -p $out/bin
-            cat > $out/bin/opnshelfstats <<EOF
+            cat > $out/bin/moviesStats <<EOF
             #!/bin/sh
             export PATH="${pkgs.curl}/bin:\$PATH"
-            exec $out/libexec/opnshelfstats "\$@"
+            exec $out/libexec/moviesStats "\$@"
             EOF
-            chmod +x $out/bin/opnshelfstats
+            chmod +x $out/bin/moviesStats
             runHook postInstall
           '';
 
           meta = with pkgs.lib; {
             description = "Generate a static Opnshelf watch-stats page with cached posters and offline data";
-            mainProgram = "opnshelfstats";
+            mainProgram = "moviesStats";
             platforms = platforms.unix;
           };
         };
@@ -193,7 +193,7 @@
             install -Dm755 build/syscall-table $out/bin/syscall-table-gen
             install -Dm755 build/freebsd-syscalls $out/bin/freebsd-syscalls-gen
             install -Dm755 build/openbsd-syscalls $out/bin/openbsd-syscalls-gen
-            install -Dm755 build/opnshelfstats $out/bin/opnshelfstats-gen
+            install -Dm755 build/moviesStats $out/bin/moviesStats-gen
             runHook postInstall
           '';
 
@@ -208,7 +208,7 @@
       packages = forAllSystems (system: {
         homepage = mkHomepage system;
         anashs = mkAnashs system;
-        opnshelfstats = mkopnshelfstats system;
+        moviesStats = mkMoviesStats system;
         musicStats = mkMusicStats system;
         manuals = mkManuals system;
         default = self.packages.${system}.homepage;
@@ -243,9 +243,9 @@
             description = "Run the anashs web server";
           };
         };
-        opnshelfstats = {
+        moviesStats = {
           type = "app";
-          program = "${self.packages.${system}.opnshelfstats}/bin/opnshelfstats";
+          program = "${self.packages.${system}.moviesStats}/bin/moviesStats";
           meta = {
             description = "Generate the Opnshelf watch-stats page";
           };
