@@ -30,6 +30,7 @@ typedef struct ExportContext {
     const char *user_id;
     const StringMap *existing;
     StringMap *match_cache;
+    bool refresh;
     bool quiet;
     PlaylistExportResult *result;
 } ExportContext;
@@ -471,7 +472,7 @@ static bool export_one_playlist(ExportContext *ctx, const char *path, char **err
     if (existing_id && *existing_id) {
         if (!jf_get_playlist_entries(ctx->hc, ctx->base, ctx->headers, existing_id, ctx->user_id,
                                      &cur_items, &cur_entries, err)) goto cleanup;
-        if (strvec_is_same(&cur_items, &found)) {
+        if (!ctx->refresh && strvec_is_same(&cur_items, &found)) {
             action = "unchanged";
             ctx->result->Unchanged++;
         } else {
@@ -550,7 +551,8 @@ bool teal_export_jellyfin_playlists(TealHttp *hc, const PlaylistExportConfig *cf
     if (!jf_list_playlists(hc, base, &headers, user_id, &existing, err)) goto cleanup;
     ExportContext ctx = {
         .hc = hc, .base = base, .headers = &headers, .user_id = user_id,
-        .existing = &existing, .match_cache = &match_cache, .quiet = quiet, .result = &local,
+        .existing = &existing, .match_cache = &match_cache,
+        .refresh = cfg && cfg->Refresh, .quiet = quiet, .result = &local,
     };
     for (size_t i = 0; i < files.count; ++i) {
         if (!export_one_playlist(&ctx, files.items[i], err)) goto cleanup;

@@ -96,6 +96,7 @@ nix develop
 | `-lyrics-refresh` | `false` | Re-fetch cached lyrics |
 | `-playlists` | `true` | Generate static playlist pages under `<output dir>/playlists` |
 | `-export-playlists` | `false` | Export or update the generated playlists on Jellyfin after generation |
+| `-refresh` | `false` | With `-export-playlists`, force update existing Jellyfin playlists even when unchanged |
 | `-playlists-dir` | `<output dir>/playlists` | Playlist output directory |
 | `-daylist-refresh` | `false` | Regenerate today's Daylist page and `tracks.txt` even if they already exist |
 | `-daylist-rebuild-all` | `false` | Generate/overwrite Daylists for every active historical date plus today |
@@ -271,9 +272,11 @@ directory. For each playlist it searches the Jellyfin server for each track by
 name, artist, and album. Tracks that are found are added to a Jellyfin playlist
 with the same name; missing tracks are written to `missing-traks.txt` next to
 that playlist's `tracks.txt`, in the same plain-text format. Existing playlists
-with the same name are updated only when their item list changed. The
+with the same name are updated only when their item list changed. Pass
+`-refresh` to the subcommand or to a main run with `-export-playlists` to
+force update existing playlists even when their item list is unchanged. The
 subcommand accepts `-jellyfin-url`, `-jellyfin-api-key`, `-out`,
-`-playlists-dir`, `-timeout`, and `-quiet`.
+`-playlists-dir`, `-refresh`, `-timeout`, and `-quiet`.
 
 Playlist pages use relative links and relative artwork paths, so they work from
 `file://` or a static host. Daylist pages resolve the same stylesheet, artwork,
