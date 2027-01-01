@@ -284,10 +284,12 @@ planned creates, updates, removals, and missing tracks. A dry run does not
 change Jellyfin, the manifest, or `missing-traks.txt` files.
 
 The exporter records the Jellyfin playlists it owns in
-`<output dir>/jellyfin-playlists.json`. A Jellyfin playlist with the same name
-that is not in this manifest is left untouched and reported as protected. When
-a local playlist disappears, the exporter removes its owned Jellyfin playlist
-and drops it from the manifest. Delete the manifest to make the exporter treat
+`<output dir>/jellyfin-playlists.json`. The exporter saves this manifest after
+each Jellyfin playlist create or update, so a failed run keeps ownership of the
+playlists it changed. A Jellyfin playlist with the same name that is not in
+this manifest is left untouched and reported as protected. When a local
+playlist disappears, the exporter removes its owned Jellyfin playlist and drops
+it from the manifest. Delete the manifest to make the exporter treat
 all existing Jellyfin playlists as hand-made again. The subcommand accepts
 `-jellyfin-url`, `-jellyfin-api-key`, `-out`, `-playlists-dir`, `-refresh`,
 `-dry-run`, `-timeout`, and `-quiet`.

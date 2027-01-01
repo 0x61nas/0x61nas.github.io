@@ -56,6 +56,7 @@ typedef struct ExportContext {
     const StringMap *existing_by_id;
     StringMap *manifest;
     StringMap *next_manifest;
+    const char *manifest_path;
     StringMap *seen;
     StringMap *match_cache;
     const ExportAudioLibrary *library;
@@ -311,6 +312,23 @@ static bool manifest_save(const char *path, const StringMap *manifest, char **er
         else free(werr);
     }
     free(b.data);
+    return ok;
+}
+
+static bool export_manifest_checkpoint(const ExportContext *ctx, char **err)
+{
+    if (!ctx || !ctx->manifest_path || !*ctx->manifest_path || ctx->dry_run) return true;
+    StringMap merged = {0};
+    for (size_t i = 0; i < ctx->manifest->cap; ++i) {
+        if (!ctx->manifest->entries[i].key) continue;
+        map_set_cstr(&merged, ctx->manifest->entries[i].key, (const char *)ctx->manifest->entries[i].val);
+    }
+    for (size_t i = 0; i < ctx->next_manifest->cap; ++i) {
+        if (!ctx->next_manifest->entries[i].key) continue;
+        map_set_cstr(&merged, ctx->next_manifest->entries[i].key, (const char *)ctx->next_manifest->entries[i].val);
+    }
+    bool ok = manifest_save(ctx->manifest_path, &merged, err);
+    free_string_map(&merged);
     return ok;
 }
 
@@ -899,6 +917,7 @@ static bool export_one_playlist(ExportContext *ctx, const char *path, char **err
                  (!existing_id || !*existing_id || strcmp(existing_id, owned_id) == 0);
     const char *action = "skipped";
     if (owned) {
+        bool changed = false;
         if (!jf_get_playlist_entries(ctx->hc, ctx->base, ctx->headers, owned_id, ctx->user_id,
                                      &cur_items, &cur_entries, err)) goto cleanup;
         if (!ctx->refresh && strvec_is_same(&cur_items, &found)) {
@@ -914,8 +933,10 @@ static bool export_one_playlist(ExportContext *ctx, const char *path, char **err
                                         "EntryIds", &cur_entries, true, err)) goto cleanup;
             action = "updated";
             ctx->result->Updated++;
+            changed = true;
         }
         map_set_cstr(ctx->next_manifest, name_key, owned_id);
+        if (changed && !export_manifest_checkpoint(ctx, err)) goto cleanup;
     } else if (existing_id && *existing_id) {
         action = "protected";
         ctx->result->Protected++;
@@ -928,6 +949,7 @@ static bool export_one_playlist(ExportContext *ctx, const char *path, char **err
             if (!jf_create_playlist(ctx->hc, ctx->base, ctx->headers, ctx->user_id, pl.Title, &found, &new_id, err)) goto cleanup;
             map_set_cstr(ctx->next_manifest, name_key, new_id);
             free(new_id);
+            if (!export_manifest_checkpoint(ctx, err)) goto cleanup;
             action = "created";
             ctx->result->Created++;
         }
@@ -1015,7 +1037,7 @@ bool teal_export_jellyfin_playlists(TealHttp *hc, const PlaylistExportConfig *cf
     ExportContext ctx = {
         .hc = hc, .base = base, .headers = &headers, .user_id = user_id,
         .existing = &existing, .existing_by_id = &existing_by_id,
-        .manifest = &manifest, .next_manifest = &next_manifest, .seen = &seen,
+        .manifest = &manifest, .next_manifest = &next_manifest, .manifest_path = manifest_path, .seen = &seen,
         .match_cache = &match_cache, .library = library.items.count ? &library : NULL,
         .refresh = cfg && cfg->Refresh, .dry_run = cfg && cfg->DryRun,
         .quiet = quiet, .result = &local,
