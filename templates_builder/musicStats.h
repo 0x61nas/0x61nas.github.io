@@ -11,6 +11,7 @@
 #define MUSICSTATS_DEFAULT_STATUS_RKEY "self"
 #define MUSICSTATS_TOOLKIT_USE_COLL "click.croft.toolkit.use"
 #define MUSICSTATS_DATA_CACHE_SCHEMA "musicStats.cache"
+#define MUSICSTATS_LEGACY_DATA_CACHE_SCHEMA "tealstats.cache"
 #define MUSICSTATS_DATA_CACHE_VERSION 5
 #define MUSICSTATS_DEFAULT_WORKERS 8
 #define MUSICSTATS_RECORDS_PER_PAGE 100
@@ -180,6 +181,7 @@ typedef struct MusicStatsDataCache {
     StringMap Lyrics;    /* LyricsRecord* */
     StringMap YouTube;   /* YtMeta* */
     GenreCache *Genres;
+    bool LegacySchema;
 } MusicStatsDataCache;
 
 typedef struct Overview {

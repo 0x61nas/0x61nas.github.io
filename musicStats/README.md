@@ -365,9 +365,12 @@ override with `-cache`). The cache starts with a version header:
 }
 ```
 
-A cache with another `schema` or `version` is rejected. Delete the old cache
-and run online once to build a new one. In `-offline` mode the header error is
-shown; online runs ignore the old cache and fetch fresh data.
+Old caches with the `tealstats.cache` schema are still accepted. The next save
+writes the new `musicStats.cache` schema; `-offline` runs that use an old cache
+rewrite it with the new schema after they finish. A cache with another `schema`
+or `version` is rejected. Delete the old cache and run online once to build a
+new one. In `-offline` mode the header error is shown; online runs ignore the old
+cache and fetch fresh data.
 
 All maps are keyed by stable IDs, so entity records do not repeat their own
 ID or composite key. Artists are keyed by their slug ID, albums and tracks by

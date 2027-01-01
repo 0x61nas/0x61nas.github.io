@@ -443,9 +443,11 @@ bool musicStats_cache_load(const char *path, MusicStatsDataCache **out, char **e
     }
     const char *schema = j_str(root, "schema");
     int version = (int)j_int(root, "version", 0);
-    if (strcmp(schema, MUSICSTATS_DATA_CACHE_SCHEMA) != 0 || version != MUSICSTATS_DATA_CACHE_VERSION) {
-        if (err) *err = xfmt("unsupported cache header %c%s%c v%d; expected %c%s%c v%d (remove the old cache and run online once)",
-                             '"', schema, '"', version, '"', MUSICSTATS_DATA_CACHE_SCHEMA, '"', MUSICSTATS_DATA_CACHE_VERSION);
+    bool legacy = strcmp(schema, MUSICSTATS_LEGACY_DATA_CACHE_SCHEMA) == 0;
+    bool schema_ok = strcmp(schema, MUSICSTATS_DATA_CACHE_SCHEMA) == 0 || legacy;
+    if (!schema_ok || version != MUSICSTATS_DATA_CACHE_VERSION) {
+        if (err) *err = xfmt("unsupported cache header %c%s%c v%d; expected %c%s%c or %c%s%c v%d (remove the old cache and run online once)",
+                             '"', schema, '"', version, '"', MUSICSTATS_DATA_CACHE_SCHEMA, '"', '"', MUSICSTATS_LEGACY_DATA_CACHE_SCHEMA, '"', MUSICSTATS_DATA_CACHE_VERSION);
         musicStats_json_free(root);
         free(text);
         return false;
@@ -495,6 +497,7 @@ bool musicStats_cache_load(const char *path, MusicStatsDataCache **out, char **e
         VEC_APPEND(file->Plays, cp);
     }
     expand_cache(file);
+    file->LegacySchema = legacy;
     musicStats_json_free(root);
     free(text);
     *out = file;

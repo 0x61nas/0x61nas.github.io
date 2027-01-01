@@ -1508,6 +1508,15 @@ static bool run_main(int argc, char **argv, char **err_out)
         if (!quietFlag) fprintf(stderr, "wrote %s (%zu plays)\n", logPath, page->FullLog.count);
         free(base); free(backURL); free(logArtPrefix); free(logDir); free(logPath);
     }
+    if (offlineFlag && data->LegacySchema) {
+        char *sverr = NULL;
+        if (!musicStats_cache_save(cachePath, data, &sverr)) {
+            if (!quietFlag) fprintf(stderr, "cache: %s\n", sverr ? sverr : "save failed");
+            free(sverr);
+        } else if (!quietFlag) {
+            fprintf(stderr, "cache: upgraded %s to schema %s\n", cachePath, MUSICSTATS_DATA_CACHE_SCHEMA);
+        }
+    }
     free(reviewYears.items); free(archiveYears.items);
     return true;
 }
