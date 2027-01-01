@@ -1,26 +1,23 @@
 # On Repeat
 | Track | Artist | Album
 | Anti-Hero | Taylor Swift | Anti-Hero
-| EVERYBODY KNOWS I'M SAD | MARINA | PRINCESS OF POWER
 | Animal | Vicetone | Animal
 | all-american bitch | Olivia Rodrigo | GUTS
+| EVERYBODY KNOWS I'M SAD | MARINA | PRINCESS OF POWER
 | ALIEN | FLØRE | ALIEN
 | Infohazard | Ninajirachi | I Love My Computer
-| All Falls Down (feat. Juliander) | Alan Walker, Noah Cyrus, Digital Farm Animals, Juliander | All Falls Down (feat. Juliander)
 | HelloWorld.java | NanowaR of Steel | XX Years of Steel
-| love is embarrassing | Olivia Rodrigo | GUTS
-| Do It | GJan | Do It
 | One Night In Tokyo | Beast In Black | Dark Connection
 | Matwhashneesh | Cairokee | Roma
 | Haunted | Taylor Swift | reputation Stadium Tour Surprise Song Playlist
-| Battery Death | Ninajirachi | I Love My Computer
-| jealousy, jealousy | Olivia Rodrigo | SOUR
 | Alone | Alan Walker | Different World
 | Now Or Never Now | Metric | Art of Doubt
 | Dinosaur | Cairokee | Dinosaur
 | All The Things She Said | t.A.T.u. | 200 KM/H In The Wrong Lane (10th Anniversary Edition)
+| All Falls Down (feat. Juliander) | Alan Walker, Noah Cyrus, Digital Farm Animals, Juliander | All Falls Down (feat. Juliander)
 | All the Things She Said 2020 (STEEL Remix) | DJ Gollum | All the Things She Said 2020 (STEEL Remix)
 | ZOMBIE | FLØRE | Codeing mode
+| love is embarrassing | Olivia Rodrigo | GUTS
 | Go to Hell | Beast In Black | Berserker
 | good 4 u | Olivia Rodrigo | SOUR
 | End of Time (Tribute Remix) | K-391 | End of Time (Remixes)
@@ -34,15 +31,16 @@
 | Live it Out | Metric | Live It Out
 | Ahkeelak Khoofy | Hamza Namira | Mawloud Sanat 80
 | Rootless | Marina & The Diamonds | The Family Jewels 2010
-| Innuendo (I Get U) | Underscores | U
 | Mountains | GJan | Do It
 | Speechless | Rachel Platten | Wildfire
+| Battery Death | Ninajirachi | I Love My Computer
+| Mestany | Cairokee | Wana Maa Nafsy Aaed
 | Torchlight | GJan | Do It
 | Life Is Strange | Marina And The Diamonds | LOVE + FEAR
 | again&again | Against The Current | again&again
 | bad idea right? | Olivia Rodrigo | GUTS
 | Better Place | Rachel Platten | Wildfire
-| My Party | KYANU, DJane HouseKat, Darius & Finlay | My Party
+| jealousy, jealousy | Olivia Rodrigo | SOUR
 | Help I'm Alive (Twelves Remix) | Metric | Fantasies
 | Hits Different | Taylor Swift | Midnights
 | Superman | Rachel Platten | Wildfire
@@ -55,8 +53,10 @@
 | Outcast | NF | Perception
 | the cure | Olivia Rodrigo | you seem pretty sad for a girl so in love
 | Help I'm Alive (Acoustic) | Metric | Fantasies
-| exile (the long pond studio sessions) | Taylor Swift | folklore: the long pond studio sessions (from the Disney+ special) (deluxe edition)
 | You’re Not Sorry (Taylor’s Version) | Taylor Swift | Fearless (Taylor's Version)
-| Lucid Dream | Owl City | Cinematic
 | After All | Culture Code | After All
 | Tayeh | Cairokee | Wana Maa Nafsy Aaed
+| Numb | Marina & The Diamonds | The Family Jewels 2010
+| Grow Up and Blow Away | Metric | Grow Up and Blow Away
+| Old money bitch | underscores | Wallsocket
+| maggots for brains | Olivia Rodrigo | you seem pretty sad for a girl so in love

@@ -12,11 +12,11 @@
 | Lovers Rock | TV Girl | French Exit
 | A Good Song Never Dies | Saint Motel | The Original Motion Picture Soundtrack
 | Numb Little Bug | Em Beihold | Egg in the Backseat
-| Not Allowed | TV Girl | Who Really Cares
 | Burning Down | Alex Warren | You'll Be Alright, Kid (Chapter 1)
+| Not Allowed | TV Girl | Who Really Cares
 | You're Nobody Till Somebody Wants You Dead | Saint Motel | saintmotelevision B-sides
-| Electric Love | BØRNS | Dopamine
 | Save You a Seat | Alex Warren | You'll Be Alright, Kid (Chapter 1)
+| Electric Love | BØRNS | Dopamine
 | blindfolded | Against The Current | blindfolded
 | It Almost Worked | TV Girl | The Night in Question: French Exit Outtakes
 | silent stranger | Against The Current | silent stranger
@@ -33,6 +33,7 @@
 | Bloodline | Alex Warren | You'll Be Alright, Kid
 | Change Your Mind | Alex Warren | Change Your Mind
 | Sports | Beach Bunny | Sports
+| You’ll Be Alright, Kid | Alex Warren | You'll Be Alright, Kid (Chapter 1)
 | Panic Room | Au/Ra | Panic Room
 | The Blonde | TV Girl | French Exit
 | Hate Yourself | TV Girl | French Exit
@@ -49,4 +50,3 @@
 | OVER MY HEAD | Neoni | OVER MY HEAD
 | How Could You (Be OK) | Alex Warren | How Could You (Be OK)
 | Electric Love - Oliver Remix | BØRNS | Electric Love
-| Champion | Neoni | Champion
