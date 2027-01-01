@@ -26,6 +26,7 @@ typedef struct ExportPlaylist {
 typedef struct ExportLibItem {
     char *ID;
     char *Name;
+    char *BaseName;
     char *Artist;
     char *Album;
 } ExportLibItem;
@@ -35,9 +36,15 @@ typedef struct ExportLibItemVec {
     size_t count, cap;
 } ExportLibItemVec;
 
+typedef struct ExportLibIndexVec {
+    size_t *items;
+    size_t count, cap;
+} ExportLibIndexVec;
+
 typedef struct ExportAudioLibrary {
-    StringMap by_title;
-    size_t count;
+    ExportLibItemVec items;
+    StringMap by_title; /* normalized title -> ExportLibIndexVec* */
+    StringMap by_token; /* normalized title token -> ExportLibIndexVec* */
 } ExportAudioLibrary;
 
 typedef struct ExportContext {
@@ -416,6 +423,106 @@ static void free_strvec_strings(StrVec *v)
     memset(v, 0, sizeof(*v));
 }
 
+static const char *const export_edition_words[] = {
+    "remaster", "remastered", "remastering", "master", "mastered",
+    "version", "edit", "edited", "mix", "mixed", "remix", "remixed",
+    "live", "acoustic", "instrumental", "demo", "deluxe", "bonus",
+    "explicit", "clean", "mono", "stereo", "extended", "radio",
+    "single", "album", "original", "soundtrack", "anniversary",
+    "edition", "session", "sessions", "unplugged", "karaoke", "cover",
+    "reissue", "rerecorded", NULL
+};
+
+static bool export_edition_token(const char *tok)
+{
+    if (!tok || !*tok) return false;
+    size_t len = strlen(tok);
+    if (len == 4) {
+        bool digits = true;
+        for (size_t i = 0; i < len; ++i) if (!isdigit((unsigned char)tok[i])) { digits = false; break; }
+        if (digits) return true;
+    }
+    for (size_t i = 0; export_edition_words[i]; ++i) {
+        if (strcmp(tok, export_edition_words[i]) == 0) return true;
+    }
+    return false;
+}
+
+static bool export_edition_text(const char *s)
+{
+    char *n = t_normalize_art_name(s ? s : "");
+    bool found = false;
+    char *save = NULL;
+    for (char *tok = strtok_r(n, " ", &save); tok; tok = strtok_r(NULL, " ", &save)) {
+        if (export_edition_token(tok)) { found = true; break; }
+    }
+    free(n);
+    return found;
+}
+
+/* Base title without remaster, version, edition, or feature suffixes. */
+static char *export_base_title(const char *s)
+{
+    const char *src = t_safe(s);
+    Buffer b = {0};
+    for (const char *p = src; *p; ) {
+        if (*p == '(' || *p == '[' || *p == '{') {
+            char close = *p == '(' ? ')' : (*p == '[' ? ']' : '}');
+            const char *end = strchr(p + 1, close);
+            if (end) {
+                char *inner = xstrndup(p + 1, (size_t)(end - p - 1));
+                bool drop = export_edition_text(inner);
+                free(inner);
+                if (drop) { p = end + 1; continue; }
+            }
+        }
+        buf_char(&b, *p++);
+    }
+    char *plain = b.data ? b.data : xstrdup("");
+    char *dash = strstr(plain, " - ");
+    if (dash && dash != plain && export_edition_text(dash + 3)) *dash = '\0';
+    char *norm = t_normalize_art_name(plain);
+    free(plain);
+    StrVec toks = {0};
+    char *copy = xstrdup(norm);
+    char *save = NULL;
+    for (char *tok = strtok_r(copy, " ", &save); tok; tok = strtok_r(NULL, " ", &save)) VEC_APPEND(toks, xstrdup(tok));
+    free(copy);
+    size_t keep = toks.count;
+    for (size_t i = 0; i < keep; ++i) {
+        if (strcmp(toks.items[i], "feat") == 0 || strcmp(toks.items[i], "ft") == 0 ||
+            strcmp(toks.items[i], "featuring") == 0) { keep = i; break; }
+    }
+    while (keep > 0 && export_edition_token(toks.items[keep - 1])) keep--;
+    Buffer out = {0};
+    for (size_t i = 0; i < keep; ++i) {
+        if (i) buf_char(&out, ' ');
+        buf_cstr(&out, toks.items[i]);
+    }
+    char *result = (out.data && out.len > 0) ? out.data : NULL;
+    if (!result) { free(out.data); result = xstrdup(norm); }
+    for (size_t i = 0; i < toks.count; ++i) free(toks.items[i]);
+    free(toks.items);
+    free(norm);
+    return result;
+}
+
+static void export_index_add(StringMap *map, const char *key, size_t idx)
+{
+    if (!key || !*key) return;
+    ExportLibIndexVec *vec = map_get(map, key);
+    if (!vec) {
+        vec = xcalloc(1, sizeof(*vec));
+        map_set(map, key, vec);
+    }
+    if (vec->count == vec->cap) {
+        vec->cap = vec->cap ? vec->cap * 2 : 8;
+        vec->items = realloc(vec->items, vec->cap * sizeof(*vec->items));
+        if (!vec->items) { fprintf(stderr, "out of memory\n"); exit(1); }
+    }
+    vec->items[vec->count++] = idx;
+}
+
 static void export_library_add(ExportAudioLibrary *lib, const JVal *it, StringMap *seen)
 {
     const char *id = j_str(it, "Id");
@@ -432,26 +539,35 @@ static void export_library_add(ExportAudioLibrary *lib, const JVal *it, StringMa
         const char *a0 = j_len(artists) ? j_string_value(j_at(artists, 0)) : "";
         artist = xstrdup(a0 ? a0 : "");
     }
-    char *key = t_normalize_art_name(name);
-    ExportLibItemVec *vec = map_get(&lib->by_title, key);
-    if (!vec) {
-        vec = xcalloc(1, sizeof(*vec));
-        map_set(&lib->by_title, key, vec);
+    if (lib->items.count == lib->items.cap) {
+        lib->items.cap = lib->items.cap ? lib->items.cap * 2 : 64;
+        lib->items.items = realloc(lib->items.items, lib->items.cap * sizeof(*lib->items.items));
+        if (!lib->items.items) { fprintf(stderr, "out of memory\n"); exit(1); }
     }
-    free(key);
-    if (vec->count == vec->cap) {
-        vec->cap = vec->cap ? vec->cap * 2 : 8;
-        vec->items = realloc(vec->items, vec->cap * sizeof(*vec->items));
-        if (!vec->items) { fprintf(stderr, "out of memory\n"); exit(1); }
-    }
+    size_t idx = lib->items.count;
     ExportLibItem item = {
         .ID = xstrdup(id),
         .Name = xstrdup(name),
+        .BaseName = export_base_title(name),
         .Artist = artist,
         .Album = xstrdup(j_str(it, "Album")),
     };
-    vec->items[vec->count++] = item;
-    lib->count++;
+    lib->items.items[lib->items.count++] = item;
+    char *nt = t_normalize_art_name(name);
+    export_index_add(&lib->by_title, nt, idx);
+    char *copy = xstrdup(nt);
+    StrVec tokens = {0};
+    char *save = NULL;
+    for (char *tok = strtok_r(copy, " ", &save); tok; tok = strtok_r(NULL, " ", &save)) VEC_APPEND(tokens, xstrdup(tok));
+    for (size_t i = 0; i < tokens.count; ++i) {
+        bool dup = false;
+        for (size_t j = 0; j < i; ++j) if (strcmp(tokens.items[i], tokens.items[j]) == 0) { dup = true; break; }
+        if (!dup) export_index_add(&lib->by_token, tokens.items[i], idx);
+    }
+    for (size_t i = 0; i < tokens.count; ++i) free(tokens.items[i]);
+    free(tokens.items);
+    free(copy);
+    free(nt);
 }
 
 static void export_library_free(ExportAudioLibrary *lib);
@@ -490,48 +606,85 @@ static bool export_library_fetch(TealHttp *hc, const char *base, const StringMap
     return true;
 }
 
-static void export_library_free(ExportAudioLibrary *lib)
+static void export_index_map_free(StringMap *map)
 {
-    if (!lib) return;
-    for (size_t i = 0; i < lib->by_title.cap; ++i) {
-        if (!lib->by_title.entries[i].key) continue;
-        free(lib->by_title.entries[i].key);
-        ExportLibItemVec *vec = lib->by_title.entries[i].val;
+    for (size_t i = 0; i < map->cap; ++i) {
+        if (!map->entries[i].key) continue;
+        free(map->entries[i].key);
+        ExportLibIndexVec *vec = map->entries[i].val;
         if (vec) {
-            for (size_t j = 0; j < vec->count; ++j) {
-                free(vec->items[j].ID);
-                free(vec->items[j].Name);
-                free(vec->items[j].Artist);
-                free(vec->items[j].Album);
-            }
             free(vec->items);
             free(vec);
         }
     }
-    free(lib->by_title.entries);
+    free(map->entries);
+    memset(map, 0, sizeof(*map));
+}
+
+static void export_library_free(ExportAudioLibrary *lib)
+{
+    if (!lib) return;
+    for (size_t i = 0; i < lib->items.count; ++i) {
+        free(lib->items.items[i].ID);
+        free(lib->items.items[i].Name);
+        free(lib->items.items[i].BaseName);
+        free(lib->items.items[i].Artist);
+        free(lib->items.items[i].Album);
+    }
+    free(lib->items.items);
+    export_index_map_free(&lib->by_title);
+    export_index_map_free(&lib->by_token);
     memset(lib, 0, sizeof(*lib));
+}
+
+static void export_match_consider(const ExportAudioLibrary *lib, const ExportTrack *tr, const char *qbase,
+                                  size_t idx, StringMap *seen, double *best, const ExportLibItem **best_item)
+{
+    if (idx >= lib->items.count) return;
+    const ExportLibItem *it = &lib->items.items[idx];
+    if (map_has(seen, it->ID)) return;
+    map_set_bool(seen, it->ID, true);
+    double title_score = t_art_name_score(t_safe(tr->Name), it->Name);
+    if (qbase && *qbase && it->BaseName && *it->BaseName) {
+        double base_score = t_art_name_score(qbase, it->BaseName);
+        if (base_score > title_score) title_score = base_score;
+    }
+    if (title_score < 0.472) return;
+    double score = 0.72 * title_score +
+        0.23 * t_art_name_score(t_safe(tr->Artist), it->Artist) +
+        0.05 * t_art_name_score(t_safe(tr->Album), it->Album);
+    if (score < 0.62 || score <= *best) return;
+    *best = score;
+    *best_item = it;
 }
 
 static bool export_library_match(const ExportAudioLibrary *lib, const ExportTrack *tr, char **id_out)
 {
     *id_out = NULL;
-    if (!lib) return false;
+    if (!lib || lib->items.count == 0) return false;
     char *nt = t_normalize_art_name(tr->Name);
-    ExportLibItemVec *vec = map_get(&lib->by_title, nt);
-    free(nt);
+    char *qbase = export_base_title(tr->Name);
+    StringMap seen = {0};
     double best = 0;
     const ExportLibItem *best_item = NULL;
+    ExportLibIndexVec *vec = map_get(&lib->by_title, nt);
     if (vec) {
-        for (size_t i = 0; i < vec->count; ++i) {
-            const ExportLibItem *it = &vec->items[i];
-            double score = 0.72 * t_art_name_score(t_safe(tr->Name), it->Name) +
-                0.23 * t_art_name_score(t_safe(tr->Artist), it->Artist) +
-                0.05 * t_art_name_score(t_safe(tr->Album), it->Album);
-            if (score < 0.62 || score <= best) continue;
-            best = score;
-            best_item = it;
-        }
+        for (size_t i = 0; i < vec->count; ++i)
+            export_match_consider(lib, tr, qbase, vec->items[i], &seen, &best, &best_item);
     }
+    char *copy = xstrdup(nt);
+    char *save = NULL;
+    for (char *tok = strtok_r(copy, " ", &save); tok; tok = strtok_r(NULL, " ", &save)) {
+        vec = map_get(&lib->by_token, tok);
+        if (!vec) continue;
+        for (size_t i = 0; i < vec->count; ++i)
+            export_match_consider(lib, tr, qbase, vec->items[i], &seen, &best, &best_item);
+    }
+    free(copy);
+    free(qbase);
+    free(nt);
+    for (size_t i = 0; i < seen.cap; ++i) free(seen.entries[i].key);
+    free(seen.entries);
     if (!best_item) return false;
     *id_out = xstrdup(best_item->ID);
     return true;
@@ -863,7 +1016,7 @@ bool teal_export_jellyfin_playlists(TealHttp *hc, const PlaylistExportConfig *cf
         .hc = hc, .base = base, .headers = &headers, .user_id = user_id,
         .existing = &existing, .existing_by_id = &existing_by_id,
         .manifest = &manifest, .next_manifest = &next_manifest, .seen = &seen,
-        .match_cache = &match_cache, .library = library.count ? &library : NULL,
+        .match_cache = &match_cache, .library = library.items.count ? &library : NULL,
         .refresh = cfg && cfg->Refresh, .dry_run = cfg && cfg->DryRun,
         .quiet = quiet, .result = &local,
     };
