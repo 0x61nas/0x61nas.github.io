@@ -1,5 +1,6 @@
 #define _GNU_SOURCE
-#include "atproto.h"
+#include "musicStats.h"
+#include "common_atproto.h"
 #include <glob.h>
 #include <unistd.h>
 #include <libgen.h>
@@ -641,7 +642,7 @@ static bool run_fix_durations(int argc, char **argv, char **err_out)
     if (!*identifier) { free(identifier); identifier = trim_alloc(repoFlag); }
     if (!*identifier) { if (err_out) *err_out = xstrdup("missing -handle or -repo"); return false; }
     char *did = NULL, *resolvedHandle = NULL, *pds = NULL, *iderr = NULL;
-    if (!musicStats_resolve_identity(&hc, identifier, pdsFlag, &did, &resolvedHandle, &pds, &iderr)) {
+    if (!atproto_resolve_identity(&hc, identifier, pdsFlag, &did, &resolvedHandle, &pds, &iderr)) {
         if (err_out) *err_out = iderr ? iderr : xstrdup("resolve identity failed");
         return false;
     }
@@ -1113,7 +1114,7 @@ static bool run_main(int argc, char **argv, char **err_out)
         char *atTrim = trim_alloc(atFlag);
         if (*atTrim) {
             char *ar = NULL, *ac = NULL, *aerr = NULL;
-            musicStats_parse_at_uri(atTrim, &ar, &ac, &aerr);
+            atproto_parse_at_uri(atTrim, &ar, &ac, &aerr);
             if (aerr) {
                 if (err_out) *err_out = aerr;
                 return false;
@@ -1125,7 +1126,7 @@ static bool run_main(int argc, char **argv, char **err_out)
         char *rt = trim_alloc(repo), *ct = trim_alloc(collection);
         if (!*rt || !*ct) { if (err_out) *err_out = xstrdup("repo and collection must not be empty"); return false; }
         char *iderr = NULL;
-        if (!musicStats_resolve_identity(&hc, rt, pdsFlag, &did, &handle, &pds, &iderr)) {
+        if (!atproto_resolve_identity(&hc, rt, pdsFlag, &did, &handle, &pds, &iderr)) {
             if (err_out) *err_out = iderr ? iderr : xstrdup("identity resolution failed");
             return false;
         }

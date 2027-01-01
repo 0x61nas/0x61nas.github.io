@@ -1,6 +1,6 @@
 #define _GNU_SOURCE
 #include "moviesStats.h"
-#include "atproto.h"
+#include "common_atproto.h"
 #include <unistd.h>
 
 #define FLAG_IMPLEMENTATION
@@ -251,7 +251,7 @@ static int run(CliOptions *o)
             char *at_repo = NULL;
             char *at_coll = NULL;
             char *at_err = NULL;
-            musicStats_parse_at_uri(o->at, &at_repo, &at_coll, &at_err);
+            atproto_parse_at_uri(o->at, &at_repo, &at_coll, &at_err);
             if (at_err) {
                 fprintf(stderr, "%s: %s\n", APP_NAME, at_err);
                 free(at_err); free(at_repo); free(at_coll); free(repo); free(at_trim); free(prefix); free(tz_name);
@@ -269,7 +269,7 @@ static int run(CliOptions *o)
             return 1;
         }
         char *did = NULL, *handle = NULL, *pds = NULL, *id_err = NULL;
-        if (!musicStats_resolve_identity(&hc, repo, o->pds, &did, &handle, &pds, &id_err)) {
+        if (!atproto_resolve_identity(&hc, repo, o->pds, &did, &handle, &pds, &id_err)) {
             fprintf(stderr, "%s: %s\n", APP_NAME, id_err ? id_err : "identity resolution failed");
             free(id_err); free(repo); free(prefix); free(tz_name); free(cache_path); free(out_dir); free(art_dir);
             return 1;

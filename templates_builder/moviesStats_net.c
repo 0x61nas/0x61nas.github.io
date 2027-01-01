@@ -1,6 +1,6 @@
 #define _GNU_SOURCE
 #include "moviesStats.h"
-#include "atproto.h"
+#include "common_atproto.h"
 #include <unistd.h>
 #include <sys/types.h>
 #include <sys/wait.h>
@@ -271,7 +271,7 @@ bool http_fetch(HttpClient *hc, const char *url, const char *accept, Buffer *bod
     return false;
 }
 
-static JVal *http_get_json(HttpClient *hc, const char *url, char **err)
+static JVal *movies_http_get_json(HttpClient *hc, const char *url, char **err)
 {
     Buffer body = {0};
     char *ct = NULL;
@@ -693,7 +693,7 @@ static MovieMeta *fetch_movie_meta(HttpClient *hc, const char *api, const char *
     char *esc = url_path_escape(id);
     char *url = xfmt("%s/movies/tmdb/%s", api, esc);
     free(esc);
-    JVal *out = http_get_json(hc, url, err);
+    JVal *out = movies_http_get_json(hc, url, err);
     free(url);
     if (out == NULL) return NULL;
     MovieMeta *m = xcalloc(1, sizeof(MovieMeta));
@@ -726,7 +726,7 @@ static ShowMeta *fetch_show_meta(HttpClient *hc, const char *api, const char *id
     char *esc = url_path_escape(id);
     char *url = xfmt("%s/shows/tmdb/%s", api, esc);
     free(esc);
-    JVal *out = http_get_json(hc, url, err);
+    JVal *out = movies_http_get_json(hc, url, err);
     free(url);
     if (out == NULL) return NULL;
     ShowMeta *m = xcalloc(1, sizeof(ShowMeta));
@@ -764,7 +764,7 @@ static bool fetch_season(HttpClient *hc, const char *api, DataCache *cache,
     char *url = xfmt("%s/shows/tmdb/%s/season/%d", api, esc, season);
     free(esc);
     char *e = NULL;
-    JVal *out = http_get_json(hc, url, &e);
+    JVal *out = movies_http_get_json(hc, url, &e);
     free(url);
     if (out == NULL) { free(e); return false; }
     Time now = { .sec = time(NULL), .nsec = 0, .valid = true };

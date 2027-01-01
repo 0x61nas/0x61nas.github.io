@@ -159,6 +159,10 @@ templates_builder/
 ├── common_util.c          shared strings, time, paths, URLs, SHA-256, maps
 ├── common_json.c          shared JSON parser
 ├── common_image.c         shared stb_image theme and dominant-hue sampling
+├── common_progress.c      shared progress bars with elapsed time and ETA
+├── common_http.c          shared HTTP and shell helpers
+├── common_atproto.c       shared AT Protocol identity and CAR helpers
+├── common_atproto.h       shared AT Protocol types and declarations
 ├── moviesStats.h          moviesStats data model and declarations
 ├── moviesStats_main.c     CLI, defaults, validation, and orchestration
 ├── moviesStats_cache.c    cache load/save

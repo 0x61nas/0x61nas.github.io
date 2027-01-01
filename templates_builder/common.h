@@ -124,8 +124,13 @@ char *url_path_escape(const char *s);
 char *url_query_escape(const char *s);
 char *path_dir(const char *path);
 char *path_join(const char *a, const char *b);
+char *t_path_join(const char *a, const char *b);
 char *path_abs(const char *path);
 char *path_rel(const char *base, const char *target);
+char *t_read_file(const char *path, size_t *len_out);
+bool t_write_atomic(const char *path, const void *data, size_t len, char **err);
+bool t_mkdir_all(const char *path);
+char *t_cache_id(const char *prefix, const char *value);
 char *artwork_prefix(const char *output_dir, const char *art_dir);
 char *uri_rkey(const char *uri);
 char *extension_for_url(const char *raw);
@@ -141,6 +146,11 @@ void map_set_int(StringMap *m, const char *key, long long value);
 bool map_get_int(const StringMap *m, const char *key, long long *out);
 size_t map_count(const StringMap *m);
 char **map_sorted_keys(const StringMap *m, size_t *count);
+void map_set_cstr(StringMap *m, const char *key, const char *val);
+const char *map_get_cstr(const StringMap *m, const char *key);
+void map_set_bool(StringMap *m, const char *key, bool val);
+bool map_get_bool(const StringMap *m, const char *key, bool *found);
+void map_set_owned(StringMap *m, const char *key, void *val);
 
 // JSON.
 typedef enum {
@@ -175,10 +185,24 @@ const char *j_string_value(const JVal *val);
 double j_number_value(const JVal *val);
 const JVal *j_field_at(const JVal *obj, size_t index, const char **key);
 void json_free(JVal *v);
+void t_json_write_string(Buffer *b, const char *s);
 
 // Image helpers.
 bool dominant_hue(const char *path, int *hue_out);
 bool extract_artwork_theme(const char *path, double *hue_out, double *sat_out, double *hue2_out, double *sat2_out);
+
+// HTTP and shell helpers.
+void http_sleep_seconds(double seconds);
+char *http_shell_quote(const char *s);
+bool http_get(HttpClient *hc, const char *url, const char *accept, const StringMap *headers,
+              const char *user_agent, bool retry, Buffer *body, int *status, StringMap *resp_headers, char **err);
+bool http_post(HttpClient *hc, const char *url, const char *body_json, const StringMap *headers,
+               Buffer *resp, int *status_out, StringMap *resp_headers, bool retry_rate_limit, char **err);
+bool http_delete(HttpClient *hc, const char *url, const StringMap *headers,
+                 Buffer *resp, int *status_out, StringMap *resp_headers, bool retry_rate_limit, char **err);
+bool http_get_json(HttpClient *hc, const char *url, const char *accept, const StringMap *headers, JVal **out, char **err);
+bool http_get_json_headers(HttpClient *hc, const char *url, const StringMap *headers, JVal **out, char **err);
+bool http_get_json_no_retry(HttpClient *hc, const char *url, JVal **out, int *status, StringMap *rh, char **err);
 
 // Progress bars with elapsed time and ETA.
 typedef struct Progress Progress;

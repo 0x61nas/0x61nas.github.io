@@ -437,7 +437,7 @@ static bool lastfm_check_api(HttpClient *hc, const char *key, const LastfmCandid
     Buffer body = {0};
     int status = 0;
     char *e = NULL;
-    bool ok_http = musicStats_http_get(hc, url, "application/json", NULL, "musicStats/0.5.0", false, &body, &status, NULL, &e);
+    bool ok_http = http_get(hc, url, "application/json", NULL, "musicStats/0.5.0", false, &body, &status, NULL, &e);
     free(url);
     if (!ok_http && status == 0) { if (err) *err = e; else free(e); free(body.data); return false; }
     free(e);
@@ -481,7 +481,7 @@ static bool lastfm_check_page(HttpClient *hc, const LastfmCandidate *c, bool *kn
     Buffer body = {0};
     int status = 0;
     char *e = NULL;
-    bool ok = musicStats_http_get(hc, c->URL, NULL, &headers, "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36", false, &body, &status, NULL, &e);
+    bool ok = http_get(hc, c->URL, NULL, &headers, "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36", false, &body, &status, NULL, &e);
     for (size_t i = 0; i < headers.cap; ++i) if (headers.entries[i].key) { free(headers.entries[i].key); if (headers.entries[i].val) free(headers.entries[i].val); }
     free(headers.entries);
     if (status == 0) {
@@ -550,7 +550,7 @@ static JVal *link_get_json(HttpClient *hc, const char *url, const StringMap *hea
     Buffer body = {0};
     int status = 0;
     char *e = NULL;
-    bool ok = musicStats_http_get(hc, url, "application/json", headers, "musicStats/0.5.0",
+    bool ok = http_get(hc, url, "application/json", headers, "musicStats/0.5.0",
                             false, &body, &status, NULL, &e);
     if (!ok) {
         if (failed) {
@@ -1642,12 +1642,12 @@ static bool fetch_jellyfin_lyrics(HttpClient *hc, LyricsConfig *cfg, const Lyric
     char *lurl = xfmt("%s/Audio/%s/Lyrics", base, esc);
     JVal *lyrics_root = NULL;
     char *le = NULL;
-    bool ok = musicStats_get_json_headers(hc, lurl, &headers, &lyrics_root, &le);
+    bool ok = http_get_json_headers(hc, lurl, &headers, &lyrics_root, &le);
     if (!ok) {
         free(le); le = NULL;
         char *lurl2 = xfmt("%s/Items/%s/Lyrics", base, esc);
         JVal *fb = NULL;
-        if (musicStats_get_json_headers(hc, lurl2, &headers, &fb, &le)) { lyrics_root = fb; ok = true; }
+        if (http_get_json_headers(hc, lurl2, &headers, &fb, &le)) { lyrics_root = fb; ok = true; }
         free(lurl2);
     }
     free(lurl); free(esc);
@@ -1693,7 +1693,7 @@ bool musicStats_jellyfin_find_audio_id(HttpClient *hc, const char *base, const S
     free(qst);
     JVal *root = NULL;
     char *e = NULL;
-    if (!musicStats_get_json_headers(hc, url, headers, &root, &e)) { free(url); if (err) *err = e; else free(e); return false; }
+    if (!http_get_json_headers(hc, url, headers, &root, &e)) { free(url); if (err) *err = e; else free(e); return false; }
     free(url);
     const JVal *items = j_get(root, "Items");
     double best_score = 0;
@@ -1794,7 +1794,7 @@ static bool lrclib_request_json(HttpClient *hc, LyricsConfig *cfg, const char *u
         int status = 0;
         StringMap rh = {0};
         char *e = NULL;
-        bool ok = musicStats_http_get(hc, url, "application/json", NULL, LRCLIB_USER_AGENT, false,
+        bool ok = http_get(hc, url, "application/json", NULL, LRCLIB_USER_AGENT, false,
                                 &body, &status, &rh, &e);
         const char *ra = map_get_cstr(&rh, "retry-after");
         if (ra && *ra) {
@@ -1823,7 +1823,7 @@ static bool lrclib_request_json(HttpClient *hc, LyricsConfig *cfg, const char *u
             double delay = retry_after > 0 ? retry_after : 1.0;
             if (attempt == 0 && delay <= 30.0) {
                 double jitter = delay * 0.3 * ((double)(rand() % 1000) / 1000.0);
-                musicStats_sleep_seconds(delay + jitter);
+                http_sleep_seconds(delay + jitter);
                 free(e);
                 continue;
             }
@@ -1927,7 +1927,7 @@ static bool fetch_lrclib_lyrics(HttpClient *hc, LyricsConfig *cfg, const LyricTo
         if (err) *err = xstrdup("LRCLIB rate limited; skipping remaining tracks");
         return false;
     }
-    musicStats_sleep_seconds(0.35);
+    http_sleep_seconds(0.35);
     char *url = lrclib_search_url(track);
     JVal *root = NULL;
     char *e = NULL;
@@ -2094,7 +2094,7 @@ bool musicStats_resolve_lyrics(HttpClient *hc, LyricsConfig *cfg, const PlayVec 
                 if (!was_blocked && !cfg->Quiet) fprintf(stderr, "lyrics: %s — %s: LRCLIB: %s\n", t_safe(track->Name), t_safe(track->Artist), le ? le : "error");
                 free(le);
             }
-            if (!cfg->LrclibBlocked) musicStats_sleep_seconds(0.35);
+            if (!cfg->LrclibBlocked) http_sleep_seconds(0.35);
         }
         if (lrclib_failed) { free(key); continue; }
         if (!fetched || fetched->Lines.count == 0) {
@@ -2197,7 +2197,7 @@ int musicStats_fetch_year_lyrics(HttpClient *hc, LyricsConfig *cfg, const PlayVe
                 if (!was_blocked && !cfg->Quiet) fprintf(stderr, "lyrics: %s — %s: LRCLIB: %s\n", t_safe(track->Name), t_safe(track->Artist), le ? le : "error");
                 free(le);
             }
-            if (!cfg->LrclibBlocked) musicStats_sleep_seconds(0.35);
+            if (!cfg->LrclibBlocked) http_sleep_seconds(0.35);
         }
         if (lrclib_failed) { free(key); continue; }
         if (!got || got->Lines.count == 0) {
@@ -2433,7 +2433,7 @@ static bool jf_get_json(HttpClient *hc, const char *url, const StringMap *header
 {
     Buffer body = {0};
     char *e = NULL;
-    bool ok = musicStats_http_get(hc, url, "application/json", headers, "musicStats/0.5.0", false, &body, NULL, NULL, &e);
+    bool ok = http_get(hc, url, "application/json", headers, "musicStats/0.5.0", false, &body, NULL, NULL, &e);
     if (!ok) {
         if (err) *err = e ? e : xstrdup("request failed");
         else free(e);
@@ -3094,7 +3094,7 @@ static GenreFetchResult genre_fetch_json(GenreConfig *cfg, const char *provider,
     int status = 0;
     StringMap rh = {0};
     char *e = NULL;
-    bool ok = musicStats_http_get(&ghc, url, "application/json", NULL, "musicStats/0.5.0", false, &body, &status, &rh, &e);
+    bool ok = http_get(&ghc, url, "application/json", NULL, "musicStats/0.5.0", false, &body, &status, &rh, &e);
     if (!ok) {
         out.err = e ? e : xstrdup("request failed");
         bool provider_failure = status == 0 || status == 401 || status == 403 || status == 408 ||

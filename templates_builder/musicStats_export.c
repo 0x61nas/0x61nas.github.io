@@ -419,7 +419,7 @@ static bool export_manifest_checkpoint(const ExportContext *ctx, char **err)
 static bool jf_get_json(HttpClient *hc, const char *url, const StringMap *headers, JVal **out, char **err)
 {
     char *e = NULL;
-    bool ok = musicStats_get_json_headers(hc, url, headers, out, &e);
+    bool ok = http_get_json_headers(hc, url, headers, out, &e);
     if (!ok) {
         if (err) *err = e ? e : xstrdup("Jellyfin request failed");
         else free(e);
@@ -835,8 +835,8 @@ static bool jf_playlist_items_call(HttpClient *hc, const char *base, const Strin
     char *url = xfmt("%s/Playlists/%s/Items?%s=%s&userId=%s", base, esc, param, q, uid);
     Buffer resp = {0};
     char *e = NULL;
-    bool ok = remove ? musicStats_http_delete(hc, url, headers, &resp, NULL, NULL, false, &e)
-                     : musicStats_http_post(hc, url, NULL, headers, &resp, NULL, NULL, false, &e);
+    bool ok = remove ? http_delete(hc, url, headers, &resp, NULL, NULL, false, &e)
+                     : http_post(hc, url, NULL, headers, &resp, NULL, NULL, false, &e);
     if (!ok) {
         if (err) *err = xfmt("%s Jellyfin playlist %s: %s", remove ? "clear" : "add items to", playlist_id, e ? e : "request failed");
         free(e);
@@ -852,7 +852,7 @@ static bool jf_delete_playlist(HttpClient *hc, const char *base, const StringMap
     Buffer resp = {0};
     int status = 0;
     char *e = NULL;
-    bool ok = musicStats_http_delete(hc, url, headers, &resp, &status, NULL, false, &e);
+    bool ok = http_delete(hc, url, headers, &resp, &status, NULL, false, &e);
     if (!ok && status == 404) {
         ok = true;
         free(e);
@@ -886,7 +886,7 @@ static bool jf_create_playlist(HttpClient *hc, const char *base, const StringMap
     char *url = xfmt("%s/Playlists", base);
     Buffer resp = {0};
     char *e = NULL;
-    bool ok = musicStats_http_post(hc, url, body.data ? body.data : "", headers, &resp, NULL, NULL, false, &e);
+    bool ok = http_post(hc, url, body.data ? body.data : "", headers, &resp, NULL, NULL, false, &e);
     if (!ok) {
         if (err) *err = xfmt("create Jellyfin playlist %s: %s", name, e ? e : "request failed");
         free(e);

@@ -403,3 +403,29 @@ void json_free(JVal *v)
     }
     free(v);
 }
+
+void t_json_write_string(Buffer *b, const char *s)
+{
+    if (!s) { buf_cstr(b, "\"\""); return; }
+    buf_char(b, '"');
+    for (const unsigned char *p = (const unsigned char *)s; *p; ++p) {
+        unsigned char c = *p;
+        switch (c) {
+            case '"': buf_cstr(b, "\\\""); break;
+            case '\\': buf_cstr(b, "\\\\"); break;
+            case '\b': buf_cstr(b, "\\b"); break;
+            case '\f': buf_cstr(b, "\\f"); break;
+            case '\n': buf_cstr(b, "\\n"); break;
+            case '\r': buf_cstr(b, "\\r"); break;
+            case '\t': buf_cstr(b, "\\t"); break;
+            case '<': buf_cstr(b, "\\u003c"); break;
+            case '>': buf_cstr(b, "\\u003e"); break;
+            case '&': buf_cstr(b, "\\u0026"); break;
+            case 0x01: buf_cstr(b, "\\u0000"); break;
+            default:
+                if (c < 0x20) buf_fmt(b, "\\u%04x", c);
+                else buf_char(b, (char)c);
+        }
+    }
+    buf_char(b, '"');
+}

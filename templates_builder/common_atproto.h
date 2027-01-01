@@ -1,7 +1,7 @@
 #ifndef ATPROTO_H
 #define ATPROTO_H
 
-#include "musicStats.h"
+#include "common.h"
 
 typedef struct AtSession {
     char *AccessJwt;
@@ -30,8 +30,8 @@ void atproto_records_free(AtRepoRecordVec *records);
 void atproto_records_sort_rkey_desc(AtRepoRecordVec *records);
 char *atproto_handle_for_did(HttpClient *hc, const char *did);
 
-void musicStats_parse_at_uri(const char *raw, char **repo, char **collection, char **err);
-bool musicStats_resolve_identity(HttpClient *hc, const char *repo, const char *pds_override,
+void atproto_parse_at_uri(const char *raw, char **repo, char **collection, char **err);
+bool atproto_resolve_identity(HttpClient *hc, const char *repo, const char *pds_override,
                            char **did, char **handle, char **pds, char **err);
 
 #endif

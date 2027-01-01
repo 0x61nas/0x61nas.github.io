@@ -1,4 +1,4 @@
-#include "atproto.h"
+#include "common_atproto.h"
 #include <unistd.h>
 
 /* ---------------- AT Protocol paths and identity ---------------- */
@@ -11,7 +11,7 @@ static char *atproto_xrpc_url(const char *pds, const char *method)
     return url;
 }
 
-void musicStats_parse_at_uri(const char *raw, char **repo, char **collection, char **err)
+void atproto_parse_at_uri(const char *raw, char **repo, char **collection, char **err)
 {
     *repo = NULL; *collection = NULL;
     char *t = trim_dup(raw ? raw : "");
@@ -55,7 +55,7 @@ static bool resolve_handle(HttpClient *hc, const char *handle, char **did, char 
         free(q);
         JVal *root = NULL;
         char *e = NULL;
-        if (!musicStats_get_json(hc, u, NULL, NULL, &root, &e)) { free(u); free(last); last = e; continue; }
+        if (!http_get_json(hc, u, NULL, NULL, &root, &e)) { free(u); free(last); last = e; continue; }
         const char *d = j_str(root, "did");
         if (starts_with(d, "did:")) { *did = xstrdup(d); json_free(root); free(u); free(last); return true; }
         free(last);
@@ -87,7 +87,7 @@ static bool fetch_did_document(HttpClient *hc, const char *did, JVal **out, char
         return false;
     }
     char *e = NULL;
-    bool ok = musicStats_get_json(hc, u, NULL, NULL, out, &e);
+    bool ok = http_get_json(hc, u, NULL, NULL, out, &e);
     free(u);
     if (!ok) { if (err) *err = e; else free(e); return false; }
     return true;
@@ -108,7 +108,7 @@ static char *find_pds(const JVal *doc)
     return xstrdup("");
 }
 
-bool musicStats_resolve_identity(HttpClient *hc, const char *repo, const char *pds_override,
+bool atproto_resolve_identity(HttpClient *hc, const char *repo, const char *pds_override,
                            char **did_out, char **handle_out, char **pds_out, char **err)
 {
     char *repo_trim = trim_dup(repo ? repo : "");
@@ -206,7 +206,7 @@ static JVal *post_for_json(HttpClient *hc, const char *url, const char *body,
 {
     Buffer resp = {0};
     char *e = NULL;
-    bool ok = musicStats_http_post(hc, url, body, headers, &resp, NULL, NULL, false, &e);
+    bool ok = http_post(hc, url, body, headers, &resp, NULL, NULL, false, &e);
     if (!ok) {
         free(resp.data);
         if (err) *err = e ? e : xstrdup("request failed");
@@ -286,7 +286,7 @@ bool atproto_post_authed(HttpClient *hc, const char *pds, AtSession *sess,
         Buffer resp = {0};
         int status = 0;
         char *e = NULL;
-        bool ok = musicStats_http_post(hc, url, body_json, &headers, &resp, &status, NULL, false, &e);
+        bool ok = http_post(hc, url, body_json, &headers, &resp, &status, NULL, false, &e);
         free(resp.data);
         free_headers(&headers);
         if (ok) { free(url); free(last_err); return true; }
@@ -1021,7 +1021,7 @@ static bool atproto_download_repo_car(HttpClient *hc, const char *pds, const cha
     free(qdid);
     Buffer body = {0};
     char *e = NULL;
-    bool ok = musicStats_http_get(hc, url, "application/vnd.ipld.car", NULL, NULL, true,
+    bool ok = http_get(hc, url, "application/vnd.ipld.car", NULL, NULL, true,
                             &body, NULL, NULL, &e);
     free(url);
     if (!ok) {
@@ -1036,18 +1036,18 @@ static bool atproto_download_repo_car(HttpClient *hc, const char *pds, const cha
 
 static char *car_cache_dir(void)
 {
-    const char *override = getenv("MUSICSTATS_CAR_CACHE");
+    const char *override = getenv("ATPROTO_CAR_CACHE");
     if (override && *override) return xstrdup(override);
     const char *xdg = getenv("XDG_CACHE_HOME");
-    if (xdg && *xdg) return t_path_join(xdg, "musicStats");
+    if (xdg && *xdg) return t_path_join(xdg, "atproto");
     const char *home = getenv("HOME");
     if (home && *home) {
         char *cache = t_path_join(home, ".cache");
-        char *dir = t_path_join(cache, "musicStats");
+        char *dir = t_path_join(cache, "atproto");
         free(cache);
         return dir;
     }
-    return xstrdup("/tmp/musicStats-cache");
+    return xstrdup("/tmp/atproto-cache");
 }
 
 static void car_cache_paths(const char *did, char **car_out, char **rev_out)
@@ -1069,7 +1069,7 @@ static char *fetch_repo_revision(HttpClient *hc, const char *pds, const char *di
     free(base); free(qdid);
     JVal *root = NULL;
     char *e = NULL;
-    bool ok = musicStats_get_json(hc, url, NULL, NULL, &root, &e);
+    bool ok = http_get_json(hc, url, NULL, NULL, &root, &e);
     free(url);
     if (!ok) { free(e); return xstrdup(""); }
     const char *rev = j_str(root, "rev");
@@ -1192,7 +1192,7 @@ static bool atproto_list_collection_records(HttpClient *hc, const char *pds, con
         free(q.data);
         JVal *root = NULL;
         char *e = NULL;
-        if (!musicStats_get_json(hc, url, NULL, NULL, &root, &e)) {
+        if (!http_get_json(hc, url, NULL, NULL, &root, &e)) {
             free(url);
             if (err) *err = e ? e : xstrdup("request failed"); else free(e);
             goto done;

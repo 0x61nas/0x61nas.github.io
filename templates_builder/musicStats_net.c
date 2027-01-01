@@ -1,6 +1,6 @@
 #define _GNU_SOURCE
 #include "musicStats.h"
-#include "atproto.h"
+#include "common_atproto.h"
 #include <sys/types.h>
 #include <sys/wait.h>
 #include <dirent.h>
@@ -128,7 +128,7 @@ bool musicStats_fetch_plays(HttpClient *hc, const char *pds, const char *repo, c
         free(q_repo); free(q_coll);
         JVal *root = NULL;
         char *e = NULL;
-        if (!musicStats_get_json(hc, u.data, NULL, NULL, &root, &e)) {
+        if (!http_get_json(hc, u.data, NULL, NULL, &root, &e)) {
             if (err) *err = e; else free(e);
             free(u.data); free(base); free(cursor);
             return false;
@@ -213,7 +213,7 @@ bool musicStats_fetch_toolkit_use(HttpClient *hc, const char *pds, const char *r
         Buffer body = {0};
         int status = 0;
         char *e = NULL;
-        bool ok = musicStats_http_get(hc, u.data, "application/json", NULL, T_UA, false, &body, &status, NULL, &e);
+        bool ok = http_get(hc, u.data, "application/json", NULL, T_UA, false, &body, &status, NULL, &e);
         free(u.data);
         if (!ok) {
             if (status == 400 || status == 404) { free(e); free(body.data); break; }
@@ -262,7 +262,7 @@ bool musicStats_fetch_toolkit_use(HttpClient *hc, const char *pds, const char *r
 static bool yt_dlp_lookup(const char *track, const char *artist, YtMeta *out, char **err)
 {
     char *query = xfmt("ytsearch1:%s %s", track, artist);
-    char *qq = musicStats_shell_quote(query);
+    char *qq = http_shell_quote(query);
     char *cmd = xfmt("yt-dlp --no-playlist --skip-download --dump-json --no-warnings %s 2>/dev/null", qq);
     free(qq);
     FILE *pipe = popen(cmd, "r");
@@ -462,7 +462,7 @@ static ArtworkHit lookup_jellyfin_artwork(HttpClient *hc, ArtworkConfig *cfg, Ar
     free(term); free(qt);
     JVal *root = NULL;
     char *e = NULL;
-    if (!musicStats_get_json_headers(hc, url, &headers, &root, &e)) { free(e); free(url); free(base); return hit; }
+    if (!http_get_json_headers(hc, url, &headers, &root, &e)) { free(e); free(url); free(base); return hit; }
     free(url);
     const JVal *items = j_get(root, "Items");
     double best = -1.0;
@@ -520,7 +520,7 @@ static ArtworkHit lookup_audiodb(HttpClient *hc, ArtworkConfig *cfg, ArtworkRequ
         char *url = xfmt("https://www.theaudiodb.com/api/v1/json/%s/searchtrack.php?s=%s&t=%s", ekey, qs, qt);
         free(qs); free(qt);
         JVal *root = NULL; char *e = NULL;
-        if (!musicStats_get_json(hc, url, NULL, NULL, &root, &e)) { free(e); free(url); free(ekey); return hit; }
+        if (!http_get_json(hc, url, NULL, NULL, &root, &e)) { free(e); free(url); free(ekey); return hit; }
         free(url);
         const JVal *tracks = j_get(root, "track");
         double best = 0; char *best_url = xstrdup("");
@@ -545,7 +545,7 @@ static ArtworkHit lookup_audiodb(HttpClient *hc, ArtworkConfig *cfg, ArtworkRequ
     char *url = xfmt("https://www.theaudiodb.com/api/v1/json/%s/searchalbum.php?%s", ekey, q.data ? q.data : "");
     free(q.data); free(ekey);
     JVal *root = NULL; char *e = NULL;
-    if (!musicStats_get_json(hc, url, NULL, NULL, &root, &e)) { free(e); free(url); return hit; }
+    if (!http_get_json(hc, url, NULL, NULL, &root, &e)) { free(e); free(url); return hit; }
     free(url);
     const JVal *albums = j_get(root, "album");
     double best = 0; char *best_url = xstrdup("");
@@ -577,7 +577,7 @@ static ArtworkHit lookup_discogs(HttpClient *hc, ArtworkConfig *cfg, ArtworkRequ
     char *auth = xfmt("Discogs token=%s", token); free(token);
     map_set_cstr(&headers, "Authorization", auth); free(auth);
     JVal *root = NULL; char *e = NULL;
-    if (!musicStats_get_json_headers(hc, url, &headers, &root, &e)) { free(e); free(url); return hit; }
+    if (!http_get_json_headers(hc, url, &headers, &root, &e)) { free(e); free(url); return hit; }
     free(url);
     const JVal *results = j_get(root, "results");
     double best = 0; char *best_url = xstrdup("");
@@ -612,7 +612,7 @@ static ArtworkHit lookup_itunes(HttpClient *hc, ArtworkConfig *cfg, ArtworkReque
     char *url = xfmt("https://itunes.apple.com/search?term=%s&entity=%s&limit=10", qt, entity);
     free(qt);
     JVal *root = NULL; char *e = NULL;
-    if (!musicStats_get_json(hc, url, NULL, NULL, &root, &e)) { free(e); free(url); return hit; }
+    if (!http_get_json(hc, url, NULL, NULL, &root, &e)) { free(e); free(url); return hit; }
     free(url);
     const JVal *results = j_get(root, "results");
     double best = 0; char *best_url = xstrdup("");
@@ -646,7 +646,7 @@ static ArtworkHit lookup_deezer(HttpClient *hc, ArtworkConfig *cfg, ArtworkReque
     char *url = xfmt("https://api.deezer.com/search/%s?q=%s&limit=10", kind, qt);
     free(qt);
     JVal *root = NULL; char *e = NULL;
-    if (!musicStats_get_json(hc, url, NULL, NULL, &root, &e)) { free(e); free(url); return hit; }
+    if (!http_get_json(hc, url, NULL, NULL, &root, &e)) { free(e); free(url); return hit; }
     free(url);
     const JVal *data = j_get(root, "data");
     double best = 0; char *best_url = xstrdup("");
@@ -687,7 +687,7 @@ static char *store_artwork(HttpClient *hc, ArtworkConfig *cfg, const char *key, 
 {
     Buffer body = {0};
     char *e = NULL;
-    if (!musicStats_http_get(hc, hit->URL, "image/*,*/*;q=0.8", &hit->Headers, T_UA, true, &body, NULL, NULL, &e)) {
+    if (!http_get(hc, hit->URL, "image/*,*/*;q=0.8", &hit->Headers, T_UA, true, &body, NULL, NULL, &e)) {
         if (err) *err = e; else free(e);
         free(body.data);
         return NULL;

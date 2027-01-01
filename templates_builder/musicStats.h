@@ -758,12 +758,8 @@ char *t_lower(const char *s);
 bool t_equal_fold(const char *a, const char *b);
 char *t_safe(const char *s);
 char *t_path_base(const char *p);
-char *t_path_join(const char *a, const char *b);
 char *t_rel_url(const char *from_dir, const char *target);
 bool t_file_exists(const char *path);
-bool t_write_atomic(const char *path, const void *data, size_t len, char **err);
-bool t_mkdir_all(const char *path);
-char *t_read_file(const char *path, size_t *len_out);
 char *t_format_offset(int offset);
 char *t_go_date(Time t);
 char *t_go_day(Time t);
@@ -800,7 +796,6 @@ double t_since_seconds(Time t); /* time.Since(t).Seconds() */
 bool t_time_zero(Time t);
 char *t_date_key(Time t);
 char *t_month_key(Time t);
-char *t_cache_id(const char *prefix, const char *value);
 char *t_artist_cache_id(const char *name);
 char *t_album_cache_id(const char *key);
 char *t_track_cache_id(const char *key);
@@ -813,7 +808,6 @@ double t_percent(double part, double whole);
 int t_duration_bucket_index(double d);
 int t_heat_level(int plays, int max);
 double t_clamp(double v, double lo, double hi);
-void t_json_write_string(Buffer *b, const char *s);
 void t_json_indent(Buffer *b, int depth);
 char *t_json_map_strings(const StringMap *m);
 char *t_jellyfin_base_url(const char *url);
@@ -835,13 +829,6 @@ char *t_trim_chars(const char *s, const char *chars);
 int t_compare_time(Time a, Time b);
 static inline bool t_before(Time a, Time b) { return t_compare_time(a, b) < 0; }
 static inline bool t_after(Time a, Time b) { return t_compare_time(a, b) > 0; }
-
-/* map helpers */
-void map_set_cstr(StringMap *m, const char *key, const char *val);
-const char *map_get_cstr(const StringMap *m, const char *key);
-void map_set_bool(StringMap *m, const char *key, bool val);
-bool map_get_bool(const StringMap *m, const char *key, bool *found);
-void map_set_owned(StringMap *m, const char *key, void *val);
 
 /* ---------- json/cache ---------- */
 MusicStatsDataCache *musicStats_cache_new_empty(void);
@@ -869,22 +856,6 @@ bool musicStats_genres_load(const JVal *obj, GenreCache **out);
 
 /* ---------- net ---------- */
 
-struct HttpResult {
-    Buffer body;
-    int status;
-    StringMap headers;
-};
-void musicStats_sleep_seconds(double seconds);
-char *musicStats_shell_quote(const char *s);
-bool musicStats_http_get(HttpClient *hc, const char *url, const char *accept, const StringMap *headers,
-                   const char *user_agent, bool retry, Buffer *body, int *status, StringMap *resp_headers, char **err);
-bool musicStats_http_post(HttpClient *hc, const char *url, const char *body_json, const StringMap *headers,
-                    Buffer *resp, int *status_out, StringMap *resp_headers, bool retry_rate_limit, char **err);
-bool musicStats_http_delete(HttpClient *hc, const char *url, const StringMap *headers,
-                      Buffer *resp, int *status_out, StringMap *resp_headers, bool retry_rate_limit, char **err);
-bool musicStats_get_json(HttpClient *hc, const char *url, const char *accept, const StringMap *headers, JVal **out, char **err);
-bool musicStats_get_json_headers(HttpClient *hc, const char *url, const StringMap *headers, JVal **out, char **err);
-bool musicStats_get_json_no_retry(HttpClient *hc, const char *url, JVal **out, int *status, StringMap *rh, char **err);
 bool musicStats_fetch_plays(HttpClient *hc, const char *pds, const char *repo, const char *collection,
                       int max_records, bool quiet, StringMap *stop_at,
                       PlayVec **plays, int *skipped, int *invalid_durations, char **err);

@@ -1024,3 +1024,109 @@ char **map_sorted_keys(const StringMap *m, size_t *count)
     *count = n;
     return keys;
 }
+
+void map_set_cstr(StringMap *m, const char *key, const char *val) { map_set(m, key, (void *)xstrdup(val ? val : "")); }
+const char *map_get_cstr(const StringMap *m, const char *key) { return (const char *)map_get(m, key); }
+void map_set_bool(StringMap *m, const char *key, bool val) { map_set(m, key, val ? (void *)1 : NULL); }
+bool map_get_bool(const StringMap *m, const char *key, bool *found)
+{
+    if (!map_has(m, key)) { if (found) *found = false; return false; }
+    if (found) *found = true;
+    return map_get(m, key) != NULL;
+}
+void map_set_owned(StringMap *m, const char *key, void *val) { map_set(m, key, val); }
+
+char *t_path_join(const char *a, const char *b) { return path_join(a, b); }
+
+bool t_mkdir_all(const char *path)
+{
+    if (!path || !*path) return true;
+    char *copy = xstrdup(path);
+    size_t n = strlen(copy);
+    for (size_t i = 1; i <= n; ++i) {
+        if (copy[i] == '/' || copy[i] == '\0') {
+            char saved = copy[i];
+            copy[i] = '\0';
+            if (copy[0] && mkdir(copy, 0755) != 0 && errno != EEXIST) {
+                struct stat st;
+                if (stat(copy, &st) != 0 || !S_ISDIR(st.st_mode)) {
+                    free(copy);
+                    return false;
+                }
+            }
+            copy[i] = saved;
+        }
+    }
+    free(copy);
+    return true;
+}
+
+char *t_read_file(const char *path, size_t *len_out)
+{
+    FILE *f = fopen(path, "rb");
+    if (!f) return NULL;
+    Buffer b = {0};
+    char chunk[65536];
+    size_t n;
+    while ((n = fread(chunk, 1, sizeof(chunk), f)) > 0) buf_append(&b, chunk, n);
+    fclose(f);
+    if (len_out) *len_out = b.len;
+    return b.data ? b.data : xstrdup("");
+}
+
+bool t_write_atomic(const char *path, const void *data, size_t len, char **err)
+{
+    char *dir = path_dir(path);
+    if (strcmp(dir, ".") != 0 && strcmp(dir, "/") != 0) {
+        if (!t_mkdir_all(dir)) {
+            if (err) *err = xfmt("mkdir %s: %s", dir, strerror(errno));
+            free(dir);
+            return false;
+        }
+    }
+    char *tmp = xfmt("%s/.stats-XXXXXX", dir);
+    int fd = mkstemp(tmp);
+    if (fd < 0) {
+        if (err) *err = xfmt("open %s: %s", tmp, strerror(errno));
+        free(tmp); free(dir);
+        return false;
+    }
+    size_t written = 0;
+    const char *p = data;
+    while (written < len) {
+        ssize_t n = write(fd, p + written, len - written);
+        if (n < 0) {
+            if (errno == EINTR) continue;
+            if (err) *err = xfmt("write %s: %s", tmp, strerror(errno));
+            close(fd); unlink(tmp); free(tmp); free(dir);
+            return false;
+        }
+        written += (size_t)n;
+    }
+    fchmod(fd, 0644);
+    if (close(fd) != 0) {
+        if (err) *err = xfmt("close %s: %s", tmp, strerror(errno));
+        unlink(tmp); free(tmp); free(dir);
+        return false;
+    }
+    if (rename(tmp, path) != 0) {
+        if (err) *err = xfmt("rename %s %s: %s", tmp, path, strerror(errno));
+        unlink(tmp); free(tmp); free(dir);
+        return false;
+    }
+    free(tmp); free(dir);
+    return true;
+}
+
+char *t_cache_id(const char *prefix, const char *value)
+{
+    const char *v = value ? value : "";
+    size_t n = strlen(v);
+    char *tmp = malloc(n + 1);
+    for (size_t i = 0; i < n; ++i) tmp[i] = v[i] == '\x01' ? '\0' : v[i];
+    char *hex = sha256_hex(tmp, n);
+    free(tmp);
+    char *out = xfmt("%s-%.32s", prefix, hex);
+    free(hex);
+    return out;
+}

@@ -1,11 +1,11 @@
 #define _GNU_SOURCE
-#include "musicStats.h"
+#include "common.h"
 #include <sys/wait.h>
 
 #define T_MAX_RESPONSE (128u << 20)
-#define T_UA "musicStats/0.5.0"
+#define HTTP_DEFAULT_UA "stats/0.5.0"
 
-void musicStats_sleep_seconds(double seconds)
+void http_sleep_seconds(double seconds)
 {
     if (seconds <= 0) return;
     struct timespec ts;
@@ -14,7 +14,7 @@ void musicStats_sleep_seconds(double seconds)
     nanosleep(&ts, NULL);
 }
 
-char *musicStats_shell_quote(const char *s)
+char *http_shell_quote(const char *s)
 {
     Buffer b = {0};
     buf_char(&b, '\'');
@@ -179,31 +179,31 @@ static bool http_get_inner(HttpClient *hc, const char *url, const char *accept, 
             double delay = (double)(1 << (attempt - 1));
             if (retry_after > 0) delay = retry_after;
             if (delay > 15.0) delay = 15.0;
-            musicStats_sleep_seconds(delay);
+            http_sleep_seconds(delay);
         }
         retry_after = 0;
-        char *body_path = xfmt("/tmp/musicStats-body-XXXXXX");
+        char *body_path = xfmt("/tmp/stats-body-XXXXXX");
         int fd = mkstemp(body_path);
         if (fd < 0) { free(body_path); if (err) *err = xstrdup(strerror(errno)); return false; }
         close(fd);
-        char *hdr_path = xfmt("/tmp/musicStats-hdr-XXXXXX");
+        char *hdr_path = xfmt("/tmp/stats-hdr-XXXXXX");
         fd = mkstemp(hdr_path);
         if (fd < 0) { unlink(body_path); free(body_path); free(hdr_path); if (err) *err = xstrdup(strerror(errno)); return false; }
         close(fd);
-        char *err_path = xfmt("/tmp/musicStats-curl-XXXXXX");
+        char *err_path = xfmt("/tmp/stats-curl-XXXXXX");
         fd = mkstemp(err_path);
         if (fd < 0) { unlink(body_path); unlink(hdr_path); free(body_path); free(hdr_path); free(err_path); if (err) *err = xstrdup(strerror(errno)); return false; }
         close(fd);
-        char *q_url = musicStats_shell_quote(url);
-        char *q_body = musicStats_shell_quote(body_path);
-        char *q_hdr = musicStats_shell_quote(hdr_path);
-        char *q_err = musicStats_shell_quote(err_path);
+        char *q_url = http_shell_quote(url);
+        char *q_body = http_shell_quote(body_path);
+        char *q_hdr = http_shell_quote(hdr_path);
+        char *q_err = http_shell_quote(err_path);
         Buffer cmd = {0};
         buf_fmt(&cmd, "curl -sS -L --max-time %.3f -A %s -D %s -o %s -w '%%{http_code}'",
-                timeout, musicStats_shell_quote(user_agent && *user_agent ? user_agent : T_UA), q_hdr, q_body);
+                timeout, http_shell_quote(user_agent && *user_agent ? user_agent : HTTP_DEFAULT_UA), q_hdr, q_body);
         if (accept && *accept) {
             char *hv = xfmt("Accept: %s", accept);
-            char *qv = musicStats_shell_quote(hv);
+            char *qv = http_shell_quote(hv);
             buf_fmt(&cmd, " -H %s", qv);
             free(hv); free(qv);
         }
@@ -212,7 +212,7 @@ static bool http_get_inner(HttpClient *hc, const char *url, const char *accept, 
                 if (!headers->entries[i].key) continue;
                 const char *val = (const char *)headers->entries[i].val;
                 char *hv = xfmt("%s: %s", headers->entries[i].key, val ? val : "");
-                char *qv = musicStats_shell_quote(hv);
+                char *qv = http_shell_quote(hv);
                 buf_fmt(&cmd, " -H %s", qv);
                 free(hv); free(qv);
             }
@@ -279,7 +279,7 @@ static bool http_get_inner(HttpClient *hc, const char *url, const char *accept, 
     return false;
 }
 
-bool musicStats_http_get(HttpClient *hc, const char *url, const char *accept, const StringMap *headers,
+bool http_get(HttpClient *hc, const char *url, const char *accept, const StringMap *headers,
                    const char *user_agent, bool retry, Buffer *body, int *status, StringMap *resp_headers, char **err)
 {
     return http_get_inner(hc, url, accept, headers, user_agent, retry ? 4 : 1, body, status, resp_headers, err);
@@ -296,10 +296,10 @@ static bool http_write_inner(const char *method, HttpClient *hc, const char *url
             double delay = (double)(1 << (attempt - 1));
             if (retry_after > 0) delay = retry_after;
             if (delay > 15.0) delay = 15.0;
-            musicStats_sleep_seconds(delay);
+            http_sleep_seconds(delay);
         }
         retry_after = 0;
-        char *body_path = xfmt("/tmp/musicStats-post-XXXXXX");
+        char *body_path = xfmt("/tmp/stats-post-XXXXXX");
         int fd = mkstemp(body_path);
         if (fd < 0) { free(body_path); if (err) *err = xstrdup(strerror(errno)); return false; }
         close(fd);
@@ -307,37 +307,37 @@ static bool http_write_inner(const char *method, HttpClient *hc, const char *url
             FILE *f = fopen(body_path, "wb");
             if (f) { fwrite(body_json, 1, strlen(body_json), f); fclose(f); }
         }
-        char *resp_path = xfmt("/tmp/musicStats-resp-XXXXXX");
+        char *resp_path = xfmt("/tmp/stats-resp-XXXXXX");
         fd = mkstemp(resp_path);
         if (fd < 0) { unlink(body_path); free(body_path); free(resp_path); if (err) *err = xstrdup(strerror(errno)); return false; }
         close(fd);
-        char *hdr_path = xfmt("/tmp/musicStats-phdr-XXXXXX");
+        char *hdr_path = xfmt("/tmp/stats-phdr-XXXXXX");
         fd = mkstemp(hdr_path);
         if (fd < 0) { unlink(body_path); unlink(resp_path); free(body_path); free(resp_path); free(hdr_path); if (err) *err = xstrdup(strerror(errno)); return false; }
         close(fd);
-        char *err_path = xfmt("/tmp/musicStats-pcurl-XXXXXX");
+        char *err_path = xfmt("/tmp/stats-pcurl-XXXXXX");
         fd = mkstemp(err_path);
         if (fd < 0) { unlink(body_path); unlink(resp_path); unlink(hdr_path); free(body_path); free(resp_path); free(hdr_path); free(err_path); if (err) *err = xstrdup(strerror(errno)); return false; }
         close(fd);
         Buffer cmd = {0};
         buf_fmt(&cmd, "curl -sS -L -X %s --max-time %.3f -A %s -D %s -o %s -w '%%{http_code}'",
-                method, timeout, musicStats_shell_quote(T_UA), musicStats_shell_quote(hdr_path), musicStats_shell_quote(resp_path));
+                method, timeout, http_shell_quote(HTTP_DEFAULT_UA), http_shell_quote(hdr_path), http_shell_quote(resp_path));
         if (body_json) {
             char *data_arg = xfmt("@%s", body_path);
-            buf_fmt(&cmd, " --data-binary %s -H %s", musicStats_shell_quote(data_arg), musicStats_shell_quote("Content-Type: application/json"));
+            buf_fmt(&cmd, " --data-binary %s -H %s", http_shell_quote(data_arg), http_shell_quote("Content-Type: application/json"));
             free(data_arg);
         }
-        buf_fmt(&cmd, " -H %s", musicStats_shell_quote("Accept: application/json"));
+        buf_fmt(&cmd, " -H %s", http_shell_quote("Accept: application/json"));
         if (headers) {
             for (size_t i = 0; i < headers->cap; ++i) {
                 if (!headers->entries[i].key) continue;
                 char *hv = xfmt("%s: %s", headers->entries[i].key, (const char *)headers->entries[i].val);
-                buf_fmt(&cmd, " -H %s", musicStats_shell_quote(hv));
+                buf_fmt(&cmd, " -H %s", http_shell_quote(hv));
                 free(hv);
             }
         }
-        char *q_err = musicStats_shell_quote(err_path);
-        buf_fmt(&cmd, " -- %s 2> %s", musicStats_shell_quote(url), q_err);
+        char *q_err = http_shell_quote(err_path);
+        buf_fmt(&cmd, " -- %s 2> %s", http_shell_quote(url), q_err);
         free(q_err);
         FILE *pipe = popen(cmd.data, "r");
         free(cmd.data);
@@ -398,23 +398,23 @@ static bool http_write_inner(const char *method, HttpClient *hc, const char *url
     return false;
 }
 
-bool musicStats_http_post(HttpClient *hc, const char *url, const char *body_json, const StringMap *headers,
+bool http_post(HttpClient *hc, const char *url, const char *body_json, const StringMap *headers,
                     Buffer *resp, int *status_out, StringMap *resp_headers, bool retry_rate_limit, char **err)
 {
     return http_write_inner("POST", hc, url, body_json, headers, resp, status_out, resp_headers, retry_rate_limit, err);
 }
 
-bool musicStats_http_delete(HttpClient *hc, const char *url, const StringMap *headers,
+bool http_delete(HttpClient *hc, const char *url, const StringMap *headers,
                       Buffer *resp, int *status_out, StringMap *resp_headers, bool retry_rate_limit, char **err)
 {
     return http_write_inner("DELETE", hc, url, NULL, headers, resp, status_out, resp_headers, retry_rate_limit, err);
 }
 
-bool musicStats_get_json(HttpClient *hc, const char *url, const char *accept, const StringMap *headers, JVal **out, char **err)
+bool http_get_json(HttpClient *hc, const char *url, const char *accept, const StringMap *headers, JVal **out, char **err)
 {
     Buffer body = {0};
     char *e = NULL;
-    if (!musicStats_http_get(hc, url, accept ? accept : "application/json", headers, T_UA, true, &body, NULL, NULL, &e)) {
+    if (!http_get(hc, url, accept ? accept : "application/json", headers, HTTP_DEFAULT_UA, true, &body, NULL, NULL, &e)) {
         if (err) *err = e; else free(e);
         free(body.data);
         return false;
@@ -431,18 +431,18 @@ bool musicStats_get_json(HttpClient *hc, const char *url, const char *accept, co
     return true;
 }
 
-bool musicStats_get_json_headers(HttpClient *hc, const char *url, const StringMap *headers, JVal **out, char **err)
+bool http_get_json_headers(HttpClient *hc, const char *url, const StringMap *headers, JVal **out, char **err)
 {
-    return musicStats_get_json(hc, url, "application/json", headers, out, err);
+    return http_get_json(hc, url, "application/json", headers, out, err);
 }
 
-bool musicStats_get_json_no_retry(HttpClient *hc, const char *url, JVal **out, int *status, StringMap *rh, char **err)
+bool http_get_json_no_retry(HttpClient *hc, const char *url, JVal **out, int *status, StringMap *rh, char **err)
 {
     Buffer body = {0};
     int code = 0;
     StringMap headers = {0};
     char *e = NULL;
-    bool ok = musicStats_http_get(hc, url, "application/json", NULL, T_UA, false, &body, &code, &headers, &e);
+    bool ok = http_get(hc, url, "application/json", NULL, HTTP_DEFAULT_UA, false, &body, &code, &headers, &e);
     if (rh) *rh = headers;
     else {
         for (size_t i = 0; i < headers.cap; ++i) if (headers.entries[i].key) { free(headers.entries[i].key); if (headers.entries[i].val) free(headers.entries[i].val); }
