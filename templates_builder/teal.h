@@ -931,6 +931,9 @@ typedef struct LyricsResult {
     StrVec Sources;
 } LyricsResult;
 
+bool teal_jellyfin_find_audio_id(TealHttp *hc, const char *base, const StringMap *headers,
+                                 const char *track, const char *artist, const char *album,
+                                 bool prefer_lyrics, char **id_out, char **err);
 bool teal_resolve_lyrics(TealHttp *hc, LyricsConfig *cfg, const PlayVec *plays, StringMap *cached, LyricsResult *result);
 int teal_fetch_year_lyrics(TealHttp *hc, LyricsConfig *cfg, const PlayVec *plays, int year,
                            StringMap *entries, int max_songs);
@@ -1002,8 +1005,7 @@ typedef struct PlaylistExportConfig {
 } PlaylistExportConfig;
 
 typedef struct PlaylistExportResult {
-    int Playlists, Created, Updated, Unchanged, Skipped;
-    int Tracks, Found, Missing;
+    int Created, Updated, Unchanged, Skipped, Found, Missing;
 } PlaylistExportResult;
 
 bool teal_export_jellyfin_playlists(TealHttp *hc, const PlaylistExportConfig *cfg,

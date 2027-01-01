@@ -808,13 +808,6 @@ static bool run_export_playlists(int argc, char **argv, char **err_out)
         return false;
     }
     if (timeout <= 0) { if (err_out) *err_out = xstrdup("-timeout must be greater than zero"); return false; }
-    char *urlTrim = trim_alloc(jellyfinURL), *keyTrim = trim_alloc(jellyfinKey);
-    if (!*urlTrim || !*keyTrim) {
-        if (err_out) *err_out = xstrdup("export-playlists requires -jellyfin-url and -jellyfin-api-key (or JELLYFIN_URL and JELLYFIN_API_KEY)");
-        free(urlTrim); free(keyTrim);
-        return false;
-    }
-    free(urlTrim); free(keyTrim);
     char *outDir = path_dir(outFlag && *outFlag ? outFlag : "index.html");
     char *playlistsDir = trim_alloc(playlistsDirFlag ? playlistsDirFlag : "");
     if (!*playlistsDir) { free(playlistsDir); playlistsDir = t_path_join(outDir, "playlists"); }
@@ -832,8 +825,8 @@ static bool run_export_playlists(int argc, char **argv, char **err_out)
         if (err_out) *err_out = eerr ? eerr : xstrdup("export playlists failed");
         else free(eerr);
     } else if (!quiet) {
-        fprintf(stderr, "export-playlists: %d playlists (%d created, %d updated, %d unchanged, %d skipped), %d tracks found, %d missing\n",
-                result.Playlists, result.Created, result.Updated, result.Unchanged, result.Skipped,
+        fprintf(stderr, "export-playlists: %d created, %d updated, %d unchanged, %d skipped; %d tracks found, %d missing\n",
+                result.Created, result.Updated, result.Unchanged, result.Skipped,
                 result.Found, result.Missing);
     }
     free(outDir); free(playlistsDir);
@@ -1465,8 +1458,8 @@ static bool run_main(int argc, char **argv, char **err_out)
             return false;
         }
         if (!quietFlag) {
-            fprintf(stderr, "export-playlists: %d playlists (%d created, %d updated, %d unchanged, %d skipped), %d tracks found, %d missing\n",
-                    eres.Playlists, eres.Created, eres.Updated, eres.Unchanged, eres.Skipped,
+            fprintf(stderr, "export-playlists: %d created, %d updated, %d unchanged, %d skipped; %d tracks found, %d missing\n",
+                    eres.Created, eres.Updated, eres.Unchanged, eres.Skipped,
                     eres.Found, eres.Missing);
         }
     }

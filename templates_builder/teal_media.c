@@ -1613,8 +1613,6 @@ static LyricTopTrackVec top_tracks_by_plays(const PlayVec *plays, int year)
     return out;
 }
 
-static bool jellyfin_find_audio(TealHttp *hc, const char *base, const StringMap *headers, const LyricTopTrack *tr,
-                                char **id_out, char **name_out, char **album_out, char **err);
 static bool fetch_jellyfin_lyrics(TealHttp *hc, LyricsConfig *cfg, const LyricTopTrack *track, LyricsRecord **out, char **err);
 
 static void clone_lyrics_map(const StringMap *in, StringMap *out)
@@ -1635,11 +1633,11 @@ static bool fetch_jellyfin_lyrics(TealHttp *hc, LyricsConfig *cfg, const LyricTo
     if (!*base) { free(base); return true; }
     StringMap headers = {0};
     map_set_cstr(&headers, "X-Emby-Token", cfg->JellyfinKey ? cfg->JellyfinKey : "");
-    char *item_id = NULL, *item_name = NULL, *item_album = NULL;
+    char *item_id = NULL;
     char *fe = NULL;
-    bool found = jellyfin_find_audio(hc, base, &headers, track, &item_id, &item_name, &item_album, &fe);
+    bool found = teal_jellyfin_find_audio_id(hc, base, &headers, track->Name, track->Artist, track->Album, true, &item_id, &fe);
     if (!found) { if (err) *err = fe; else free(fe); free(base); return false; }
-    if (!item_id || !*item_id) { free(fe); free(item_id); free(item_name); free(item_album); free(base); return true; }
+    if (!item_id || !*item_id) { free(fe); free(item_id); free(base); return true; }
     char *esc = url_path_escape(item_id);
     char *lurl = xfmt("%s/Audio/%s/Lyrics", base, esc);
     JVal *lyrics_root = NULL;
@@ -1655,7 +1653,7 @@ static bool fetch_jellyfin_lyrics(TealHttp *hc, LyricsConfig *cfg, const LyricTo
     free(lurl); free(esc);
     if (!ok) {
         if (err) *err = le; else free(le);
-        free(item_id); free(item_name); free(item_album); free(base);
+        free(item_id); free(base);
         return false;
     }
     free(le);
@@ -1680,15 +1678,16 @@ static bool fetch_jellyfin_lyrics(TealHttp *hc, LyricsConfig *cfg, const LyricTo
         rec = NULL;
     }
     *out = rec;
-    free(item_id); free(item_name); free(item_album); free(base);
+    free(item_id); free(base);
     return true;
 }
 
-static bool jellyfin_find_audio(TealHttp *hc, const char *base, const StringMap *headers, const LyricTopTrack *tr,
-                                char **id_out, char **name_out, char **album_out, char **err)
+bool teal_jellyfin_find_audio_id(TealHttp *hc, const char *base, const StringMap *headers,
+                                 const char *track, const char *artist, const char *album,
+                                 bool prefer_lyrics, char **id_out, char **err)
 {
-    *id_out = NULL; *name_out = NULL; *album_out = NULL;
-    char *st = clean_space(tr->Name);
+    *id_out = NULL;
+    char *st = clean_space(track ? track : "");
     char *qst = url_query_escape(st); free(st);
     char *url = xfmt("%s/Items?Fields=Album%%2CArtists%%2CAlbumArtist%%2CHasLyrics&IncludeItemTypes=Audio&Limit=25&Recursive=true&searchTerm=%s", base, qst);
     free(qst);
@@ -1704,7 +1703,7 @@ static bool jellyfin_find_audio(TealHttp *hc, const char *base, const StringMap 
         const char *id = j_str(it, "Id");
         const char *name = j_str(it, "Name");
         if (!*id || !*name) continue;
-        const char *album = j_str(it, "Album");
+        const char *item_album = j_str(it, "Album");
         const char *aa = j_str(it, "AlbumArtist");
         char *jartist = NULL;
         if (*aa) jartist = xstrdup(aa);
@@ -1713,23 +1712,16 @@ static bool jellyfin_find_audio(TealHttp *hc, const char *base, const StringMap 
             const char *a0 = j_len(artists) ? j_string_value(j_at(artists, 0)) : "";
             jartist = xstrdup(a0 ? a0 : "");
         }
-        double score = 0.72 * t_art_name_score(tr->Name, name) +
-            0.23 * t_art_name_score(tr->Artist, jartist) +
-            0.05 * t_art_name_score(tr->Album, album);
+        double score = 0.72 * t_art_name_score(t_safe(track), name) +
+            0.23 * t_art_name_score(t_safe(artist), jartist) +
+            0.05 * t_art_name_score(t_safe(album), item_album);
         free(jartist);
-        bool has_lyrics = j_bool(it, "HasLyrics", false);
-        if (has_lyrics) score += 0.03;
+        if (prefer_lyrics && j_bool(it, "HasLyrics", false)) score += 0.03;
         if (score < 0.62 || score <= best_score) continue;
         best_score = score;
         best = it;
     }
-    if (best) {
-        *id_out = xstrdup(j_str(best, "Id"));
-        *name_out = xstrdup(j_str(best, "Name"));
-        *album_out = xstrdup(j_str(best, "Album"));
-        teal_json_free(root);
-        return true;
-    }
+    if (best) *id_out = xstrdup(j_str(best, "Id"));
     teal_json_free(root);
     return true;
 }
