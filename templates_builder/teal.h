@@ -1001,6 +1001,9 @@ typedef struct PlaylistExportConfig {
     char *Key;
     char *OutDir;
     char *PlaylistsDir;
+    char *Include;
+    char *Exclude;
+    bool LatestDaylistOnly;
     bool Refresh;
     bool DryRun;
     bool Quiet;

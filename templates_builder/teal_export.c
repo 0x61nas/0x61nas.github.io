@@ -1,6 +1,7 @@
 #define _GNU_SOURCE
 #include "teal.h"
 #include <dirent.h>
+#include <fnmatch.h>
 
 /* ========================================================================== */
 /* Jellyfin playlist export                                                   */
@@ -209,6 +210,89 @@ static void collect_tracks_files(const char *dir, StrVec *files)
         free(path);
     }
     closedir(d);
+}
+
+static bool export_glob_match(const char *pattern, const char *text)
+{
+    if (!pattern || !*pattern || !text) return false;
+    char *p = t_lower_utf8(pattern), *s = t_lower_utf8(text);
+    bool hit = fnmatch(p, s, 0) == 0;
+    free(p); free(s);
+    return hit;
+}
+
+static bool export_pattern_list_match(const char *patterns, const char *rel, const char *dir, const char *title)
+{
+    if (!patterns || !*patterns) return false;
+    char *copy = xstrdup(patterns);
+    char *save = NULL;
+    bool hit = false;
+    for (char *tok = strtok_r(copy, ",", &save); tok; tok = strtok_r(NULL, ",", &save)) {
+        char *pat = ex_trim(tok, strlen(tok));
+        if (*pat) {
+            if (export_glob_match(pat, rel) ||
+                (dir && *dir && export_glob_match(pat, dir)) ||
+                (title && *title && export_glob_match(pat, title))) {
+                hit = true;
+                free(pat);
+                break;
+            }
+        }
+        free(pat);
+    }
+    free(copy);
+    return hit;
+}
+
+static char *export_tracks_title(const char *path)
+{
+    size_t len = 0;
+    char *data = t_read_file(path, &len);
+    if (!data) return xstrdup("");
+    const char *p = data;
+    while (*p == ' ' || *p == '\t' || *p == '\r' || *p == '\n') p++;
+    char *title = xstrdup("");
+    if (*p == '#') {
+        p++;
+        const char *end = p;
+        while (*end && *end != '\n' && *end != '\r') end++;
+        free(title);
+        title = ex_trim(p, (size_t)(end - p));
+    }
+    free(data);
+    return title;
+}
+
+static char *export_file_rel(const char *path, const char *playlists_dir, const char *out_dir)
+{
+    char *rel = NULL;
+    if (playlists_dir && *playlists_dir) rel = t_rel_url(playlists_dir, path);
+    if (!rel || !*rel || strncmp(rel, "..", 2) == 0) {
+        free(rel);
+        rel = (out_dir && *out_dir) ? t_rel_url(out_dir, path) : xstrdup("");
+    }
+    return rel;
+}
+
+static char *export_rel_dir(const char *rel)
+{
+    const char *slash = rel ? strrchr(rel, '/') : NULL;
+    return slash ? xstrndup(rel, (size_t)(slash - rel)) : xstrdup("");
+}
+
+static bool export_daylist_date_for_rel(const char *rel, char *date, size_t cap)
+{
+    if (!rel || strncmp(rel, "daylist/", 8) != 0) return false;
+    const char *p = rel + 8;
+    if (strlen(p) < 11 || cap < 11) return false;
+    for (int i = 0; i < 10; ++i) {
+        if (i == 4 || i == 7) { if (p[i] != '-') return false; }
+        else if (!isdigit((unsigned char)p[i])) return false;
+    }
+    if (p[10] != '/') return false;
+    memcpy(date, p, 10);
+    date[10] = '\0';
+    return true;
 }
 
 static void collect_year_files(const char *out_dir, StrVec *files)
@@ -1011,22 +1095,62 @@ bool teal_export_jellyfin_playlists(TealHttp *hc, const PlaylistExportConfig *cf
     }
     files.count = w;
 
+    const char *out_dir = cfg && cfg->OutDir && *cfg->OutDir ? cfg->OutDir : ".";
+    bool filter_active = cfg && ((cfg->Include && *cfg->Include) || (cfg->Exclude && *cfg->Exclude) || cfg->LatestDaylistOnly);
+    size_t filtered = 0;
+    if (filter_active && files.count > 0) {
+        char latest_daylist[11] = {0};
+        if (cfg->LatestDaylistOnly) {
+            for (size_t i = 0; i < files.count; ++i) {
+                char *rel = export_file_rel(files.items[i], cfg->PlaylistsDir, out_dir);
+                char date[11] = {0};
+                if (export_daylist_date_for_rel(rel, date, sizeof(date)) && strcmp(date, latest_daylist) > 0) {
+                    memcpy(latest_daylist, date, sizeof(date));
+                }
+                free(rel);
+            }
+        }
+        size_t keep = 0;
+        for (size_t i = 0; i < files.count; ++i) {
+            char *rel = export_file_rel(files.items[i], cfg->PlaylistsDir, out_dir);
+            char *dir = export_rel_dir(rel);
+            char *title = export_tracks_title(files.items[i]);
+            char date[11] = {0};
+            bool skip = false;
+            if (cfg->LatestDaylistOnly && export_daylist_date_for_rel(rel, date, sizeof(date)) &&
+                latest_daylist[0] && strcmp(date, latest_daylist) < 0) {
+                skip = true;
+            }
+            if (!skip && export_pattern_list_match(cfg->Exclude, rel, dir, title)) skip = true;
+            if (!skip && cfg->Include && *cfg->Include &&
+                !export_pattern_list_match(cfg->Include, rel, dir, title)) skip = true;
+            free(rel); free(dir); free(title);
+            if (skip) {
+                filtered++;
+                free(files.items[i]);
+                continue;
+            }
+            files.items[keep++] = files.items[i];
+        }
+        files.count = keep;
+        if (filtered && !quiet) fprintf(stderr, "export-playlists: filters skipped %zu playlists\n", filtered);
+    }
+
     bool ok = false;
     char *user_id = NULL;
     StringMap existing = {0}, existing_by_id = {0}, match_cache = {0};
     StringMap manifest = {0}, next_manifest = {0}, seen = {0};
-    const char *out_dir = cfg && cfg->OutDir && *cfg->OutDir ? cfg->OutDir : ".";
+    ExportAudioLibrary library = {0};
     char *manifest_path = t_path_join(out_dir, "jellyfin-playlists.json");
     if (!manifest_load(manifest_path, &manifest, err)) goto cleanup;
     if (files.count == 0 && map_count(&manifest) == 0) {
-        if (!quiet) fprintf(stderr, "export-playlists: no playlist tracks.txt files found\n");
+        if (!quiet) fprintf(stderr, filter_active ? "export-playlists: no playlist tracks.txt files match the filters\n" : "export-playlists: no playlist tracks.txt files found\n");
         ok = true;
         goto cleanup;
     }
     user_id = jf_user_id(hc, base, &headers, err);
     if (!user_id) goto cleanup;
     if (!jf_list_playlists(hc, base, &headers, user_id, &existing, &existing_by_id, err)) goto cleanup;
-    ExportAudioLibrary library = {0};
     if (files.count > 0) {
         char *lib_err = NULL;
         if (!export_library_fetch(hc, base, &headers, &library, &lib_err)) {

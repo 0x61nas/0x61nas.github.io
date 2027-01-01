@@ -768,10 +768,15 @@ static bool run_export_playlists(int argc, char **argv, char **err_out)
     bool help = false, short_help = false, quiet = false, refresh = false, dry_run = false;
     char *jellyfinURLFlag = NULL, *jellyfinKeyFlag = NULL;
     char *outFlag = NULL, *playlistsDirFlag = NULL, *timeoutStr = NULL;
+    char *playlistIncludeFlag = NULL, *playlistExcludeFlag = NULL;
+    bool latestDaylistOnly = false;
     flag_c_str_var(ctx, &jellyfinURLFlag, "jellyfin-url", NULL, "Jellyfin base URL (or JELLYFIN_URL)");
     flag_c_str_var(ctx, &jellyfinKeyFlag, "jellyfin-api-key", NULL, "Jellyfin API key (or JELLYFIN_API_KEY / JELLYFIN_TOKEN)");
     flag_c_str_var(ctx, &outFlag, "out", "index.html", "Main page path; its directory is scanned for year playlists");
     flag_c_str_var(ctx, &playlistsDirFlag, "playlists-dir", NULL, "Playlist directory (default <output dir>/playlists)");
+    flag_c_str_var(ctx, &playlistIncludeFlag, "playlist-include", NULL, "Only export playlists whose path or title matches comma-separated glob patterns");
+    flag_c_str_var(ctx, &playlistExcludeFlag, "playlist-exclude", NULL, "Skip playlists whose path or title matches comma-separated glob patterns");
+    flag_c_bool_var(ctx, &latestDaylistOnly, "latest-daylist-only", false, "Export only the newest dated Daylist");
     flag_c_str_var(ctx, &timeoutStr, "timeout", "30s", "Per-request HTTP timeout (for example 30s, 2m)");
     flag_c_bool_var(ctx, &refresh, "refresh", false, "Force update existing Jellyfin playlists even when unchanged");
     flag_c_bool_var(ctx, &dry_run, "dry-run", false, "Show planned Jellyfin playlist changes without writing");
@@ -780,11 +785,11 @@ static bool run_export_playlists(int argc, char **argv, char **err_out)
     flag_c_bool_var(ctx, &short_help, "h", false, "Short form of -help");
 
     CliBoolFlag bools[] = {
-        {"refresh", &refresh}, {"dry-run", &dry_run}, {"quiet", &quiet},
+        {"refresh", &refresh}, {"dry-run", &dry_run}, {"latest-daylist-only", &latestDaylistOnly}, {"quiet", &quiet},
         {"help", &help}, {"h", &short_help},
     };
     static const char *const value_flags[] = {
-        "jellyfin-url", "jellyfin-api-key", "out", "playlists-dir", "timeout",
+        "jellyfin-url", "jellyfin-api-key", "out", "playlists-dir", "playlist-include", "playlist-exclude", "timeout",
     };
     char *parse_err = NULL;
     bool ok = cli_flag_parse(ctx, argc > 0 ? argc - 1 : 0, argv + 1,
@@ -820,6 +825,9 @@ static bool run_export_playlists(int argc, char **argv, char **err_out)
     ecfg.Key = jellyfinKey;
     ecfg.OutDir = outDir;
     ecfg.PlaylistsDir = playlistsDir;
+    ecfg.Include = playlistIncludeFlag;
+    ecfg.Exclude = playlistExcludeFlag;
+    ecfg.LatestDaylistOnly = latestDaylistOnly;
     ecfg.Refresh = refresh;
     ecfg.DryRun = dry_run;
     ecfg.Quiet = quiet;
@@ -875,7 +883,8 @@ static bool run_main(int argc, char **argv, char **err_out)
     char *jellyfinURLFlag = NULL, *jellyfinKeyFlag = NULL;
     bool lyricsFlag = true, lyricsRefresh = false, playlistsFlag = true, daylistRefresh = false, daylistRebuild = false, genreRefresh = false, youtubeFlag = false;
     bool exportPlaylistsFlag = false, exportRefreshFlag = false, exportDryRunFlag = false;
-    char *playlistsDirF = NULL;
+    char *playlistsDirF = NULL, *playlistIncludeF = NULL, *playlistExcludeF = NULL;
+    bool latestDaylistOnlyFlag = false;
     char *audioDBKeyFlag = NULL, *discogsTokenFlag = NULL;
     char *yearReviewFlag = NULL;
     char *timeoutStr = NULL;
@@ -922,6 +931,9 @@ static bool run_main(int argc, char **argv, char **err_out)
     flag_c_bool_var(ctx, &exportRefreshFlag, "refresh", false, "With -export-playlists, force update existing Jellyfin playlists even when unchanged");
     flag_c_bool_var(ctx, &exportDryRunFlag, "dry-run", false, "With -export-playlists, show planned changes without writing to Jellyfin");
     flag_c_str_var(ctx, &playlistsDirF, "playlists-dir", NULL, "Playlist output directory (default <output dir>/playlists)");
+    flag_c_str_var(ctx, &playlistIncludeF, "playlist-include", NULL, "With -export-playlists, only export playlists whose path or title matches comma-separated glob patterns");
+    flag_c_str_var(ctx, &playlistExcludeF, "playlist-exclude", NULL, "With -export-playlists, skip playlists whose path or title matches comma-separated glob patterns");
+    flag_c_bool_var(ctx, &latestDaylistOnlyFlag, "latest-daylist-only", false, "With -export-playlists, export only the newest dated Daylist");
     flag_c_bool_var(ctx, &daylistRefresh, "daylist-refresh", false, "Regenerate today's Daylist page and tracks.txt");
     flag_c_bool_var(ctx, &daylistRebuild, "daylist-rebuild-all", false, "Generate or overwrite Daylists for every active historical date");
     flag_c_bool_var(ctx, &genreRefresh, "genre-refresh", false, "Re-check cached genre metadata (online runs)");
@@ -941,6 +953,7 @@ static bool run_main(int argc, char **argv, char **err_out)
         {"dynamic-theme", &dynamicTheme}, {"lyrics", &lyricsFlag},
         {"lyrics-refresh", &lyricsRefresh}, {"playlists", &playlistsFlag},
         {"export-playlists", &exportPlaylistsFlag}, {"refresh", &exportRefreshFlag}, {"dry-run", &exportDryRunFlag},
+        {"latest-daylist-only", &latestDaylistOnlyFlag},
         {"daylist-refresh", &daylistRefresh}, {"daylist-rebuild-all", &daylistRebuild},
         {"genre-refresh", &genreRefresh}, {"youtube", &youtubeFlag},
         {"help", &help}, {"h", &short_help},
@@ -949,7 +962,7 @@ static bool run_main(int argc, char **argv, char **err_out)
         "at", "repo", "collection", "pds", "out", "tz", "title", "top", "recent",
         "max-records", "timeout", "workers", "status-collection", "status-rkey", "cache",
         "lastfm-api-key", "artwork-dir", "jellyfin-url", "jellyfin-api-key",
-        "lyrics-top", "playlists-dir", "audiodb-key", "discogs-token", "year-review",
+        "lyrics-top", "playlists-dir", "playlist-include", "playlist-exclude", "audiodb-key", "discogs-token", "year-review",
     };
     char *parse_err = NULL;
     bool ok = cli_flag_parse(ctx, argc > 0 ? argc - 1 : 0, argv + 1,
@@ -1005,6 +1018,7 @@ static bool run_main(int argc, char **argv, char **err_out)
     if (!playlistsFlag && (daylistRefresh || daylistRebuild)) { if (err_out) *err_out = xstrdup("-daylist-refresh and -daylist-rebuild-all require -playlists=true"); return false; }
     if (exportRefreshFlag && !exportPlaylistsFlag) { if (err_out) *err_out = xstrdup("-refresh requires -export-playlists"); return false; }
     if (exportDryRunFlag && !exportPlaylistsFlag) { if (err_out) *err_out = xstrdup("-dry-run requires -export-playlists"); return false; }
+    if ((playlistIncludeF || playlistExcludeF || latestDaylistOnlyFlag) && !exportPlaylistsFlag) { if (err_out) *err_out = xstrdup("-playlist-include, -playlist-exclude, and -latest-daylist-only require -export-playlists"); return false; }
     if (exportPlaylistsFlag) {
         char *ju = trim_alloc(jellyfinURL), *jk = trim_alloc(jellyfinKey);
         if (!*ju || !*jk) {
@@ -1459,6 +1473,9 @@ static bool run_main(int argc, char **argv, char **err_out)
         ecfg.Key = jellyfinKey;
         ecfg.OutDir = outDir;
         ecfg.PlaylistsDir = playlistsDir;
+        ecfg.Include = playlistIncludeF;
+        ecfg.Exclude = playlistExcludeF;
+        ecfg.LatestDaylistOnly = latestDaylistOnlyFlag;
         ecfg.Refresh = exportRefreshFlag;
         ecfg.DryRun = exportDryRunFlag;
         ecfg.Quiet = quietFlag;

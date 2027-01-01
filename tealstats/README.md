@@ -99,6 +99,9 @@ nix develop
 | `-refresh` | `false` | With `-export-playlists`, force update existing Jellyfin playlists even when unchanged |
 | `-dry-run` | `false` | With `-export-playlists`, show planned Jellyfin playlist changes and missing tracks without writing |
 | `-playlists-dir` | `<output dir>/playlists` | Playlist output directory |
+| `-playlist-include` | — | With `-export-playlists`, only export playlists whose path or title matches comma-separated glob patterns |
+| `-playlist-exclude` | — | With `-export-playlists`, skip playlists whose path or title matches comma-separated glob patterns |
+| `-latest-daylist-only` | `false` | With `-export-playlists`, export only the newest dated Daylist |
 | `-daylist-refresh` | `false` | Regenerate today's Daylist page and `tracks.txt` even if they already exist |
 | `-daylist-rebuild-all` | `false` | Generate/overwrite Daylists for every active historical date plus today |
 | `-genre-refresh` | `false` | Re-check cached genre metadata (online runs) |
@@ -283,6 +286,24 @@ force update existing playlists even when their item list is unchanged. Pass
 planned creates, updates, removals, and missing tracks. A dry run does not
 change Jellyfin, the manifest, or `missing-traks.txt` files.
 
+Filters select which playlists are exported. `-playlist-include` and
+`-playlist-exclude` take a comma-separated list of case-insensitive glob
+patterns. Patterns match the relative `tracks.txt` path, its directory, and the
+playlist title. Exclude wins over include. `-latest-daylist-only` keeps only the
+newest dated Daylist. A filtered-out playlist does not count as selected, so
+the exporter removes its owned Jellyfin playlist and drops it from the
+manifest.
+
+```sh
+# Keep only the newest Daylist and skip all year playlists
+../templates_builder/build/tealstats export-playlists \
+  -latest-daylist-only -playlist-exclude '*/playlist/*'
+
+# Export only the fixed mixes and artist mixes
+../templates_builder/build/tealstats export-playlists \
+  -playlist-include 'on-repeat,repeat-rewind,artist/*'
+```
+
 The exporter records the Jellyfin playlists it owns in
 `<output dir>/jellyfin-playlists.json`. The exporter saves this manifest after
 each Jellyfin playlist create or update, so a failed run keeps ownership of the
@@ -291,8 +312,9 @@ this manifest is left untouched and reported as protected. When a local
 playlist disappears, the exporter removes its owned Jellyfin playlist and drops
 it from the manifest. Delete the manifest to make the exporter treat
 all existing Jellyfin playlists as hand-made again. The subcommand accepts
-`-jellyfin-url`, `-jellyfin-api-key`, `-out`, `-playlists-dir`, `-refresh`,
-`-dry-run`, `-timeout`, and `-quiet`.
+`-jellyfin-url`, `-jellyfin-api-key`, `-out`, `-playlists-dir`, `-playlist-include`,
+`-playlist-exclude`, `-latest-daylist-only`, `-refresh`, `-dry-run`, `-timeout`,
+and `-quiet`.
 
 Playlist pages use relative links and relative artwork paths, so they work from
 `file://` or a static host. Daylist pages resolve the same stylesheet, artwork,
