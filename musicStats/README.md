@@ -552,7 +552,7 @@ The page includes:
   longest session, track/artist of the day, and longest/shortest track;
 - recent plays, plus an optional separate play log page with search and year or artist filters.
 
-The page is generated with `html/template`, so record text is escaped.
+The page templates live in `musicStats/` and are compiled into C headers by the `tt` compiler during the build. Record text is escaped by the C render helpers in `musicStats_render.c`.
 
 ## Notes on the numbers
 
@@ -569,13 +569,39 @@ The page is generated with `html/template`, so record text is escaped.
 
 ## Files
 
-- `main.go` — the complete program: CLI, fetching, aggregation, artwork,
-  cache, Last.fm links, Jellyfin lyric lookup, the word-frequency list, and
-  rendering
-- `template.html` — the main dashboard HTML/CSS template, embedded into the binary
-- `playlist_template.html`, `playlist.css` — embedded standalone playlist page template and styles
-- `playlist.go`, `genre.go` — playlist aggregation/rendering, symlink handling, and genre metadata resolution
-- `flake.nix` — Nix package, app, dev shell, and formatter
-- `index.html` — generated output
+- `musicStats/template.html.tt` — main dashboard HTML/CSS template
+- `musicStats/review_template.html.tt` — year-in-review page template
+- `musicStats/log_template.html.tt` — play log page template
+- `musicStats/playlist_template.html.tt`, `musicStats/playlist.css` — standalone playlist page template and stylesheet
+- `flake.nix` — Nix package, app, dev shell, and formatter (at the repo root)
+- `index.html` — generated main page
 - `cache.json` — generated JSON data cache used by `-offline`
 - `artwork/` — generated cover cache and `.cache.json`
+- `playlists/`, `<year>/`, `log/` — generated playlists, year reviews, and play log
+
+The generator sources live in `templates_builder/`:
+
+```text
+templates_builder/
+├── common.h                   shared base types, helpers, and declarations
+├── common_util.c              shared strings, time, paths, URLs, SHA-256, maps
+├── common_json.c              shared JSON parser and string writer
+├── common_image.c             shared stb_image theme and dominant-hue sampling
+├── common_progress.c          shared progress bars with elapsed time and ETA
+├── common_http.c              shared HTTP and shell helpers
+├── common_atproto.c           shared AT Protocol identity and CAR helpers
+├── common_atproto.h           shared AT Protocol types and declarations
+├── musicStats.h               musicStats data model and declarations
+├── musicStats_main.c          CLI, defaults, validation, and orchestration
+├── musicStats_cache.c         JSON cache load/save and precomputed stats
+├── musicStats_net.c           PDS play fetching, sorting, and artwork lookup
+├── musicStats_media.c         external links, lyrics, genres, and word filtering
+├── musicStats_stats.c         aggregation, statistics, heatmaps, and year reviews
+├── musicStats_playlist.c      playlist pages, Daylist, year playlists, and symlinks
+├── musicStats_export.c        Jellyfin export, matching, manifest, and filters
+├── musicStats_render.c        template rendering, escaping, and atomic writes
+├── musicStats_util.c          musicStats text, time, ID, and parallel helpers
+├── musicStats_playlist_css.h  embedded playlist stylesheet
+├── musicStats_words.h         common-word list for lyric word filtering
+└── stb_image.h                vendored image decoder
+```
