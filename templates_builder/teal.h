@@ -1002,6 +1002,7 @@ typedef struct PlaylistExportConfig {
     char *OutDir;
     char *PlaylistsDir;
     bool Refresh;
+    bool DryRun;
     bool Quiet;
 } PlaylistExportConfig;
 

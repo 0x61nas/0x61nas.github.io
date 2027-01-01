@@ -35,6 +35,7 @@ typedef struct ExportContext {
     StringMap *seen;
     StringMap *match_cache;
     bool refresh;
+    bool dry_run;
     bool quiet;
     PlaylistExportResult *result;
 } ExportContext;
@@ -583,7 +584,17 @@ static bool export_one_playlist(ExportContext *ctx, const char *path, char **err
             export_track_vec_append(&missing, *tr);
         }
     }
-    if (!write_missing_file(&pl, &missing, err)) goto cleanup;
+    if (ctx->dry_run) {
+        if (!ctx->quiet) {
+            for (size_t mi = 0; mi < missing.count; ++mi) {
+                ExportTrack *mt = &missing.items[mi];
+                fprintf(stderr, "export-playlists: dry-run: missing in %s: %s - %s (%s)\n",
+                        t_safe(pl.Title), t_safe(mt->Name), t_safe(mt->Artist), t_safe(mt->Album));
+            }
+        }
+    } else if (!write_missing_file(&pl, &missing, err)) {
+        goto cleanup;
+    }
 
     name_key = t_lower_utf8(pl.Title);
     map_set_cstr(ctx->seen, name_key, "1");
@@ -598,6 +609,9 @@ static bool export_one_playlist(ExportContext *ctx, const char *path, char **err
         if (!ctx->refresh && strvec_is_same(&cur_items, &found)) {
             action = "unchanged";
             ctx->result->Unchanged++;
+        } else if (ctx->dry_run) {
+            action = "would update";
+            ctx->result->Updated++;
         } else {
             if (!jf_playlist_items_call(ctx->hc, ctx->base, ctx->headers, owned_id, ctx->user_id,
                                         "Ids", &found, false, err)) goto cleanup;
@@ -611,22 +625,28 @@ static bool export_one_playlist(ExportContext *ctx, const char *path, char **err
         action = "protected";
         ctx->result->Protected++;
     } else if (found.count > 0) {
-        char *new_id = NULL;
-        if (!jf_create_playlist(ctx->hc, ctx->base, ctx->headers, ctx->user_id, pl.Title, &found, &new_id, err)) goto cleanup;
-        map_set_cstr(ctx->next_manifest, name_key, new_id);
-        free(new_id);
-        action = "created";
-        ctx->result->Created++;
+        if (ctx->dry_run) {
+            action = "would create";
+            ctx->result->Created++;
+        } else {
+            char *new_id = NULL;
+            if (!jf_create_playlist(ctx->hc, ctx->base, ctx->headers, ctx->user_id, pl.Title, &found, &new_id, err)) goto cleanup;
+            map_set_cstr(ctx->next_manifest, name_key, new_id);
+            free(new_id);
+            action = "created";
+            ctx->result->Created++;
+        }
     } else {
         ctx->result->Skipped++;
     }
     if (!ctx->quiet) {
+        const char *prefix = ctx->dry_run ? "dry-run: " : "";
         if (strcmp(action, "protected") == 0) {
-            fprintf(stderr, "export-playlists: protected %s (Jellyfin playlist with this name is not in the manifest)\n",
-                    t_safe(pl.Title));
+            fprintf(stderr, "export-playlists: %sprotected %s (Jellyfin playlist with this name is not in the manifest)\n",
+                    prefix, t_safe(pl.Title));
         } else {
-            fprintf(stderr, "export-playlists: %s %s (%zu found, %zu missing)\n",
-                    action, t_safe(pl.Title), found.count, missing.count);
+            fprintf(stderr, "export-playlists: %s%s %s (%zu found, %zu missing)\n",
+                    prefix, action, t_safe(pl.Title), found.count, missing.count);
         }
     }
     ok = true;
@@ -694,8 +714,10 @@ bool teal_export_jellyfin_playlists(TealHttp *hc, const PlaylistExportConfig *cf
         .existing = &existing, .existing_by_id = &existing_by_id,
         .manifest = &manifest, .next_manifest = &next_manifest, .seen = &seen,
         .match_cache = &match_cache,
-        .refresh = cfg && cfg->Refresh, .quiet = quiet, .result = &local,
+        .refresh = cfg && cfg->Refresh, .dry_run = cfg && cfg->DryRun,
+        .quiet = quiet, .result = &local,
     };
+    bool dry_run = cfg && cfg->DryRun;
     for (size_t i = 0; i < files.count; ++i) {
         if (!export_one_playlist(&ctx, files.items[i], err)) goto cleanup;
     }
@@ -707,6 +729,11 @@ bool teal_export_jellyfin_playlists(TealHttp *hc, const PlaylistExportConfig *cf
         if (map_has(&seen, key)) continue;
         const char *id = map_get_cstr(&manifest, key);
         if (!id || !*id || !map_has(&existing_by_id, id)) continue;
+        if (dry_run) {
+            local.Removed++;
+            if (!quiet) fprintf(stderr, "export-playlists: dry-run: would remove %s\n", t_safe(key));
+            continue;
+        }
         if (!jf_delete_playlist(hc, base, &headers, id, err)) {
             removed_ok = false;
             break;
@@ -716,7 +743,7 @@ bool teal_export_jellyfin_playlists(TealHttp *hc, const PlaylistExportConfig *cf
     }
     free(stale_keys);
     if (!removed_ok) goto cleanup;
-    if (!manifest_save(manifest_path, &next_manifest, err)) goto cleanup;
+    if (!dry_run && !manifest_save(manifest_path, &next_manifest, err)) goto cleanup;
     ok = true;
 
 cleanup:

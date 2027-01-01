@@ -97,6 +97,7 @@ nix develop
 | `-playlists` | `true` | Generate static playlist pages under `<output dir>/playlists` |
 | `-export-playlists` | `false` | Export or update the generated playlists on Jellyfin after generation |
 | `-refresh` | `false` | With `-export-playlists`, force update existing Jellyfin playlists even when unchanged |
+| `-dry-run` | `false` | With `-export-playlists`, show planned Jellyfin playlist changes and missing tracks without writing |
 | `-playlists-dir` | `<output dir>/playlists` | Playlist output directory |
 | `-daylist-refresh` | `false` | Regenerate today's Daylist page and `tracks.txt` even if they already exist |
 | `-daylist-rebuild-all` | `false` | Generate/overwrite Daylists for every active historical date plus today |
@@ -274,7 +275,10 @@ with the same name; missing tracks are written to `missing-traks.txt` next to
 that playlist's `tracks.txt`, in the same plain-text format. Existing playlists
 that the exporter created are updated only when their item list changed. Pass
 `-refresh` to the subcommand or to a main run with `-export-playlists` to
-force update existing playlists even when their item list is unchanged.
+force update existing playlists even when their item list is unchanged. Pass
+`-dry-run` to the subcommand or to a main run with `-export-playlists` to print
+planned creates, updates, removals, and missing tracks. A dry run does not
+change Jellyfin, the manifest, or `missing-traks.txt` files.
 
 The exporter records the Jellyfin playlists it owns in
 `<output dir>/jellyfin-playlists.json`. A Jellyfin playlist with the same name
@@ -283,7 +287,7 @@ a local playlist disappears, the exporter removes its owned Jellyfin playlist
 and drops it from the manifest. Delete the manifest to make the exporter treat
 all existing Jellyfin playlists as hand-made again. The subcommand accepts
 `-jellyfin-url`, `-jellyfin-api-key`, `-out`, `-playlists-dir`, `-refresh`,
-`-timeout`, and `-quiet`.
+`-dry-run`, `-timeout`, and `-quiet`.
 
 Playlist pages use relative links and relative artwork paths, so they work from
 `file://` or a static host. Daylist pages resolve the same stylesheet, artwork,

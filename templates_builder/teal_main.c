@@ -765,7 +765,7 @@ static bool run_fix_durations(int argc, char **argv, char **err_out)
 static bool run_export_playlists(int argc, char **argv, char **err_out)
 {
     void *ctx = flag_c_new("tealstats export-playlists");
-    bool help = false, short_help = false, quiet = false, refresh = false;
+    bool help = false, short_help = false, quiet = false, refresh = false, dry_run = false;
     char *jellyfinURLFlag = NULL, *jellyfinKeyFlag = NULL;
     char *outFlag = NULL, *playlistsDirFlag = NULL, *timeoutStr = NULL;
     flag_c_str_var(ctx, &jellyfinURLFlag, "jellyfin-url", NULL, "Jellyfin base URL (or JELLYFIN_URL)");
@@ -774,12 +774,14 @@ static bool run_export_playlists(int argc, char **argv, char **err_out)
     flag_c_str_var(ctx, &playlistsDirFlag, "playlists-dir", NULL, "Playlist directory (default <output dir>/playlists)");
     flag_c_str_var(ctx, &timeoutStr, "timeout", "30s", "Per-request HTTP timeout (for example 30s, 2m)");
     flag_c_bool_var(ctx, &refresh, "refresh", false, "Force update existing Jellyfin playlists even when unchanged");
+    flag_c_bool_var(ctx, &dry_run, "dry-run", false, "Show planned Jellyfin playlist changes without writing");
     flag_c_bool_var(ctx, &quiet, "quiet", false, "Suppress progress output");
     flag_c_bool_var(ctx, &help, "help", false, "Show this help message and exit");
     flag_c_bool_var(ctx, &short_help, "h", false, "Short form of -help");
 
     CliBoolFlag bools[] = {
-        {"refresh", &refresh}, {"quiet", &quiet}, {"help", &help}, {"h", &short_help},
+        {"refresh", &refresh}, {"dry-run", &dry_run}, {"quiet", &quiet},
+        {"help", &help}, {"h", &short_help},
     };
     static const char *const value_flags[] = {
         "jellyfin-url", "jellyfin-api-key", "out", "playlists-dir", "timeout",
@@ -819,6 +821,7 @@ static bool run_export_playlists(int argc, char **argv, char **err_out)
     ecfg.OutDir = outDir;
     ecfg.PlaylistsDir = playlistsDir;
     ecfg.Refresh = refresh;
+    ecfg.DryRun = dry_run;
     ecfg.Quiet = quiet;
     PlaylistExportResult result = {0};
     char *eerr = NULL;
@@ -827,7 +830,8 @@ static bool run_export_playlists(int argc, char **argv, char **err_out)
         if (err_out) *err_out = eerr ? eerr : xstrdup("export playlists failed");
         else free(eerr);
     } else if (!quiet) {
-        fprintf(stderr, "export-playlists: %d created, %d updated, %d unchanged, %d skipped, %d removed, %d protected; %d tracks found, %d missing\n",
+        fprintf(stderr, "export-playlists: %s%d created, %d updated, %d unchanged, %d skipped, %d removed, %d protected; %d tracks found, %d missing\n",
+                dry_run ? "dry-run: " : "",
                 result.Created, result.Updated, result.Unchanged, result.Skipped, result.Removed, result.Protected,
                 result.Found, result.Missing);
     }
@@ -870,7 +874,7 @@ static bool run_main(int argc, char **argv, char **err_out)
     char *artworkDirFlag = NULL;
     char *jellyfinURLFlag = NULL, *jellyfinKeyFlag = NULL;
     bool lyricsFlag = true, lyricsRefresh = false, playlistsFlag = true, daylistRefresh = false, daylistRebuild = false, genreRefresh = false, youtubeFlag = false;
-    bool exportPlaylistsFlag = false, exportRefreshFlag = false;
+    bool exportPlaylistsFlag = false, exportRefreshFlag = false, exportDryRunFlag = false;
     char *playlistsDirF = NULL;
     char *audioDBKeyFlag = NULL, *discogsTokenFlag = NULL;
     char *yearReviewFlag = NULL;
@@ -916,6 +920,7 @@ static bool run_main(int argc, char **argv, char **err_out)
     flag_c_bool_var(ctx, &playlistsFlag, "playlists", true, "Generate static playlist pages under <output dir>/playlists");
     flag_c_bool_var(ctx, &exportPlaylistsFlag, "export-playlists", false, "Export or update generated playlists on Jellyfin after generation");
     flag_c_bool_var(ctx, &exportRefreshFlag, "refresh", false, "With -export-playlists, force update existing Jellyfin playlists even when unchanged");
+    flag_c_bool_var(ctx, &exportDryRunFlag, "dry-run", false, "With -export-playlists, show planned changes without writing to Jellyfin");
     flag_c_str_var(ctx, &playlistsDirF, "playlists-dir", NULL, "Playlist output directory (default <output dir>/playlists)");
     flag_c_bool_var(ctx, &daylistRefresh, "daylist-refresh", false, "Regenerate today's Daylist page and tracks.txt");
     flag_c_bool_var(ctx, &daylistRebuild, "daylist-rebuild-all", false, "Generate or overwrite Daylists for every active historical date");
@@ -935,7 +940,7 @@ static bool run_main(int argc, char **argv, char **err_out)
         {"try-missig-art", &tryMissigArt}, {"try-missing-art", &tryMissingArt},
         {"dynamic-theme", &dynamicTheme}, {"lyrics", &lyricsFlag},
         {"lyrics-refresh", &lyricsRefresh}, {"playlists", &playlistsFlag},
-        {"export-playlists", &exportPlaylistsFlag}, {"refresh", &exportRefreshFlag},
+        {"export-playlists", &exportPlaylistsFlag}, {"refresh", &exportRefreshFlag}, {"dry-run", &exportDryRunFlag},
         {"daylist-refresh", &daylistRefresh}, {"daylist-rebuild-all", &daylistRebuild},
         {"genre-refresh", &genreRefresh}, {"youtube", &youtubeFlag},
         {"help", &help}, {"h", &short_help},
@@ -999,6 +1004,7 @@ static bool run_main(int argc, char **argv, char **err_out)
     workersFlag = (int)workersParsed;
     if (!playlistsFlag && (daylistRefresh || daylistRebuild)) { if (err_out) *err_out = xstrdup("-daylist-refresh and -daylist-rebuild-all require -playlists=true"); return false; }
     if (exportRefreshFlag && !exportPlaylistsFlag) { if (err_out) *err_out = xstrdup("-refresh requires -export-playlists"); return false; }
+    if (exportDryRunFlag && !exportPlaylistsFlag) { if (err_out) *err_out = xstrdup("-dry-run requires -export-playlists"); return false; }
     if (exportPlaylistsFlag) {
         char *ju = trim_alloc(jellyfinURL), *jk = trim_alloc(jellyfinKey);
         if (!*ju || !*jk) {
@@ -1454,6 +1460,7 @@ static bool run_main(int argc, char **argv, char **err_out)
         ecfg.OutDir = outDir;
         ecfg.PlaylistsDir = playlistsDir;
         ecfg.Refresh = exportRefreshFlag;
+        ecfg.DryRun = exportDryRunFlag;
         ecfg.Quiet = quietFlag;
         PlaylistExportResult eres = {0};
         char *eerr = NULL;
@@ -1463,7 +1470,8 @@ static bool run_main(int argc, char **argv, char **err_out)
             return false;
         }
         if (!quietFlag) {
-            fprintf(stderr, "export-playlists: %d created, %d updated, %d unchanged, %d skipped, %d removed, %d protected; %d tracks found, %d missing\n",
+            fprintf(stderr, "export-playlists: %s%d created, %d updated, %d unchanged, %d skipped, %d removed, %d protected; %d tracks found, %d missing\n",
+                    exportDryRunFlag ? "dry-run: " : "",
                     eres.Created, eres.Updated, eres.Unchanged, eres.Skipped, eres.Removed, eres.Protected,
                     eres.Found, eres.Missing);
         }
