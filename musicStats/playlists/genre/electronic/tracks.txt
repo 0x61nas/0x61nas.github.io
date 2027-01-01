@@ -13,8 +13,8 @@
 | New Day (with Jan Chmelar) | Nightcore Berlin | Enter Nightcore Berlin
 | Shatter Me Featuring Lzzy Hale | Lindsey Stirling | Shatter Me
 | Marble Machine | Wintergatan | Marble Machine
-| Strangers Now | PatFromLastYear | Strangers Now
 | Jenny (I Wanna Ruin Our Friendship) | Studio Killers | Jenny (I Wanna Ruin Our Friendship)
+| Strangers Now | PatFromLastYear | Strangers Now
 | Don't leave me | LINHBBK | Don't leave me
 | MAYBE TONIGHT | Walras | MAYBE TONIGHT
 | Infinity Rave | Walras | Infinity Rave
@@ -30,6 +30,8 @@
 | Crimewave | The Jellyrox | Bang & Whimper
 | I Need Your Love | Calvin Harris | Halcyon Nights
 | Velaris Gleam | JYOTIN | Velaris Gleam
+| Goodbye To A World | Porter Robinson | Worlds
+| Rave In My Garage | Little Sis Nora | Rave In My Garage
 | Disconnect | Clean Bandit | Disconnect
 | Falling Skies (Nightcore) | JYOTIN | Elysian Odyssey
 | Symphony (feat. Zara Larsson) | Clean Bandit | What Is Love?
@@ -39,6 +41,7 @@
 | Reach The Sky | Nightcore Berlin | Reach The Sky
 | Velvet-Reverie | JYOTIN | Eternal Flames
 | Inferno | Walras | Inferno
+| GABBA GABBA | Little Sis Nora | GABBA GABBA
 | Techno Fury | Walras | Techno Fury
 | Distant World | Walras | Distant World
 | Made for Forever | The Jellyrox | Heta Himlen
@@ -47,6 +50,3 @@
 | Nothing Better | The Postal Service | Give Up
 | Lonely Mind | LINHBBK | Lonely Mind
 | Veil of Dreams (Nightcore) | JYOTIN | Electric Dreams
-| Fading Waves | JYOTIN | Fading Waves
-| Melody Control | Walras | Melody Control
-| TOUCH ME | Nightcore Berlin | TOUCH ME

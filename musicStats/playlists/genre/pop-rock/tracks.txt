@@ -14,8 +14,8 @@
 | stupid song | Olivia Rodrigo | you seem pretty sad for a girl so in love
 | Savages | MARINA | Froot
 | Seventeen | MARINA | The Family Jewels
-| vampire | Olivia Rodrigo | GUTS
 | Superman | Rachel Platten | Wildfire
+| vampire | Olivia Rodrigo | GUTS
 | so american | Olivia Rodrigo | GUTS (spilled)
 | Stand By You | Rachel Platten | Wildfire
 | Lonely Hearts Club | MARINA | Electra Heart
@@ -30,8 +30,8 @@
 | ballad of a homeschooled girl | Olivia Rodrigo | GUTS
 | traitor | Olivia Rodrigo | SOUR
 | pretty isn’t pretty | Olivia Rodrigo | GUTS
-| I Love You, I'm Sorry | Gracie Abrams | The Secret of Us
 | Close To You | Gracie Abrams | The Secret of Us
+| I Love You, I'm Sorry | Gracie Abrams | The Secret of Us
 | Forget | MARINA | Froot
 | How to Be a Heartbreaker | MARINA | Electra Heart
 | Better Place | Rachel Platten | Wildfire
