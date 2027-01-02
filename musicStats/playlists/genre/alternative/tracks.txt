@@ -24,7 +24,9 @@
 | Record Player | Daisy the Great | All You Need Is Time
 | Fireflies | Binky | Fireflies
 | Everything I Need | Skylar Grey | Aquaman (Original Motion Picture Soundtrack)
+| Shapeshifting | Taylor Acorn | Shapeshifting
 | Ocean Sounds | Amélie Farren | Airheaded
+| Birds Still Sing | Taylor Acorn | Survival in Motion
 | Heathers | Surf Curse | Buds
 | Black Out Days | Phantogram | Voices
 | Doctor | Truslow | Hurricane
@@ -48,5 +50,3 @@
 | Mestany | Cairokee | Wana Maa Nafsy Aaed
 | Rabbit Hole | LUNAX | Rabbit Hole
 | The Face Part I | Metric | Pagans in Vegas
-| You’re Not Sorry (Taylor’s Version) | Taylor Swift | Fearless (Taylor's Version)
-| Forever Dumb | Surf Curse | Sad Boys
